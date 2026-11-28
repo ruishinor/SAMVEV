@@ -1,33 +1,56 @@
-# W02 — N50 additional feature staging
+# W02 — N50 geographic staging complete
 
-Branch-only work. Starting revision: 2eee055931cefbb5d435f59f46192f6b09648791, verified descendant of f7c3e23cf006a57c64ada67735331673d36de745.
+Starting revision: 2eee055931cefbb5d435f59f46192f6b09648791, verified descendant of f7c3e23cf006a57c64ada67735331673d36de745.
+Branch: staging/w02-n50-features. No runtime changes or merge.
 
-## Source recovery
+## Recovered data
 
-Use the 15 archives named in the two D04 acquisition reports, totaling 96,850,418 bytes. The reports and finalization hashes are pinned in main. The original D04 acquisition run 46181266975 uploaded processed water geometry (artifacts 15278215141 and 15277302574), not the archive cache. Finalization run 46181553623 produced water-only artifact 15277327886. The previous implementation recovered and verified the original archives in the local worktree under data/raw/d04-n50-source. Those bytes were not attached or mounted in this session.
+All 15 original municipal FileGDB archives (96,850,418 bytes) matched the original D04 SHA-256 and byte counts. The original archives were not in the earlier processed-water artifacts or mounted worktree, so recovery used the preserved Geonorge FGDB feed and exact filenames. Recovery URLs and hashes are in sources.json. No substituted snapshots or national acquisition.
 
-Run from the repository root with Python 3.12, Fiona/OpenFileGDB, pyproj, Shapely 2, rasterio and NumPy:
+Acquisition and extraction: [run 46197581635](https://github.com/ruishinor/nordicciv/actions/runs/46197581635). Asset commit: 5a87b71ad4da6da7809c26048d1f619911b69dd3. Artifact 15283514365, 23,746,345 bytes, SHA-256 0fa1c82ac563f9e32f07da96509e260a05cdfa107e3b827f7b9db61cb5521fc2. Git contains the outputs; artifact expiry does not prevent reuse.
 
-```sh
-python tools/w02_n50_features.py --archives data/raw/d04-n50-source
-```
+| Pilot | Geometry parts | Compressed bytes | Invalid geometries |
+| --- | ---: | ---: | ---: |
+| Oslo–Lillestrøm | 64,361 | 17,991,376 | 0 |
+| Aurland | 4,977 | 5,727,358 | 0 |
+| Total | 69,338 | 23,718,734 | 0 |
 
-Only if originals are absent, add --recover. It uses the preserved Geonorge FGDB Atom feed and exact recorded filenames, checks the original report hashes, then checks each ZIP's byte count and SHA-256 before processing. Changed snapshots are rejected. No nationwide requests. No fallback to other sources.
+Eight compressed WGS84 GeoJSON files per pilot, clipped in Nordic LAEA, with native classes, source attributes, archive/layer/FID/split-part identifiers, source dates and licence. Counts are geometry parts, not necessarily unique objects. Source-scoped FIDs are not globally persistent IDs. The inventories also record non-selected FileGDB layers. The 20230401 N50 specification describes a cartographic 1:50,000 product.
 
-## Integration specification (conditional on successful extraction)
+## Offline validation
 
-Use the existing map bounds and Nordic LAEA conversion from D05 and D04. Exports are compressed WGS84 GeoJSON, matching D04 staging convention; retain source attributes, class, archive, layer, local FID and split-part ID. Do not assume the FID is globally persistent. Do not dissolve across sources or classifications. Coverage is not certified by the presence of municipality archives alone. Inventory and output counts are generated from the actual data, not product descriptions.
+[Run 46197980341](https://github.com/ruishinor/nordicciv/actions/runs/46197980341) passed. Report commit: 918be491374ec6fe521741a4bb7102c3a1abfc67.
+See data/prepared/w02/n50/offline-validation.json. All 16 files matched checksums, size, geometry types, identifiers, counts, classes, pilot bounds and validity. One same-archive exact same-class transport geometry duplicate in Oslo–Lillestrøm; retain both source records until attributes and rendering overlap are reconciled. No exact cross-archive duplicates detected by this comparison. Near-duplicates and network topology were not tested.
 
-| Feature | 10 km view | 2 km view | Replacement rule / limitation |
+| 10 m pixel-centre samples | Oslo–Lillestrøm | Aurland |
+| --- | ---: | ---: |
+| Total | 7,077,888 | 2,359,296 |
+| Non-foreshore land polygons | 6,176,703 | 2,071,769 |
+| Existing D04 water polygons | 897,981 | 287,527 |
+| Exposed freshwater bed | 3,204 | 0 |
+| Multiple land polygons | 0 | 0 |
+| Land/water overlap | 0 | 0 |
+| Outside all three | 0 | 0 |
+
+Full sampled areal coverage with foreshore included does not establish completeness of transport/buildings or positional accuracy. Preserve D04 unknown classification for exposed freshwater bed rather than declaring it dry land. No source or runtime water changes.
+
+## Integration specification
+
+Use existing D03R/D04/D05 surface, projection, grid and layer interfaces. Convert the staged coordinates through the existing Nordic LAEA transformation; tile or index only the layers needed for a future renderer implementation. Do not ship the complete source GeoJSON collections to the browser. Keep WorldCover source observations separate; keep existing elevation, water and fallback outside the pilots. Preserve 10 m source distinctions; 2 km zoom does not increase original source precision.
+
+| Feature | 10 km view | 2 km view | Replacement rule |
 | --- | --- | --- | --- |
-| Roads and rail | Major mapped lines, appropriate class hierarchy | Mapped centreline detail | Replace existing abstract transport links only within verified pilot coverage and only for equivalent transport classes; no inferred lanes or routable topology |
-| Bridges and crossings | Major mapped crossings | Mapped symbols/segments | Use actual source attributes/classes; a geometric road/water intersection is not a bridge; no inferred deck height |
-| Buildings and structures | Built-up extents; selected symbols | Mapped building points, generalized polygons where present | Keep building symbols separate from building footprints; do not extrude invented heights or replace actual footprints with generalized N50 shapes |
-| Forest and woodland | Mapped forest extents | Native boundary geometry | Constrain illustrative vegetation to mapped areas where appropriate; no tree positions inferred |
-| Cultivated land and wetlands | Native mapped area classes | Native boundaries | Do not infer individual fields, pasture or crop types; keep WorldCover source values separate |
+| Road network | Main road categories and active rail | Additional roads, paths and cycle routes | Use Veglenke typeveg, vegkategori, vegfase; Bane anleggstype and banestatus. Hide ferry routes from road pavement; never infer lanes or routing topology. Replace abstract links only when equivalent coverage is established. |
+| Crossings | Selected elevated links | Elevated, underground and enclosed sections | Use medium, not geometric intersections. L is elevated, not necessarily a bridge; U is underground, B enclosed, T ground. No deck height or unique bridge count. |
+| Built areas | BymessigBebyggelse, Tettbebyggelse, Industriområde | Bygning polygons or points; Takkant optional | Generalized building polygons and roof edges are not surveyed ground footprints. Avoid double drawing points/polygons/roof edges for the same building; no invented heights. |
+| Forest | Skog extent | Native forest boundaries; Tregruppe points where appropriate | Skog includes clearcuts; use WorldCover tree cover as a distinct observation, not a claim of canopy everywhere. Tregruppe can represent a tree or group, not an individual inventory. |
+| Agriculture | DyrketMark | Native boundaries | Includes cultivated pasture and short-term fallow; no distinct pasture class in recovered polygon inventory. Do not infer parcels, crop identity or ownership. |
+| Wetland | Myr | Native wetland boundaries | Myr covers open marsh/bog vegetation, not every wetland type. Keep FerskvannTørrfall separate. |
 
-N50 is a 1:50,000 cartographic product. Close zoom enlarges existing geometry, not source resolution. Retain existing D04 water priority, elevation and D05 original source raster. Keep generic fallback outside independently confirmed coverage; do not write web/ assets or introduce a new surface contract. Review actual class distributions, edge duplicates, coverage and scale suitability before runtime integration. Herning remains out of scope.
+Observed transport values: 334 Oslo and 15 Aurland Veglenke parts with medium L, 97 Oslo Bane parts with medium L; 89/11 underground road parts and 44 Oslo underground rail parts; one enclosed Oslo road part. These are link parts, not bridge/tunnel inventories. Road types observed include enkelBilveg, sti, traktorveg, gangOgSykkelveg and passasjerferje. Do not map every Veglenke as a road. Official code lists and class definitions are linked from integration-mapping.json.
 
-## Completion criteria
+## Reuse
 
-Actual generated sources.json and both coverage.json reports, staged geometry files, verified hashes, read-back validity and exact-pilot bounds. The utility and these notes are preparation only until that run succeeds; do not count a missing feature as zero or a missing output as completed acquisition.
+Run `python tools/w02_validate.py` to check committed assets offline, or use the offline validation workflow. Do not repeat acquisition. If regeneration is needed in a fresh checkout with no W02 output directory, run `python tools/w02_n50_features.py --archives data/raw/d04-n50-source` with the original files, or add `--recover` only if originals are unavailable. Changed hashes are rejected; the provider feed is not a permanent archive. Python 3.12, Fiona/OpenFileGDB, pyproj, Shapely 2, rasterio, NumPy.
+
+Kartverket, N50 Kartdata, CC BY 4.0; clipped and transformed. No nationwide acquisition, Herning changes, runtime deployment or merge. W02 staging is complete; finer FKB/building/parcel detail, bridge-specific geometry/height, runtime integration and visual/performance tests belong to separate work.
