@@ -14,10 +14,11 @@ bare-earth lidar. At local views, the shaded relief and ground-cover patterns fo
 uses the 500 m colour tiles where available and keeps the 1 km image until those tiles arrive. Forest and field
 patterns use the existing 1 km cover masks. Their tree and field shapes are illustrations.
 
-The terrain uses the lighting already in the relief and brings out changes in slope smaller than the relief pixels
-where elevation tiles are available. The local coast comes from the relief, and the 1 km hillshade mask also marks
-larger inland lakes. The same mask controls which parts of the terrain you can see and pick. Existing water artwork
-stays at ground level. Narrow rivers, small lakes and precise shorelines need finer water data.
+At widths of 10 km or less, the WebGL preview loads Kartverket N50 water and land cover for Oslo–Lillestrøm and Aurland.
+The 3.84 km tiles contain 10 m land and water samples and the mapped stream lines visible outside water polygons.
+The preview uses the same samples for drawing, feature placement and picking. Sea uses the map plane. Inland water is
+drawn on the terrain grid at the Copernicus surface height, which varies with source and interpolation.
+The relief mask and hex map cover wider views, places outside the pilot and gaps in the N50 data, including Herning.
 
 Terrain detail follows the visible map width: wider than 100 km uses the fallback; at 100 km the 480 m tiles are
 available, at 30 km the 120 m level is used, and at 10 km the 30 m source level is selected. At 2 km and closer the
@@ -43,9 +44,11 @@ Layers can still use `frame.project`, view, pitch and world.
 
 `sample(x, y)` returns:
 
-- `kind` is `land`, `water`, `unknown` or `outside`. `classificationSource` names the relief mask or the hex map.
-- `elevationM`, `normal` and `slopeDegrees` describe the mesh triangle. The normal points up in map x, y, height
-  axes. A water-plane height of zero is the current drawn level. Water level measurements are unavailable.
+- `kind` is `land`, `water`, `unknown` or `outside`. `classificationSource` names N50, the relief mask or the hex map.
+  `classificationCoverage` is 1 where an N50 sample is loaded and 0 for the fallback. `waterType` identifies the
+  N50 sea, lake, reservoir or river class.
+- `elevationM` is the sampled source surface and `renderElevationM` is the height used to draw and pick the surface.
+  `normal` and `slopeDegrees` describe the rendered mesh triangle. The normal points up in map x, y, height axes.
 - `coverage` is the weight of the loaded elevation tiles from 0 to 1. `elevationResolutionM` is the finest tile
   spacing contributing to the triangle. `meshResolutionM` is the drawn grid spacing, or the radius for a hex fan.
 - `landCover` gives the strongest available cover mask or the hex cover class, with its source and resolution.

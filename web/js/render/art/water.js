@@ -828,7 +828,7 @@ export function drawRivers(ctx, w, { s, Rpx, lod, lens = false, vp = null }) {
         let connected = false;
         for (let j = 0; j <= n; j++) {
           const x = x0 + (x1 - x0) * j / n, y = y0 + (y1 - y0) * j / n;
-          const land = !vp.terrainMaterial || vp.terrainLandAt(x, y);
+          const land = !vp.detailedWater?.valueAt(x, y) && (!vp.terrainMaterial || vp.terrainLandAt(x, y));
           if (land) {
             const sy = vp.surfaceY(x, y);
             if (connected) ctx.lineTo(x, sy);

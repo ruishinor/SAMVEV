@@ -1,5 +1,6 @@
 // Optional WebGL surface: Existing hex elevations plus bounded Copernicus elevation tiles.
 import { ElevationTiles } from "./elevation-tiles.js";
+import { SurfaceTiles, atlasValueAt, waterType } from "./surface-tiles.js";
 import { buildSurfaceMesh, sampleMesh, surfaceHeight, surfaceNormal, intersectSurface } from "./terrain-surface.js";
 import { canPlaceLegacySettlement, createSurfaceContract, physicalLodForWidth, surfaceSample, SURFACE_KIND } from "./surface-contract.js";
 import { reliefDryAt, reliefTerrainMaterial } from "./art/relief.js";
@@ -36,18 +37,35 @@ void main() {
 
 const FRAGMENT_SHADER = `#version 300 es
 precision highp float;
+precision highp int;
 in vec3 v_color;
 in float v_shade;
 in vec2 v_world;
 uniform vec4 u_materialBounds; // world x, y, width, height
 uniform sampler2D u_reliefColor;
 uniform sampler2D u_dryMask;
+uniform sampler2D u_water;
+uniform ivec2 u_waterOrigin;
+uniform bool u_hasWater;
 uniform bool u_hasMaterial;
 out vec4 out_color;
 void main() {
   if (u_hasMaterial) {
     vec2 uv = (v_world - u_materialBounds.xy) / u_materialBounds.zw;
-    if (texture(u_dryMask, uv).r < 0.5) discard;
+    int water = 0;
+    if (u_hasWater) {
+      ivec2 at = ivec2(floor(v_world * 100.0)) - u_waterOrigin;
+      if (all(greaterThanEqual(at, ivec2(0))) && all(lessThan(at, textureSize(u_water, 0)))) {
+        water = int(round(texelFetch(u_water, at, 0).r * 255.0));
+      }
+    }
+    if (water == 0 && texture(u_dryMask, uv).r < 0.5) discard;
+    if (water >= 2) {
+      vec3 sea = vec3(0.15, 0.35, 0.46);
+      vec3 fresh = vec3(0.22, 0.48, 0.61);
+      out_color = vec4(water == 2 ? sea : fresh, 1.0);
+      return;
+    }
     vec4 relief = texture(u_reliefColor, uv);
     out_color = vec4(mix(v_color, relief.rgb, relief.a) * v_shade, 1.0);
   } else {
@@ -290,14 +308,21 @@ export class WebGLTerrainRenderer {
         materialBounds: gl.getUniformLocation(this.program, "u_materialBounds"),
         reliefColor: gl.getUniformLocation(this.program, "u_reliefColor"),
         dryMask: gl.getUniformLocation(this.program, "u_dryMask"),
+        water: gl.getUniformLocation(this.program, "u_water"),
+        waterOrigin: gl.getUniformLocation(this.program, "u_waterOrigin"),
+        hasWater: gl.getUniformLocation(this.program, "u_hasWater"),
       };
       this.detailBuffers = Object.fromEntries(["position", "color", "shade", "index"].map(k => [k, gl.createBuffer()]));
       if (Object.values(this.detailBuffers).some(b => !b)) throw new Error("Could not create terrain detail buffers");
       this.textures = [gl.createTexture(), gl.createTexture()];
+      this.waterTexture = gl.createTexture();
       if (this.textures.some(texture => !texture)) throw new Error("Could not create terrain material textures");
+      if (!this.waterTexture) throw new Error("Could not create the water texture");
       this.available = true;
       this.tiles = new ElevationTiles(world.raw.projection, onChange);
+      this.waterTiles = new SurfaceTiles(world.raw.projection, onChange);
       void this.tiles.init();
+      void this.waterTiles.init();
       this.canvas.addEventListener("webglcontextlost", (event) => {
         event.preventDefault();
         this.disable(new Error("WebGL context was lost"));
@@ -311,12 +336,14 @@ export class WebGLTerrainRenderer {
     this.available = false;
     this.error = error;
     this.tiles?.dispose();
+    this.waterTiles?.dispose();
     if (this.gl) {
       for (const buffer of [this.positionBuffer, this.colorBuffer, this.shadeBuffer, this.indexBuffer, ...Object.values(this.detailBuffers || {})]) {
         if (buffer) this.gl.deleteBuffer(buffer);
       }
       if (this.program) this.gl.deleteProgram(this.program);
       for (const texture of this.textures || []) if (texture) this.gl.deleteTexture(texture);
+      if (this.waterTexture) this.gl.deleteTexture(this.waterTexture);
       if (this.pendingGpuQuery) this.gl.deleteQuery(this.pendingGpuQuery);
     }
     this.detailMesh = null;
@@ -326,8 +353,12 @@ export class WebGLTerrainRenderer {
   }
 
   elevationAt(x, y) {
-    return this.classifyAt(x, y) === SURFACE_KIND.LAND ?
+    return this.waterCodeAt(x, y) || this.classifyAt(x, y) === SURFACE_KIND.LAND ?
       (surfaceHeight(this.detailMesh, x, y) ?? terrainElevationAt(this.world, x, y)) : 0;
+  }
+
+  waterCodeAt(x, y) {
+    return this.materialAt(x, y) ? atlasValueAt(this.waterAtlas, x, y) : 0;
   }
 
   classifyAt(x, y) {
@@ -335,6 +366,8 @@ export class WebGLTerrainRenderer {
     const cell = this.world.grid.cellAt(x, y);
     if (cell < 0 || x < 0 || y < 0 || x >= this.world.raw.width || y >= this.world.raw.height) return SURFACE_KIND.OUTSIDE;
     const type = this.world.water[cell];
+    const detailed = this.waterCodeAt(x, y);
+    if (detailed) return detailed === 1 ? SURFACE_KIND.LAND : SURFACE_KIND.WATER;
     const material = this.materialAt(x, y);
     if (material && (type >= 0 || material.rasterAt(cell, x, y))) {
       return reliefDryAt(material, x, y) ? SURFACE_KIND.LAND : SURFACE_KIND.WATER;
@@ -354,20 +387,24 @@ export class WebGLTerrainRenderer {
     const cell = this.world.grid.cellAt(x, y);
     const material = this.materialAt(x, y);
     const raster = material?.rasterAt(cell, x, y);
-    const classificationSource = raster ? "relief-mask" : "world-hex";
-    const classificationResolutionM = raster ? 1000 : null;
-    if (kind === SURFACE_KIND.WATER) {
+    const code = this.waterCodeAt(x, y);
+    const classificationSource = code ? "kartverket-n50" : raster ? "relief-mask" : "world-hex";
+    const classificationResolutionM = code ? 10 : raster ? 1000 : null;
+    if (kind === SURFACE_KIND.WATER && !code) {
       return { kind, classificationSource, classificationResolutionM, elevationM: 0, normal: [0, 0, 1], geometry: "water-plane" };
     }
     const detailed = sampleMesh(this.detailMesh, x, y);
     const geometry = detailed ?? coarseSurfaceAt(this.world, x, y, true);
+    const elevationM = code ? surfaceHeight(this.detailMesh, x, y, this.detailMesh?.geographicHeights) : geometry.elevationM;
     const table = this.world.tables?.cover;
     const id = this.world.cover?.[cell];
     const coarseCover = id > 0 && this.world.water[cell] === 0 && table?.find(t => t.id === id)?.key;
     const landCover = (raster ? illustratedCoverAt(x, y) : null) ??
       (coarseCover ? { classification: coarseCover, source: "world-hex", resolutionM: null } : null);
     return {
-      ...geometry, kind, classificationSource, classificationResolutionM, landCover,
+      ...geometry, kind, classificationSource, classificationResolutionM, classificationCoverage: code ? 1 : 0,
+      elevationM, renderElevationM: geometry.elevationM, waterType: waterType(code),
+      landCover: kind === SURFACE_KIND.LAND ? landCover : null,
       elevationSource: detailed?.coverage > 0 ? "copernicus-glo-30" : "world-hex",
       geometry: detailed ? "terrain-grid" : "hex-mesh",
       meshResolutionM: detailed ? detailed.meshResolutionM : this.world.grid.R * 1000,
@@ -387,7 +424,7 @@ export class WebGLTerrainRenderer {
       return intersectCoarseSurface(this.world, x, groundY, heightScale) ?? groundY;
     }
     return intersectSurface(mesh, x, groundY, heightScale,
-      (px, py) => this.classifyAt(px, py) === SURFACE_KIND.LAND) ?? groundY;
+      (px, py) => this.waterCodeAt(px, py) !== 0 || this.classifyAt(px, py) === SURFACE_KIND.LAND) ?? groundY;
   }
 
   uploadMaterial(material) {
@@ -412,8 +449,10 @@ export class WebGLTerrainRenderer {
 
   prepareDetail(vp, pitch, useRelief = true) {
     this.tiles.update(vp, pitch);
+    this.waterTiles.update(vp, pitch);
     const widthKm = vp.widthKm ?? (vp.cssW / vp.s);
-    const material = useRelief ? reliefTerrainMaterial(this.world, vp, pitch, widthKm) : null;
+    this.waterAtlas = useRelief ? this.waterTiles.atlas() : null;
+    const material = useRelief ? reliefTerrainMaterial(this.world, vp, pitch, widthKm, this.waterAtlas) : null;
     this.material = material;
     const signature = material ? `${vp.x0},${vp.y0},${vp.x1},${vp.y1},${vp.s},${widthKm},${pitch},${this.tiles.revision},${material.key}` : null;
     if (signature === this.detailSignature) return;
@@ -422,10 +461,10 @@ export class WebGLTerrainRenderer {
     const start = performance.now();
     const fallbackColor = [125, 151, 92];
     this.detailMesh = material ? buildSurfaceMesh(this.tiles, (x, y) => terrainElevationAt(this.world, x, y), vp, pitch,
-      VERTICAL_EXAGGERATION, (x, y) => !reliefDryAt(material, x, y), (x, y) => {
+      VERTICAL_EXAGGERATION, (x, y) => this.classifyAt(x, y) === SURFACE_KIND.WATER, (x, y) => {
         const cell = this.world.grid.cellAt(x, y);
         return (cell >= 0 && this.world.water[cell] === 0 && this.world.terrainColors?.[cell]) || fallbackColor;
-      }) : null;
+      }, this.waterAtlas ? (x, y, height) => this.waterCodeAt(x, y) === 2 ? 0 : height : null) : null;
     this.meshBuildMs = performance.now() - start;
     if (!this.detailMesh) return;
     const gl = this.gl;
@@ -505,6 +544,24 @@ export class WebGLTerrainRenderer {
         gl.uniform1i(this.locations.reliefColor, 0);
         gl.uniform1i(this.locations.dryMask, 1);
       }
+      const water = detail ? this.waterAtlas : null;
+      gl.uniform1i(this.locations.hasWater, water ? 1 : 0);
+      // A distinct sampler unit is also required when the atlas has no loaded tiles.
+      gl.uniform1i(this.locations.water, 2);
+      if (water) {
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, this.waterTexture);
+        if (this.uploadedWater !== water) {
+          gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, water.cols, water.rows, 0, gl.RED, gl.UNSIGNED_BYTE, water.values);
+          gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+          this.uploadedWater = water;
+        }
+        gl.uniform2i(this.locations.waterOrigin, water.col0, water.row0);
+        gl.activeTexture(gl.TEXTURE0);
+      }
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, detail ? this.detailBuffers.index : this.indexBuffer);
       gl.uniform2f(this.locations.origin, detail?.x0 ?? 0, detail?.y0 ?? 0);
       gl.uniform1i(this.locations.hasMaterial, detail ? 1 : 0);
@@ -572,6 +629,7 @@ export class WebGLTerrainRenderer {
     };
     return {
       available: this.available, error: this.error?.message || null,
+      waterTiles: this.waterTiles?.stats() ?? null,
       device: this.device ?? null,
       hexRadiusKm: this.mesh?.hexRadiusKm ?? null, verticalExaggeration: VERTICAL_EXAGGERATION, cells: this.mesh?.cells ?? 0,
       triangles: this.mesh?.triangles ?? 0, uploadMs: +this.uploadMs.toFixed(2),
@@ -587,7 +645,8 @@ export class WebGLTerrainRenderer {
       detailTriangles: this.detailMesh?.triangles ?? 0,
       detailSpacingM: this.detailMesh ? this.detailMesh.step * 1000 : null,
       meshBuildMs: this.meshBuildMs ?? null,
-      detailBytes: this.detailMesh ? ["positions", "colors", "shades", "coverage", "spacing", "land", "indices", "heights"].reduce((n, k) => n + this.detailMesh[k].byteLength, 0) : 0,
+      detailBytes: this.detailMesh ? [...new Set(["positions", "colors", "shades", "coverage", "spacing", "land", "indices",
+        "heights", "geographicHeights"].map(k => this.detailMesh[k]))].reduce((n, data) => n + data.byteLength, 0) : 0,
       surfaceOpacity: this.material ? 1 : BASE_SURFACE_OPACITY,
       materialBytes: this.material ? this.material.color.width * this.material.color.height * 4 + this.material.mask.byteLength : 0,
       landVertices: this.detailMesh ? this.detailMesh.land.reduce((n, v) => n + (v > 0.5), 0) : 0,

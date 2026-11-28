@@ -1,4 +1,5 @@
 import { terrainGrain } from "./landscape.js";
+import { atlasValueAt } from "../surface-tiles.js";
 // Continuous landscape and administrative geometry for the static map (NC-V01–V03, NC-T04).
 //
 //  * relief: a shaded-relief land-cover image painted by the pipeline (pipeline/build/relief.py) from the same 1 km
@@ -132,7 +133,7 @@ const MATERIAL_MAX_PX = 1024;
 const MATERIAL_GRID_KM = 4;
 let terrainMaterial = null;
 
-export function reliefTerrainMaterial(world, vp, pitch, widthKm) {
+export function reliefTerrainMaterial(world, vp, pitch, widthKm, waterAtlas = null) {
   if (!reliefReady() || !state.gray?._ok || widthKm > 100 || vp.s < 8) return null;
   const step = MATERIAL_GRID_KM;
   const x0 = Math.floor((vp.x0 - 0.5) / step) * step;
@@ -146,7 +147,8 @@ export function reliefTerrainMaterial(world, vp, pitch, widthKm) {
   const bounds = { x0, y0, x1, y1 };
   const groundOpacity = Math.max(0, Math.min(4, Math.round((40 - widthKm) / 7))) / 4;
   const key = [x0, y0, x1, y1, pixelsPerKm, state.materialRevision || 0,
-    groundOpacity, groundOpacity ? illustrationRevision() : 0, groundOpacity ? illustrationSeason() : ""].join(",");
+    groundOpacity, groundOpacity ? illustrationRevision() : 0, groundOpacity ? illustrationSeason() : "",
+    waterAtlas?.key].join(",");
   if (terrainMaterial?.key === key) return terrainMaterial;
 
   const make = (density, read = false) => {
@@ -183,7 +185,8 @@ export function reliefTerrainMaterial(world, vp, pitch, widthKm) {
       mask[i] = 255;
     }
     // Ocean has its own background. Keep the existing painted lake colour at ground level.
-    data[j] = inRaster && !missing.has(cell) && coast >= 128 && mask[i] < 128 ? Math.round(255 * lake) : 0;
+    data[j] = inRaster && !missing.has(cell) && coast >= 128 && mask[i] < 128 && !atlasValueAt(waterAtlas, x, y)
+      ? Math.round(255 * lake) : 0;
   }
   native.putImageData(lakes, 0, 0);
 

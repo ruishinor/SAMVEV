@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NordicCiv elevation sources</title>
+<title>NordicCiv terrain sources</title>
 <style>body{max-width:760px;margin:40px auto;padding:0 24px;font:17px/1.55 system-ui;color:#24352c;background:#f4f3ec}a{color:#245e72}table{border-collapse:collapse}td,th{padding:8px;border:1px solid #b4bcb5;text-align:left}</style>
-<h1>Elevation in the terrain pilot</h1>
+<h1>Terrain in the pilot areas</h1>
 <p>The close-up view covers Oslo–Lillestrøm, the mountains around Aurland and the low-relief landscape around Herning.
 The rest of the map uses the existing hex elevations. All municipal figures and boundaries keep their existing sources.</p>
 <p>Heights come from <a href="https://copernicus-dem-30m.s3.amazonaws.com/readme.html">Copernicus GLO-30 Public</a>,
@@ -13,9 +13,15 @@ It is not a bare-earth lidar survey or a map of individual buildings. Heights re
 <p>The source grid is about 30 m. In these areas, latitude spacing is one arc second, about 31 m;
 longitude spacing is 1.5 arc seconds south of 60°N and two arc seconds north of it. Reprojection and interpolation
 put these measurements into NordicCiv’s existing map projection. The output does not add detail below the source resolution.</p>
-<p>The vertical scale is 1×. Shading follows slope and a fixed light from the northwest. Landscape colours follow elevation
-and slope; they are not a new land-cover survey. Existing roads, rivers, coasts and municipal boundaries retain their original
-resolution. Close-up terrain does not add surveyed buildings, trees or infrastructure.</p>
+<p>The vertical scale is 1×. Shading follows slope and a fixed light from the northwest.</p>
+<h2>Water and shorelines</h2>
+<p>At map widths of 10 km or less, the Oslo–Lillestrøm and Aurland pilots use
+<a href="https://kartkatalog.geonorge.no/metadata/uuid/ea192681-d039-42ec-b1bc-f3ce04c189ac">Kartverket N50 Kartdata</a>
+for sea, lakes, reservoirs, rivers and streams. The polygons were cropped, reprojected and sampled on a 10 m grid.
+Stream lines use the cropped source geometry. Inland water follows the Copernicus elevation grid.
+Herning, wider views and places with missing N50 samples use the existing map.</p>
+<p>Kartverket, N50 Kartdata, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+<a href="water/index.json">Water tile index and coverage</a>.</p>
 <h2>Reuse and attribution</h2>
 <p>The <a href="https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf">Copernicus WorldDEM-30 licence</a>
 allows use, adaptation and redistribution. Anyone redistributing these derived tiles must retain the source notice and liability notice,

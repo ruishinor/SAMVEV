@@ -48,9 +48,10 @@ export function triangleHeight(a, n, u, v) {
     h11 + (1 - fx) * (h01 - h11) + (1 - fy) * (h10 - h11);
 }
 
-export class ElevationTiles {
-  constructor(projection, onChange, { fetcher = globalThis.fetch?.bind(globalThis), limits = TILE_LIMITS } = {}) {
+export class TerrainTiles {
+  constructor(projection, onChange, format, { fetcher = globalThis.fetch?.bind(globalThis), limits = TILE_LIMITS } = {}) {
     this.projection = projection; this.onChange = onChange; this.fetcher = fetcher; this.limits = limits;
+    this.format = format;
     this.index = null; this.descriptors = new Map(); this.cache = new Map(); this.running = new Map();
     this.failed = new Map(); this.wanted = new Set(); this.queue = []; this.bytes = 0; this.peakBytes = 0;
     this.revision = 0; this.disposed = false; this.error = null; this.level = -1; this.widthKm = Infinity;
@@ -61,15 +62,15 @@ export class ElevationTiles {
     this.indexController = new AbortController();
     const timeout = setTimeout(() => this.indexController.abort(), 15000);
     try {
-      const response = await this.fetcher("terrain/index.json", { signal: this.indexController.signal });
+      const response = await this.fetcher(`${this.format.root}index.json`, { signal: this.indexController.signal });
       if (!response.ok) throw new Error(`Terrain index: HTTP ${response.status}`);
-      const doc = validateTerrainIndex(await response.json(), this.projection);
+      const doc = this.format.validate(await response.json(), this.projection);
       if (this.disposed) return;
       this.index = doc;
       this.descriptors = new Map(doc.tiles.map(t => [t.key, t]));
       this.revision++; this.onChange?.();
     } catch (e) {
-      if (!this.disposed) { this.error = "Detailed terrain could not load. Showing the existing elevation."; this.onChange?.(); }
+      if (!this.disposed) { this.error = this.format.fallbackMessage; this.onChange?.(); }
     } finally { clearTimeout(timeout); }
   }
 
@@ -79,7 +80,7 @@ export class ElevationTiles {
       (Number.isFinite(vp.cssW) && vp.s > 0 ? vp.cssW / vp.s : Infinity);
     this.centerKm = Array.isArray(vp.cameraCenterKm) && vp.cameraCenterKm.length === 2 && vp.cameraCenterKm.every(Number.isFinite)
       ? [...vp.cameraCenterKm] : [(vp.x0 + vp.x1) / 2, (vp.y0 + vp.y1) / 2];
-    this.level = terrainLevelForWidth(this.widthKm);
+    this.level = this.format.levelForWidth(this.widthKm);
     const span = this.index.tileSpanKm;
     const yPad = 4 * Math.tan(pitch * Math.PI / 180);
     const desired = [];
@@ -115,13 +116,17 @@ export class ElevationTiles {
     const timeout = setTimeout(() => controller.abort(), 12000);
     try {
       const digest = btoa(String.fromCharCode(...t.sha256.match(/../g).map(s => parseInt(s, 16))));
-      const response = await this.fetcher(`terrain/${t.path}`, { signal: controller.signal, integrity: `sha256-${digest}` });
+      const response = await this.fetcher(`${this.format.root}${t.path}`, { signal: controller.signal, integrity: `sha256-${digest}` });
       if (!response.ok) throw new Error(`Elevation tile: HTTP ${response.status}`);
-      const data = decodeElevation(await response.arrayBuffer(), t, this.index.levels[t.level].samples);
+      const data = this.format.decode(await response.arrayBuffer(), t, this.index);
       if (this.disposed || controller.signal.aborted || !this.wanted.has(t.key)) return;
       while (this.cache.size >= this.limits.entries || this.bytes + data.byteLength > this.limits.bytes) {
         const victim = [...this.cache.keys()].find(id => !this.wanted.has(id));
-        if (!victim) return;
+        if (!victim) {
+          // A near tile may finish after the remaining cache space was taken by a farther one.
+          // Keep the existing fallback, and retry on the next viewport update that frees space.
+          return;
+        }
         this.bytes -= this.cache.get(victim).data.byteLength; this.cache.delete(victim); this.evictions++;
       }
       this.cache.set(t.key, { ...t, data }); this.bytes += data.byteLength;
@@ -132,6 +137,36 @@ export class ElevationTiles {
     } finally {
       clearTimeout(timeout); this.running.delete(t.key); this.pump();
     }
+  }
+
+  dispose() {
+    this.disposed = true; this.indexController?.abort();
+    for (const controller of this.running.values()) controller.abort();
+    this.queue = []; this.wanted.clear(); this.cache.clear(); this.bytes = 0;
+  }
+
+  stats() {
+    return { entries: this.cache.size, bytes: this.bytes, peakBytes: this.peakBytes, pending: this.running.size + this.queue.length,
+      requests: this.running.size, failed: this.failed.size, level: this.level,
+      spacingM: this.level < 0 ? null : this.format.spacingM[this.level], widthKm: this.widthKm,
+      centerKm: this.centerKm, physicalLod: physicalLodForWidth(this.widthKm),
+      loadedByLevel: this.format.spacingM.map((_, level) => [...this.cache.values()].filter(t => t.level === level).length),
+      limits: this.limits, evictions: this.evictions, error: this.error };
+  }
+}
+
+const ELEVATION_FORMAT = {
+  root: "terrain/",
+  validate: validateTerrainIndex,
+  decode: (buffer, descriptor, index) => decodeElevation(buffer, descriptor, index.levels[descriptor.level].samples),
+  levelForWidth: terrainLevelForWidth,
+  spacingM: [480, 120, 30],
+  fallbackMessage: "Detailed terrain could not load. Showing the existing elevation.",
+};
+
+export class ElevationTiles extends TerrainTiles {
+  constructor(projection, onChange, options) {
+    super(projection, onChange, ELEVATION_FORMAT, options);
   }
 
   regionCoverage(x, y) {
@@ -172,18 +207,4 @@ export class ElevationTiles {
 
   coverage(x, y) { return this.sampleAt(x, y, () => 0).coverage; }
 
-  dispose() {
-    this.disposed = true; this.indexController?.abort();
-    for (const controller of this.running.values()) controller.abort();
-    this.queue = []; this.wanted.clear(); this.cache.clear(); this.bytes = 0;
-  }
-
-  stats() {
-    return { entries: this.cache.size, bytes: this.bytes, peakBytes: this.peakBytes, pending: this.running.size + this.queue.length,
-      requests: this.running.size, failed: this.failed.size, level: this.level,
-      spacingM: this.level < 0 ? null : [480, 120, 30][this.level], widthKm: this.widthKm,
-      centerKm: this.centerKm, physicalLod: physicalLodForWidth(this.widthKm),
-      loadedByLevel: [0, 1, 2].map(l => [...this.cache.values()].filter(t => t.level === l).length),
-      limits: this.limits, evictions: this.evictions, error: this.error };
-  }
 }

@@ -216,7 +216,8 @@ export function drawStatic(ctx, vp, w, opts) {
   worldT();
   if (terrainGround) {
     const terrain = opts.terrainRenderer;
-    vp = { ...vp, terrainLandAt: (x, y) => terrain.classifyAt(x, y) === SURFACE_KIND.LAND, terrainMaterial: !!terrain.material };
+    vp = { ...vp, terrainLandAt: (x, y) => terrain.classifyAt(x, y) === SURFACE_KIND.LAND, terrainMaterial: !!terrain.material,
+      detailedWater: terrain.material && terrain.waterAtlas ? terrain.waterTiles : null };
   }
   lap("land");
   if (w.dim && !relief) drawBandEdge(ctx, w, r0, r1, c0, c1, s);
@@ -254,6 +255,7 @@ export function drawStatic(ctx, vp, w, opts) {
   ctx.rect(0, 0, W, H);
   ctx.clip();
   drawRivers(ctx, w, { s, Rpx, lod, lens: !!opts.lens, vp });
+  if (vp.surfaceY) vp.detailedWater?.drawWaterways(ctx, vp);
   if (relief && bordersReady()) drawPolygonBorders(ctx, vp, w, s, Rpx, !!opts.lens);
   else drawBorders(ctx, w, s, Rpx, !!opts.lens);
   ctx.restore();
