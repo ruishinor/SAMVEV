@@ -1,0 +1,42 @@
+name: W02 bounded N50 recovery
+on:
+  push:
+    branches: [staging/w02-n50-features]
+    paths:
+      - .github/workflows/w02-n50-recovery.yml
+      - tools/w02_n50_features.py
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: w02-n50-staging
+  cancel-in-progress: false
+jobs:
+  extract:
+    if: github.ref == 'refs/heads/staging/w02-n50-features'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy>=1.26' 'pyproj>=3.6' 'shapely>=2.0' 'rasterio>=1.4,<2' 'fiona>=1.10,<2'
+      - name: Recover exact original archives and extract
+        run: python tools/w02_n50_features.py --recover
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w02-n50-features
+          path: data/prepared/w02/n50/
+          if-no-files-found: error
+      - name: Preserve validated staging on this branch only
+        run: |
+          test -f data/prepared/w02/n50/sources.json
+          test -f data/prepared/w02/n50/aurland/coverage.json
+          test -f data/prepared/w02/n50/oslo-lillestrom/coverage.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/prepared/w02/n50/
+          git diff --cached --check
+          git commit -m "W02: preserve hash-verified clipped N50 assets"
+          git push origin HEAD:refs/heads/staging/w02-n50-features

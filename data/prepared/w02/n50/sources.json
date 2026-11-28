@@ -1,0 +1,443 @@
+{
+  "source": "Kartverket N50 Kartdata",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Kartverket N50 Kartdata, clipped and transformed",
+  "sourceReference": "https://kartkatalog.geonorge.no/metadata/uuid/ea192681-d039-42ec-b1bc-f3ce04c189ac",
+  "sourceFeed": "http://nedlasting.geonorge.no/geonorge/ATOM-feeds/N50Kartdata_AtomFeedFGDB.xml",
+  "originalReportHashes": {
+    "oslo-lillestrom": "5bd8443217651b4b4381c14de31a957722decef5572ca7904f5cbbaa43e70bc8",
+    "aurland": "61f3125ca251839e413a6d77dad240127fe6364c61a86d16b41b1ef87c935713"
+  },
+  "archives": [
+    {
+      "municipality": "0301",
+      "file": "Basisdata_0301_Oslo_25832_N50Kartdata_FGDB.zip",
+      "bytes": 7320230,
+      "sha256": "1ef8b7ca4c5236bab131657f369e9f69e9565cfe0c02d7c0c4d17be8f81c16e5",
+      "orderDate": "2026-11-28T19:27:41.4394857Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_0301_Oslo_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    },
+    {
+      "municipality": "3201",
+      "file": "Basisdata_3201_Berum_25832_N50Kartdata_FGDB.zip",
+      "bytes": 2769567,
+      "sha256": "f103d843333b7dc750be2e12e1b2ae60233124864bb3b6a68b8f038b161a7d70",
+      "orderDate": "2026-11-28T19:27:41.4394857Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_3201_Berum_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    },
+    {
+      "municipality": "3205",
+      "file": "Basisdata_3205_Lillestrom_25832_N50Kartdata_FGDB.zip",
+      "bytes": 4684417,
+      "sha256": "7ec3039f702891d736de1d2a86da2a02fa246875958cb9577d722cad9e3e8f66",
+      "orderDate": "2026-11-28T19:27:41.4394857Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_3205_Lillestrom_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    },
+    {
+      "municipality": "3207",
+      "file": "Basisdata_3207_Nordre_Follo_25832_N50Kartdata_FGDB.zip",
+      "bytes": 2806692,
+      "sha256": "889a95e3ba29c9d8a05df2c3a09ec567a31adcf3c8e18e3efd1f9eb4966df018",
+      "orderDate": "2026-11-28T19:27:41.4394857Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_3207_Nordre_Follo_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    },
+    {
+      "municipality": "3209",
+      "file": "Basisdata_3209_Ullensaker_25832_N50Kartdata_FGDB.zip",
+      "bytes": 2200353,
+      "sha256": "ff4997f42943e99b7818457793ad25e8a6492889143be9754301db8cb8a8fd02",
+      "orderDate": "2026-11-28T19:27:41.4394857Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_3209_Ullensaker_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    },
+    {
+      "municipality": "3212",
+      "file": "Basisdata_3212_Nesodden_25832_N50Kartdata_FGDB.zip",
+      "bytes": 985171,
+      "sha256": "36479f4366db6640cff2f22980cec42a68832b5c34fcce989969b1a9a40aa13a",
+      "orderDate": "2026-11-28T19:27:41.4394857Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_3212_Nesodden_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    },
+    {
+      "municipality": "3220",
+      "file": "Basisdata_3220_Enebakk_25832_N50Kartdata_FGDB.zip",
+      "bytes": 2677926,
+      "sha256": "bf793b6896b50d9919800e93cac1e65f3e66604974fddea7463e15d6117dcce3",
+      "orderDate": "2026-11-28T19:27:41.4394857Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_3220_Enebakk_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    },
+    {
+      "municipality": "3222",
+      "file": "Basisdata_3222_Lorenskog_25832_N50Kartdata_FGDB.zip",
+      "bytes": 1085022,
+      "sha256": "53f16d7c028dd95d9dcded8d4a0f43f7d13a6d224daa50c2121287992208cb12",
+      "orderDate": "2026-11-28T19:27:41.4394857Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_3222_Lorenskog_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    },
+    {
+      "municipality": "3224",
+      "file": "Basisdata_3224_Relingen_25832_N50Kartdata_FGDB.zip",
+      "bytes": 1063172,
+      "sha256": "1435c51274b9a8cb4d70fe6ae587873a110d1c09f8f03caa7b95630efa9e95c3",
+      "orderDate": "2026-11-28T19:27:41.4394857Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_3224_Relingen_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    },
+    {
+      "municipality": "3230",
+      "file": "Basisdata_3230_Gjerdrum_25832_N50Kartdata_FGDB.zip",
+      "bytes": 1062195,
+      "sha256": "6ed252815b8ac88507b245a4e1c6c57630afc812062383f0ba5d0b3ac081822d",
+      "orderDate": "2026-11-28T19:27:41.4394857Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_3230_Gjerdrum_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    },
+    {
+      "municipality": "3232",
+      "file": "Basisdata_3232_Nittedal_25832_N50Kartdata_FGDB.zip",
+      "bytes": 2376015,
+      "sha256": "8251e9a9674ed3ebfed2ce7f1d480a533949ea7f904ab8a1211324e0f20fb1db",
+      "orderDate": "2026-11-28T19:27:41.4394857Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_3232_Nittedal_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    },
+    {
+      "municipality": "3305",
+      "file": "Basisdata_3305_Ringerike_25832_N50Kartdata_FGDB.zip",
+      "bytes": 19372878,
+      "sha256": "4017c4b95274c55b4e78c7cc2c5d9ff891bf2575389343429de090193d5c6d05",
+      "orderDate": "2026-11-28T19:27:41.4394857Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_3305_Ringerike_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    },
+    {
+      "municipality": "4639",
+      "file": "Basisdata_4639_Vik_25832_N50Kartdata_FGDB.zip",
+      "bytes": 13280335,
+      "sha256": "aded6e264d15f113ef3add9d37d922096801c3c2ee57009988e7eb99d328dcfe",
+      "orderDate": "2026-11-28T19:27:52.8310959Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_4639_Vik_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    },
+    {
+      "municipality": "4641",
+      "file": "Basisdata_4641_Aurland_25832_N50Kartdata_FGDB.zip",
+      "bytes": 21623549,
+      "sha256": "32b6b4ab437c36b0d0eee85d6daa19c0de80648b4baa4ee5b445f8d075f63898",
+      "orderDate": "2026-11-28T19:27:52.8310959Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_4641_Aurland_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    },
+    {
+      "municipality": "4642",
+      "file": "Basisdata_4642_Lerdal_25832_N50Kartdata_FGDB.zip",
+      "bytes": 13542896,
+      "sha256": "c01745d3d39379dae9f39d337c417850f38fea9d08f4bd56e35b0ef8e74ad674",
+      "orderDate": "2026-11-28T19:27:52.8310959Z",
+      "recoveryUrl": "https://nedlasting.geonorge.no/geonorge/Basisdata/N50Kartdata/FGDB/Basisdata_4642_Lerdal_25832_N50Kartdata_FGDB.zip",
+      "hashVerified": true
+    }
+  ],
+  "outputs": {
+    "oslo-lillestrom": [
+      {
+        "file": "land-cover-linestring.geojson.gz",
+        "theme": "land-cover",
+        "geometry": "LineString",
+        "features": 13935,
+        "classes": {
+          "Arealbrukgrense": 9625,
+          "ElveKant": 680,
+          "FiktivDelelinje": 698,
+          "HavElvSperre": 3,
+          "InnsjøElvSperre": 28,
+          "Innsjøkant": 850,
+          "InnsjøkantRegulert": 294,
+          "Kystkontur": 463,
+          "ElvelinjeFiktiv": 131,
+          "ElvMidtlinje": 428,
+          "InnsjøMidtlinje": 720,
+          "FerskvannTørrfallkant": 15
+        },
+        "invalid": 0,
+        "bytes": 4570574,
+        "uncompressedBytes": 18208403,
+        "sha256": "d0915c0f904caf9a2cf3a5a952d96eb5a4a35bcf27688405e82e044860c485e0"
+      },
+      {
+        "file": "land-cover-point.geojson.gz",
+        "theme": "land-cover",
+        "geometry": "Point",
+        "features": 380,
+        "classes": {
+          "Lufthavn": 4,
+          "Skjær": 96,
+          "Tregruppe": 280
+        },
+        "invalid": 0,
+        "bytes": 12884,
+        "uncompressedBytes": 263617,
+        "sha256": "d77be957335fe9e5ae77730940ce0bf40ee73f82ac05f91ffbc05e43a26993c3"
+      },
+      {
+        "file": "land-cover-polygon.geojson.gz",
+        "theme": "land-cover",
+        "geometry": "Polygon",
+        "features": 4997,
+        "classes": {
+          "Alpinbakke": 8,
+          "ÅpentOmråde": 1284,
+          "BymessigBebyggelse": 8,
+          "DyrketMark": 437,
+          "Golfbane": 13,
+          "Gravplass": 29,
+          "Industriområde": 66,
+          "Myr": 1350,
+          "Park": 13,
+          "Skog": 1190,
+          "SportIdrettPlass": 254,
+          "Steinbrudd": 12,
+          "Tettbebyggelse": 316,
+          "FerskvannTørrfall": 13,
+          "Lufthavn": 3,
+          "Rullebane": 1
+        },
+        "invalid": 0,
+        "bytes": 7349362,
+        "uncompressedBytes": 22003435,
+        "sha256": "bed42cf52aa87552fbe12de7b7a2ac215380e0d7d8656ce3d419cb1334efdb2e"
+      },
+      {
+        "file": "structures-linestring.geojson.gz",
+        "theme": "structures",
+        "geometry": "LineString",
+        "features": 6580,
+        "classes": {
+          "Dam": 27,
+          "Flytebrygge": 169,
+          "KaiBrygge": 75,
+          "LuftledningLH": 437,
+          "Lysløype": 308,
+          "Pir": 1,
+          "Skitrekk": 17,
+          "Skytebaneinnretning": 16,
+          "SpesiellDetalj": 30,
+          "Takkant": 5500
+        },
+        "invalid": 0,
+        "bytes": 1188602,
+        "uncompressedBytes": 6117455,
+        "sha256": "585e8409b420feb85c4c2e541752f44374d2650d171b640c8f67da45db4ea76a"
+      },
+      {
+        "file": "structures-point.geojson.gz",
+        "theme": "structures",
+        "geometry": "Point",
+        "features": 6851,
+        "classes": {
+          "Bygning": 6711,
+          "Campingplass": 3,
+          "Hoppbakke": 8,
+          "MastTele": 58,
+          "Parkeringsområde": 41,
+          "SpesiellDetalj": 17,
+          "Tårn": 6,
+          "Tank": 7
+        },
+        "invalid": 0,
+        "bytes": 227376,
+        "uncompressedBytes": 4877411,
+        "sha256": "a4fa8da9e1bbd56c7d8c02a1695743cdedc779d7ac13df59a76b8a11f668c245"
+      },
+      {
+        "file": "structures-polygon.geojson.gz",
+        "theme": "structures",
+        "geometry": "Polygon",
+        "features": 5384,
+        "classes": {
+          "Bygning": 5384
+        },
+        "invalid": 0,
+        "bytes": 909392,
+        "uncompressedBytes": 5134369,
+        "sha256": "74e2daf7a471328306365fe3b0e7a191b7703e5331fb1f95a8b1a072e6bf12fc"
+      },
+      {
+        "file": "transport-linestring.geojson.gz",
+        "theme": "transport",
+        "geometry": "LineString",
+        "features": 25984,
+        "classes": {
+          "Bane": 384,
+          "Veglenke": 25600
+        },
+        "invalid": 0,
+        "bytes": 3722398,
+        "uncompressedBytes": 26621954,
+        "sha256": "2fff50faf873be08c6345a21be7579c57ba060fee8402f09b8f255828357c70a"
+      },
+      {
+        "file": "transport-point.geojson.gz",
+        "theme": "transport",
+        "geometry": "Point",
+        "features": 250,
+        "classes": {
+          "Stasjon": 31,
+          "Vegsperring": 219
+        },
+        "invalid": 0,
+        "bytes": 10788,
+        "uncompressedBytes": 160738,
+        "sha256": "8f114d5f978df524dde2deb85123bf676c0e7b657554a11162bc3d6cd650295c"
+      }
+    ],
+    "aurland": [
+      {
+        "file": "land-cover-linestring.geojson.gz",
+        "theme": "land-cover",
+        "geometry": "LineString",
+        "features": 2894,
+        "classes": {
+          "Arealbrukgrense": 1264,
+          "ElveKant": 124,
+          "FiktivDelelinje": 312,
+          "HavElvSperre": 2,
+          "InnsjøElvSperre": 5,
+          "Innsjøkant": 691,
+          "InnsjøkantRegulert": 27,
+          "Kystkontur": 172,
+          "ElvelinjeFiktiv": 2,
+          "ElvMidtlinje": 61,
+          "InnsjøMidtlinje": 234
+        },
+        "invalid": 0,
+        "bytes": 1975513,
+        "uncompressedBytes": 6459839,
+        "sha256": "04ed7549fab86e7f3e935e7a4dc4e622e7748e28354d148a249bce00bd70f90b"
+      },
+      {
+        "file": "land-cover-point.geojson.gz",
+        "theme": "land-cover",
+        "geometry": "Point",
+        "features": 51,
+        "classes": {
+          "Foss": 6,
+          "Skjær": 3,
+          "Tregruppe": 42
+        },
+        "invalid": 0,
+        "bytes": 2110,
+        "uncompressedBytes": 35358,
+        "sha256": "b7f25dca69ffc7dd7792719fdb1909a3d79922b715349623706a63aa4db6dcf6"
+      },
+      {
+        "file": "land-cover-polygon.geojson.gz",
+        "theme": "land-cover",
+        "geometry": "Polygon",
+        "features": 838,
+        "classes": {
+          "ÅpentOmråde": 404,
+          "DyrketMark": 112,
+          "Gravplass": 1,
+          "Myr": 59,
+          "Skog": 243,
+          "SnøIsbre": 7,
+          "SportIdrettPlass": 1,
+          "Steinbrudd": 2,
+          "Tettbebyggelse": 9
+        },
+        "invalid": 0,
+        "bytes": 3478959,
+        "uncompressedBytes": 9448325,
+        "sha256": "697c553503853914c5c2e93eeca5dfd3a0ba22c8d0cf95208985423ee33efdc0"
+      },
+      {
+        "file": "structures-linestring.geojson.gz",
+        "theme": "structures",
+        "geometry": "LineString",
+        "features": 79,
+        "classes": {
+          "Dam": 3,
+          "KaiBrygge": 9,
+          "Ledning": 2,
+          "LuftledningLH": 41,
+          "Molo": 2,
+          "Skytebaneinnretning": 4,
+          "Taubane": 1,
+          "Takkant": 17
+        },
+        "invalid": 0,
+        "bytes": 33005,
+        "uncompressedBytes": 115448,
+        "sha256": "d6872daf7c7492a89bdc2b249efe00191ae8dfe35297737b03247c46219bd30d"
+      },
+      {
+        "file": "structures-point.geojson.gz",
+        "theme": "structures",
+        "geometry": "Point",
+        "features": 572,
+        "classes": {
+          "Bygning": 544,
+          "Campingplass": 5,
+          "MastTele": 7,
+          "Parkeringsområde": 4,
+          "SpesiellDetalj": 10,
+          "Tank": 1,
+          "Tårn": 1
+        },
+        "invalid": 0,
+        "bytes": 19729,
+        "uncompressedBytes": 406761,
+        "sha256": "cc2621f10b10f556db038c7acac4e16f134a4c139f86f433c5fb77f783faf45f"
+      },
+      {
+        "file": "structures-polygon.geojson.gz",
+        "theme": "structures",
+        "geometry": "Polygon",
+        "features": 17,
+        "classes": {
+          "Bygning": 17
+        },
+        "invalid": 0,
+        "bytes": 3627,
+        "uncompressedBytes": 16735,
+        "sha256": "d8e95e3d113b9e11f84c43c552ba9068907acde048f5a3caed981e1ac5aedc35"
+      },
+      {
+        "file": "transport-linestring.geojson.gz",
+        "theme": "transport",
+        "geometry": "LineString",
+        "features": 525,
+        "classes": {
+          "Bane": 1,
+          "Veglenke": 524
+        },
+        "invalid": 0,
+        "bytes": 214019,
+        "uncompressedBytes": 867245,
+        "sha256": "060438c87cd50d9bf6f427600fb00c53e6fea162ae643e09ce6705ae2ab59336"
+      },
+      {
+        "file": "transport-point.geojson.gz",
+        "theme": "transport",
+        "geometry": "Point",
+        "features": 1,
+        "classes": {
+          "Stasjon": 1
+        },
+        "invalid": 0,
+        "bytes": 396,
+        "uncompressedBytes": 678,
+        "sha256": "9673864109f662cb72498363128225ac7c2622a9d21f05b12dc12fb07f348fea"
+      }
+    ]
+  }
+}
