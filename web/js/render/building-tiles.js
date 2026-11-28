@@ -142,6 +142,15 @@ export class BuildingTiles extends TerrainTiles {
       visible.push(f);
     }
     const areas=visible.filter(f=>f.kind==="building-area");
+    const bins = new Map();
+    for (const area of areas) {
+      const [a,b,c,d] = area.bounds;
+      for(let x=Math.floor(a/0.1);x<=Math.floor(c/0.1);x++)for(let y=Math.floor(b/0.1);y<=Math.floor(d/0.1);y++) {
+        const k=x+":"+y;
+        if(!bins.has(k))bins.set(k,[]);
+        bins.get(k).push(area);
+      }
+    }
     ctx.save();
     ctx.fillStyle="#b9aa91";
     for(const f of areas) {
@@ -157,7 +166,7 @@ export class BuildingTiles extends TerrainTiles {
     ctx.fillStyle="#8c7761";
     for(const f of visible)if(f.kind==="building-point") {
       const [x,y]=f.rings[0];
-      if(areas.some(a=>contains(a,x,y)))continue; // visual overlap only; source records remain distinct
+      if((bins.get(Math.floor(x/0.1)+":"+Math.floor(y/0.1))||[]).some(a=>contains(a,x,y)))continue; // visual overlap only; source records remain distinct
       const r=1.6/vp.s;
       ctx.beginPath();ctx.arc(x,vp.surfaceY(x,y),r,0,Math.PI*2);ctx.fill();
       this.rendered.push(f);

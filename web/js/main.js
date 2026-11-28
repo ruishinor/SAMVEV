@@ -194,7 +194,7 @@ async function main() {
   // plus a margin. Panning blits it; zooming blits it scaled and re-renders once the camera settles.
   const cache = { cv: document.createElement("canvas"), key: null, vp: null, hits: { resources: [] } };
   const cctx = cache.cv.getContext("2d");
-  const buildingTiles = terrainRenderer?.available ? new BuildingTiles(world.projection, () => window.__app?.invalidate()) : null;
+  const buildingTiles = terrainRenderer?.available ? new BuildingTiles(w.raw.projection, () => window.__app?.invalidate()) : null;
   // Continuous relief, municipal polygons and borders load after the first frame; the map redraws as each arrives.
   initRelief(loadJSON, () => { cache.key = null; requestDraw(); });
   // Each registered layer's id, visibility and own sig() are part of the key, so toggling or restyling a layer
@@ -239,7 +239,7 @@ async function main() {
         vp = { ...vp, x0:v.x0-m+ox, y0:v.y0-my+oy, x1:v.x1+m+ox, y1:v.y1+my+oy, cameraCenterKm:[cam.x,cam.y] };
       }
     }
-    buildingTiles?.update(terrainRenderer?.available && !state.lens ? vp : {...vp, widthKm: Infinity}, cam.pitch);
+    buildingTiles?.update(terrainRenderer?.available && !state.lens ? vp : {...vp, widthKm: Number.MAX_VALUE}, cam.pitch);
     const W = Math.ceil(vp.cssW * dpr), H = Math.ceil(vp.cssH * dpr);
     if (cache.cv.width !== W || cache.cv.height !== H) {
       cache.cv.width = W;
@@ -1480,7 +1480,7 @@ async function main() {
   window.__app = app;
   if (terrainRenderer?.available) {
     url.register("pitch", { get: () => String(cam.pitch), set: () => {} });
-    installTerrainControls(app, terrainRenderer, terrainStatus);
+    installTerrainControls(app, terrainRenderer, terrainStatus, buildingTiles);
   }
   // Rendering timings for tests and profiling: medians (ms) of the last static renders, frames and warm-up strips.
   const med = (a) => { const v = [...a].sort((x, y) => x - y); return v.length ? +v[v.length >> 1].toFixed(1) : null; };

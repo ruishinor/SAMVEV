@@ -93,6 +93,25 @@ async def run(browser, url, ok, errors, out):
                for x in observations)
            and not observations[-1]["stats"]["waterTiles"]["active"], observations)
 
+        # D06: matched camera views with actual source geometry and bounded active tile storage.
+        buildings = []
+        for name, lon, lat in [("oslo",10.7522,59.9139),("lillestrom",11.0492,59.9559)]:
+            for pitch in (0,45):
+                await page.evaluate("(pitch) => __app.setPitch(pitch)", pitch)
+                await page.evaluate(POSITION, {"lon":lon,"lat":lat})
+                await settle(page)
+                await page.wait_for_function("() => {const s=__app.terrain.buildingStats();return s && !s.pending && s.drawn>0;}",timeout=30000)
+                info = await page.evaluate("() => ({buildings:__app.terrain.buildingStats(),perf:__perf(),heap:performance.memory?.usedJSHeapSize??null})")
+                buildings.append({"place":name,"pitch":pitch,**info})
+                await page.screenshot(path=str(Path(out)/f"d06-{name}-{pitch}.png"))
+        await page.evaluate("() => __app.setLens('density')")
+        await page.wait_for_function("() => __app.terrain.buildingStats().entries===0 && __app.terrain.buildingStats().drawn===0")
+        await page.evaluate("() => {__app.setLens(null);__app.setPitch(30)}")
+        ok("73 N50 building geometry loads at close zoom, with bounded storage and lens fallback",
+           all(b["buildings"]["active"]>0 and b["buildings"]["drawn"]>0 and b["buildings"]["bytes"]<=32*1024*1024
+               and b["buildings"]["entries"]<=16 for b in buildings), buildings)
+        (Path(out)/"d06-buildings.json").write_text(json.dumps(buildings,indent=2),encoding="utf-8")
+
         # Both points lie in coarse land hexes. The coast and lake masks must override them.
         water = []
         for case, lon, lat in [(CASES[2], 7.161, 60.917), (CASES[1], 11.16, 59.89)]:

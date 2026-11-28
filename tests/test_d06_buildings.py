@@ -2,6 +2,7 @@
 import gzip
 import hashlib
 import json
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -9,6 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "web/terrain/buildings/n50"
 
 class BuildingAssets(unittest.TestCase):
+    def test_browser_independent_decoder_and_render_contract(self):
+        result = subprocess.run(["node", "--test", str(Path(__file__).with_name("building_tiles.mjs"))], capture_output=True, encoding="utf-8", timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_preserved_w04_tiles(self):
         idx = json.loads((DATA / "index.json").read_text(encoding="utf-8"))
         self.assertEqual(len(idx["tiles"]), 48)
