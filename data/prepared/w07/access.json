@@ -1,0 +1,37 @@
+{
+  "status": "blocked_no_configured_cdse_s3_pair",
+  "scope": "Repository Actions context, designated CDSE S3 credential pair only; other environments not inspected",
+  "assetAcquired": false,
+  "authenticatedRequests": 0,
+  "catalogueRequests": 0,
+  "sourceManifest": "data/prepared/d05/clms-asset-access.json",
+  "products": [
+    {
+      "source": "clms-tcd",
+      "region": "herning",
+      "items": [
+        {
+          "id": "CLMS_HRLVLCC_TCD_S2021_R10m_E42N36_03035_V01_R00",
+          "collection": "clms_vlcc_tree-cover-density_europe_10m_yearly_v1",
+          "datetime": "2021-01-01T00:00:00.000000Z",
+          "assetHref": "s3://eodata/CLMS/landcover_landuse/tree_cover_density/clms_vlcc_tree-cover-density_europe_10m_yearly_v1/2021/01/01/CLMS_HRLVLCC_TCD_S2021_R10m_E42N36_03035_V01_R00/CLMS_HRLVLCC_TCD_S2021_R10m_E42N36_03035_V01_R00.tif",
+          "assetType": "image/tiff; application=geotiff; profile=cloud-optimized"
+        }
+      ]
+    },
+    {
+      "source": "clms-dlt",
+      "region": "herning",
+      "items": [
+        {
+          "id": "CLMS_HRLVLCC_DLT_S2021_R10m_E42N36_03035_V01_R00",
+          "collection": "clms_vlcc_dominant-leaf-type_europe_10m_yearly_v1",
+          "datetime": "2021-01-01T00:00:00.000000Z",
+          "assetHref": "s3://eodata/CLMS/landcover_landuse/dominant_leaf_type/clms_vlcc_dominant-leaf-type_europe_10m_yearly_v1/2021/01/01/CLMS_HRLVLCC_DLT_S2021_R10m_E42N36_03035_V01_R00/CLMS_HRLVLCC_DLT_S2021_R10m_E42N36_03035_V01_R00.tif",
+          "assetType": "image/tiff; application=geotiff; profile=cloud-optimized"
+        }
+      ]
+    }
+  ],
+  "nextStep": "Use authorized bounded S3 range access only if pair available; otherwise stop W07. Do not retry unauthenticated requests."
+}
