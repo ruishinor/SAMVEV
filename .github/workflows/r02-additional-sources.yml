@@ -1,0 +1,80 @@
+name: R02 additional sources
+on:
+  push:
+    branches: [staging/r02-geographic-detail]
+    paths: [tools/r02_additional_sources.py, .github/workflows/r02-additional-sources.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: r02-additional-sources
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/staging/r02-geographic-detail'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: staging/r02-geographic-detail
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy>=1.26' 'rasterio>=1.4,<2' 'pyproj>=3.6' 'shapely>=2,<3'
+      - name: Official NVDB bounded crossing inventory
+        id: nvdb
+        continue-on-error: true
+        run: |
+          result=0
+          for pilot in aurland oslo-lillestrom; do
+            python tools/r02_additional_sources.py nvdb "$pilot" || result=1
+          done
+          exit "$result"
+      - name: Install bounded Overture client
+        id: client
+        continue-on-error: true
+        run: pip install 'overturemaps==2.1.0'
+      - name: Alternative Norwegian footprints where still missing
+        id: footprints
+        if: steps.client.outcome == 'success'
+        continue-on-error: true
+        run: |
+          result=0
+          for pilot in aurland oslo-lillestrom; do
+            python tools/r02_additional_sources.py overture "$pilot" || result=1
+          done
+          exit "$result"
+      - name: Preserve independently verified outputs
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for provider in nvdb overture; do
+            for pilot in aurland oslo-lillestrom; do
+              path="data/prepared/r02/$provider/$pilot"
+              if test -f "$path/validation.json"; then
+                git add -- "$path"
+              fi
+            done
+          done
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git commit -m 'R02: preserve verified additional source geometry'
+            git pull --rebase origin staging/r02-geographic-detail
+            git push origin HEAD:refs/heads/staging/r02-geographic-detail
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r02-additional-sources
+          path: |
+            data/prepared/r02/nvdb/
+            data/prepared/r02/overture/
+          if-no-files-found: warn
+      - name: Report partial failure
+        if: always()
+        run: |
+          echo 'NVDB: ${{ steps.nvdb.outcome }}; client: ${{ steps.client.outcome }}; footprints: ${{ steps.footprints.outcome }}'
+          test "${{ steps.nvdb.outcome }}" = success
+          test "${{ steps.footprints.outcome }}" = success
