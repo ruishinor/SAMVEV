@@ -22,13 +22,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install 'numpy>=1.26' 'rasterio>=1.4,<2' 'pyproj>=3.6' 'shapely>=2,<3'
-      - name: Verify existing Herning index and compile Norwegian footprints offline
+      - name: Compile verified NVDB geometry offline
         id: stage
         continue-on-error: true
         run: |
           result=0
           for pilot in aurland oslo-lillestrom; do
-            python tools/r02_laea_tiles.py "$pilot" --provider overture || result=1
+            python tools/r02_laea_tiles.py "$pilot" --provider nvdb || result=1
           done
           exit "$result"
       - name: Preserve independently verified results
@@ -37,22 +37,22 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for pilot in aurland oslo-lillestrom; do
-            path="data/prepared/r02/laea/overture/$pilot"
+            path="data/prepared/r02/laea/nvdb/$pilot"
             if test -f "$path/index.json"; then
               git add -- "$path"
             fi
           done
           git diff --cached --check
           if ! git diff --cached --quiet; then
-            git commit -m 'R02: preserve verified Overture LAEA building tiles'
+            git commit -m 'R02: preserve verified NVDB LAEA infrastructure tiles'
             git pull --rebase origin staging/r02-geographic-detail
             git push origin HEAD:refs/heads/staging/r02-geographic-detail
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r02-overture-laea
-          path: data/prepared/r02/laea/overture/
+          name: r02-nvdb-laea
+          path: data/prepared/r02/laea/nvdb/
           if-no-files-found: warn
       - name: Report partial failure
         if: always()
