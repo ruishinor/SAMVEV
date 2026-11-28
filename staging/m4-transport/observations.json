@@ -1,0 +1,469 @@
+{
+  "schema": 1,
+  "period": "2024",
+  "nodes": {
+    "airport:ESSA": {
+      "name": "Stockholm-Arlanda Airport",
+      "kind": "airport",
+      "city": "SE-0191",
+      "x": 1000.9,
+      "y": 1469.9,
+      "country": "SE"
+    },
+    "airport:ESPA": {
+      "name": "Luleå Airport",
+      "kind": "airport",
+      "city": "SE-2580",
+      "x": 1164.2,
+      "y": 798.3,
+      "country": "SE"
+    },
+    "airport:ESNU": {
+      "name": "Umeå Airport",
+      "kind": "airport",
+      "city": "SE-2480",
+      "x": 1095.8,
+      "y": 1001.2,
+      "country": "SE"
+    },
+    "airport:ESGG": {
+      "name": "Göteborg Landvetter Airport",
+      "kind": "airport",
+      "city": "SE-1401",
+      "x": 673.2,
+      "y": 1691.3,
+      "country": "SE"
+    },
+    "airport:ESNS": {
+      "name": "Skellefteå Airport",
+      "kind": "airport",
+      "city": "SE-2482",
+      "x": 1126,
+      "y": 905.3,
+      "country": "SE"
+    },
+    "airport:ESSB": {
+      "name": "Stockholm-Bromma Airport",
+      "kind": "airport",
+      "city": "SE-0180",
+      "x": 1003.1,
+      "y": 1502.6,
+      "country": "SE"
+    },
+    "airport:ESMS": {
+      "name": "Malmö Sturup Airport",
+      "kind": "airport",
+      "city": "SE-1263",
+      "x": 733,
+      "y": 1929.9,
+      "country": "SE"
+    },
+    "airport:ESNQ": {
+      "name": "Kiruna Airport",
+      "kind": "airport",
+      "city": "SE-2584",
+      "x": 1060.6,
+      "y": 553.3,
+      "country": "SE"
+    },
+    "airport:ESNZ": {
+      "name": "Åre Östersund Airport",
+      "kind": "airport",
+      "city": "SE-2380",
+      "x": 810.8,
+      "y": 1078.5,
+      "country": "SE"
+    },
+    "airport:ESSV": {
+      "name": "Visby Airport",
+      "kind": "airport",
+      "city": "SE-0980",
+      "x": 1035.6,
+      "y": 1689.5,
+      "country": "SE"
+    },
+    "airport:ESTA": {
+      "name": "Ängelholm-Helsingborg Airport",
+      "kind": "airport",
+      "city": "SE-1292",
+      "x": 702.2,
+      "y": 1844.4,
+      "country": "SE"
+    },
+    "airport:EKCH": {
+      "name": "Copenhagen Kastrup Airport",
+      "kind": "airport",
+      "city": "DK-185",
+      "x": 687.8,
+      "y": 1919.4,
+      "country": "DK"
+    },
+    "airport:ENGM": {
+      "name": "Oslo-Gardermoen International Airport",
+      "kind": "airport",
+      "city": "NO-3209",
+      "x": 619.5,
+      "y": 1406.4,
+      "country": "NO"
+    },
+    "airport:ENVA": {
+      "name": "Trondheim Airport, Værnes",
+      "kind": "airport",
+      "city": "NO-5035",
+      "x": 632.6,
+      "y": 1042.7,
+      "country": "NO"
+    },
+    "airport:ENBR": {
+      "name": "Bergen Airport, Flesland",
+      "kind": "airport",
+      "city": "NO-4601",
+      "x": 296.8,
+      "y": 1361,
+      "country": "NO"
+    },
+    "airport:ENZV": {
+      "name": "Stavanger Airport, Sola",
+      "kind": "airport",
+      "city": "NO-1124",
+      "x": 297.4,
+      "y": 1520.7,
+      "country": "NO"
+    },
+    "airport:ENTC": {
+      "name": "Tromsø Airport",
+      "kind": "airport",
+      "city": "NO-5501",
+      "x": 987.8,
+      "y": 350.7,
+      "country": "NO"
+    },
+    "airport:ENBO": {
+      "name": "Bodø Airport",
+      "kind": "airport",
+      "city": "NO-1804",
+      "x": 808.3,
+      "y": 624.2,
+      "country": "NO"
+    },
+    "airport:ENEV": {
+      "name": "Harstad/Narvik Airport",
+      "kind": "airport",
+      "city": "NO-1853",
+      "x": 904.5,
+      "y": 487.2,
+      "country": "NO"
+    },
+    "airport:ENAL": {
+      "name": "Ålesund Airport",
+      "kind": "airport",
+      "city": "NO-1580",
+      "x": 380.1,
+      "y": 1117.7,
+      "country": "NO"
+    },
+    "airport:ENCN": {
+      "name": "Kristiansand Airport",
+      "kind": "airport",
+      "city": "NO-4204",
+      "x": 429.6,
+      "y": 1612.8,
+      "country": "NO"
+    },
+    "airport:ENHD": {
+      "name": "Haugesund Airport, Karmøy",
+      "kind": "airport",
+      "city": "NO-1149",
+      "x": 280.6,
+      "y": 1465.4,
+      "country": "NO"
+    }
+  },
+  "flows": [
+    {
+      "id": "TRAFIKANALYS-2025-6-T3.1:ESSA:ESPA:2024",
+      "origin": "airport:ESSA",
+      "destination": "airport:ESPA",
+      "value": 902338,
+      "unit": "passengers",
+      "directed": false,
+      "category": "aviation",
+      "table": "TRAFIKANALYS-2025-6-T3.1"
+    },
+    {
+      "id": "TRAFIKANALYS-2025-6-T3.1:ESSA:ESNU:2024",
+      "origin": "airport:ESSA",
+      "destination": "airport:ESNU",
+      "value": 551992,
+      "unit": "passengers",
+      "directed": false,
+      "category": "aviation",
+      "table": "TRAFIKANALYS-2025-6-T3.1"
+    },
+    {
+      "id": "TRAFIKANALYS-2025-6-T3.1:ESSA:ESGG:2024",
+      "origin": "airport:ESSA",
+      "destination": "airport:ESGG",
+      "value": 395847,
+      "unit": "passengers",
+      "directed": false,
+      "category": "aviation",
+      "table": "TRAFIKANALYS-2025-6-T3.1"
+    },
+    {
+      "id": "TRAFIKANALYS-2025-6-T3.1:ESSA:ESNS:2024",
+      "origin": "airport:ESSA",
+      "destination": "airport:ESNS",
+      "value": 282505,
+      "unit": "passengers",
+      "directed": false,
+      "category": "aviation",
+      "table": "TRAFIKANALYS-2025-6-T3.1"
+    },
+    {
+      "id": "TRAFIKANALYS-2025-6-T3.1:ESSB:ESMS:2024",
+      "origin": "airport:ESSB",
+      "destination": "airport:ESMS",
+      "value": 242620,
+      "unit": "passengers",
+      "directed": false,
+      "category": "aviation",
+      "table": "TRAFIKANALYS-2025-6-T3.1"
+    },
+    {
+      "id": "TRAFIKANALYS-2025-6-T3.1:ESSA:ESMS:2024",
+      "origin": "airport:ESSA",
+      "destination": "airport:ESMS",
+      "value": 224686,
+      "unit": "passengers",
+      "directed": false,
+      "category": "aviation",
+      "table": "TRAFIKANALYS-2025-6-T3.1"
+    },
+    {
+      "id": "TRAFIKANALYS-2025-6-T3.1:ESSA:ESNQ:2024",
+      "origin": "airport:ESSA",
+      "destination": "airport:ESNQ",
+      "value": 215543,
+      "unit": "passengers",
+      "directed": false,
+      "category": "aviation",
+      "table": "TRAFIKANALYS-2025-6-T3.1"
+    },
+    {
+      "id": "TRAFIKANALYS-2025-6-T3.1:ESSA:ESNZ:2024",
+      "origin": "airport:ESSA",
+      "destination": "airport:ESNZ",
+      "value": 199916,
+      "unit": "passengers",
+      "directed": false,
+      "category": "aviation",
+      "table": "TRAFIKANALYS-2025-6-T3.1"
+    },
+    {
+      "id": "TRAFIKANALYS-2025-6-T3.1:ESSB:ESSV:2024",
+      "origin": "airport:ESSB",
+      "destination": "airport:ESSV",
+      "value": 172794,
+      "unit": "passengers",
+      "directed": false,
+      "category": "aviation",
+      "table": "TRAFIKANALYS-2025-6-T3.1"
+    },
+    {
+      "id": "TRAFIKANALYS-2025-6-T3.1:ESSB:ESTA:2024",
+      "origin": "airport:ESSB",
+      "destination": "airport:ESTA",
+      "value": 115351,
+      "unit": "passengers",
+      "directed": false,
+      "category": "aviation",
+      "table": "TRAFIKANALYS-2025-6-T3.1"
+    },
+    {
+      "id": "TRAFIKANALYS-2025-6-T3.3:ESSA:EKCH:2024",
+      "origin": "airport:ESSA",
+      "destination": "airport:EKCH",
+      "value": 1299382,
+      "unit": "passengers",
+      "directed": false,
+      "category": "aviation",
+      "table": "TRAFIKANALYS-2025-6-T3.3"
+    },
+    {
+      "id": "TRAFIKANALYS-2025-6-T3.3:ESSA:ENGM:2024",
+      "origin": "airport:ESSA",
+      "destination": "airport:ENGM",
+      "value": 1107867,
+      "unit": "passengers",
+      "directed": false,
+      "category": "aviation",
+      "table": "TRAFIKANALYS-2025-6-T3.3"
+    },
+    {
+      "id": "AVINOR-SAMFUNNSNYTTE-T6:ENGM:ENVA:2024",
+      "origin": "airport:ENGM",
+      "destination": "airport:ENVA",
+      "value": 1908068,
+      "unit": "terminal passengers (including transfer)",
+      "directed": false,
+      "category": "aviation",
+      "table": "AVINOR-SAMFUNNSNYTTE-T6"
+    },
+    {
+      "id": "AVINOR-SAMFUNNSNYTTE-T6:ENGM:ENBR:2024",
+      "origin": "airport:ENGM",
+      "destination": "airport:ENBR",
+      "value": 1798341,
+      "unit": "terminal passengers (including transfer)",
+      "directed": false,
+      "category": "aviation",
+      "table": "AVINOR-SAMFUNNSNYTTE-T6"
+    },
+    {
+      "id": "AVINOR-SAMFUNNSNYTTE-T6:ENGM:ENZV:2024",
+      "origin": "airport:ENGM",
+      "destination": "airport:ENZV",
+      "value": 1463874,
+      "unit": "terminal passengers (including transfer)",
+      "directed": false,
+      "category": "aviation",
+      "table": "AVINOR-SAMFUNNSNYTTE-T6"
+    },
+    {
+      "id": "AVINOR-SAMFUNNSNYTTE-T6:ENGM:ENTC:2024",
+      "origin": "airport:ENGM",
+      "destination": "airport:ENTC",
+      "value": 1257106,
+      "unit": "terminal passengers (including transfer)",
+      "directed": false,
+      "category": "aviation",
+      "table": "AVINOR-SAMFUNNSNYTTE-T6"
+    },
+    {
+      "id": "AVINOR-SAMFUNNSNYTTE-T6:ENGM:ENBO:2024",
+      "origin": "airport:ENGM",
+      "destination": "airport:ENBO",
+      "value": 888416,
+      "unit": "terminal passengers (including transfer)",
+      "directed": false,
+      "category": "aviation",
+      "table": "AVINOR-SAMFUNNSNYTTE-T6"
+    },
+    {
+      "id": "AVINOR-SAMFUNNSNYTTE-T6:ENGM:ENEV:2024",
+      "origin": "airport:ENGM",
+      "destination": "airport:ENEV",
+      "value": 663499,
+      "unit": "terminal passengers (including transfer)",
+      "directed": false,
+      "category": "aviation",
+      "table": "AVINOR-SAMFUNNSNYTTE-T6"
+    },
+    {
+      "id": "AVINOR-SAMFUNNSNYTTE-T6:ENGM:ENAL:2024",
+      "origin": "airport:ENGM",
+      "destination": "airport:ENAL",
+      "value": 565309,
+      "unit": "terminal passengers (including transfer)",
+      "directed": false,
+      "category": "aviation",
+      "table": "AVINOR-SAMFUNNSNYTTE-T6"
+    },
+    {
+      "id": "AVINOR-SAMFUNNSNYTTE-T6:ENBR:ENZV:2024",
+      "origin": "airport:ENBR",
+      "destination": "airport:ENZV",
+      "value": 502766,
+      "unit": "terminal passengers (including transfer)",
+      "directed": false,
+      "category": "aviation",
+      "table": "AVINOR-SAMFUNNSNYTTE-T6"
+    },
+    {
+      "id": "AVINOR-SAMFUNNSNYTTE-T6:ENBR:ENVA:2024",
+      "origin": "airport:ENBR",
+      "destination": "airport:ENVA",
+      "value": 466158,
+      "unit": "terminal passengers (including transfer)",
+      "directed": false,
+      "category": "aviation",
+      "table": "AVINOR-SAMFUNNSNYTTE-T6"
+    },
+    {
+      "id": "AVINOR-SAMFUNNSNYTTE-T6:ENGM:ENCN:2024",
+      "origin": "airport:ENGM",
+      "destination": "airport:ENCN",
+      "value": 412673,
+      "unit": "terminal passengers (including transfer)",
+      "directed": false,
+      "category": "aviation",
+      "table": "AVINOR-SAMFUNNSNYTTE-T6"
+    },
+    {
+      "id": "AVINOR-SAMFUNNSNYTTE-T6:ENGM:ENHD:2024",
+      "origin": "airport:ENGM",
+      "destination": "airport:ENHD",
+      "value": 400483,
+      "unit": "terminal passengers (including transfer)",
+      "directed": false,
+      "category": "aviation",
+      "table": "AVINOR-SAMFUNNSNYTTE-T6"
+    }
+  ],
+  "tables": {
+    "TRAFIKANALYS-2025-6-T3.1": {
+      "publisher": "Trafikanalys",
+      "underlying": "Transportstyrelsen (2025c)",
+      "title": "Svensk luftfarts konkurrenssituation 2025",
+      "table": "3.1",
+      "page": 28,
+      "url": "https://www.trafa.se/globalassets/rapporter/2025/rapport-2025-6-svensk-luftfarts-konkurrenssituation.pdf",
+      "period": "2024",
+      "scope": "Ten largest Swedish domestic routes by passenger count in 2024",
+      "unit": "passengers",
+      "unit_scale": 1,
+      "direction": "reported route total; no directional breakdown in table",
+      "note": "Selected top ten, not a complete network; no directional split inferred. reported route total; no directional breakdown in table",
+      "source_retrieval": "Published PDF table read and visually checked; original bytes not available",
+      "license": "Not established; verify before runtime publication"
+    },
+    "TRAFIKANALYS-2025-6-T3.3": {
+      "publisher": "Trafikanalys",
+      "underlying": "Transportstyrelsen (2025c)",
+      "title": "Svensk luftfarts konkurrenssituation 2025",
+      "table": "3.3",
+      "page": 32,
+      "url": "https://www.trafa.se/globalassets/rapporter/2025/rapport-2025-6-svensk-luftfarts-konkurrenssituation.pdf",
+      "period": "2024",
+      "scope": "Two Scandinavian routes selected from ten largest Swedish international routes",
+      "unit": "passengers",
+      "unit_scale": 1,
+      "direction": "reported route total; no directional breakdown in table",
+      "note": "Oslo and Copenhagen labels refer to capital airports in the report context. Overlaps Danish airport-to-country aggregates; never sum together. reported route total; no directional breakdown in table",
+      "source_retrieval": "Published PDF table read and visually checked; original bytes not available",
+      "license": "Not established; verify before runtime publication"
+    },
+    "AVINOR-SAMFUNNSNYTTE-T6": {
+      "publisher": "Avinor",
+      "title": "Luftfartens samfunnsnytte",
+      "table": "6",
+      "page": 29,
+      "url": "https://om.avinor.no/siteassets/om-avinor/avinor_luftfartens-samfunnsnytte.pdf",
+      "period": "2024",
+      "scope": "Eleven Norwegian domestic routes with more than 250,000 passengers",
+      "unit": "terminal passengers (including transfer)",
+      "unit_scale": 1,
+      "direction": "reported route total; no directional breakdown in table",
+      "note": "Footnote 14: terminal passengers including transfer. Not unique travellers or final journey OD. No claim of equivalence to Danish passenger movements. reported route total; no directional breakdown in table",
+      "source_retrieval": "Published PDF text table and footnote read; visual verification blocked by 25 MB PDF limit; original bytes not available",
+      "license": "Not established; verify before runtime publication"
+    }
+  },
+  "audit": {
+    "TRAFIKANALYS-2025-6-T3.1": 10,
+    "TRAFIKANALYS-2025-6-T3.3": 2,
+    "AVINOR-SAMFUNNSNYTTE-T6": 11
+  },
+  "files": []
+}

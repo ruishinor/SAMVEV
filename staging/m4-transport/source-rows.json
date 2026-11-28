@@ -1,0 +1,163 @@
+[
+  [
+    "TRAFIKANALYS-2025-6-T3.1",
+    "Arlanda – Luleå",
+    "ESSA",
+    "ESPA",
+    902338
+  ],
+  [
+    "TRAFIKANALYS-2025-6-T3.1",
+    "Arlanda – Umeå",
+    "ESSA",
+    "ESNU",
+    551992
+  ],
+  [
+    "TRAFIKANALYS-2025-6-T3.1",
+    "Arlanda – Göteborg",
+    "ESSA",
+    "ESGG",
+    395847
+  ],
+  [
+    "TRAFIKANALYS-2025-6-T3.1",
+    "Arlanda – Skellefteå",
+    "ESSA",
+    "ESNS",
+    282505
+  ],
+  [
+    "TRAFIKANALYS-2025-6-T3.1",
+    "Bromma – Malmö",
+    "ESSB",
+    "ESMS",
+    242620
+  ],
+  [
+    "TRAFIKANALYS-2025-6-T3.1",
+    "Arlanda – Malmö",
+    "ESSA",
+    "ESMS",
+    224686
+  ],
+  [
+    "TRAFIKANALYS-2025-6-T3.1",
+    "Arlanda – Kiruna",
+    "ESSA",
+    "ESNQ",
+    215543
+  ],
+  [
+    "TRAFIKANALYS-2025-6-T3.1",
+    "Arlanda – Östersund",
+    "ESSA",
+    "ESNZ",
+    199916
+  ],
+  [
+    "TRAFIKANALYS-2025-6-T3.1",
+    "Bromma – Visby",
+    "ESSB",
+    "ESSV",
+    172794
+  ],
+  [
+    "TRAFIKANALYS-2025-6-T3.1",
+    "Bromma – Ängelholm",
+    "ESSB",
+    "ESTA",
+    115351
+  ],
+  [
+    "TRAFIKANALYS-2025-6-T3.3",
+    "Arlanda – Köpenhamn",
+    "ESSA",
+    "EKCH",
+    1299382
+  ],
+  [
+    "TRAFIKANALYS-2025-6-T3.3",
+    "Arlanda – Oslo",
+    "ESSA",
+    "ENGM",
+    1107867
+  ],
+  [
+    "AVINOR-SAMFUNNSNYTTE-T6",
+    "Oslo – Trondheim",
+    "ENGM",
+    "ENVA",
+    1908068
+  ],
+  [
+    "AVINOR-SAMFUNNSNYTTE-T6",
+    "Oslo – Bergen",
+    "ENGM",
+    "ENBR",
+    1798341
+  ],
+  [
+    "AVINOR-SAMFUNNSNYTTE-T6",
+    "Oslo – Stavanger",
+    "ENGM",
+    "ENZV",
+    1463874
+  ],
+  [
+    "AVINOR-SAMFUNNSNYTTE-T6",
+    "Oslo – Tromsø",
+    "ENGM",
+    "ENTC",
+    1257106
+  ],
+  [
+    "AVINOR-SAMFUNNSNYTTE-T6",
+    "Oslo – Bodø",
+    "ENGM",
+    "ENBO",
+    888416
+  ],
+  [
+    "AVINOR-SAMFUNNSNYTTE-T6",
+    "Oslo – Harstad/Narvik",
+    "ENGM",
+    "ENEV",
+    663499
+  ],
+  [
+    "AVINOR-SAMFUNNSNYTTE-T6",
+    "Oslo – Ålesund",
+    "ENGM",
+    "ENAL",
+    565309
+  ],
+  [
+    "AVINOR-SAMFUNNSNYTTE-T6",
+    "Bergen – Stavanger",
+    "ENBR",
+    "ENZV",
+    502766
+  ],
+  [
+    "AVINOR-SAMFUNNSNYTTE-T6",
+    "Bergen – Trondheim",
+    "ENBR",
+    "ENVA",
+    466158
+  ],
+  [
+    "AVINOR-SAMFUNNSNYTTE-T6",
+    "Oslo – Kristiansand",
+    "ENGM",
+    "ENCN",
+    412673
+  ],
+  [
+    "AVINOR-SAMFUNNSNYTTE-T6",
+    "Oslo – Haugesund",
+    "ENGM",
+    "ENHD",
+    400483
+  ]
+]

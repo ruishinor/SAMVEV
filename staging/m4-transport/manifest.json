@@ -1,0 +1,84 @@
+{
+  "baseline": "2eee055931cefbb5d435f59f46192f6b09648791",
+  "reference_year": "2024",
+  "retrieval_date": "2026-11-29",
+  "method": "Manual transcription of published numeric tables; no source byte hash claimed. Source rows preserved separately.",
+  "sources": {
+    "TRAFIKANALYS-2025-6-T3.1": {
+      "publisher": "Trafikanalys",
+      "underlying": "Transportstyrelsen (2025c)",
+      "title": "Svensk luftfarts konkurrenssituation 2025",
+      "table": "3.1",
+      "page": 28,
+      "url": "https://www.trafa.se/globalassets/rapporter/2025/rapport-2025-6-svensk-luftfarts-konkurrenssituation.pdf",
+      "period": "2024",
+      "scope": "Ten largest Swedish domestic routes by passenger count in 2024",
+      "unit": "passengers",
+      "unit_scale": 1,
+      "direction": "reported route total; no directional breakdown in table",
+      "note": "Selected top ten, not a complete network; no directional split inferred.",
+      "source_retrieval": "Published PDF table read and visually checked; original bytes not available",
+      "license": "Not established; verify before runtime publication"
+    },
+    "TRAFIKANALYS-2025-6-T3.3": {
+      "publisher": "Trafikanalys",
+      "underlying": "Transportstyrelsen (2025c)",
+      "title": "Svensk luftfarts konkurrenssituation 2025",
+      "table": "3.3",
+      "page": 32,
+      "url": "https://www.trafa.se/globalassets/rapporter/2025/rapport-2025-6-svensk-luftfarts-konkurrenssituation.pdf",
+      "period": "2024",
+      "scope": "Two Scandinavian routes selected from ten largest Swedish international routes",
+      "unit": "passengers",
+      "unit_scale": 1,
+      "direction": "reported route total; no directional breakdown in table",
+      "note": "Oslo and Copenhagen labels refer to capital airports in the report context. Overlaps Danish airport-to-country aggregates; never sum together.",
+      "source_retrieval": "Published PDF table read and visually checked; original bytes not available",
+      "license": "Not established; verify before runtime publication"
+    },
+    "AVINOR-SAMFUNNSNYTTE-T6": {
+      "publisher": "Avinor",
+      "title": "Luftfartens samfunnsnytte",
+      "table": "6",
+      "page": 29,
+      "url": "https://om.avinor.no/siteassets/om-avinor/avinor_luftfartens-samfunnsnytte.pdf",
+      "period": "2024",
+      "scope": "Eleven Norwegian domestic routes with more than 250,000 passengers",
+      "unit": "terminal passengers (including transfer)",
+      "unit_scale": 1,
+      "direction": "reported route total; no directional breakdown in table",
+      "note": "Footnote 14: terminal passengers including transfer. Not unique travellers or final journey OD. No claim of equivalence to Danish passenger movements.",
+      "source_retrieval": "Published PDF text table and footnote read; visual verification blocked by 25 MB PDF limit; original bytes not available",
+      "license": "Not established; verify before runtime publication"
+    }
+  },
+  "coverage": {
+    "observations": 23,
+    "airport_nodes": 22,
+    "by_table": {
+      "TRAFIKANALYS-2025-6-T3.1": 10,
+      "TRAFIKANALYS-2025-6-T3.3": 2,
+      "AVINOR-SAMFUNNSNYTTE-T6": 11
+    },
+    "by_scope": {
+      "NO_domestic": 11,
+      "SE_domestic": 10,
+      "SE_DK": 1,
+      "SE_NO": 1
+    }
+  },
+  "baseline_counts": {
+    "aviation": 24,
+    "ferry_and_freight": 16,
+    "commuting_NO": 2981,
+    "commuting_SE": 4268,
+    "commuting_DK": 3066,
+    "cross_border": 2
+  },
+  "validation": {
+    "in_tool_build": true,
+    "negative_checks_passed": 4,
+    "full_repo_ci": "Not checked at staging creation"
+  },
+  "publication_gate": "Do not integrate pending source terms, Avinor original page check and UI semantics; avoid summing overlapping geographies."
+}
