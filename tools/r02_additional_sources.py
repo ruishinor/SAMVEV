@@ -136,7 +136,9 @@ def stage(pilot, provider):
             if not geo.is_valid: raise ValueError("Invalid output geometry")
             rows.append({"type":"Feature","id":f"{sourceid}:{i}","properties":{"sourceId":sourceid,"kind":kind,**attrs},"geometry":mapping(geo)})
             counts[kind]+=1
-    if not rows: raise ValueError(f"No geometry intersects pilot: {len(inputs)} returned, missing={dict(missing)}, pages={[(q[\'objects\']) for q in queries] if provider==\'nvdb\' else []}")
+    if not rows:
+        page_counts = [q["objects"] for q in queries] if provider == "nvdb" else []
+        raise ValueError(f"No geometry intersects pilot: {len(inputs)} returned, missing={dict(missing)}, pages={page_counts}")
     retained=out/"source-records.json.gz"
     write_gzip(retained,canonical(sorted(originals,key=lambda r:r["id"])))
     file=out/"features.geojson.gz"
