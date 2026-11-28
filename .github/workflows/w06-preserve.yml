@@ -1,0 +1,72 @@
+name: W06 verify licence and preserve fields
+on:
+  push:
+    branches: ['staging/w06-herning-fields']
+    paths: ['.github/workflows/w06-preserve.yml', 'tools/w06_licence.py']
+permissions:
+  contents: write
+concurrency:
+  group: w06-herning-fields
+  cancel-in-progress: false
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify official exact-year licence
+        id: rights
+        continue-on-error: true
+        run: python3 tools/w06_licence.py
+      - name: Preserve licence verification
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f data/prepared/w06/herning/licence-verification.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record official W06 catalogue licence verification"
+            git push origin HEAD:staging/w06-herning-fields
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.rights.outcome == 'success'
+        with:
+          python-version: '3.12'
+      - name: Restore publishable field snapshot
+        if: steps.rights.outcome == 'success'
+        run: |
+          set -euo pipefail
+          root=data/prepared/w06/herning
+          if test -f "$root/fields-laea.json.gz" && test -f "$root/source-sanitized.json.gz"; then
+            echo 'Existing preserved polygons; no download.'
+            exit 0
+          fi
+          cp "$root/manifest.json" "$root/first-acquisition.json"
+          pip install 'numpy>=1.26,<3' 'pyproj>=3.6,<4' 'rasterio>=1.4,<2' 'shapely>=2,<3'
+          python tools/w06_fields.py --out "${RUNNER_TEMP}/w06"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path("data/prepared/w06/herning")
+          work=Path(os.environ["RUNNER_TEMP"])/"w06"
+          first=json.loads((root/"first-acquisition.json").read_text())
+          m=json.loads((work/"manifest.json").read_text())
+          rights=json.loads((root/"licence-verification.json").read_text())
+          assert rights["verified"] and m["status"]=="processed"
+          m["licence"]="CC0 1.0"
+          m["licenceUrl"]="https://creativecommons.org/publicdomain/zero/1.0/"
+          m["redistribution"]="Permitted; official catalogue record recorded in licence-verification.json"
+          m["attribution"]="SGAV / LandbrugsGIS Marker 2026; clipped and reprojected by NordicCiv"
+          m["firstAcquisitionResponseSha256"]=first["featureResponse"]["sha256"]
+          m["sameResponseAsFirstAcquisition"]=m["featureResponse"]["sha256"]==first["featureResponse"]["sha256"]
+          m["reacquisitionReason"]="Initial validated polygons were withheld from public storage until official licence was confirmed."
+          (work/"manifest.json").write_text(json.dumps(m,ensure_ascii=False,indent=2)+"\n")
+          PY
+          cp "${RUNNER_TEMP}/w06/"{fields-laea.json.gz,source-sanitized.json.gz,manifest.json} "$root/"
+          git add -f "$root/"{first-acquisition.json,fields-laea.json.gz,source-sanitized.json.gz,manifest.json}
+          git commit -m "Preserve verified CC0 Herning Marker polygons and source snapshot"
+          git push origin HEAD:staging/w06-herning-fields
+      - name: Report blocked redistribution
+        if: steps.rights.outcome != 'success'
+        run: exit 1
