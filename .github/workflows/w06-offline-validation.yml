@@ -1,0 +1,63 @@
+name: W06 offline field regeneration
+on:
+  push:
+    branches: ['staging/w06-offline-validation']
+    paths: ['.github/workflows/w06-offline-validation.yml']
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy>=1.26,<3' 'pyproj>=3.6,<4' 'rasterio>=1.4,<2' 'shapely>=2,<3'
+      - name: Regenerate from preserved sanitized snapshot without acquisition
+        run: python tools/w06_fields.py --out "${RUNNER_TEMP}/w06-rebuild" --offline data/prepared/w06/herning/source-sanitized.json.gz
+      - name: Compare committed and regenerated content and metrics
+        run: |
+          python - <<'PY'
+          import gzip,hashlib,json,os
+          from pathlib import Path
+          import numpy,pyproj,rasterio,shapely
+          root=Path("data/prepared/w06/herning")
+          rebuilt=Path(os.environ["RUNNER_TEMP"])/"w06-rebuild"
+          reference=json.loads((root/"manifest.json").read_text())
+          run=json.loads((rebuilt/"manifest.json").read_text())
+          assert reference["licence"]=="CC0 1.0" and run["status"]=="processed"
+          assert not any(k in run for k in ("schemaResponse","hitsResponse","featureResponse"))
+          results={}
+          for filename,meta in reference["assets"].items():
+              a=(root/filename).read_bytes(); b=(rebuilt/filename).read_bytes()
+              sha=lambda z: hashlib.sha256(z).hexdigest()
+              assert sha(a)==meta["sha256"] and len(a)==meta["bytes"]
+              pa,pb=gzip.decompress(a),gzip.decompress(b)
+              assert pa==pb, f"Uncompressed content differs: {filename}"
+              assert len(pa)==meta["uncompressedBytes"]
+              results[filename]={"originalBytes":len(a),"regeneratedBytes":len(b),"originalSha256":sha(a),
+                 "regeneratedSha256":sha(b),"compressedByteIdentical":a==b,"uncompressedByteIdentical":pa==pb,
+                 "uncompressedSha256":sha(pa)}
+          keys=("stagedFeatures","outsideOrBoundaryOnly","clippedFeatures","invalidProjectedInputs",
+                "repairAbsoluteAreaDeltaM2","maxCoordinateRoundtripM","unionAreaM2","pilotAreaM2","fieldFraction",
+                "sumAreaM2","overlapExcessAreaM2","overlapPairsOver0_01M2","worldcoverSha256","fieldPixelCount",
+                "croplandPixelCount","bothPixelCount","fieldNotCroplandPixelCount","croplandNotFieldPixelCount","worldcoverClassesWithinFields")
+          for k in keys:
+              assert reference[k]==run[k],f"Metric mismatch: {k}"
+          report={"status":"passed","sourceRevision":"c622bb81302edcb5da63fd4206904c917f4e78b8","networkAcquisition":False,
+                  "sourceSnapshotSha256":run["offlineCacheSha256"],"assets":results,
+                  "metricsCompared":len(keys),"metricsIdentical":True,"fieldCount":run["stagedFeatures"],
+                  "worldcoverSha256":run["worldcoverSha256"],
+                  "dependencies":{"numpy":numpy.__version__,"pyproj":pyproj.__version__,"rasterio":rasterio.__version__,"shapely":shapely.__version__}}
+          (root/"offline-validation.json").write_text(json.dumps(report,indent=2)+"\n")
+          print(json.dumps(report))
+          PY
+      - name: Preserve validation result only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f data/prepared/w06/herning/offline-validation.json
+          git commit -m "W06: preserve offline polygon regeneration validation"
+          git push origin HEAD:staging/w06-offline-validation
