@@ -67,8 +67,8 @@ def main():
     attempts=[]
     record={"datasetId":ID,"verified":False,"attempts":attempts}
     urls=[
-      (ROOT+"/datasets?"+urlencode({"filter[id]":ID,"include":"license"}),"application/vnd.api+json"),
-      (ROOT+"/datasets?"+urlencode({"filter[id]":ID,"include":"licenses"}),"application/vnd.api+json"),
+      (ROOT+"/datasets?"+urlencode({"filter":f"equals(id,\x27{ID}\x27)","include":"license,wfsSource","locale":"dk","orgname":"NordicCiv","appname":"W06","appurlname":"https://github.com/ruishinor/nordicciv"}),"application/vnd.api+json"),
+      (ROOT+"/datasets?"+urlencode({"filter":f"equals(id,\x27{ID}\x27)","include":"license","locale":"dk","orgname":"NordicCiv","appname":"W06","appurlname":"https://github.com/ruishinor/nordicciv"}),"application/vnd.api+json"),
       (ROOT+"/dcat/datasets/"+quote(ID,safe=""),"application/ld+json, application/rdf+xml"),
     ]
     for url,accept in urls:
