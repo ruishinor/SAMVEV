@@ -29,6 +29,8 @@ const MAX_TILES = 8; // decoded tiles kept (6 class masks of 512² each)
 export const ILLUSTRATE_MIN = 2.2; // device px per km where the layer starts to fade in
 
 let S = null; // {index, tiles: Map(key -> {A, B, masks}), invalidate}
+let revision = 0;
+export const illustrationRevision = () => revision;
 
 export function initIllustration(index, invalidate) {
   if (!index?.cover) return;
@@ -62,7 +64,10 @@ function pump(deadline) {
   const until = performance.now() + (deadline?.timeRemaining ? Math.max(4, Math.min(12, deadline.timeRemaining())) : 8);
   while (queue.length && performance.now() < until) {
     const t = queue[0];
-    if (!step(t)) { queue.shift(); if (t.masks) S.invalidate(); }
+    if (!step(t)) {
+      queue.shift();
+      if (t.masks) { revision++; S.invalidate(); }
+    }
   }
   if (queue.length) later(pump);
   else pumping = false;
@@ -86,6 +91,7 @@ function step(t) {
   if (!cl) {
     t.masks = t.done;
     t.src = null;
+    t.strength = null;
     return false;
   }
   const c = document.createElement("canvas");
@@ -93,17 +99,34 @@ function step(t) {
   const g = c.getContext("2d");
   const id = g.createImageData(N, N);
   const d = t.src[cl.pack], o = id.data;
+  const classId = CLASSES.indexOf(cl) + 1;
+  t.dominant ||= new Uint8Array(N * N);
+  t.strength ||= new Uint8Array(N * N);
   const lut = cl.lut || (cl.lut = (() => { const l = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) l[v] = 255 * smooth(cl.lo, cl.hi, v / 255); return l; })());
   const B = OCC, bs = N / B, occ = new Uint8Array(B * B);
   for (let i = 3, j = cl.ch, p = 0; i < o.length; i += 4, j += 4, p++) {
     const a = lut[d[j]];
     o[i] = a;
+    if (d[j] > t.strength[p]) {
+      t.strength[p] = d[j];
+      t.dominant[p] = classId;
+    }
     if (a > 8) occ[((p / N / bs) | 0) * B + (((p % N) / bs) | 0)] = 1;
   }
   g.putImageData(id, 0, 0);
   c.occ = occ;
   t.done[cl.key] = c;
   return true;
+}
+
+export function illustratedCoverAt(x, y) {
+  if (!S) return null;
+  const { tile_px: n, km_per_px: km } = S.cover;
+  const col = Math.floor(x / km), row = Math.floor(y / km);
+  const tx = Math.floor(col / n), ty = Math.floor(row / n);
+  const t = S.tiles.get(`${tx}_${ty}`);
+  const id = t?.masks && t.dominant[(row - ty * n) * n + col - tx * n];
+  return id ? { classification: CLASSES[id - 1].key, source: "relief-cover", resolutionM: km * 1000 } : null;
 }
 
 function tile(tx, ty) {
@@ -372,7 +395,7 @@ function pattern(key, raster = 1) {
 let layer = null;
 
 /** Paint the illustration over the relief in L (a screen-size canvas context whose transform is world → device). */
-export function drawIllustration(L, vp, devPerKm) {
+export function drawIllustration(L, vp, devPerKm, groundOpacity = null) {
   if (!S || DETAIL === "off" || devPerKm < ILLUSTRATE_MIN || typeof DOMMatrix === "undefined") return false;
   // A costly regional view must not permanently disable detail when zooming into a much smaller area.
   const quality = vp.s > 6 ? closeQuality : regionalQuality;
@@ -392,12 +415,13 @@ export function drawIllustration(L, vp, devPerKm) {
   const G = layer.getContext("2d");
   const original = L.getTransform();
   const T = new DOMMatrix([original.a*factor,0,0,original.d*factor,original.e*factor,original.f*factor]);
-  const { kmPerPx, raster } = illustrationPatternSpec(vp.s, devPerKm);
+  const { kmPerPx, raster } = groundOpacity == null ? illustrationPatternSpec(vp.s, devPerKm) :
+    { kmPerPx: 1 / 128, raster: Math.max(1, Math.ceil(devPerKm / 128)) };
   const t0 = performance.now();
   const bk = span / OCC;
   let drawn = 0;
   for (const cl of CLASSES) {
-    if (cl.tier > quality.tier) continue;
+    if (cl.tier > quality.tier || (groundOpacity != null && cl.key === "urban")) continue;
     // world bounding box of this class's occupied blocks inside the view; nothing to draw → skip the class
     let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
     for (const [tx, ty, t] of ready) {
@@ -441,7 +465,7 @@ export function drawIllustration(L, vp, devPerKm) {
     G.restore();
     L.save();
     L.setTransform(1, 0, 0, 1, 0, 0);
-    L.globalAlpha = fade * (cl.key === "farm" ? 0.85 : 1);
+    L.globalAlpha = fade * (groundOpacity ?? 1) * (cl.key === "farm" ? 0.85 : 1);
     L.globalCompositeOperation = "source-atop"; // respect the relief land mask at coastlines and lakes
     L.drawImage(layer, rx, ry, rw, rh, rx/factor, ry/factor, rw/factor, rh/factor);
     L.restore();

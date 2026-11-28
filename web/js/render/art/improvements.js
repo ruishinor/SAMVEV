@@ -124,18 +124,25 @@ function visibleTiles(tiles, vp, pad) {
     for (const [cls, commands] of Object.entries(t.commands || {})) {
       const path = paths[cls] = new Path2D();
       let ax = 0, ay = 0;
+      let connected = false;
       for (const [method, ...q] of commands) {
-        if (method === "moveTo") { [ax, ay] = q; path.moveTo(ax, vp.surfaceY(ax, ay)); continue; }
+        if (method === "moveTo") { [ax, ay] = q; connected = false; continue; }
         const curve = method === "quadraticCurveTo", [bx, by] = q.slice(-2);
         const cx = curve ? q[0] : (ax + bx) / 2, cy = curve ? q[1] : (ay + by) / 2;
         if (Math.max(ax,bx,cx)<vp.x0 || Math.min(ax,bx,cx)>vp.x1 || Math.max(ay,by,cy)<vp.y0-0.2 || Math.min(ay,by,cy)>vp.y1+4) {
-          path.moveTo(bx,vp.surfaceY(bx,by)); [ax,ay]=[bx,by]; continue;
+          [ax,ay]=[bx,by]; connected = false; continue;
         }
         const length = Math.hypot(cx-ax,cy-ay)+Math.hypot(bx-cx,by-cy);
         const n = Math.max(1,Math.ceil(length/Math.max(0.03,4/vp.s)));
-        for(let j=1;j<=n;j++) {
+        for (let j = connected ? 1 : 0; j <= n; j++) {
           const f=j/n, g=1-f, x=g*g*ax+2*g*f*cx+f*f*bx, y=g*g*ay+2*g*f*cy+f*f*by;
-          path.lineTo(x,vp.surfaceY(x,y));
+          const land = !vp.terrainMaterial || vp.terrainLandAt(x, y);
+          if (land) {
+            const ySurface = vp.surfaceY(x, y);
+            if (connected) path.lineTo(x, ySurface);
+            else path.moveTo(x, ySurface);
+          }
+          connected = land;
         }
         [ax,ay]=[bx,by];
       }

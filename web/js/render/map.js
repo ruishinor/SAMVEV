@@ -17,6 +17,7 @@ import { drawTerrainGlyphs, GLYPHS_MIN_RPX } from "./art/terrain.js";
 import { drawCityTile, cityTileVisible, cityIsDot, metroSpill } from "./art/city.js";
 import { drawWater, drawRivers, strokeSegs } from "./art/water.js";
 import { lodFor } from "./art/lod.js";
+import { legacySettlementPosition, legacySettlementRadiusKm, SURFACE_KIND } from "./surface-contract.js";
 import { drawRelief, drawReliefTextured, drawSea, seaReady, reliefReady, fallbackHexes, drawBorderLines, bordersReady, drawCoast, munisReady, muniFeatures, muniFeature, muniPath, muniLevel } from "./art/relief.js";
 
 // Water under the relief image where a hex is land but the ground is sea (fjords, sounds, skerry belts).
@@ -200,23 +201,22 @@ export function drawStatic(ctx, vp, w, opts) {
   // 2. Land: the relief image (Explore), lens colours clipped to the land and shaded by the relief (Analyze), or tiles.
   upTo(Z.LAND);
   const useTerrain = !opts.lens && opts.terrainRenderer?.available;
-  if (useTerrain && !opts.terrainRenderer.covers(vp, opts.pitch ?? 0)) {
-    // At close terrain scales the existing artwork has no finer geographical information.
-    if (s <= 48) drawReliefTextured(ctx, vp);
-    else drawRelief(ctx, vp);
-    worldT();
-  }
-  const terrainGround = useTerrain && opts.terrainRenderer.draw(ctx, vp, w, opts.pitch ?? 0);
-  if (terrainGround) {
-    worldT();
-  } else if (relief && !opts.lens) {
-    drawReliefTextured(ctx, vp);
-    worldT();
-    for (const i of cells) if (!w.water[i] && fallback.has(i)) tile(i);
-  } else if (relief && opts.lens) {
+  const drawCanvasLand = () => {
+    if (relief) drawReliefTextured(ctx, vp);
+    for (const i of cells) if (!w.water[i] && (!relief || fallback.has(i))) tile(i);
+  };
+  const terrainGround = useTerrain && opts.terrainRenderer.draw(ctx, vp, w, opts.pitch ?? 0, {
+    useRelief: relief, drawFallback: drawCanvasLand,
+  });
+  if (!terrainGround && relief && opts.lens) {
     drawAnalyzeLand(ctx, vp, w, cells, opts, tile, worldT);
-  } else {
-    for (const i of cells) if (!w.water[i]) tile(i);
+  } else if (!terrainGround) {
+    drawCanvasLand();
+  }
+  worldT();
+  if (terrainGround) {
+    const terrain = opts.terrainRenderer;
+    vp = { ...vp, terrainLandAt: (x, y) => terrain.classifyAt(x, y) === SURFACE_KIND.LAND, terrainMaterial: !!terrain.material };
   }
   lap("land");
   if (w.dim && !relief) drawBandEdge(ctx, w, r0, r1, c0, c1, s);
@@ -261,7 +261,8 @@ export function drawStatic(ctx, vp, w, opts) {
   // 6. City tiles.
   lap("rivers+borders");
   upTo(Z.CITIES);
-  if (!terrainGround || s <= 48) drawCityTiles(ctx, w, Rpx, s, lod, opts.selectedCity || null, vp);
+  if (!terrainGround || (vp.widthKm ?? vp.cssW / s) > 30) drawCityTiles(ctx, w, Rpx, s, lod, opts.selectedCity || null, vp);
+  else drawCityTiles(ctx, w, Rpx, s, lod, opts.selectedCity || null, vp, 18);
   lap("cities");
 
   // 7. Sea mist around the edges of the known world.
@@ -283,30 +284,35 @@ export function drawStatic(ctx, vp, w, opts) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-function drawCityTiles(ctx, w, Rpx, s, lod, selectedCity, vp) {
+function drawCityTiles(ctx, w, Rpx, s, lod, selectedCity, vp, closeRadiusPx = null) {
   const { grid } = w;
   const R = grid.R;
+  const cityR = closeRadiusPx == null ? R : legacySettlementRadiusKm(R, s, closeRadiusPx);
+  const cityRpx = cityR * s;
   // Only cities near the viewport: every tile is a cached sprite, and painting sprites for the whole country at a
   // new zoom is what made the first render at each zoom slow. 3R covers the tallest skyline and the capital dome.
-  const m = 3 * R;
+  const m = 3 * cityR;
   for (const [cell, city] of w.cityByCell) {
     if (!cityTileVisible(city, Rpx)) continue;
+    const [x, y] = legacySettlementPosition(city, { x: grid.cx(cell), y: grid.cy(cell) }, closeRadiusPx != null);
     if (vp) {
-      const x = grid.cx(cell), y = grid.cy(cell);
       if (x < vp.x0 - m || x > vp.x1 + m || y < vp.y0 - m || y > vp.y1 + m) continue;
     }
+    if (vp?.terrainLandAt && !vp.terrainLandAt(x, y)) continue;
     const stateColor = w.stateColor[w.raw.owner[cell]] || [200, 200, 200];
-    const x = grid.cx(cell), y = grid.cy(cell);
-    drawCityTile(ctx, city, x, vp?.surfaceY ? vp.surfaceY(x, y) : y, R, { Rpx, s, lod, stateColor, seed: cell, selected: city === selectedCity });
+    drawCityTile(ctx, city, x, vp?.surfaceY ? vp.surfaceY(x, y) : y, cityR,
+      { Rpx: cityRpx, s, lod, stateColor, seed: cell, selected: city === selectedCity });
   }
   // Big metros spill their mid-rise blocks into the most built-up neighbouring hexes, so a skyline reads as a
   // cluster across several hexes rather than one tower hex in a ring of suburbs.
-  for (const [cell, spill] of metroSpill(w)) {
+  for (const [cell, spill] of closeRadiusPx == null ? metroSpill(w) : []) {
     if (cityIsDot(spill, Rpx) || !cityTileVisible(spill.of, Rpx) || cityIsDot(spill.of, Rpx)) continue;
     const x = grid.cx(cell), y = grid.cy(cell);
     if (vp && (x < vp.x0 - m || x > vp.x1 + m || y < vp.y0 - m || y > vp.y1 + m)) continue;
+    if (vp?.terrainLandAt && !vp.terrainLandAt(x, y)) continue;
     const stateColor = w.stateColor[w.raw.owner[cell]] || [200, 200, 200];
-    drawCityTile(ctx, spill, x, vp?.surfaceY ? vp.surfaceY(x, y) : y, R, { Rpx, s, lod, stateColor, seed: cell });
+    drawCityTile(ctx, spill, x, vp?.surfaceY ? vp.surfaceY(x, y) : y, cityR,
+      { Rpx: cityRpx, s, lod, stateColor, seed: cell });
   }
 }
 
@@ -427,7 +433,7 @@ function drawPolygonBorders(ctx, vp, w, s, Rpx, lens) {
   drawBorderLines(ctx, vp, "region", { ...surface, width: Math.max(0.8, Math.min(1.8, Rpx * 0.07)) / s, color: lens ? "rgba(15,15,15,.6)" : "rgba(20,14,6,.55)" });
   drawBorderLines(ctx, vp, "country", { ...surface, width: Math.max(2.5, Math.min(6, Rpx * 0.22)) / s, color: "rgba(20,14,6,.35)" });
   drawBorderLines(ctx, vp, "country", { ...surface, width: Math.max(1.3, Math.min(3, Rpx * 0.12)) / s, color: "rgba(255,226,150,.9)" });
-  if (Rpx > 22 && !lens) drawCoast(ctx, vp, { ...surface, width: Math.min(1.6, 0.6 + Rpx * 0.01) / s, color: "rgba(250,240,210,.38)" });
+  if (Rpx > 22 && !lens && !vp.terrainMaterial) drawCoast(ctx, vp, { ...surface, width: Math.min(1.6, 0.6 + Rpx * 0.01) / s, color: "rgba(250,240,210,.38)" });
 }
 
 function drawBorders(ctx, w, s, Rpx, lens) {
