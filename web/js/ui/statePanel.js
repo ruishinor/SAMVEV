@@ -9,7 +9,7 @@ import { mapsLink, regionTarget } from "../app/maps.js";
 
 const COUNTRY = { NO: "Norway", SE: "Sweden", DK: "Denmark" };
 const KIND = { NO: "County (fylke)", SE: "County (län)", DK: "Region" };
-const FLAG = { NO: "🇳🇴", SE: "🇸🇪", DK: "🇩🇰" };
+import { flag } from "./placeDetails.js";
 const LAND = [["forest", "Forest", "#2f5a3a"], ["crop", "Farmland", "#c9b955"], ["pasture", "Pasture", "#8fb04e"], ["heath", "Fjell heath", "#9c9a6e"],
   ["bare", "Bare rock", "#a8a196"], ["wetland", "Mire & wetland", "#5f8a74"], ["shrub", "Woodland & scrub", "#8f9a58"], ["developed", "Built-up", "#8a8378"],
   ["ice", "Glacier", "#e8eef2"], ["grass", "Grassland", "#a9b35a"]];
@@ -36,10 +36,11 @@ export function openStatePanel(idx, ctx) {
       <span class="cr-pop">${popShort(c.population)}</span><span class="cr-go" aria-hidden="true">›</span></button>`).join("")}</div>
       ${cities.length > 10 ? `<p class="muted small">${cities.length - 10} more municipalities.</p>` : ""}`;
   const land = st.land || {};
-  const landBar = `<div class="landbar">${LAND.filter(([k]) => land[k] > 0.005).map(([k, name, c]) =>
+  const landBar = LAND.some(([k]) => Number.isFinite(land[k]) && land[k] > 0) ? `<div class="landbar">${LAND.filter(([k]) => land[k] > 0.005).map(([k, name, c]) =>
     `<i style="flex:${land[k]};background:${c}" title="${name}: ${pct(land[k], 0)}"></i>`).join("")}</div>
     <div class="landlegend">${LAND.filter(([k]) => land[k] >= 0.03).map(([k, name, c]) => `<span><b style="background:${c}"></b>${name} ${pct(land[k], 0)}</span>`).join("")}</div>
-    <p class="muted small">Average share of hex land in each CORINE 2018 group (1 km cells).</p>`;
+    <p class="muted small">Average share of hex land in each CORINE 2018 group (1 km cells).</p>`
+    : '<p class="muted">Land cover figures are unavailable for this region.</p>';
   const growth = Number.isFinite(st.growth) ? ` · <span class="growth ${st.growth >= 0 ? "good" : "bad"}">${st.growth >= 0 ? "▲" : "▼"} ${Math.abs(st.growth * 100).toFixed(1)}% <span class="since">since ${st.growth_years?.[0]}</span></span>` : "";
   const regionMaps = regionTarget(st.name || geo.name, cities, { grid: w.grid });
   const mapsHtml = regionMaps ? `<div class="cp-actions">${mapsLink(regionMaps, { id: "region" })}</div>` : "";
@@ -50,14 +51,15 @@ export function openStatePanel(idx, ctx) {
   }
   showPanel({
     kind: "state",
+    id: st.fips,
     stripe: css(w.stateColor[idx] || [190, 190, 190]),
     title: st.name || geo.name,
-    sub: `${FLAG[cc] || ""} ${KIND[cc] || "Region"} · ${COUNTRY[cc] || ""} · ${int(st.municipalities)} municipalities · ${int(st.land_km2)} km² land`,
+    sub: `${flag(cc)} ${KIND[cc] || "Region"} · ${COUNTRY[cc] || ""} · ${int(st.municipalities)} municipalities · ${int(st.land_km2)} km² land`,
     headExtra: `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <b>${int(st.population)}</b> residents${growth}</div>
       <div class="cp-pop"><span class="muted">${int(st.jobs_total)} jobs · ${Number.isFinite(st.density) ? st.density.toFixed(1) : "–"} residents/km² · aged 65+ ${pct(st.share_65plus)}</span></div>`,
     sections: [
-      st.yields && { title: `Yields · rank among the ${count} regions`, html: `<div class="yield-grid">${yieldTiles(nation, st, nation.rank_of?.regions || count)}</div>
-        <p class="muted small">Gold is the sum of the municipalities' output estimates: for Swedish län and Danish regions it equals the published regional output; for Norway's 2024 counties split from Viken, Vestfold og Telemark and Troms og Finnmark it is an estimate (≈). ≥ = lower bound.</p>` },
+      st.yields && { title: "Yields", html: `<p class="muted small">Rank among regions in Scandinavia (1 = highest)</p><div class="yield-grid">${yieldTiles(nation, st, nation.rank_of?.regions || count)}</div>
+        <details class="yield-explanation"><summary>About yields</summary><p>Gold shows economic output. Some Norwegian regional figures are estimated. At least (≥) means that some job figures are not published.</p></details>` },
       { title: "Population 2008–2026", html: popChart(st) + popBasis(st) },
       { title: "Land", html: landBar },
       ...extra,

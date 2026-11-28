@@ -20,12 +20,6 @@ export function initSearch(opts) {
   const input = document.getElementById("search-input");
   const box = document.getElementById("search-results");
   if (!input || !box) return { focus() {}, close() {}, get isOpen() { return false; } };
-  // The full placeholder only fits the wide search box; narrower ones say just "Search".
-  const narrow = matchMedia("(max-width: 1120px)");
-  const setPlaceholder = () => (input.placeholder = narrow.matches ? "Search" : "Search municipalities, towns, regions");
-  setPlaceholder();
-  narrow.addEventListener?.("change", setPlaceholder);
-
   const entries = [];
   for (const c of opts.cities || []) {
     entries.push({ kind: "city", city: c, name: c.name, n: norm(c.name), full: norm(c.full + " " + (c.place || "") + " " + (ALIASES[c.id] || "")), pop: c.population || 0,
