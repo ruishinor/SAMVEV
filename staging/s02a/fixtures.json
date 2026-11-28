@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "scenario_id": "s02a-bornholm-ferry-closure",
+  "cases": [
+    {
+      "actions": [],
+      "phase": "baseline",
+      "costs": [
+        80,
+        330
+      ],
+      "paths": [
+        [
+          "ferry:ronne-ystad"
+        ],
+        [
+          "ferry:ronne-koge"
+        ]
+      ],
+      "reachable": 2,
+      "nearest": 80,
+      "within": [
+        1,
+        2
+      ]
+    },
+    {
+      "actions": [
+        "close"
+      ],
+      "phase": "closed",
+      "costs": [
+        null,
+        330
+      ],
+      "paths": [
+        null,
+        [
+          "ferry:ronne-koge"
+        ]
+      ],
+      "reachable": 1,
+      "nearest": 330,
+      "within": [
+        0,
+        1
+      ]
+    },
+    {
+      "actions": [
+        "close",
+        "hold"
+      ],
+      "phase": "closed",
+      "costs": [
+        null,
+        330
+      ],
+      "paths": [
+        null,
+        [
+          "ferry:ronne-koge"
+        ]
+      ],
+      "reachable": 1,
+      "nearest": 330,
+      "within": [
+        0,
+        1
+      ]
+    },
+    {
+      "actions": [
+        "close",
+        "limited_service"
+      ],
+      "phase": "limited",
+      "costs": [
+        140,
+        330
+      ],
+      "paths": [
+        [
+          "ferry:ronne-ystad"
+        ],
+        [
+          "ferry:ronne-koge"
+        ]
+      ],
+      "reachable": 2,
+      "nearest": 140,
+      "within": [
+        0,
+        2
+      ]
+    },
+    {
+      "actions": [
+        "close",
+        "limited_service",
+        "restore"
+      ],
+      "phase": "restored",
+      "costs": [
+        80,
+        330
+      ],
+      "paths": [
+        [
+          "ferry:ronne-ystad"
+        ],
+        [
+          "ferry:ronne-koge"
+        ]
+      ],
+      "reachable": 2,
+      "nearest": 80,
+      "within": [
+        1,
+        2
+      ]
+    },
+    {
+      "actions": [
+        "close",
+        "restart"
+      ],
+      "phase": "baseline",
+      "costs": [
+        80,
+        330
+      ],
+      "paths": [
+        [
+          "ferry:ronne-ystad"
+        ],
+        [
+          "ferry:ronne-koge"
+        ]
+      ],
+      "reachable": 2,
+      "nearest": 80,
+      "within": [
+        1,
+        2
+      ]
+    },
+    {
+      "actions": [
+        "close",
+        "limited_service",
+        "close"
+      ],
+      "phase": "closed",
+      "costs": [
+        null,
+        330
+      ],
+      "paths": [
+        null,
+        [
+          "ferry:ronne-koge"
+        ]
+      ],
+      "reachable": 1,
+      "nearest": 330,
+      "within": [
+        0,
+        1
+      ]
+    }
+  ],
+  "reverse_cases": [
+    {
+      "phase": "baseline",
+      "origin": "port:SE_1SEYST",
+      "destination": "port:DK_0DKRNN",
+      "cost": 80
+    },
+    {
+      "phase": "closed",
+      "origin": "port:SE_1SEYST",
+      "destination": "port:DK_0DKRNN",
+      "cost": null
+    },
+    {
+      "phase": "closed",
+      "origin": "port:DK_0DKKOG",
+      "destination": "port:DK_0DKRNN",
+      "cost": 330
+    }
+  ],
+  "illegal_actions": [
+    {
+      "phase": "baseline",
+      "action": "restore"
+    },
+    {
+      "phase": "closed",
+      "action": "unknown"
+    }
+  ]
+}
