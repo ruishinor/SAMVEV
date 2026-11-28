@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Camera } from "../web/js/camera.js";
 import { parseHash, formatHash } from "../web/js/app/urlstate.js";
 import { ElevationTiles, validateTerrainIndex, decodeElevation, triangleHeight } from "../web/js/render/elevation-tiles.js";
 import { buildSurfaceMesh, sampleMesh, surfaceHeight, intersectSurface, MAX_SURFACE_VERTICES } from "../web/js/render/terrain-surface.js";
+import { SurfaceTiles, atlasValueAt, decodeSurfaceTile, validateSurfaceIndex } from "../web/js/render/surface-tiles.js";
 import {
   SURFACE_LOD, createSurfaceContract, legacySettlementRadiusKm, physicalLodForWidth, terrainLevelForWidth,
   legacySettlementPosition, canPlaceLegacySettlement,
@@ -14,6 +16,39 @@ const root = new URL("../web/terrain/", import.meta.url);
 const doc = JSON.parse(readFileSync(new URL("index.json", root)));
 const projection = JSON.parse(readFileSync(new URL("../web/data/world.json", import.meta.url))).projection;
 const bytes = t => { const b = readFileSync(new URL(t.path, root)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+
+test("N50 tiles reproduce classified coverage and sample the same pixels across tile edges", () => {
+  const water = new URL("water/", root);
+  const index = validateSurfaceIndex(JSON.parse(readFileSync(new URL("index.json", water))), projection);
+  const field = new SurfaceTiles(projection);
+  for (const tile of index.tiles) {
+    const raw = readFileSync(new URL(tile.path, water));
+    assert.equal(createHash("sha256").update(raw).digest("hex"), tile.sha256);
+    const data = decodeSurfaceTile(Uint8Array.from(raw).buffer, tile, 0x4e435731, code => code <= 6, true);
+    field.cache.set(tile.key, { ...tile, data });
+  }
+  for (const region of index.regions) {
+    const [x0, y0, x1, y1] = region.bounds.map(km => Math.round(km / 3.84));
+    const tiles = [...field.cache.values()].filter(t => t.x >= x0 && t.x < x1 && t.y >= y0 && t.y < y1);
+    const counts = new Map();
+    for (const tile of tiles) for (const code of tile.data.values) {
+      const label = index.classes[code];
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+    assert.deepEqual(Object.fromEntries(counts), region.cells);
+    field.wanted = new Set(tiles.map(t => t.key));
+    const atlas = field.atlas();
+    assert.equal(atlas, field.atlas());
+    for (const tile of tiles) {
+      const boundary = (tile.x + 1) * 3.84;
+      const y = tile.y * 3.84 + 1.265;
+      for (const x of [boundary - 0.005, boundary, boundary + 0.005]) {
+        assert.equal(atlasValueAt(atlas, x, y), field.valueAt(x, y));
+      }
+    }
+  }
+  assert.throws(() => decodeSurfaceTile(new ArrayBuffer(8), index.tiles[0], 0x4e435731, code => code <= 6));
+});
 function loaded() {
   const field = new ElevationTiles(projection, null);
   field.index = doc; field.descriptors = new Map(doc.tiles.map(t => [t.key, t])); field.level = 2;

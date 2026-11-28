@@ -23,7 +23,10 @@ async def settle(page):
         return stats.tiles && center && Math.abs(stats.tiles.widthKm-width)<0.05
           && Math.abs(center[0]-__app.cam.x)<0.05 && Math.abs(center[1]-__app.cam.y)<0.05;
     }""", timeout=30000)
-    await page.wait_for_function("() => __app.terrain.stats().tiles.pending === 0", timeout=30000)
+    await page.wait_for_function("""() => {
+        const t = __app.terrain.stats();
+        return t.tiles.pending === 0 && !t.waterTiles?.pending;
+    }""", timeout=30000)
     await page.wait_for_timeout(180)
 
 
@@ -101,6 +104,28 @@ async def run(browser, url, ok, errors, out):
                and item["sample"]["elevationResolutionM"] is None and item["outside"] == "outside"
                for item in water), water)
 
+        detailed_water = []
+        for lon, lat, water_type in [(10.731, 59.901, "sea"), (10.727, 59.975, "reservoir"), (10.732, 59.894, None)]:
+            q = await page.evaluate(POSITION, {"lon": lon, "lat": lat})
+            await settle(page)
+            item = await page.evaluate("""({x,y}) => {
+                const a=__app, p=a.cam.toScreenSurface(x,y), picked=a.terrain.surfaceAt(...a.cam.toWorld(...p));
+                return {sample:a.terrain.surfaceAt(x,y), picked, p, loaded:a.terrain.stats().waterTiles.active};
+            }""", q)
+            if water_type:
+                await page.evaluate("() => __app.clearSelection()")
+                await page.mouse.click(*item["p"])
+                await page.wait_for_timeout(400)
+            picked_city = await page.evaluate("() => __app.state.selectedCity?.id || null")
+            detailed_water.append((item, water_type, picked_city))
+        ok("71 N50 distinguishes the Oslo harbour, the Sognsvann reservoir and Hovedøya",
+           all(item["loaded"] and item["sample"]["classificationSource"] == "kartverket-n50"
+               and item["sample"]["classificationCoverage"] == 1
+               and item["picked"]["waterType"] == item["sample"]["waterType"] == water_type
+               and item["sample"]["kind"] == ("water" if water_type else "land") and city is None
+               and (water_type != "reservoir" or item["sample"]["renderElevationM"] > 100)
+               for item, water_type, city in detailed_water), detailed_water)
+
         tour = []
         for _ in range(2):
             for case in CASES[::2] + CASES[-1:]:
@@ -154,6 +179,7 @@ async def run(browser, url, ok, errors, out):
     fallback_ctx = await browser.new_context(viewport={"width":1440,"height":900}, bypass_csp=True)
     await fallback_ctx.add_init_script("localStorage.setItem('nc-intro','1')")
     await fallback_ctx.route("**/terrain/tiles/2-*.bin", lambda route: route.abort())
+    await fallback_ctx.route("**/terrain/water/tiles/*.bin", lambda route: route.abort())
     await fallback_ctx.route("**/data/relief/L1/*.webp", lambda route: route.abort())
     fallback = await fallback_ctx.new_page()
     fallback.on("pageerror",lambda e:errors.append("Terrain tile fallback: "+str(e)))
@@ -166,11 +192,16 @@ async def run(browser, url, ok, errors, out):
         ok("67 Failed fine elevation requests keep a continuous coarser terrain surface",
            st["available"] and st["detailVertices"]>0 and st["tiles"]["failed"]>0
            and st["tiles"]["loadedByLevel"][1]>0 and st["tiles"]["loadedByLevel"][2]==0
-           and sample["elevationResolutionM"]==120 and sample["reliefResolutionM"]==1000, {"terrain":st,"sample":sample})
+           and sample["elevationResolutionM"]==120 and sample["reliefResolutionM"]==1000
+           and st["waterTiles"]["failed"]>0 and sample["classificationCoverage"]==0, {"terrain":st,"sample":sample})
         await fallback_ctx.unroute("**/terrain/tiles/2-*.bin")
+        await fallback_ctx.unroute("**/terrain/water/tiles/*.bin")
         await fallback.locator("#terrain-options").evaluate("e=>e.open=true")
         await fallback.click("#terrain-retry")
-        await fallback.wait_for_function("() => __app.terrain.stats().tiles.loadedByLevel[2]>0 && !__app.terrain.stats().tiles.pending")
+        await fallback.wait_for_function("""() => {
+            const s=__app.terrain.stats();
+            return s.tiles.loadedByLevel[2]>0 && !s.tiles.pending && s.waterTiles.active>0 && !s.waterTiles.pending;
+        }""")
         recovery=await fallback.evaluate("() => __app.terrain.stats().tiles")
         ok("68 Retrying failed elevation restores the fine surface", recovery["failed"]==0,recovery)
     except Exception as e:

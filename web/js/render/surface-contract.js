@@ -57,7 +57,8 @@ export function createSurfaceContract({ projection, widthKm, sample, project }) 
     lod: physicalLodForWidth(widthKm),
     sample: (x, y) => surfaceSample(x, y, sample(x, y)),
     project(x, y, elevationM) {
-      const z = Number.isFinite(elevationM) ? elevationM : (sample(x, y)?.elevationM ?? 0);
+      const value = Number.isFinite(elevationM) ? null : sample(x, y);
+      const z = Number.isFinite(elevationM) ? elevationM : (value?.renderElevationM ?? value?.elevationM ?? 0);
       return project(x, y, z);
     },
   };
@@ -72,6 +73,7 @@ export function surfaceSample(x, y, value) {
     x: finite(x), y: finite(y), kind,
     water: kind === SURFACE_KIND.UNKNOWN ? null : kind !== SURFACE_KIND.LAND,
     elevationM: finite(value?.elevationM),
+    renderElevationM: finite(value?.renderElevationM ?? value?.elevationM),
     normal: value?.normal ?? null,
     slopeDegrees: value?.normal ? Math.atan2(Math.hypot(value.normal[0], value.normal[1]), value.normal[2]) * 180 / Math.PI : null,
     coverage: Math.min(1, Math.max(0, finite(value?.coverage) ?? 0)),
@@ -80,6 +82,8 @@ export function surfaceSample(x, y, value) {
     geometry: value?.geometry ?? null,
     meshResolutionM: finite(value?.meshResolutionM),
     classificationSource: value?.classificationSource ?? null,
+    classificationCoverage: value?.classificationCoverage ?? 0,
+    waterType: value?.waterType ?? null,
     classificationResolutionM: finite(value?.classificationResolutionM),
     landCover: value?.landCover ?? null,
     material: value?.material ?? null,

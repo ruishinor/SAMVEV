@@ -226,10 +226,11 @@ async function main() {
       surfaceY: terrainRenderer?.available && !state.lens ? (x, y) => cam.toSurfaceY(x, y) : null,
     };
     if (terrainRenderer?.available && !state.lens) {
-      const keepAnchor = terrainRenderer.detailMesh && terrainRenderer.anchorRevision !== terrainRenderer.tiles.revision;
+      const revision = `${terrainRenderer.tiles.revision}:${terrainRenderer.waterTiles.revision}`;
+      const keepAnchor = terrainRenderer.detailMesh && terrainRenderer.anchorRevision !== revision;
       const anchor = keepAnchor ? cam.toWorld(cam.w / 2, cam.h / 2) : null;
       terrainRenderer.prepareDetail(vp, cam.pitch);
-      terrainRenderer.anchorRevision = terrainRenderer.tiles.revision;
+      terrainRenderer.anchorRevision = revision;
       if (anchor) {
         [cam.x, cam.y] = cam.centerAt(...anchor, cam.w / 2, cam.h / 2);
         cam.clamp(); v = cam.view();
@@ -1087,9 +1088,13 @@ async function main() {
     return id ? cityById.get(id) || null : null;
   }
 
+  function detailedWaterUnder(mx, my) {
+    return !state.lens && terrainRenderer?.available && terrainRenderer.waterCodeAt(...cam.toWorld(mx, my)) >= 2;
+  }
+
   function hover(mx, my) {
     const city = hitCity(mx, my);
-    const cell = cellAt(mx, my);
+    const cell = !city && detailedWaterUnder(mx, my) ? -1 : cellAt(mx, my);
     if (cell !== state.hoverCell) {
       state.hoverCell = cell;
       requestDraw();
@@ -1178,10 +1183,11 @@ async function main() {
     const cell = cellAt(mx, my);
     const banner = hitCity(mx, my);
     const lh = banner ? null : hitLayer(mx, my); // a layer's site wins over the city tile under it, not its banner
+    const onWater = !banner && detailedWaterUnder(mx, my);
     // The municipality under the pointer comes from its polygon (NC-T04); the hex owner is only a fallback.
-    const polyCity = banner ? null : muniUnder(mx, my, 6);
-    const city = banner || polyCity || w.cityByCell.get(cell);
-    const owner = cell >= 0 ? w.raw.owner[cell] : -1;
+    const polyCity = banner || onWater ? null : muniUnder(mx, my, 6);
+    const city = banner || polyCity || (!onWater && w.cityByCell.get(cell));
+    const owner = !onWater && cell >= 0 ? w.raw.owner[cell] : -1;
     const resource = hitResource(mx, my);
     clearTimeout(pendingTap);
     pendingTap = setTimeout(() => {

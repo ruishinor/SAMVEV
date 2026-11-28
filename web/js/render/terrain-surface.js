@@ -2,9 +2,9 @@ import { triangleHeight } from "./elevation-tiles.js";
 
 export const MAX_SURFACE_VERTICES = 100000;
 
-export function surfaceHeight(mesh, x, y) {
+export function surfaceHeight(mesh, x, y, heights = mesh?.heights) {
   if (!mesh || x < mesh.x0 || y < mesh.y0 || x > mesh.x1 || y > mesh.y1) return null;
-  return triangleHeight(mesh.heights, mesh.cols, (x - mesh.x0) / mesh.step, (y - mesh.y0) / mesh.step);
+  return triangleHeight(heights, mesh.cols, (x - mesh.x0) / mesh.step, (y - mesh.y0) / mesh.step);
 }
 
 export function surfaceNormal(dxM, dyM, stepKm) {
@@ -86,7 +86,8 @@ function detailLighting(heights, coverage, cols, rows, step, exaggeration) {
   return shades;
 }
 
-export function buildSurfaceMesh(tiles, fallback, vp, pitch, exaggeration = 1, isWaterAt = () => false, landColorAt = () => null) {
+export function buildSurfaceMesh(tiles, fallback, vp, pitch, exaggeration = 1, isWaterAt = () => false,
+  landColorAt = () => null, renderHeightAt = null) {
   let step = (tiles.wanted.size && tiles.index?.levels[tiles.level]?.stepKm) || 0.48;
   const pad = 4 * exaggeration * Math.tan(pitch * Math.PI / 180);
   let x0, y0, cols, rows;
@@ -100,15 +101,17 @@ export function buildSurfaceMesh(tiles, fallback, vp, pitch, exaggeration = 1, i
   } while (true);
   const n = cols * rows;
   const heights = new Float32Array(n), coverage = new Float32Array(n), spacing = new Uint16Array(n), land = new Uint8Array(n);
+  const geographicHeights = renderHeightAt ? new Float32Array(n) : heights;
   const positions = new Float32Array(n * 3), colors = new Uint8Array(n * 3);
   const indices = new Uint32Array((cols - 1) * (rows - 1) * 6);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const i = r * cols + c;
     const x = x0 + c * step, y = y0 + r * step;
     const { elevationM: h, coverage: weight, elevationResolutionM } = tiles.sampleAt(x, y, fallback);
-    heights[i] = h;
+    geographicHeights[i] = h;
+    heights[i] = renderHeightAt ? renderHeightAt(x, y, h) : h;
     land[i] = isWaterAt(x, y) ? 0 : 1;
-    positions.set([c * step, r * step, h / 1000], i * 3);
+    positions.set([c * step, r * step, heights[i] / 1000], i * 3);
     coverage[i] = weight;
     spacing[i] = elevationResolutionM ?? 0;
     const landColor = landColorAt(x, y);
@@ -119,6 +122,6 @@ export function buildSurfaceMesh(tiles, fallback, vp, pitch, exaggeration = 1, i
     }
   }
   const shades = detailLighting(heights, coverage, cols, rows, step, exaggeration);
-  return { positions, colors, shades, coverage, spacing, land, indices, heights, cols, rows, step, x0, y0,
+  return { positions, colors, shades, coverage, spacing, land, indices, heights, geographicHeights, cols, rows, step, x0, y0,
     x1: x0 + (cols - 1) * step, y1: y0 + (rows - 1) * step, vertices: n, triangles: indices.length / 3 };
 }
