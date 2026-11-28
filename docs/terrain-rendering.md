@@ -35,7 +35,8 @@ elevations. Coverage fades at pilot and tile edges. The land material carries th
 The WebGL surface is drawn into the existing cached map. Municipality and regional borders, coastlines, city markers,
 resource icons and selection outlines follow the sampled surface. At close zoom, settlement markers remain visible as
 small map symbols at their settlement coordinates, with an 18 CSS-pixel radius cap. Symbols are drawn at land locations.
-Rivers, roads and rail lines stop where the local mask shows water. The existing road and rail lines follow hex links.
+Existing roads and rail lines follow hex links and stop at water. Future crossings can supply a deck height to
+`surface.project(x, y, heightM)`.
 City banners, navigation, lenses and the minimap keep their existing paths.
 Statistical lenses use the Canvas renderer so their colours remain unchanged. The optional renderer supports a
 viewport as narrow as about 2 km on desktop or phone. The standard map keeps its existing zoom limit.
@@ -80,3 +81,27 @@ The D03R comparison shows Oslo, Lillestrøm, Aurland, Herning and Bergen at matc
 Both sides use a 1440 × 900 viewport and 24° pitch. [View the comparison](visual/d03r-comparison.jpg)
 
 Run `python tests/terrain_review.py BASE_URL OUT_DIR --composition` against each revision to repeat the captures.
+
+## Water and land cover comparison
+
+Oslo, Lillestrøm, Aurland and Herning use the same map centres, 1440 × 900 viewport, 24° tilt and WebGL renderer
+in all three columns. [Compare the 10 km views](visual/d04-d05-comparison-10km.jpg) or
+[compare the 2 km views](visual/d04-d05-comparison-2km.jpg).
+Run `python tests/terrain_review.py BASE_URL OUT_DIR --surface` to capture the same views.
+
+Oslo’s harbour shows smaller islands, quays and inlets. The Lillestrøm views show the meanders east of town
+and smaller channels around the lake. The Aurland views show the fjord edge and streams on the slopes.
+Herning’s WorldCover classes distinguish built-up land, grassland and crops. Its water still uses the original map.
+
+The repository serves 2,961,120 bytes of elevation tiles, 508,344 bytes of N50 tiles and 965,881 bytes of
+WorldCover tiles, or 4,435,345 bytes of tile bodies across all three pilots. A fresh 2 km view requested
+231,024 bytes in Oslo, 253,968 in Lillestrøm, 243,397 in Aurland and 217,351 in Herning, measured from the
+browser’s resource timings. These figures cover terrain tile bodies. After visiting all four pilots, the decoded
+tile caches held about 12.8 MiB together. The two active 10 m atlases together used up to 4.5 MiB of CPU
+memory, with texture copies in WebGL. Returning to each 2 km view used the cached water and land cover tiles.
+
+**Renderer decision.** Keep the standard Canvas map as the default. During short pans at 2 km, software-rendered
+Chromium reported a 16.7 ms median between animation frames. The 95th percentile ranged from 66.6 to 83.4 ms
+in the integrated preview, with the slowest interval at 133.3 ms. Decide again after matched 10-second pans at
+2 km and 10 km on a hardware-accelerated desktop and a physical phone. Compare the 95th-percentile frame interval
+against the previous WebGL preview, verify the phone’s controls and test a cold-load failure before changing the default.

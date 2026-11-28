@@ -1,6 +1,6 @@
 """Fixed geographical views and warm render measurements. No source downloads.
 
-python tests/terrain_review.py URL OUT [--baseline | --composition]
+python tests/terrain_review.py URL OUT [--baseline | --composition | --surface]
 """
 import asyncio
 import json
@@ -20,6 +20,7 @@ async def main():
     out.mkdir(parents=True, exist_ok=True)
     baseline = "--baseline" in sys.argv
     composition = "--composition" in sys.argv
+    surface = "--surface" in sys.argv
     results = {"platform": platform.platform(), "viewport": [1440, 900], "baseline": baseline, "cases": []}
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=os.environ.get("NORDICCIV_CHROME"),
@@ -33,10 +34,14 @@ async def main():
         await page.goto(url.rstrip("/") + "/?renderer=webgl&pitch=24")
         await page.wait_for_function("() => window.__app?.terrain?.stats()?.available", timeout=60000)
         await page.wait_for_function("() => !document.getElementById('opening')", timeout=60000)
+        if surface:
+            await page.wait_for_function("() => window.__app?.extensions", timeout=60000)
         await page.wait_for_timeout(1500)
         cases = CASES + [{"id": "bergen", "name": "Bergen outside the pilots", "lon": 5.32, "lat": 60.39}] if composition else CASES
         for case in cases:
-            if composition:
+            if surface:
+                scales = [144, 720]
+            elif composition:
                 widths = [10] if case["id"] == "bergen" else [30, 10, 2]
                 if case["id"] == "oslo":
                     widths = [100, *widths]
@@ -57,12 +62,15 @@ async def main():
                         const t=__app.terrain.stats().tiles, width=__app.cam.w/__app.cam.scale;
                         return t && Math.abs(t.widthKm-width)<0.05;
                     }""", timeout=30000)
-                    await page.wait_for_function("() => !__app.terrain.stats().tiles?.pending", timeout=30000)
+                    await page.wait_for_function("""() => {
+                        const t = __app.terrain.stats();
+                        return !t.tiles?.pending && !t.waterTiles?.pending && !t.landCoverTiles?.pending;
+                    }""", timeout=30000)
                     # Loading changes the sampled surface. Keep the geographical target at the centre.
                     await page.evaluate("""() => { const a=__app, q=__reviewPoint;
                         [a.cam.x,a.cam.y]=a.cam.centerAt(q.x,q.y,a.cam.w/2,a.cam.h/2); a.invalidate(); }""")
                     await page.wait_for_timeout(700)
-                name = f"{case['id']}-{1440 / scale:g}km" if composition else f"{case['id']}-{scale}"
+                name = f"{case['id']}-{1440 / scale:g}km" if composition or surface else f"{case['id']}-{scale}"
                 await page.screenshot(path=str(out / (name + ".png")))
                 samples = []
                 for _ in range(5):
@@ -72,6 +80,21 @@ async def main():
                 detail = await page.evaluate("""() => ({terrain:__app.terrain.stats(), perf:__perf(),
                     camera:{x:__app.cam.x,y:__app.cam.y,scale:__app.cam.scale,pitch:__app.cam.pitch,widthKm:__app.cam.w/__app.cam.scale},
                     heapBytes:performance.memory?.usedJSHeapSize ?? null})""")
+                if surface:
+                    detail["panFrameIntervalsMs"] = await page.evaluate("""async () => {
+                        const a = __app, times = [], start = performance.now();
+                        a.cam.flyTo(a.cam.x + 0.45, a.cam.y, a.cam.scale, 1000);
+                        a.invalidate();
+                        await new Promise(done => {
+                            function frame(now) {
+                                times.push(now);
+                                if (now - start < 1150) requestAnimationFrame(frame);
+                                else done();
+                            }
+                            requestAnimationFrame(frame);
+                        });
+                        return times.slice(1).map((now, i) => now - times[i]);
+                    }""")
                 results["cases"].append({**case, "id": name, "samples": samples,
                     "paintMedianMs": statistics.median(x["paint"] for x in samples), **detail})
                 print(name, round(results["cases"][-1]["paintMedianMs"], 1), flush=True)
