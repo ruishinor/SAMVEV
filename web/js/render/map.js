@@ -263,6 +263,10 @@ export function drawStatic(ctx, vp, w, opts) {
   // 6. City tiles.
   lap("rivers+borders");
   upTo(Z.CITIES);
+  if (terrainGround && !opts.lens && opts.buildingTiles) {
+    opts.buildingTiles.draw(ctx, vp);
+    vp = {...vp, suppressLegacySettlement: (x,y,r) => opts.buildingTiles.overlapsLegacy(x,y,r)};
+  }
   if (!terrainGround || (vp.widthKm ?? vp.cssW / s) > 30) drawCityTiles(ctx, w, Rpx, s, lod, opts.selectedCity || null, vp);
   else drawCityTiles(ctx, w, Rpx, s, lod, opts.selectedCity || null, vp, 18);
   lap("cities");
@@ -301,6 +305,7 @@ function drawCityTiles(ctx, w, Rpx, s, lod, selectedCity, vp, closeRadiusPx = nu
       if (x < vp.x0 - m || x > vp.x1 + m || y < vp.y0 - m || y > vp.y1 + m) continue;
     }
     if (vp?.terrainLandAt && !vp.terrainLandAt(x, y)) continue;
+    if (vp?.suppressLegacySettlement?.(x,y,cityR)) continue;
     const stateColor = w.stateColor[w.raw.owner[cell]] || [200, 200, 200];
     drawCityTile(ctx, city, x, vp?.surfaceY ? vp.surfaceY(x, y) : y, cityR,
       { Rpx: cityRpx, s, lod, stateColor, seed: cell, selected: city === selectedCity });

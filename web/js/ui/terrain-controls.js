@@ -1,6 +1,6 @@
 import { projectionFrom, lonLatToMap } from "../util/geo.js";
 
-export function installTerrainControls(app, renderer, host) {
+export function installTerrainControls(app, renderer, host, buildings = null) {
   if (!host) return;
   host.removeAttribute("role");
   host.innerHTML = `<details id="terrain-options"><summary>Terrain pilot</summary>
@@ -16,7 +16,7 @@ export function installTerrainControls(app, renderer, host) {
   const pitch = host.querySelector("#terrain-pitch"), description = host.querySelector("#terrain-description");
   pitch.value = app.cam.pitch;
   pitch.addEventListener("input", () => app.setPitch(Number(pitch.value)));
-  const tileSources = [renderer.tiles, renderer.waterTiles, renderer.landCoverTiles];
+  const tileSources = [renderer.tiles, renderer.waterTiles, renderer.landCoverTiles, buildings].filter(Boolean);
   host.querySelector("#terrain-retry").addEventListener("click", () => {
     for (const tiles of tileSources) {
       tiles.failed.clear();
@@ -35,7 +35,7 @@ export function installTerrainControls(app, renderer, host) {
     app.hash.flush(); e.currentTarget.href = `?renderer=canvas${location.hash}`;
   });
   const update = () => {
-    const s = renderer.stats(), t = s.tiles, water = s.waterTiles, cover = s.landCoverTiles;
+    const s = renderer.stats(), t = s.tiles, water = s.waterTiles, cover = s.landCoverTiles, building = buildings?.stats();
     if (!s.available) return;
     host.querySelector("#terrain-retry").hidden = !tileSources.some(tiles => tiles.error || tiles.failed.size);
     pitch.value = app.cam.pitch;
@@ -45,6 +45,9 @@ export function installTerrainControls(app, renderer, host) {
         water?.pending ? "Loading detailed water." :
         cover?.failed ? "Some land cover tiles could not load. The existing map is shown there." :
         cover?.pending ? "Loading detailed land cover." :
+        building?.error ? building.error :
+        building?.failed ? "Some building tiles could not load. Showing the existing settlements there." :
+        building?.pending ? "Loading mapped buildings." :
         s.detailVertices ? `Elevation grid: ${s.detailSpacingM} m. Vertical scale: 1×.` :
           "Outside the close-up coverage. Showing the existing hex elevations.");
     if (description.textContent !== text) description.textContent = text;
