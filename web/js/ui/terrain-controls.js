@@ -45,8 +45,9 @@ export function installTerrainControls(app, renderer, host, buildings = null) {
         water?.pending ? "Loading detailed water." :
         cover?.failed ? "Some land cover tiles could not load. The existing map is shown there." :
         cover?.pending ? "Loading detailed land cover." :
-        building?.error || (building?.failed ? "Some building tiles could not load. Showing the existing settlements there." :
-        building?.pending ? "Loading mapped buildings." : null) ||
+        building?.error ? building.error :
+        building?.failed ? "Some building tiles could not load. Showing the existing settlements there." :
+        building?.pending ? "Loading mapped buildings." :
         s.detailVertices ? `Elevation grid: ${s.detailSpacingM} m. Vertical scale: 1×.` :
           "Outside the close-up coverage. Showing the existing hex elevations.");
     if (description.textContent !== text) description.textContent = text;
