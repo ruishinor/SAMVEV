@@ -70,6 +70,7 @@ export function createHashState(opts) {
   let timer = 0;
   let lastWritten = location.hash;
   let applying = false;
+  let applications = 0;
 
   const params = (hash) => new URLSearchParams(String(hash || "").replace(/^#/, ""));
   // The core can write the hash before optional extensions register their keys.
@@ -126,6 +127,7 @@ export function createHashState(opts) {
   }
 
   function schedule() {
+    if (applying) return;
     clearTimeout(timer);
     timer = setTimeout(() => write(), DEBOUNCE_MS);
   }
@@ -139,6 +141,7 @@ export function createHashState(opts) {
   }
 
   function applyCurrent(initial = false) {
+    applications++;
     const p = params(location.hash);
     applying = true;
     try {
@@ -163,13 +166,14 @@ export function createHashState(opts) {
     if (CORE_KEYS.has(key)) throw new Error(`hash key "${key}" is reserved`);
     if (!h || typeof h.get !== "function" || typeof h.set !== "function") throw new Error("hash.register needs {get, set}");
     extras.set(key, h);
-    const v = params(location.hash).get(key);
-    if (v != null) {
+    const registeredHash = location.hash;
+    const registeredAt = applications;
+    if (params(registeredHash).has(key)) {
       queueMicrotask(() => {
-        if (extras.get(key) !== h) return;
+        if (extras.get(key) !== h || location.hash !== registeredHash || applications !== registeredAt) return;
         applying = true;
         try {
-          setExtra(key, h, v);
+          setExtra(key, h, params(registeredHash).get(key));
         } finally {
           applying = false;
         }
@@ -185,6 +189,7 @@ export function createHashState(opts) {
     schedule,
     /** Write on the next task (coalesces several changes made in one go, e.g. setMode(null) then setMode(x)). */
     soon() {
+      if (applying) return;
       clearTimeout(timer);
       timer = setTimeout(() => write(), 0);
     },

@@ -326,6 +326,10 @@ def check_land_history(r, lenses, world, mode):
     r.ok(valid and any(paired), "land history: paired cell counts have the packed owned-hex length")
     if not valid:
         return
+    urban = next((l for l in lenses["lenses"] if l["id"] == "urban_growth"), {}).get("values", [])
+    r.ok(len(urban) == len(owned) and all(
+        (type(v) is int and 0 <= v <= p) if p else v is None for v, p in zip(urban, paired)),
+        "land history: new built-up land distinguishes measured zero from missing comparisons")
     for key in GROUPS:
         group = history.get("groups", {}).get(key, {})
         gain, loss = group.get("gain", []), group.get("loss", [])

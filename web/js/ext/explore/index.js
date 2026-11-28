@@ -5,6 +5,7 @@ import { FACETS, discoveries } from "../../explore.js";
 import { esc, sentenceCase } from "../../format.js";
 import { buildJourneys, buildConnectionJourneys, contextLinks, resolveJourney } from "./journeys.js";
 import { placeLists } from "./places.js";
+import { showPanelTab } from "../../ui/infoPanel.js";
 
 export async function install(app) {
   const { cities, nation } = app.data;
@@ -85,7 +86,10 @@ export async function install(app) {
   function saveButton(b, id) {
     const saved = places.has(id);
     b.setAttribute("aria-pressed", String(saved));
-    b.textContent = saved ? "Remove saved place" : "Save this place";
+    const star = b.hasAttribute("data-save-star");
+    b.textContent = star ? (saved ? "★" : "☆") : (saved ? "Remove saved place" : "Save this place");
+    b.setAttribute("aria-label", saved ? "Remove saved place" : "Save this place");
+    b.title = saved ? "Remove saved place" : "Save this place";
   }
   function placeMenu(kind) {
     clearJourney();
@@ -113,8 +117,7 @@ export async function install(app) {
     });
     card.querySelectorAll("[data-place-remove]").forEach(b => b.onclick = () => {
       places.remove(b.dataset.placeRemove);
-      const current = app.panels.element.querySelector("[data-save-city]");
-      if (current) saveButton(current, current.dataset.saveCity);
+      app.panels.element.querySelectorAll("[data-save-city], [data-save-star]").forEach(b => saveButton(b, b.dataset.saveCity || b.dataset.saveStar));
       placeMenu("saved");
     });
     const clear = card.querySelector("[data-place-clear]");
@@ -198,16 +201,18 @@ export async function install(app) {
     if (html) sections.push({tab: "Overview", title: "Weather and satellite imagery", html});
     return sections;
   }, (panel, city) => {
-    const save = panel.querySelector("[data-save-city]");
-    if (save) save.onclick = () => {
+    const saves = [...panel.querySelectorAll("[data-save-city], [data-save-star]")];
+    for (const save of saves) {
+      save.hidden = false; saveButton(save, city.id);
+      save.onclick = () => {
       if (app.state.selectedCity?.id !== city.id) return;
       if (!places.has(city.id) && places.saved.length >= places.maxSaved) {
         app.ui.toast("Your saved places list is full. Remove a place first.");
         return;
       }
       places.toggle(city.id);
-      saveButton(save, city.id);
-    };
+      saves.forEach(b => saveButton(b, city.id));
+    }; }
     panel.querySelectorAll("[data-discover-journey]").forEach(b => {
       b.onclick = () => {
         const parsed = resolveJourney(journeys, b.dataset.discoverJourney);
@@ -228,7 +233,7 @@ export async function install(app) {
     if (custom) { app.setLens(null); app.setHighlight(hl); }
     else if (d.group) app.emit("focus-industry", { group: d.group, from: c.id });
     else { app.setLens(d.lens || null); app.setHighlight(hl); }
-    if (d.key === "history") setTimeout(() => app.panels.element?.querySelector?.('[data-cptab="Society"]')?.click(), 60);
+    if (d.key === "history") showPanelTab("Society");
     const f = FACETS.find((x) => x.id === d.facet);
     const def = d.def || f?.def;
     card.innerHTML = `<div class="disc-k">Discovery ${pos}/${all.length}</div>
@@ -240,7 +245,7 @@ export async function install(app) {
     const journeysButton = card.querySelector('[data-d="journeys"]');
     if (journeysButton) journeysButton.onclick = menu;
     card.querySelector('[data-d="close"]').onclick = closeCard;
-    if (custom) setTimeout(() => custom(d), 0);
+    if (custom) custom(d);
   }
   /** Other extensions add discoveries of their own kind (same card); onShow(d) runs after the place is selected. */
   function addDiscoveries(list, onShow) {
