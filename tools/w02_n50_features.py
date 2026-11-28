@@ -156,7 +156,9 @@ def extract(pilot, report, archive_dir, target):
                 if role is None:
                     continue
                 if not src.crs or not cls:
-                    raise ValueError("Relevant layer requires explicit CRS and class field: " + layer)
+                    info["skippedReason"] = "missing spatial CRS or explicit object class field"
+                    stats["unclassifiedLayers"] += 1
+                    continue
                 expected = PyCRS.from_epsg(int(spec["file"].split("_")[-3]))
                 if not PyCRS.from_user_input(src.crs_wkt or src.crs).equals(expected, ignore_axis_order=True):
                     raise ValueError("Unexpected source CRS: " + layer)
@@ -176,13 +178,15 @@ def extract(pilot, report, archive_dir, target):
                     if f["geometry"] is None:
                         stats["nullGeometry"] += 1
                         continue
-                    g = transform(project, force_2d(shape(f["geometry"])))
+                    original_geom = force_2d(shape(f["geometry"]))
+                    original_kinds = [kind for kind in KINDS if any(parts(original_geom, kind))]
+                    g = transform(project, original_geom)
                     if not g.is_valid:
                         stats["inputRepaired"] += 1
                         g = make_valid(g)
                     g = g.intersection(extent)
                     output_parts = []
-                    for kind in KINDS:
+                    for kind in original_kinds:
                         for part in parts(g, kind):
                             for exported in parts(make_valid(transform(back, part)), kind):
                                 if exported.is_empty or not exported.is_valid:
