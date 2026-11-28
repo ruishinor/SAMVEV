@@ -1,7 +1,0 @@
-{
-  "provider": "NVDB",
-  "pilot": "aurland",
-  "exception": "ValueError",
-  "detail": "No geometry intersects pilot",
-  "utc": "2026-11-28T23:33:25.420158+00:00"
-}

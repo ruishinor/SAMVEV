@@ -1,7 +1,0 @@
-{
-  "provider": "NVDB",
-  "pilot": "oslo-lillestrom",
-  "exception": "ValueError",
-  "detail": "No geometry intersects pilot",
-  "utc": "2026-11-28T23:33:30.362187+00:00"
-}
