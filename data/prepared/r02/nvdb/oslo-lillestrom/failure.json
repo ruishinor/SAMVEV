@@ -1,0 +1,7 @@
+{
+  "provider": "NVDB",
+  "pilot": "oslo-lillestrom",
+  "exception": "ValueError",
+  "detail": "Unexpected NVDB pagination destination",
+  "utc": "2026-11-28T23:32:25.151865+00:00"
+}

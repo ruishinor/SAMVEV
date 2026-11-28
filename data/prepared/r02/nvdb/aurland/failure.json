@@ -1,0 +1,7 @@
+{
+  "provider": "NVDB",
+  "pilot": "aurland",
+  "exception": "ValueError",
+  "detail": "Unexpected NVDB pagination destination",
+  "utc": "2026-11-28T23:32:23.465708+00:00"
+}
