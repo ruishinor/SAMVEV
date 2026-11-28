@@ -1,0 +1,41 @@
+name: W07 check configured Copernicus access
+on:
+  push:
+    branches: ['staging/w07-clms-access']
+    paths: ['.github/workflows/w07-access.yml']
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check designated CDSE credential availability without printing values
+        env:
+          CDSE_S3_ACCESS_KEY: ${{ secrets.CDSE_S3_ACCESS_KEY }}
+          CDSE_S3_SECRET_KEY: ${{ secrets.CDSE_S3_SECRET_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os,json
+          from pathlib import Path
+          ready=all(bool(os.environ.get(k)) for k in ("CDSE_S3_ACCESS_KEY","CDSE_S3_SECRET_KEY"))
+          source=Path("data/prepared/d05/clms-asset-access.json")
+          records=json.loads(source.read_text())
+          out=Path("data/prepared/w07/access.json")
+          out.parent.mkdir(parents=True,exist_ok=True)
+          report={"status":"credential_pair_available" if ready else "blocked_no_configured_cdse_s3_pair",
+                  "scope":"Repository Actions context, designated CDSE S3 credential pair only; other environments not inspected",
+                  "assetAcquired":False,"authenticatedRequests":0,"catalogueRequests":0,
+                  "sourceManifest":str(source),"products":[{"source":r["source"],"region":r["region"],"items":r["items"]} for r in records if r["source"] in ("clms-tcd","clms-dlt")],
+                  "nextStep":"Use authorized bounded S3 range access only if pair available; otherwise stop W07. Do not retry unauthenticated requests."}
+          out.write_text(json.dumps(report,indent=2)+"\n")
+          print(report["status"])
+          PY
+      - name: Preserve access status
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f data/prepared/w07/access.json
+          git commit -m "Record W07 designated credential availability without credentials"
+          git push origin HEAD:staging/w07-clms-access
