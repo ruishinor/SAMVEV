@@ -12,7 +12,7 @@ from r02_geographic_detail import OUT, TO_LAEA, metadata, canonical, write_gzip
 from d05_landcover import REGIONS, CRS, bounds, digest, save_json
 from w04_infrastructure import tile_indices, tile_parts, measure, SIZE, SPAN_KM
 
-def compile_tiles(pilot):
+def compile_tiles(pilot, provider="osm"):
     region=REGIONS[pilot]
     extent=box(*bounds(region))
     left,bottom,right,top=extent.bounds
@@ -20,8 +20,8 @@ def compile_tiles(pilot):
     tx,ty=(round(v/SPAN_KM) for v in region["bounds"][:2])
     if not math.isclose(nx*SIZE,right-left,abs_tol=1e-6) or not math.isclose(ny*SIZE,top-bottom,abs_tol=1e-6):
         raise ValueError("Pilot grid is not aligned")
-    src=OUT/"osm"/pilot
-    out=OUT/"laea"/"osm"/pilot
+    src=OUT/provider/pilot
+    out=OUT/"laea"/provider/pilot
     val=json.loads((src/"validation.json").read_text())
     source=json.loads((src/"source.json").read_text())
     if source["boundsMapKm"]!=region["bounds"] or source["projection"]!=CRS:
@@ -104,4 +104,6 @@ def compile_tiles(pilot):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("pilot",choices=["herning","aurland","oslo-lillestrom"])
-    compile_tiles(p.parse_args().pilot)
+    p.add_argument("--provider",choices=["osm","overture","nvdb"],default="osm")
+    a=p.parse_args()
+    compile_tiles(a.pilot,a.provider)
