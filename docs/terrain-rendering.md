@@ -54,11 +54,16 @@ Layers can still use `frame.project`, view, pitch and world.
   `classificationCoverage` is 1 where an N50 sample is loaded and 0 for the fallback. `waterType` identifies the
   N50 sea, lake, reservoir or river class.
 - `elevationM` is the sampled source surface and `renderElevationM` is the height used to draw and pick the surface.
+  Legacy water uses a rendered height of 0 m, but its geographic elevation is unavailable (`null`).
   `normal` and `slopeDegrees` describe the rendered mesh triangle. The normal points up in map x, y, height axes.
-- `coverage` is the weight of the loaded elevation tiles from 0 to 1. `elevationResolutionM` is the finest tile
+- `coverage` is the weight of the loaded elevation tiles from 0 to 1. A partial blend with the hex elevation
+  reports `elevationSource: copernicus-glo-30+world-hex`; the existing coverage value gives the Copernicus weight.
+  `elevationResolutionM` is the finest tile
   spacing contributing to the triangle. `meshResolutionM` is the drawn grid spacing, or the radius for a hex fan.
-- `landCover` gives the strongest available cover mask or the hex cover class, with its source and resolution.
-  `coverObservation` gives the WorldCover class, raw code and year where the tile has a value, including over mapped water.
+- `landCover` describes the applied land-cover classification, with its source and resolution. N50 water takes precedence.
+  When N50 says land and WorldCover says water, the shader keeps the prior ground colour; there is no illustrated
+  cover in that valid WorldCover pixel. `material` names the actual ground or water material. `coverObservation`
+  retains the WorldCover class, raw code and year independently, including over mapped water.
   `reliefResolutionM` describes the colour image. Cover resolution describes the source grid.
 
 Unavailable values are `null`. The original `water` field still returns true for water and outside points, and

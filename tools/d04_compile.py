@@ -19,6 +19,7 @@ from shapely.ops import transform
 from shapely.strtree import STRtree
 
 from d04_water_prep import CRS, REGIONS, ROOT, bounds, digest, parts, save_json
+from d04_water_agreement import require_water_agreement
 from d05_landcover import grid
 from surface_tiles import SAMPLES, SPAN_KM, STEP_M, write_tile
 
@@ -90,11 +91,9 @@ def compile_region(region_id, staging, archives, output):
     affine, dims = grid(region, STEP_M)
     known = rasterize(sorted(selected, key=lambda entry: entry[1]), out_shape=dims, transform=affine)
     staged = rasterize(staged_polygons, out_shape=dims, transform=affine)
-    disagreement = int(np.count_nonzero((known >= 2) & (staged == 0)))
-    staged_without_class = int(np.count_nonzero((staged != 0) & (known < 2)))
-    # Keep the staged water footprint. Recovered N50 classes describe its mapped water pixels.
-    known[(known >= 2) & (staged == 0)] = 0
-    known[(staged != 0) & (known < 2)] = 6
+    # The published builds agree exactly. Stop before writing this region's tiles
+    # if either footprint changes; review the source and staging explicitly.
+    disagreement, staged_without_class = require_water_agreement(region_id, known, staged)
     line_index = STRtree(visible_lines)
     left, _, _, top = bounds(region)
     tx, ty = (round(value / SPAN_KM) for value in region["bounds"][:2])
