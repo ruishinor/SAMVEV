@@ -1,0 +1,120 @@
+{
+  "source": "Kartverket N50 Kartdata",
+  "version": "20230401",
+  "license": "CC BY 4.0",
+  "references": {
+    "specification": "https://objektkatalog.geonorge.no/Pakke/Index/EAPK_20938D3D_0D15_466e_85CB_65D658EBF8FD",
+    "transport": "https://objektkatalog.geonorge.no/Pakke/Index/EAPK_76AADF70_F6D3_478c_8A5C_FF1B21361588",
+    "medium": "https://register.geonorge.no/sosi-kodelister/kartdata/mediumsamferdsel",
+    "typeveg": "https://register.geonorge.no/sosi-kodelister/kartdata/typeveg",
+    "landCover": "https://objektkatalog.geonorge.no/Pakke/Index/EAPK_87AD1068_BF61_4354_B3A3_77D8B22F242E",
+    "structures": "https://objektkatalog.geonorge.no/Pakke/Index/EAPK_71DD42EE_F240_4b6b_9081_66B366627184"
+  },
+  "rules": [
+    {
+      "sourceClass": "Veglenke",
+      "geometry": "LineString",
+      "role": "transport link",
+      "attributes": [
+        "typeveg",
+        "vegkategori",
+        "vegfase",
+        "medium"
+      ],
+      "typeveg": {
+        "enkelBilveg": "motor road",
+        "sti": "path",
+        "traktorveg": "tractor track",
+        "gangOgSykkelveg": "walking/cycling route",
+        "passasjerferje": "passenger ferry route"
+      },
+      "unknownType": "retain source value; do not assume motor road"
+    },
+    {
+      "sourceClass": "Bane",
+      "geometry": "LineString",
+      "role": "railway alignment",
+      "attributes": [
+        "anleggstype",
+        "banestatus",
+        "medium"
+      ]
+    },
+    {
+      "sourceClass": "Stasjon",
+      "geometry": "Point",
+      "role": "station symbol"
+    },
+    {
+      "sourceClass": "Vegsperring",
+      "geometry": "Point",
+      "role": "road barrier symbol"
+    },
+    {
+      "sourceClass": "Bygning",
+      "geometry": "Polygon",
+      "role": "generalized building polygon"
+    },
+    {
+      "sourceClass": "Bygning",
+      "geometry": "Point",
+      "role": "building representation point"
+    },
+    {
+      "sourceClass": "Takkant",
+      "geometry": "LineString",
+      "role": "roof edge"
+    },
+    {
+      "sourceClass": "Skog",
+      "geometry": "Polygon",
+      "role": "forest land including clearcuts"
+    },
+    {
+      "sourceClass": "Tregruppe",
+      "geometry": "Point",
+      "role": "tree or group"
+    },
+    {
+      "sourceClass": "DyrketMark",
+      "geometry": "Polygon",
+      "role": "cultivated land including cultivated pasture; not parcel"
+    },
+    {
+      "sourceClass": "Myr",
+      "geometry": "Polygon",
+      "role": "open marsh/bog vegetation"
+    },
+    {
+      "sourceClass": "BymessigBebyggelse",
+      "geometry": "Polygon",
+      "role": "urban core"
+    },
+    {
+      "sourceClass": "Tettbebyggelse",
+      "geometry": "Polygon",
+      "role": "built-up area"
+    },
+    {
+      "sourceClass": "Industriområde",
+      "geometry": "Polygon",
+      "role": "industrial area"
+    },
+    {
+      "sourceClass": "FerskvannTørrfall",
+      "geometry": "Polygon",
+      "role": "exposed freshwater bed; retain D04 unknown"
+    }
+  ],
+  "medium": {
+    "B": "enclosed",
+    "L": "elevated, not necessarily bridge",
+    "T": "ground",
+    "U": "underground"
+  },
+  "unmapped": "retain source class in staging; no automatic runtime mapping",
+  "notes": [
+    "Proposed presentation mapping, not a new geographic contract.",
+    "Source attributes and geometry remain unchanged. All counts and distributions in offline-validation.json."
+  ]
+}
