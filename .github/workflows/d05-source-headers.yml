@@ -1,0 +1,60 @@
+name: D05 source header verification
+on:
+  push:
+    branches: ['acquisition/d05-live-landcover']
+    paths: ['.github/workflows/d05-source-headers.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy>=1.26' 'pyproj>=3.6' 'rasterio>=1.4,<2'
+      - name: Verify original COG header nodata without re-acquiring pixels
+        run: |
+          python - <<'PY'
+          import json, math, sys
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          import rasterio
+          sys.path.insert(0,'tools')
+          import d05_landcover as d
+          root=Path('data/prepared/d05')
+          records=[]
+          for region in d.REGIONS.values():
+              for url in d.worldcover_urls(region):
+                  cache=root/'cache'/region['id']/url.rsplit('/',1)[-1]
+                  m=json.loads(cache.with_suffix('.json').read_text())
+                  assert m['sha256']==d.digest(cache)
+                  with urlopen(Request(url,headers={'Range':'bytes=0-15'}),timeout=20) as res:
+                      assert res.status==206 and len(res.read(17))==16
+                      assert res.headers.get('ETag')==m['sourceHeaders']['ETag']
+                      assert res.headers.get('Last-Modified')==m['sourceHeaders']['Last-Modified']
+                      assert res.headers.get('Content-Range')==m['sourceHeaders']['Content-Range']
+                  with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR',CPL_VSIL_CURL_ALLOWED_EXTENSIONS='.tif',GDAL_HTTP_TIMEOUT='20',GDAL_HTTP_MAX_RETRY='0'):
+                      with rasterio.open(url) as src:
+                          assert src.crs.to_epsg()==4326 and src.count==1 and src.dtypes[0]=='uint8'
+                          assert src.nodata==0, ('Unexpected original nodata',src.nodata)
+                          assert all(math.isclose(x,1/12000,rel_tol=1e-6) for x in src.res)
+                          assert src.transform.b==0 and src.transform.d==0
+                          assert src.transform.a>0 and src.transform.e<0
+                          assert (src.width,src.height)==(36000,36000)
+                          records.append({'region':region['id'],'url':url,'originalNodata':src.nodata,'originalCRS':str(src.crs),'originalSpacingDegrees':list(src.res),'originalDimensions':[src.height,src.width],'originalBounds':list(src.bounds),'originalDtype':src.dtypes[0],'maskFlags':[[f.name for f in fs] for fs in src.mask_flag_enums],'matchingObjectHeaders':True,'sourceHeaders':m['sourceHeaders'],'sourceWindowSHA256':m['sha256']})
+          d.save_json(root/'worldcover-source-headers.json',records)
+          print(json.dumps(records))
+          PY
+      - name: Preserve original source metadata
+        run: |
+          git add -f data/prepared/d05/worldcover-source-headers.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m "Verify original WorldCover COG nodata, dimensions and source revision"
+            git push origin HEAD:acquisition/d05-live-landcover
+          fi

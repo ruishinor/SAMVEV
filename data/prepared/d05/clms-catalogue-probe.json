@@ -1,0 +1,59 @@
+[
+  {
+    "source": "clms-tcd",
+    "url": "https://stac.dataspace.copernicus.eu/v1/search?collections=clms_vlcc_tree-cover-density_europe_10m_yearly_v1&bbox=8.831115041588289%2C56.09612376080839%2C9.09911645219413%2C56.24642075974382&datetime=2021-01-01T00%3A00%3A00Z%2F2021-12-31T23%3A59%3A59Z&limit=3",
+    "assetAcquired": false,
+    "httpStatus": 200,
+    "items": [
+      {
+        "id": "CLMS_HRLVLCC_TCD_S2021_R10m_E42N36_03035_V01_R00",
+        "collection": "clms_vlcc_tree-cover-density_europe_10m_yearly_v1",
+        "datetime": "2021-01-01T00:00:00.000000Z",
+        "assetKeys": [
+          "data",
+          "product",
+          "metadata",
+          "thumbnail"
+        ]
+      }
+    ]
+  },
+  {
+    "source": "clms-dlt",
+    "url": "https://stac.dataspace.copernicus.eu/v1/search?collections=clms_vlcc_dominant-leaf-type_europe_10m_yearly_v1&bbox=8.831115041588289%2C56.09612376080839%2C9.09911645219413%2C56.24642075974382&datetime=2021-01-01T00%3A00%3A00Z%2F2021-12-31T23%3A59%3A59Z&limit=3",
+    "assetAcquired": false,
+    "httpStatus": 200,
+    "items": [
+      {
+        "id": "CLMS_HRLVLCC_DLT_S2021_R10m_E42N36_03035_V01_R00",
+        "collection": "clms_vlcc_dominant-leaf-type_europe_10m_yearly_v1",
+        "datetime": "2021-01-01T00:00:00.000000Z",
+        "assetKeys": [
+          "data",
+          "product",
+          "metadata",
+          "thumbnail"
+        ]
+      }
+    ]
+  },
+  {
+    "source": "clms-grassland",
+    "url": "https://stac.dataspace.copernicus.eu/v1/search?collections=clms_vlcc_grassland_europe_10m_yearly_v1&bbox=8.831115041588289%2C56.09612376080839%2C9.09911645219413%2C56.24642075974382&datetime=2021-01-01T00%3A00%3A00Z%2F2021-12-31T23%3A59%3A59Z&limit=3",
+    "assetAcquired": false,
+    "httpStatus": 200,
+    "items": [
+      {
+        "id": "CLMS_HRLVLCC_GRA_S2021_R10m_E42N36_03035_V01_R01",
+        "collection": "clms_vlcc_grassland_europe_10m_yearly_v1",
+        "datetime": "2021-01-01T00:00:00.000000Z",
+        "assetKeys": [
+          "data",
+          "product",
+          "metadata",
+          "thumbnail"
+        ]
+      }
+    ]
+  }
+]

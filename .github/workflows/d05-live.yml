@@ -1,0 +1,160 @@
+name: D05 bounded live land-cover
+on:
+  push:
+    branches: ['acquisition/d05-live-landcover']
+    paths:
+      - '.github/workflows/d05-live.yml'
+      - 'tools/d05_landcover.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: d05-live-landcover
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy>=1.26' 'pyproj>=3.6' 'rasterio>=1.4,<2'
+      - name: Acquire and validate independent pilots
+        shell: bash
+        run: |
+          set -uo pipefail
+          root=data/prepared/d05
+          mkdir -p "$root"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          failed=0
+          for region in herning aurland oslo-lillestrom; do
+            mkdir -p "$root/$region"
+            if [ ! -f "$root/$region/worldcover-10m.tif" ] || [ ! -f "$root/$region/validation.json" ]; then
+              echo "::group::Acquire $region"
+              if ! timeout 240s python tools/d05_landcover.py worldcover --region "$region" --out "$root"; then
+                echo "::error::WorldCover acquisition failed for $region"
+                failed=1
+                echo "::endgroup::"
+                continue
+              fi
+              echo "::endgroup::"
+            fi
+            if ! REGION="$region" ROOT="$root" python - <<'PY'
+          import json, os, sys, math
+          from pathlib import Path
+          import numpy as np
+          import rasterio
+          sys.path.insert(0, 'tools')
+          import d05_landcover as d
+          region = d.REGIONS[os.environ['REGION']]
+          root = Path(os.environ['ROOT'])
+          out = root / region['id']
+          tif = out / 'worldcover-10m.tif'
+          meta = json.loads(tif.with_suffix('.json').read_text())
+          source = d.SOURCES['worldcover']
+          assert meta['sourceId'] == 'worldcover' and meta['source']['year'] == 2021
+          assert meta['sha256'] == d.digest(tif) and meta['bytes'] == tif.stat().st_size
+          expected, shape = d.grid(region, 10)
+          with rasterio.open(tif) as ds:
+              assert ds.crs == rasterio.crs.CRS.from_string(d.CRS)
+              assert ds.transform.almost_equals(expected, precision=1e-7)
+              assert ds.shape == shape and ds.nodata == 255 and ds.count == 1 and ds.dtypes[0] == 'uint8'
+              a = ds.read(1)
+          counts = {str(int(k)): int(v) for k,v in zip(*np.unique(a,return_counts=True))}
+          assert counts == meta['codeCounts']
+          assert not meta['unknownInputCodes'], meta['unknownInputCodes']
+          assert set(map(int,counts)) <= set(source['validCodes']) | {255}
+          valid = int(a.size - counts.get('255',0))
+          assert valid > 0
+          inputs = []
+          assert {x['url'] for x in meta['inputs']} == set(d.worldcover_urls(region))
+          for m in meta['inputs']:
+              assert '/v200/2021/map/ESA_WorldCover_10m_2021_v200_' in m['url']
+              assert m['sourceCRS'] == 'EPSG:4326'
+              assert all(math.isclose(x, 1/12000, rel_tol=1e-6) for x in m['sourceResolutionDegrees'])
+              p = root / 'cache' / region['id'] / m['url'].rsplit('/',1)[-1]
+              assert d.digest(p) == m['sha256']
+              assert m['sourceHeaders'].get('Content-Range','').startswith('bytes 0-15/')
+              with rasterio.open(p) as ds:
+                  assert ds.nodata == 0 and ds.crs.to_epsg() == 4326
+                  z = ds.read(1)
+              native_counts = {str(int(k)): int(v) for k,v in zip(*np.unique(z,return_counts=True))}
+              unexpected = set(map(int,native_counts)) - set(source['validCodes']) - {0}
+              assert not unexpected, unexpected
+              inputs.append({'url':m['url'],'windowBytes':p.stat().st_size,'sha256':d.digest(p),'nativeCodeCounts':native_counts,'nativeCropNodata':0,'sourceSpacingDegrees':m['sourceResolutionDegrees'],'sourceHeaders':m['sourceHeaders']})
+          report = {'region':region['id'],'product':'ESA WorldCover 2021 v200','identityBasis':'Pinned publisher distribution URL, range response headers, expected CRS and native spacing; no independent signed source manifest','gridSpacingM':10,'shape':list(shape),'validPixels':valid,'nodataPixels':counts.get('255',0),'validFraction':valid/a.size,'classCounts':counts,'sha256':d.digest(tif),'outputBytes':tif.stat().st_size,'sourceWindowBytes':sum(x['windowBytes'] for x in inputs),'httpTransferBytes':None,'transferNote':'GDAL HTTP range total not instrumented; window size is measured disk storage, not wire bytes','inputs':inputs}
+          d.save_json(out/'validation.json',report)
+          print(json.dumps(report))
+          assert report['sourceWindowBytes'] + report['outputBytes'] <= 32*1024*1024, 'Preservation size cap exceeded'
+          PY
+            then
+              echo "::error::Validation failed for $region"
+              failed=1
+              continue
+            fi
+            git add -f "$root/$region/worldcover-10m.tif" "$root/$region/worldcover-10m.json" "$root/$region/validation.json" "$root/cache/$region"
+            if ! git diff --cached --quiet; then
+              git commit -m "Stage validated WorldCover 2021 $region pilot and bounded source windows"
+              if ! git push origin HEAD:acquisition/d05-live-landcover; then
+                echo "::error::Preservation push failed; recover from run artifact"
+                failed=1
+                break
+              fi
+            fi
+          done
+          exit "$failed"
+      - name: Probe selected Copernicus catalogue without authentication
+        if: always()
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import json, sys
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlencode
+          from urllib.error import HTTPError
+          sys.path.insert(0,'tools')
+          import d05_landcover as d
+          from rasterio.warp import transform_bounds
+          root=Path('data/prepared/d05')
+          root.mkdir(parents=True,exist_ok=True)
+          region=d.REGIONS['herning']
+          bbox=transform_bounds(d.CRS,'EPSG:4326',*d.bounds(region),densify_pts=41)
+          results=[]
+          for key in ('clms-tcd','clms-dlt','clms-grassland'):
+              s=d.SOURCES[key]
+              url=s['stacSearch']+'?'+urlencode({'collections':s['datasetIdentifier'],'bbox':','.join(map(str,bbox)),'datetime':'2021-01-01T00:00:00Z/2021-12-31T23:59:59Z','limit':3})
+              rec={'source':key,'url':url,'assetAcquired':False}
+              try:
+                  with urlopen(Request(url,headers={'User-Agent':'NordicCiv-D05/1.0'}),timeout=20) as res:
+                      raw=res.read(1000001)
+                      rec['httpStatus']=res.status
+                      if len(raw)>1000000: raise ValueError('Catalogue response exceeds limit')
+                      doc=json.loads(raw)
+                      rec['items']=[{'id':i.get('id'),'collection':i.get('collection'),'datetime':i.get('properties',{}).get('datetime'),'assetKeys':list(i.get('assets',{}))} for i in doc.get('features',[])]
+              except HTTPError as exc:
+                  rec['httpStatus']=exc.code
+                  rec['error']=str(exc)
+              except Exception as exc:
+                  rec['error']=str(exc)
+              results.append(rec)
+          d.save_json(root/'clms-catalogue-probe.json',results)
+          print(json.dumps(results))
+          PY
+          git add -f data/prepared/d05/clms-catalogue-probe.json
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Record bounded CLMS catalogue responses"
+            git push origin HEAD:acquisition/d05-live-landcover
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d05-live-staging
+          path: data/prepared/d05/
+          retention-days: 30
+          if-no-files-found: warn

@@ -1,0 +1,79 @@
+{
+  "region": "oslo-lillestrom",
+  "product": "ESA WorldCover 2021 v200",
+  "identityBasis": "Pinned publisher distribution URL, range response headers, expected CRS and native spacing; no independent signed source manifest",
+  "gridSpacingM": 10,
+  "shape": [
+    2304,
+    3072
+  ],
+  "validPixels": 7077888,
+  "nodataPixels": 0,
+  "validFraction": 1.0,
+  "classCounts": {
+    "10": 4242368,
+    "20": 1,
+    "30": 325893,
+    "40": 699803,
+    "50": 930757,
+    "60": 17215,
+    "80": 859310,
+    "90": 2541
+  },
+  "sha256": "d97618f8fafbfb5f9729625ac189c9a6b60ff2ba7d17e0cf4f380a47bbcb5345",
+  "outputBytes": 499193,
+  "sourceWindowBytes": 831179,
+  "httpTransferBytes": null,
+  "transferNote": "GDAL HTTP range total not instrumented; window size is measured disk storage, not wire bytes",
+  "inputs": [
+    {
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N57E009_Map.tif",
+      "windowBytes": 641548,
+      "sha256": "f2fd6a42b990c687d3f2c15e8e7e989c9e55bd3836a1ac5cbf895722d69510bc",
+      "nativeCodeCounts": {
+        "10": 7152115,
+        "30": 574560,
+        "40": 972082,
+        "50": 2047938,
+        "60": 29753,
+        "80": 2305207,
+        "90": 5055
+      },
+      "nativeCropNodata": 0,
+      "sourceSpacingDegrees": [
+        8.333333333333333e-05,
+        8.333333333333333e-05
+      ],
+      "sourceHeaders": {
+        "ETag": "\"eb83d2e0b49b50d930be7e414ebcdb0e-5\"",
+        "Last-Modified": "Wed, 26 Oct 2022 12:55:48 GMT",
+        "Content-Range": "bytes 0-15/40660208"
+      }
+    },
+    {
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60E009_Map.tif",
+      "windowBytes": 189631,
+      "sha256": "9ec7b892be3f32fc833a39eff0463f52e908f3c2ee4c7fc4c31b711f88c50f1b",
+      "nativeCodeCounts": {
+        "10": 4000513,
+        "20": 2,
+        "30": 281206,
+        "40": 841657,
+        "50": 213850,
+        "60": 16117,
+        "80": 105467,
+        "90": 2028
+      },
+      "nativeCropNodata": 0,
+      "sourceSpacingDegrees": [
+        8.333333333333333e-05,
+        8.333333333333333e-05
+      ],
+      "sourceHeaders": {
+        "ETag": "\"9be366fca4d5312935a3db0105ec8e6c-10\"",
+        "Last-Modified": "Wed, 26 Oct 2022 13:01:50 GMT",
+        "Content-Range": "bytes 0-15/82806697"
+      }
+    }
+  ]
+}

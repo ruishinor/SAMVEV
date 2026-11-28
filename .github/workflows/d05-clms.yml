@@ -1,0 +1,166 @@
+name: D05 bounded Copernicus asset access
+on:
+  push:
+    branches: ['acquisition/d05-live-landcover']
+    paths: ['.github/workflows/d05-clms.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy>=1.26' 'pyproj>=3.6' 'rasterio>=1.4,<2'
+      - name: Attempt native bounded CLMS assets using catalogue identities
+        run: |
+          python - <<'PY'
+          import json, sys, math, socket
+          from pathlib import Path
+          from urllib.parse import urlencode, urlsplit
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError
+          import numpy as np
+          import rasterio
+          from rasterio.windows import Window, from_bounds
+          from rasterio.warp import transform_bounds
+          sys.path.insert(0,'tools')
+          import d05_landcover as d
+          root=Path('data/prepared/d05')
+          root.mkdir(parents=True,exist_ok=True)
+          results=[]
+          allowed=('dataspace.copernicus.eu','copernicus.eu','eox.at')
+          def get(url,limit,range_header=None):
+              headers={'User-Agent':'NordicCiv-D05/1.0'}
+              if range_header: headers['Range']=range_header
+              with urlopen(Request(url,headers=headers),timeout=20) as res:
+                  if range_header and res.status!=206:
+                      return res.status,dict(res.headers),b''
+                  raw=res.read(limit+1)
+                  if len(raw)>limit: raise ValueError('Response exceeds byte cap')
+                  return res.status,dict(res.headers),raw
+          def permitted(url):
+              u=urlsplit(url)
+              return u.scheme=='https' and any(u.hostname==h or (u.hostname or '').endswith('.'+h) for h in allowed) and not u.username and not u.password
+          def acquire(key,region,rec):
+              s=d.SOURCES[key]
+              bbox=transform_bounds(d.CRS,'EPSG:4326',*d.bounds(region),densify_pts=41)
+              url=s['stacSearch']+'?'+urlencode({'collections':s['datasetIdentifier'],'bbox':','.join(map(str,bbox)),'datetime':'2021-01-01T00:00:00Z/2021-12-31T23:59:59Z','limit':8})
+              rec['catalogueUrl']=url
+              status,_,raw=get(url,2000000)
+              doc=json.loads(raw)
+              if any(x.get('rel')=='next' for x in doc.get('links',[])): raise ValueError('Catalogue requires pagination beyond bounded limit')
+              items=doc.get('features',[])
+              if not items: raise ValueError('No catalogue items')
+              if len(items)>8: raise ValueError('Too many catalogue items')
+              paths=[]; provenance=[]
+              for i in items:
+                  props=i.get('properties',{})
+                  assert i.get('collection')==s['datasetIdentifier']
+                  assert str(props.get('datetime','')).startswith('2021-')
+                  asset=i.get('assets',{}).get('data',{})
+                  href=asset.get('href','')
+                  # Store public asset locator only; do not log signed query parameters.
+                  u=urlsplit(href)
+                  record={'id':i['id'],'collection':i['collection'],'datetime':props['datetime'],'assetHref':u._replace(query='',fragment='').geturl(),'assetType':asset.get('type')}
+                  rec.setdefault('items',[]).append(record)
+                  if not permitted(href):
+                      rec['access']='No supported anonymous HTTPS data locator; no full product download attempted'
+                      return False
+                  try:
+                      status,h,magic=get(href,16,'bytes=0-15')
+                  except HTTPError as exc:
+                      record['httpStatus']=exc.code
+                      rec['access']='Authentication or download endpoint restriction' if exc.code in (401,403) else 'Asset endpoint HTTP '+str(exc.code)
+                      return False
+                  record['httpStatus']=status
+                  if status!=206 or magic[:4] not in (b'II*\x00',b'MM\x00*',b'II+\x00',b'MM\x00+'):
+                      rec['access']='No bounded native TIFF range response; no full product download attempted'
+                      return False
+                  cache=root/'cache'/region['id']/key
+                  p=cache/(i['id']+'.tif')
+                  if not p.exists():
+                      with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN='EMPTY_DIR',GDAL_HTTP_TIMEOUT='30',GDAL_HTTP_MAX_RETRY='0',GDAL_CACHEMAX=32*1024*1024):
+                          with rasterio.open(href) as src:
+                              assert src.crs.to_epsg()==3035 and src.count==1 and src.dtypes[0]=='uint8'
+                              assert all(math.isclose(x,10,abs_tol=1e-6) for x in src.res)
+                              assert src.nodata not in s['validCodes']
+                              bb=transform_bounds(d.CRS,src.crs,*d.bounds(region),densify_pts=41)
+                              w=from_bounds(*bb,transform=src.transform)
+                              c0,r0=math.floor(w.col_off)-2,math.floor(w.row_off)-2
+                              c1,r1=math.ceil(w.col_off+w.width)+2,math.ceil(w.row_off+w.height)+2
+                              w=Window(c0,r0,c1-c0,r1-r0).intersection(Window(0,0,src.width,src.height))
+                              assert 0<w.width*w.height<=30_000_000
+                              z=src.read(1,window=w,masked=True)
+                              unknown=set(map(int,np.unique(z.compressed())))-set(s['validCodes'])
+                              assert not unknown, ('Unexpected unmasked codes',unknown)
+                              record.update({'nativeCRS':str(src.crs),'nativeSpacingM':list(src.res),'nativeNodata':src.nodata,'window':list(w.flatten()),'nativeMaskedPixels':int(np.ma.count_masked(z))})
+                              d.write_tif(p,z.filled(255),src.window_transform(w),src.crs,255)
+                      record['sha256']=d.digest(p)
+                      record['windowBytes']=p.stat().st_size
+                      d.save_json(p.with_suffix('.json'),record)
+                  else:
+                      record=json.loads(p.with_suffix('.json').read_text())
+                      assert record['sha256']==d.digest(p)
+                  paths.append(p); provenance.append(record)
+              # Existing staging pipeline; only native 10 m output, no coarser canopy sampling.
+              result=d.raster_layer(paths,region,key,10,root,provenance)
+              target=Path(result['path'])
+              side=json.loads(target.with_suffix('.json').read_text())
+              assert not side['unknownInputCodes']
+              transform,shape=d.grid(region,10)
+              with rasterio.open(target) as ds:
+                  assert ds.shape==shape and ds.transform.almost_equals(transform,precision=1e-7) and ds.crs==rasterio.crs.CRS.from_string(d.CRS) and ds.nodata==255
+                  z=ds.read(1)
+              counts={str(int(k)):int(v) for k,v in zip(*np.unique(z,return_counts=True))}
+              assert counts==side['codeCounts'] and side['sha256']==d.digest(target)
+              assert set(map(int,counts))<=set(s['validCodes'])|{255}
+              valid=int(z.size-counts.get('255',0))
+              assert valid>0
+              assert sum(x['windowBytes'] for x in provenance)+target.stat().st_size<=32*1024*1024
+              rec.update({'assetAcquired':True,'validFraction':valid/z.size,'codeCounts':counts,'outputBytes':target.stat().st_size,'sha256':d.digest(target),'sourceWindowBytes':sum(x['windowBytes'] for x in provenance),'httpTransferBytes':None,'path':str(target)})
+              return True
+          for key in ('clms-tcd','clms-dlt','clms-grassland'):
+              for region_id in ('herning','aurland','oslo-lillestrom'):
+                  rec={'source':key,'region':region_id,'assetAcquired':False}
+                  results.append(rec)
+                  try:
+                      if not acquire(key,d.REGIONS[region_id],rec): break
+                  except Exception as exc:
+                      rec['error']=str(exc)
+                      break
+                  finally:
+                      d.save_json(root/'clms-asset-access.json',results)
+                      print(json.dumps(rec),flush=True)
+          PY
+      - name: Preserve successful products and access records
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f data/prepared/d05/clms-asset-access.json
+          # Only completed, validated layer outputs and their source windows.
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          root=Path('data/prepared/d05')
+          for r in json.loads((root/'clms-asset-access.json').read_text()):
+              if r['assetAcquired']:
+                  p=Path(r['path'])
+                  subprocess.run(['git','add','-f',str(p),str(p.with_suffix('.json')),str(root/'cache'/r['region']/r['source'])],check=True)
+          PY
+          if ! git diff --cached --quiet; then
+            git commit -m "Preserve bounded CLMS asset access results and completed staging layers"
+            git push origin HEAD:acquisition/d05-live-landcover
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d05-clms-access
+          path: data/prepared/d05/
+          retention-days: 30
+          if-no-files-found: warn
