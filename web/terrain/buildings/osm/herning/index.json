@@ -1,0 +1,340 @@
+{
+  "version": 1,
+  "pilot": "herning",
+  "source": "OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors",
+  "snapshot": "2026-11-28T23:05:49Z",
+  "input": {
+    "file": "features.geojson.gz",
+    "bytes": 3226407,
+    "sha256": "e08a0760477c3021cf643d7a046ca90f0fe0530b4912514ef57b494bdb390c1e"
+  },
+  "sourceManifest": {
+    "file": "source.json",
+    "bytes": 2322,
+    "sha256": "18c223fc592e8e6b67c01e669f9d640c69f95cdaf3c45f63d97556af5733891c"
+  },
+  "boundsMapKm": [
+    453.12,
+    1835.52,
+    468.47999999999996,
+    1850.8799999999999
+  ],
+  "boundsProjectedM": [
+    -382596.3238994208,
+    -750701.8419412806,
+    -367236.32389942085,
+    -735341.8419412808
+  ],
+  "projection": {
+    "proj4": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=km +no_defs",
+    "x0_km": -835.7163238994208,
+    "y1_km": 1100.1781580587192,
+    "note": "map x = projected x - x0_km; map y = y1_km - projected y (km, y down)"
+  },
+  "coordinateUnits": "absolute LAEA metres east/north",
+  "tileSpanKm": 3.84,
+  "uniqueSourceParts": {
+    "crossing-point": 494,
+    "building-area": 27649,
+    "residential-area": 66,
+    "road-or-path": 12258,
+    "rail": 114,
+    "pier": 44,
+    "bridge": 34,
+    "commercial-area": 7,
+    "industrial-area": 27
+  },
+  "tileFragments": {
+    "crossing-point": 494,
+    "building-area": 27971,
+    "road-or-path": 12808,
+    "bridge": 34,
+    "industrial-area": 36,
+    "residential-area": 97,
+    "pier": 44,
+    "rail": 122,
+    "commercial-area": 7
+  },
+  "measures": {
+    "crossing-point": 494,
+    "building-area": 7892186.8672721125,
+    "residential-area": 20507652.796032276,
+    "road-or-path": 1844015.5593641847,
+    "rail": 40972.24861356663,
+    "pier": 983.2985652606393,
+    "bridge": 2776.6858148917327,
+    "commercial-area": 753914.34240745,
+    "industrial-area": 6324782.015866075
+  },
+  "measureUnits": "polygon m2, line m, point count",
+  "tileCount": 16,
+  "tileBytes": 6161881,
+  "maxTileBytes": 1386531,
+  "tiles": [
+    {
+      "key": "0-118-478",
+      "x": 118,
+      "y": 478,
+      "path": "tiles/0-118-478-23eefb6c6425.bin",
+      "boundsProjectedM": [
+        -382596.3238994208,
+        -739181.8419412808,
+        -378756.3238994208,
+        -735341.8419412808
+      ],
+      "features": 835,
+      "bytes": 122332,
+      "sha256": "23eefb6c6425fec045628791dbd11e4f4b9b7afc0ec81361165bd00eee161d3a",
+      "level": 0
+    },
+    {
+      "key": "0-119-478",
+      "x": 119,
+      "y": 478,
+      "path": "tiles/0-119-478-3d7203e89f69.bin",
+      "boundsProjectedM": [
+        -378756.3238994208,
+        -739181.8419412808,
+        -374916.3238994208,
+        -735341.8419412808
+      ],
+      "features": 269,
+      "bytes": 43174,
+      "sha256": "3d7203e89f6936c586570911869e2c81d489127ad42c4f69f87709bd2f74c9ef",
+      "level": 0
+    },
+    {
+      "key": "0-120-478",
+      "x": 120,
+      "y": 478,
+      "path": "tiles/0-120-478-92e1dc455192.bin",
+      "boundsProjectedM": [
+        -374916.3238994208,
+        -739181.8419412808,
+        -371076.3238994208,
+        -735341.8419412808
+      ],
+      "features": 1082,
+      "bytes": 159954,
+      "sha256": "92e1dc4551921ca47775b5299b52fe3bc94a79cddb5676e317d387af316dc657",
+      "level": 0
+    },
+    {
+      "key": "0-121-478",
+      "x": 121,
+      "y": 478,
+      "path": "tiles/0-121-478-93af77101581.bin",
+      "boundsProjectedM": [
+        -371076.3238994208,
+        -739181.8419412808,
+        -367236.3238994208,
+        -735341.8419412808
+      ],
+      "features": 569,
+      "bytes": 81812,
+      "sha256": "93af77101581478269424b7fb1b9f6665b01c4a38d34689c5d20f383c216dd3a",
+      "level": 0
+    },
+    {
+      "key": "0-118-479",
+      "x": 118,
+      "y": 479,
+      "path": "tiles/0-118-479-18910e7fa21c.bin",
+      "boundsProjectedM": [
+        -382596.3238994208,
+        -743021.8419412808,
+        -378756.3238994208,
+        -739181.8419412808
+      ],
+      "features": 831,
+      "bytes": 127148,
+      "sha256": "18910e7fa21c1c4a62b376f26804d2f76f127a9d5a7a6d142bd69c75d66ad0a7",
+      "level": 0
+    },
+    {
+      "key": "0-119-479",
+      "x": 119,
+      "y": 479,
+      "path": "tiles/0-119-479-ebd00e5d9732.bin",
+      "boundsProjectedM": [
+        -378756.3238994208,
+        -743021.8419412808,
+        -374916.3238994208,
+        -739181.8419412808
+      ],
+      "features": 594,
+      "bytes": 87588,
+      "sha256": "ebd00e5d9732322f7f121ea762f74f2dd03270bf89bf932b455d082061112505",
+      "level": 0
+    },
+    {
+      "key": "0-120-479",
+      "x": 120,
+      "y": 479,
+      "path": "tiles/0-120-479-987d8eb575ed.bin",
+      "boundsProjectedM": [
+        -374916.3238994208,
+        -743021.8419412808,
+        -371076.3238994208,
+        -739181.8419412808
+      ],
+      "features": 2637,
+      "bytes": 426353,
+      "sha256": "987d8eb575edcb7121c1560564757839771158d04a9dcad3dd511ed6c4ad0218",
+      "level": 0
+    },
+    {
+      "key": "0-121-479",
+      "x": 121,
+      "y": 479,
+      "path": "tiles/0-121-479-245e1bb9a13e.bin",
+      "boundsProjectedM": [
+        -371076.3238994208,
+        -743021.8419412808,
+        -367236.3238994208,
+        -739181.8419412808
+      ],
+      "features": 717,
+      "bytes": 105895,
+      "sha256": "245e1bb9a13e07cb6384b30e7ff1a55fe54533e47029dc29c2458a6d051122c9",
+      "level": 0
+    },
+    {
+      "key": "0-118-480",
+      "x": 118,
+      "y": 480,
+      "path": "tiles/0-118-480-c7a092e34c1b.bin",
+      "boundsProjectedM": [
+        -382596.3238994208,
+        -746861.8419412808,
+        -378756.3238994208,
+        -743021.8419412808
+      ],
+      "features": 2020,
+      "bytes": 298491,
+      "sha256": "c7a092e34c1b39081268a8cb217a381f3bfcc477b2581fd320c96118f7ba68ed",
+      "level": 0
+    },
+    {
+      "key": "0-119-480",
+      "x": 119,
+      "y": 480,
+      "path": "tiles/0-119-480-90ca3fea36c8.bin",
+      "boundsProjectedM": [
+        -378756.3238994208,
+        -746861.8419412808,
+        -374916.3238994208,
+        -743021.8419412808
+      ],
+      "features": 9269,
+      "bytes": 1386531,
+      "sha256": "90ca3fea36c8a3534bbee96eabd172c1623458cd9d98da25a32621e1aabfef1e",
+      "level": 0
+    },
+    {
+      "key": "0-120-480",
+      "x": 120,
+      "y": 480,
+      "path": "tiles/0-120-480-5f7ebf4a0a01.bin",
+      "boundsProjectedM": [
+        -374916.3238994208,
+        -746861.8419412808,
+        -371076.3238994208,
+        -743021.8419412808
+      ],
+      "features": 4876,
+      "bytes": 716569,
+      "sha256": "5f7ebf4a0a012229de11af5e1a0ebde98191bc0bd767fd1967e8e2e55d44fa9e",
+      "level": 0
+    },
+    {
+      "key": "0-121-480",
+      "x": 121,
+      "y": 480,
+      "path": "tiles/0-121-480-a6e7060dbcbf.bin",
+      "boundsProjectedM": [
+        -371076.3238994208,
+        -746861.8419412808,
+        -367236.3238994208,
+        -743021.8419412808
+      ],
+      "features": 2492,
+      "bytes": 385269,
+      "sha256": "a6e7060dbcbf61e3aa829a4abc919f5b02b4d389ad3e5bef48c37a1c8ad3dace",
+      "level": 0
+    },
+    {
+      "key": "0-118-481",
+      "x": 118,
+      "y": 481,
+      "path": "tiles/0-118-481-826c0a0d0f86.bin",
+      "boundsProjectedM": [
+        -382596.3238994208,
+        -750701.8419412808,
+        -378756.3238994208,
+        -746861.8419412808
+      ],
+      "features": 2471,
+      "bytes": 360231,
+      "sha256": "826c0a0d0f866d585960ea764bbce4b07e4f21b9a7d4e1a43c923d551ff82f43",
+      "level": 0
+    },
+    {
+      "key": "0-119-481",
+      "x": 119,
+      "y": 481,
+      "path": "tiles/0-119-481-37c7353dd86c.bin",
+      "boundsProjectedM": [
+        -378756.3238994208,
+        -750701.8419412808,
+        -374916.3238994208,
+        -746861.8419412808
+      ],
+      "features": 4605,
+      "bytes": 646226,
+      "sha256": "37c7353dd86c401bafe2bcbc4f1a51f4487ee1082802245a185db612148a3e25",
+      "level": 0
+    },
+    {
+      "key": "0-120-481",
+      "x": 120,
+      "y": 481,
+      "path": "tiles/0-120-481-c8ca8ab6f74e.bin",
+      "boundsProjectedM": [
+        -374916.3238994208,
+        -750701.8419412808,
+        -371076.3238994208,
+        -746861.8419412808
+      ],
+      "features": 5327,
+      "bytes": 739666,
+      "sha256": "c8ca8ab6f74e808c3af1d99f007b14c0481fbfcaddeb559da75f4d8f8fe4ed6c",
+      "level": 0
+    },
+    {
+      "key": "0-121-481",
+      "x": 121,
+      "y": 481,
+      "path": "tiles/0-121-481-d343c7fa4e95.bin",
+      "boundsProjectedM": [
+        -371076.3238994208,
+        -750701.8419412808,
+        -367236.3238994208,
+        -746861.8419412808
+      ],
+      "features": 3019,
+      "bytes": 474642,
+      "sha256": "d343c7fa4e956a66c962e78976b10ef088d68d84ff59bec45439c2a78ce5dd94",
+      "level": 0
+    }
+  ],
+  "coverage": "Mapped source only; no blanket suppression of existing layers.",
+  "validation": "Input hash, class count, grid, per-feature measure conservation, readback geometry and source IDs checked.",
+  "sourceRevision": "5aa06cb38533efe6a274b46d449d092a66bba01f",
+  "sourceProjection": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+  "attributionUrl": "https://www.openstreetmap.org/copyright",
+  "sourceDatabase": "source/features.geojson.gz"
+}

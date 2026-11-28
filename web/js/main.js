@@ -24,7 +24,7 @@ import { initMaps } from "./app/maps.js";
 import { opening } from "./opening.js";
 import { installTerrainControls } from "./ui/terrain-controls.js";
 import { SURFACE_CONTRACT_VERSION } from "./render/surface-contract.js";
-import { BuildingTiles } from "./render/building-tiles.js";
+import { BuildingLayers } from "./render/building-tiles.js";
 import {
   TERRAIN_LAYER_TYPES, VERTICAL_EXAGGERATION, WebGLTerrainRenderer, terrainElevationAt,
 } from "./render/webgl-terrain.js";
@@ -194,7 +194,7 @@ async function main() {
   // plus a margin. Panning blits it; zooming blits it scaled and re-renders once the camera settles.
   const cache = { cv: document.createElement("canvas"), key: null, vp: null, hits: { resources: [] } };
   const cctx = cache.cv.getContext("2d");
-  const buildingTiles = terrainRenderer?.available ? new BuildingTiles(w.raw.projection, () => window.__app?.invalidate()) : null;
+  const buildingTiles = terrainRenderer?.available ? new BuildingLayers(w.raw.projection, () => window.__app?.invalidate()) : null;
   // Continuous relief, municipal polygons and borders load after the first frame; the map redraws as each arrives.
   initRelief(loadJSON, () => { cache.key = null; requestDraw(); });
   // Each registered layer's id, visibility and own sig() are part of the key, so toggling or restyling a layer
@@ -1054,7 +1054,7 @@ async function main() {
     if (!state.lens && terrainRenderer?.available && cam.w / cam.scale <= 10 && buildingTiles) {
       xy ??= cam.toWorld(mx, my);
       const item = buildingTiles.hit(xy[0], xy[1], cam.scale);
-      if (item) return {layer:{id:"n50-buildings", tooltip:f=>f.kind === "building-area" ? "Mapped building area · Kartverket N50 (CC BY 4.0)" : "Mapped building point · Kartverket N50 (CC BY 4.0)"},item};
+      if (item) return {layer:{id:item.provider==="osm"?"osm-buildings":"n50-buildings", tooltip:f=>f.provider==="osm" ? "Mapped building outline · © OpenStreetMap contributors (ODbL)" : f.kind === "building-area" ? "Mapped building area · Kartverket N50 (CC BY 4.0)" : "Mapped building point · Kartverket N50 (CC BY 4.0)"},item};
     }
     return null;
   }
@@ -1408,7 +1408,8 @@ async function main() {
     terrain: {
       layerTypes: TERRAIN_LAYER_TYPES,
       surfaceContractVersion: SURFACE_CONTRACT_VERSION,
-      buildingStats: () => buildingTiles?.stats() ?? null,
+      buildingStats: () => buildingTiles?.n50.stats() ?? null,
+      herningBuildingStats: () => buildingTiles?.osm.stats() ?? null,
       registerLayer(layer) {
         if (!terrainRenderer?.available) throw new Error("enable the WebGL renderer with ?renderer=webgl before registering terrain layers");
         const remove = terrainRenderer.registerLayer(layer);
@@ -1480,7 +1481,7 @@ async function main() {
   window.__app = app;
   if (terrainRenderer?.available) {
     url.register("pitch", { get: () => String(cam.pitch), set: () => {} });
-    installTerrainControls(app, terrainRenderer, terrainStatus, buildingTiles);
+    installTerrainControls(app, terrainRenderer, terrainStatus, buildingTiles?.n50, buildingTiles?.osm);
   }
   // Rendering timings for tests and profiling: medians (ms) of the last static renders, frames and warm-up strips.
   const med = (a) => { const v = [...a].sort((x, y) => x - y); return v.length ? +v[v.length >> 1].toFixed(1) : null; };
