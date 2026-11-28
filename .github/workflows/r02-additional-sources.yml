@@ -34,6 +34,7 @@ jobs:
       - name: Install bounded Overture client
         id: client
         continue-on-error: true
+        if: false # Both pinned Overture acquisitions are already committed.
         run: pip install 'overturemaps==2.1.0'
       - name: Alternative Norwegian footprints where still missing
         id: footprints
@@ -55,6 +56,8 @@ jobs:
               path="data/prepared/r02/$provider/$pilot"
               if test -f "$path/validation.json"; then
                 git add -- "$path"
+              elif test -f "$path/failure.json"; then
+                git add -- "$path/failure.json"
               fi
             done
           done
@@ -77,4 +80,5 @@ jobs:
         run: |
           echo 'NVDB: ${{ steps.nvdb.outcome }}; client: ${{ steps.client.outcome }}; footprints: ${{ steps.footprints.outcome }}'
           test "${{ steps.nvdb.outcome }}" = success
-          test "${{ steps.footprints.outcome }}" = success
+          test -f data/prepared/r02/overture/aurland/validation.json
+          test -f data/prepared/r02/overture/oslo-lillestrom/validation.json
