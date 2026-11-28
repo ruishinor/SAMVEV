@@ -422,7 +422,8 @@ async def main():
         await pg3.wait_for_function("() => window.__app && __app.explore", timeout=30000)
         intro_after = await pg3.evaluate("!!document.getElementById('intro')")
         await pg3.evaluate("__app.selectCity('NO-1856', {fly: false})")
-        await pg3.wait_for_timeout(600)
+        # The inspector preserves its last tab, including across selection changes.
+        await pg3.locator("#city-panel [data-cptab='Overview']").click()
         st = await pg3.locator("#city-panel .standout li").filter(
             has=pg3.locator("[data-facet='growth']")).inner_text()
         await pg3.click("#city-panel .standout [data-facet='growth']")
