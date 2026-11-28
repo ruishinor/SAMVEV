@@ -13,6 +13,7 @@ from shapely import from_wkt, force_2d, make_valid
 from shapely.geometry import box, shape, mapping
 from shapely.ops import transform
 from rasterio.warp import transform_bounds
+from pyproj import Transformer
 from d05_landcover import REGIONS, CRS, bounds, save_json
 from r02_geographic_detail import OUT, TO_WGS, TO_LAEA, metadata, canonical, write_gzip, parts
 
@@ -63,10 +64,14 @@ def stage(pilot, provider):
     else:
         inputs=[]
         queries=[]
+        # Native UTM33 avoids geographic axis-order ambiguity. EPSG:5973 has
+        # ETRS89 / UTM33 horizontal coordinates and a vertical component.
+        native_bbox=transform_bounds(CRS,"EPSG:25833",*extent.bounds,densify_pts=41)
+        native_to_wgs=Transformer.from_crs("EPSG:25833","EPSG:4326",always_xy=True).transform
         for typ,kind in ((60,"bridge"),(581,"tunnel")):
             # srid applies to both bbox and geometry. Only geometry and version metadata requested.
-            url=NVDB+str(typ)+"?"+urlencode([("kartutsnitt",",".join(map(str,bbox))),
-                ("srid",4326),("inkluder","geometri,metadata"),("antall",500)])
+            url=NVDB+str(typ)+"?"+urlencode([("kartutsnitt",",".join(map(str,native_bbox))),
+                ("srid",5973),("inkluder","geometri,metadata"),("antall",500)])
             pages=set()
             while url:
                 if len(pages)>=12 or url in pages: raise ValueError("NVDB page cap or loop")
@@ -92,8 +97,8 @@ def stage(pilot, provider):
                     if not geom or not geom.get("wkt"):
                         inputs.append((ident,kind,None,{"nvdbType":typ,"version":meta.get("versjon"),"geometryMissing":True}))
                         continue
-                    if str(geom.get("srid"))!="4326": raise ValueError("NVDB geometry CRS not confirmed")
-                    inputs.append((ident,kind,force_2d(from_wkt(geom["wkt"])),{"nvdbType":typ,
+                    if str(geom.get("srid"))!="5973": raise ValueError("NVDB geometry CRS not confirmed")
+                    inputs.append((ident,kind,transform(native_to_wgs,force_2d(from_wkt(geom["wkt"]))),{"nvdbType":typ,
                         "version":meta.get("versjon"),"startDate":meta.get("startdato"),
                         "geometryMetadata":{k:v for k,v in geom.items() if k not in ("wkt",)}}))
                 page=j["metadata"]
@@ -105,12 +110,12 @@ def stage(pilot, provider):
                 token=(page.get("neste") or {}).get("start")
                 if token is not None and not isinstance(token,str):
                     raise ValueError("Unexpected NVDB pagination token")
-                url=NVDB+str(typ)+"?"+urlencode([("kartutsnitt",",".join(map(str,bbox))),
-                    ("srid",4326),("inkluder","geometri,metadata"),("antall",500),("start",token)]) if token else None
+                url=NVDB+str(typ)+"?"+urlencode([("kartutsnitt",",".join(map(str,native_bbox))),
+                    ("srid",5973),("inkluder","geometri,metadata"),("antall",500),("start",token)]) if token else None
         source={"source":"Statens vegvesen, Nasjonal vegdatabank","licence":"NLOD 1.0",
                 "licenceUrl":"https://data.norge.no/nlod/no/1.0","attribution":"Statens vegvesen, NVDB",
                 "attributionUrl":"https://dataut.vegvesen.no/dataset/nasjonal-vegdatabank",
-                "queries":queries,"objectTypes":{"60":"bridge","581":"tunnel"}}
+                "queries":queries,"nativeQueryBbox":list(native_bbox),"nativeSRID":5973,"objectTypes":{"60":"bridge","581":"tunnel"}}
     rows=[]; originals=[]; counts=collections.Counter(); missing=collections.Counter(); repaired=collections.Counter(); seen=set()
     for oid,kind,g,attrs in inputs:
         sourceid=f"{provider}:{kind}:{oid}"
@@ -131,7 +136,7 @@ def stage(pilot, provider):
             if not geo.is_valid: raise ValueError("Invalid output geometry")
             rows.append({"type":"Feature","id":f"{sourceid}:{i}","properties":{"sourceId":sourceid,"kind":kind,**attrs},"geometry":mapping(geo)})
             counts[kind]+=1
-    if not rows: raise ValueError("No geometry intersects pilot")
+    if not rows: raise ValueError(f"No geometry intersects pilot: {len(inputs)} returned, missing={dict(missing)}, pages={[(q[\'objects\']) for q in queries] if provider==\'nvdb\' else []}")
     retained=out/"source-records.json.gz"
     write_gzip(retained,canonical(sorted(originals,key=lambda r:r["id"])))
     file=out/"features.geojson.gz"
@@ -151,6 +156,7 @@ def stage(pilot, provider):
     save_json(report,{"features":len(rows),"classes":dict(counts),"missingGeometry":dict(missing),
         "repaired":dict(repaired),"sourceObjects":len(seen),"output":metadata(file),"source":metadata(out/"source.json"),
         "limitations":"No inferred heights, surveyed accuracy, or routing; NVDB geometry may be road-centreline-derived."})
+    (out/"failure.json").unlink(missing_ok=True)
     print(provider,pilot,len(rows),dict(counts),dict(missing))
 
 if __name__=="__main__":
