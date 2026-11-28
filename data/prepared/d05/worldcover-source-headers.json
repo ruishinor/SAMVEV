@@ -1,0 +1,167 @@
+[
+  {
+    "region": "oslo-lillestrom",
+    "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N57E009_Map.tif",
+    "originalNodata": 0.0,
+    "originalCRS": "EPSG:4326",
+    "originalSpacingDegrees": [
+      8.333333333333333e-05,
+      8.333333333333333e-05
+    ],
+    "originalDimensions": [
+      36000,
+      36000
+    ],
+    "originalBounds": [
+      9.0,
+      57.0,
+      12.0,
+      60.0
+    ],
+    "originalDtype": "uint8",
+    "maskFlags": [
+      [
+        "nodata"
+      ]
+    ],
+    "matchingObjectHeaders": true,
+    "sourceHeaders": {
+      "ETag": "\"eb83d2e0b49b50d930be7e414ebcdb0e-5\"",
+      "Last-Modified": "Wed, 26 Oct 2022 12:55:48 GMT",
+      "Content-Range": "bytes 0-15/40660208"
+    },
+    "sourceWindowSHA256": "f2fd6a42b990c687d3f2c15e8e7e989c9e55bd3836a1ac5cbf895722d69510bc"
+  },
+  {
+    "region": "oslo-lillestrom",
+    "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60E009_Map.tif",
+    "originalNodata": 0.0,
+    "originalCRS": "EPSG:4326",
+    "originalSpacingDegrees": [
+      8.333333333333333e-05,
+      8.333333333333333e-05
+    ],
+    "originalDimensions": [
+      36000,
+      36000
+    ],
+    "originalBounds": [
+      9.0,
+      60.0,
+      12.0,
+      63.0
+    ],
+    "originalDtype": "uint8",
+    "maskFlags": [
+      [
+        "nodata"
+      ]
+    ],
+    "matchingObjectHeaders": true,
+    "sourceHeaders": {
+      "ETag": "\"9be366fca4d5312935a3db0105ec8e6c-10\"",
+      "Last-Modified": "Wed, 26 Oct 2022 13:01:50 GMT",
+      "Content-Range": "bytes 0-15/82806697"
+    },
+    "sourceWindowSHA256": "9ec7b892be3f32fc833a39eff0463f52e908f3c2ee4c7fc4c31b711f88c50f1b"
+  },
+  {
+    "region": "aurland",
+    "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60E006_Map.tif",
+    "originalNodata": 0.0,
+    "originalCRS": "EPSG:4326",
+    "originalSpacingDegrees": [
+      8.333333333333333e-05,
+      8.333333333333333e-05
+    ],
+    "originalDimensions": [
+      36000,
+      36000
+    ],
+    "originalBounds": [
+      6.0,
+      60.0,
+      9.0,
+      63.0
+    ],
+    "originalDtype": "uint8",
+    "maskFlags": [
+      [
+        "nodata"
+      ]
+    ],
+    "matchingObjectHeaders": true,
+    "sourceHeaders": {
+      "ETag": "\"ec065a65fccaf4666fc87f21c1a5032e-12\"",
+      "Last-Modified": "Wed, 26 Oct 2022 12:57:32 GMT",
+      "Content-Range": "bytes 0-15/96750593"
+    },
+    "sourceWindowSHA256": "8df23e0a564efb9d9bc6c91549e1fe3aa4e2b44b81748bb5d7fdea3f6abde591"
+  },
+  {
+    "region": "herning",
+    "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N54E006_Map.tif",
+    "originalNodata": 0.0,
+    "originalCRS": "EPSG:4326",
+    "originalSpacingDegrees": [
+      8.333333333333333e-05,
+      8.333333333333333e-05
+    ],
+    "originalDimensions": [
+      36000,
+      36000
+    ],
+    "originalBounds": [
+      6.0,
+      54.0,
+      9.0,
+      57.0
+    ],
+    "originalDtype": "uint8",
+    "maskFlags": [
+      [
+        "nodata"
+      ]
+    ],
+    "matchingObjectHeaders": true,
+    "sourceHeaders": {
+      "ETag": "\"782ce1a418e1bb1d9d412046e36e33b8-3\"",
+      "Last-Modified": "Wed, 26 Oct 2022 12:50:29 GMT",
+      "Content-Range": "bytes 0-15/19871851"
+    },
+    "sourceWindowSHA256": "4a4a599edf84b1c29e18b91e3cca2a3e0cef4c5c12a7f9fc77ddf60bb810bd2e"
+  },
+  {
+    "region": "herning",
+    "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N54E009_Map.tif",
+    "originalNodata": 0.0,
+    "originalCRS": "EPSG:4326",
+    "originalSpacingDegrees": [
+      8.333333333333333e-05,
+      8.333333333333333e-05
+    ],
+    "originalDimensions": [
+      36000,
+      36000
+    ],
+    "originalBounds": [
+      9.0,
+      54.0,
+      12.0,
+      57.0
+    ],
+    "originalDtype": "uint8",
+    "maskFlags": [
+      [
+        "nodata"
+      ]
+    ],
+    "matchingObjectHeaders": true,
+    "sourceHeaders": {
+      "ETag": "\"c7d322f9e644f1a162c3475b0713dbc1-8\"",
+      "Last-Modified": "Wed, 26 Oct 2022 12:55:11 GMT",
+      "Content-Range": "bytes 0-15/59414886"
+    },
+    "sourceWindowSHA256": "ece597d3694b8167b433cb6365ef2dc144627c905e6a99efb84809a1199f957c"
+  }
+]

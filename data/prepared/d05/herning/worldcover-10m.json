@@ -1,0 +1,135 @@
+{
+  "sourceId": "worldcover",
+  "source": {
+    "name": "ESA WorldCover 2021 v200",
+    "publisher": "ESA WorldCover consortium",
+    "year": 2021,
+    "coverage": "Global, all three pilots",
+    "nativeResolution": "1/12000 degree; nominal 10 m, native pixels vary with latitude",
+    "nativeCRS": "EPSG:4326",
+    "format": "3 by 3 degree COG map tiles",
+    "documentation": "https://esa-worldcover.org/en/data-access",
+    "doi": "https://doi.org/10.5281/zenodo.7254221",
+    "urlTemplate": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif",
+    "access": "Public HTTP range windows; no login; object URLs derived from documented distribution, not probed live",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+    "redistribution": "Allowed with attribution, licence and indication of changes",
+    "codes": {
+      "10": "Tree cover",
+      "20": "Shrubland",
+      "30": "Grassland",
+      "40": "Cropland",
+      "50": "Built-up",
+      "60": "Bare or sparse vegetation",
+      "70": "Snow and ice",
+      "80": "Permanent water bodies",
+      "90": "Herbaceous wetland",
+      "95": "Mangroves",
+      "100": "Moss and lichen"
+    },
+    "validCodes": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90,
+      95,
+      100
+    ],
+    "limitations": "2021 classification, not surveyed objects or field boundaries; grassland is not necessarily pasture; wetland class is herbaceous; water class is not detailed hydrology; global overall accuracy 76.7%, not pilot accuracy."
+  },
+  "region": "herning",
+  "boundsMapKm": [
+    453.12,
+    1835.52,
+    468.47999999999996,
+    1850.8799999999999
+  ],
+  "projection": {
+    "proj4": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=km +no_defs",
+    "x0_km": -835.7163238994208,
+    "y1_km": 1100.1781580587192,
+    "note": "map x = projected x - x0_km; map y = y1_km - projected y (km, y down)"
+  },
+  "gridSpacingM": 10,
+  "shape": [
+    1536,
+    1536
+  ],
+  "nodata": 255,
+  "codeCounts": {
+    "10": 443615,
+    "30": 605081,
+    "40": 1069671,
+    "50": 207254,
+    "60": 1998,
+    "80": 30522,
+    "90": 1155
+  },
+  "unknownInputCodes": {},
+  "resampling": "nearest",
+  "bytes": 203678,
+  "sha256": "1c40df4b3968a7fba67c0f0b07230fc76d5cd83f2736a68d864b8cdf6b295ae2",
+  "inputs": [
+    {
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N54E006_Map.tif",
+      "boundsMapKm": [
+        453.12,
+        1835.52,
+        468.47999999999996,
+        1850.8799999999999
+      ],
+      "sourceResolutionDegrees": [
+        8.333333333333333e-05,
+        8.333333333333333e-05
+      ],
+      "window": [
+        33972,
+        9041,
+        2028,
+        1807
+      ],
+      "sourceCRS": "EPSG:4326",
+      "sourceHeaders": {
+        "ETag": "\"782ce1a418e1bb1d9d412046e36e33b8-3\"",
+        "Last-Modified": "Wed, 26 Oct 2022 12:50:29 GMT",
+        "Content-Range": "bytes 0-15/19871851"
+      },
+      "acquisition": "HTTP range window",
+      "sha256": "4a4a599edf84b1c29e18b91e3cca2a3e0cef4c5c12a7f9fc77ddf60bb810bd2e"
+    },
+    {
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N54E009_Map.tif",
+      "boundsMapKm": [
+        453.12,
+        1835.52,
+        468.47999999999996,
+        1850.8799999999999
+      ],
+      "sourceResolutionDegrees": [
+        8.333333333333333e-05,
+        8.333333333333333e-05
+      ],
+      "window": [
+        0,
+        9041,
+        1191,
+        1807
+      ],
+      "sourceCRS": "EPSG:4326",
+      "sourceHeaders": {
+        "ETag": "\"c7d322f9e644f1a162c3475b0713dbc1-8\"",
+        "Last-Modified": "Wed, 26 Oct 2022 12:55:11 GMT",
+        "Content-Range": "bytes 0-15/59414886"
+      },
+      "acquisition": "HTTP range window",
+      "sha256": "ece597d3694b8167b433cb6365ef2dc144627c905e6a99efb84809a1199f957c"
+    }
+  ]
+}

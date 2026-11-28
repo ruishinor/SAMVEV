@@ -1,9 +1,9 @@
-NOTE  validation mode: built; data hash 6593c02c6960eec1
+NOTE  validation mode: built; data hash b4860cbeb07901ba
 PASS  files: world.json parses as strict JSON numbers (no NaN/Infinity) [2.13 MB]
 PASS  files: cities.json parses as strict JSON numbers (no NaN/Infinity) [1.99 MB]
 PASS  files: states.json parses as strict JSON numbers (no NaN/Infinity) [0.07 MB]
 PASS  files: nation.json parses as strict JSON numbers (no NaN/Infinity) [0.02 MB]
-PASS  files: lenses.json parses as strict JSON numbers (no NaN/Infinity) [1.45 MB]
+PASS  files: lenses.json parses as strict JSON numbers (no NaN/Infinity) [1.48 MB]
 PASS  files: sources.json parses as strict JSON numbers (no NaN/Infinity) [0.12 MB]
 PASS  files: resources.json parses as strict JSON numbers (no NaN/Infinity) [0.14 MB]
 PASS  files: infrastructure.json parses as strict JSON numbers (no NaN/Infinity) [0.14 MB]
@@ -68,6 +68,7 @@ PASS  geometry fixture: Frederiksberg, Solna, Sundbyberg, Haugesund, Utsira, Rø
 NOTE  geometry: 745 polygons, 3643 rings, 113805 vertices at full detail
 PASS  land history: paired years and all pinned tile identities and hashes match the inventory
 PASS  land history: paired cell counts have the packed owned-hex length
+PASS  land history: new built-up land distinguishes measured zero from missing comparisons
 PASS  land history: forest_change net values match gains and losses; no paired cells means no value
 PASS  land history: agriculture_change net values match gains and losses; no paired cells means no value
 NOTE  land history: 41,424 paired 1 km cells in 512 of 9,005 mapped hexes
@@ -169,4 +170,4 @@ PASS  source commuting_dk: 5 files, licence: CC BY 4.0
 PASS  source transport: 8 files, licence: CC BY 4.0
 SKIP  source reconciliation and cache verification not run in 'built' mode
 
-160 pass, 9 note, 0 warn, 1 skipped, 0 fail → PASS (mode: built)
+161 pass, 9 note, 0 warn, 1 skipped, 0 fail → PASS (mode: built)

@@ -25,6 +25,16 @@ async def run(browser,url,ok,errors,out):
             await mm.click()
             layers=page.locator("#btn-maplayers-mobile" if mobile else "#btn-maplayers")
             await layers.click()
+            resource=page.locator('[data-toggle="resources"]')
+            await expect(resource).to_have_attribute("aria-checked","true")
+            await resource.click()
+            await expect(resource).to_have_attribute("aria-checked","false")
+            assert await page.evaluate("() => !__app.state.showResources")
+            await resource.focus()
+            await page.keyboard.press("Enter")
+            await expect(resource).to_have_attribute("aria-checked","true")
+            await expect(resource).to_be_focused()
+            assert await page.evaluate("() => __app.state.showResources")
             wonder=page.locator('[data-toggle="wonders"]')
             await expect(wonder).to_have_attribute("aria-checked","false")
             await wonder.click()
@@ -53,7 +63,7 @@ async def run(browser,url,ok,errors,out):
             await panel.locator('[data-cptab="Overview"]').click()
             await page.screenshot(path=str(out / f"atlas-{'phone' if mobile else 'desktop'}-expanded.png"))
             assert await page.locator('link[rel="icon"]').get_attribute("href")=="logo.svg"
-            ok(label,True,"minimap, retained selection/tab, wonders off/on, sentence case, badge and logo")
+            ok(label,True,"minimap, retained selection/tab, Resources and Wonders toggles, sentence case, badge and logo")
         except Exception as error:
             ok(label,False,str(error))
         finally:
