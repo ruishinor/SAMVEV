@@ -15,10 +15,11 @@
       "scope": "Ten largest Swedish domestic routes by passenger count in 2024",
       "unit": "passengers",
       "unit_scale": 1,
-      "direction": "reported route total; no directional breakdown in table",
+      "direction": "unspecified",
       "note": "Selected top ten, not a complete network; no directional split inferred.",
-      "source_retrieval": "Published PDF table read and visually checked; original bytes not available",
-      "license": "Not established; verify before runtime publication"
+      "source_retrieval": "Published PDF table independently rechecked visually on 2026-11-29; original bytes not available",
+      "license": "Not established; verify before runtime publication",
+      "direction_note": "reported route total; no directional breakdown in table"
     },
     "TRAFIKANALYS-2025-6-T3.3": {
       "publisher": "Trafikanalys",
@@ -31,10 +32,11 @@
       "scope": "Two Scandinavian routes selected from ten largest Swedish international routes",
       "unit": "passengers",
       "unit_scale": 1,
-      "direction": "reported route total; no directional breakdown in table",
+      "direction": "unspecified",
       "note": "Oslo and Copenhagen labels refer to capital airports in the report context. Overlaps Danish airport-to-country aggregates; never sum together.",
-      "source_retrieval": "Published PDF table read and visually checked; original bytes not available",
-      "license": "Not established; verify before runtime publication"
+      "source_retrieval": "Published PDF table independently rechecked visually on 2026-11-29; original bytes not available",
+      "license": "Not established; verify before runtime publication",
+      "direction_note": "reported route total; no directional breakdown in table"
     },
     "AVINOR-SAMFUNNSNYTTE-T6": {
       "publisher": "Avinor",
@@ -46,10 +48,11 @@
       "scope": "Eleven Norwegian domestic routes with more than 250,000 passengers",
       "unit": "terminal passengers (including transfer)",
       "unit_scale": 1,
-      "direction": "reported route total; no directional breakdown in table",
+      "direction": "unspecified",
       "note": "Footnote 14: terminal passengers including transfer. Not unique travellers or final journey OD. No claim of equivalence to Danish passenger movements.",
-      "source_retrieval": "Published PDF text table and footnote read; visual verification blocked by 25 MB PDF limit; original bytes not available",
-      "license": "Not established; verify before runtime publication"
+      "source_retrieval": "Published PDF table independently rechecked against extracted source text on 2026-11-29; screenshot blocked by 25 MB PDF limit; original bytes not available",
+      "license": "Not established; verify before runtime publication",
+      "direction_note": "reported route total; no directional breakdown in table"
     }
   },
   "coverage": {
@@ -78,7 +81,8 @@
   "validation": {
     "in_tool_build": true,
     "negative_checks_passed": 4,
-    "full_repo_ci": "Not checked at staging creation"
+    "full_repo_ci": "Previous staging revision a6511a2b90e3fcc40ba729e9b531a85fcb7ec831 passed run 46202213163; does not execute standalone staging builder.",
+    "source_value_recheck": "All 23 source values match the published source tables; 12 Swedish cells visually checked; 11 Norwegian cells checked against extracted table text."
   },
   "publication_gate": "Do not integrate pending source terms, Avinor original page check and UI semantics; avoid summing overlapping geographies."
 }

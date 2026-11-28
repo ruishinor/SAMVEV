@@ -19,7 +19,7 @@ function build(rows,sources,infra,existing){
   audit[table]=(audit[table]??0)+1;
  }
  if(Object.values(audit).reduce((a,b)=>a+b,0)!==rows.length||audit["TRAFIKANALYS-2025-6-T3.1"]!==10||audit["TRAFIKANALYS-2025-6-T3.3"]!==2||audit["AVINOR-SAMFUNNSNYTTE-T6"]!==11)throw Error("Unexpected coverage");
- return {schema:1,period:"2024",nodes,flows,tables:Object.fromEntries(Object.entries(sources).map(([k,v])=>[k,{...v,note:v.note+" "+v.direction}])),audit,files:[]};
+ return {schema:1,period:"2024",nodes,flows,tables:Object.fromEntries(Object.entries(sources).map(([k,v])=>[k,{...v,note:v.note+" "+v.direction_note}])),audit,files:[]};
 }
 const rows=read("./source-rows.json"), manifest=read("./manifest.json"), infra=read("../../web/data/infrastructure.json"), existing=read("../../web/data/transport.json");
 const packet=build(rows,manifest.sources,infra,existing);
