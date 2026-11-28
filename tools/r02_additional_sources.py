@@ -5,7 +5,7 @@ import datetime
 import gzip
 import json
 import subprocess
-from urllib.parse import urlencode, urlparse, urljoin
+from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
@@ -99,8 +99,14 @@ def stage(pilot, provider):
                 page=j["metadata"]
                 if page["returnert"]!=len(rows): raise ValueError("NVDB reported page count differs")
                 if not rows: break
-                nxt=(page.get("neste") or {}).get("href")
-                url=urljoin(url,nxt) if nxt else None
+                # V4 supplies an opaque start token. Rebuild the next request using
+                # the original bounded filter and trusted endpoint; do not follow
+                # provider-generated links that may point at an alternate route.
+                token=(page.get("neste") or {}).get("start")
+                if token is not None and not isinstance(token,str):
+                    raise ValueError("Unexpected NVDB pagination token")
+                url=NVDB+str(typ)+"?"+urlencode([("kartutsnitt",",".join(map(str,bbox))),
+                    ("srid",4326),("inkluder","geometri,metadata"),("antall",500),("start",token)]) if token else None
         source={"source":"Statens vegvesen, Nasjonal vegdatabank","licence":"NLOD 1.0",
                 "licenceUrl":"https://data.norge.no/nlod/no/1.0","attribution":"Statens vegvesen, NVDB",
                 "attributionUrl":"https://dataut.vegvesen.no/dataset/nasjonal-vegdatabank",
