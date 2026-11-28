@@ -1,0 +1,18 @@
+{
+  "datasetId": "urn:dmp:ds:marker-2026",
+  "verified": false,
+  "attempts": [
+    {
+      "url": "https://datakatalog.miljoeportal.dk/api/datasets?filter%5Bid%5D=urn%3Admp%3Ads%3Amarker-2026&include=license",
+      "error": "HTTPError: HTTP Error 400: Bad Request"
+    },
+    {
+      "url": "https://datakatalog.miljoeportal.dk/api/datasets?filter%5Bid%5D=urn%3Admp%3Ads%3Amarker-2026&include=licenses",
+      "error": "HTTPError: HTTP Error 400: Bad Request"
+    },
+    {
+      "url": "https://datakatalog.miljoeportal.dk/api/dcat/datasets/urn%3Admp%3Ads%3Amarker-2026",
+      "error": "HTTPError: HTTP Error 404: Not Found"
+    }
+  ]
+}
