@@ -86,6 +86,7 @@ export function surfaceSample(x, y, value) {
     waterType: value?.waterType ?? null,
     classificationResolutionM: finite(value?.classificationResolutionM),
     landCover: value?.landCover ?? null,
+    coverObservation: value?.coverObservation ?? null,
     material: value?.material ?? null,
     reliefResolutionM: finite(value?.reliefResolutionM),
   };

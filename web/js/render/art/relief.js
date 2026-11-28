@@ -1,5 +1,5 @@
 import { terrainGrain } from "./landscape.js";
-import { atlasValueAt } from "../surface-tiles.js";
+import { atlasValueAt, clipOutsideLandCover } from "../surface-tiles.js";
 // Continuous landscape and administrative geometry for the static map (NC-V01–V03, NC-T04).
 //
 //  * relief: a shaded-relief land-cover image painted by the pipeline (pipeline/build/relief.py) from the same 1 km
@@ -133,7 +133,7 @@ const MATERIAL_MAX_PX = 1024;
 const MATERIAL_GRID_KM = 4;
 let terrainMaterial = null;
 
-export function reliefTerrainMaterial(world, vp, pitch, widthKm, waterAtlas = null) {
+export function reliefTerrainMaterial(world, vp, pitch, widthKm, waterAtlas = null, landCoverAtlas = null) {
   if (!reliefReady() || !state.gray?._ok || widthKm > 100 || vp.s < 8) return null;
   const step = MATERIAL_GRID_KM;
   const x0 = Math.floor((vp.x0 - 0.5) / step) * step;
@@ -148,7 +148,7 @@ export function reliefTerrainMaterial(world, vp, pitch, widthKm, waterAtlas = nu
   const groundOpacity = Math.max(0, Math.min(4, Math.round((40 - widthKm) / 7))) / 4;
   const key = [x0, y0, x1, y1, pixelsPerKm, state.materialRevision || 0,
     groundOpacity, groundOpacity ? illustrationRevision() : 0, groundOpacity ? illustrationSeason() : "",
-    waterAtlas?.key].join(",");
+    waterAtlas?.key, landCoverAtlas?.key].join(",");
   if (terrainMaterial?.key === key) return terrainMaterial;
 
   const make = (density, read = false) => {
@@ -193,7 +193,12 @@ export function reliefTerrainMaterial(world, vp, pitch, widthKm, waterAtlas = nu
   const color = make(pixelsPerKm);
   color.drawImage(state.L0, 0, 0, l0.size[0] * l0.km_per_px, l0.size[1] * l0.km_per_px);
   drawReliefTiles(color, bounds, true);
-  if (groundOpacity) drawIllustration(color, { ...bounds, s: pixelsPerKm, dpr: 1 }, pixelsPerKm, groundOpacity);
+  if (groundOpacity) {
+    color.save();
+    if (landCoverAtlas) clipOutsideLandCover(color, landCoverAtlas, bounds);
+    drawIllustration(color, { ...bounds, s: pixelsPerKm, dpr: 1 }, pixelsPerKm, groundOpacity);
+    color.restore();
+  }
   const l1 = state.index.levels[1], span = l1.tile_px * l1.km_per_px;
   terrainMaterial = { key, ...bounds, width, height, cols, rows, mask, color: color.canvas, lakes: native.canvas,
     rasterAt: (cell, x, y) => !missing.has(cell) && x >= 0 && y >= 0 && x < gray.size[0] * gray.km_per_px && y < gray.size[1] * gray.km_per_px,

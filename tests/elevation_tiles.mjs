@@ -6,7 +6,7 @@ import { Camera } from "../web/js/camera.js";
 import { parseHash, formatHash } from "../web/js/app/urlstate.js";
 import { ElevationTiles, validateTerrainIndex, decodeElevation, triangleHeight } from "../web/js/render/elevation-tiles.js";
 import { buildSurfaceMesh, sampleMesh, surfaceHeight, intersectSurface, MAX_SURFACE_VERTICES } from "../web/js/render/terrain-surface.js";
-import { SurfaceTiles, atlasValueAt, decodeSurfaceTile, validateSurfaceIndex } from "../web/js/render/surface-tiles.js";
+import { LAND_COVER, SurfaceTiles, atlasValueAt, decodeSurfaceTile, validateSurfaceIndex } from "../web/js/render/surface-tiles.js";
 import {
   SURFACE_LOD, createSurfaceContract, legacySettlementRadiusKm, physicalLodForWidth, terrainLevelForWidth,
   legacySettlementPosition, canPlaceLegacySettlement,
@@ -48,6 +48,27 @@ test("N50 tiles reproduce classified coverage and sample the same pixels across 
     }
   }
   assert.throws(() => decodeSurfaceTile(new ArrayBuffer(8), index.tiles[0], 0x4e435731, code => code <= 6));
+});
+
+test("WorldCover tiles retain the validated 2021 class counts and nodata", async () => {
+  const cover = new URL("landcover/", root);
+  const index = LAND_COVER.validate(JSON.parse(readFileSync(new URL("index.json", cover))), projection);
+  for (const region of index.regions) {
+    const [x0, y0, x1, y1] = region.bounds.map(km => Math.round(km / 3.84));
+    const tiles = index.tiles.filter(t => t.x >= x0 && t.x < x1 && t.y >= y0 && t.y < y1);
+    const counts = new Map();
+    for (const tile of tiles) {
+      const raw = readFileSync(new URL(tile.path, cover));
+      assert.equal(createHash("sha256").update(raw).digest("hex"), tile.sha256);
+      const data = await LAND_COVER.decode(Uint8Array.from(raw).buffer, tile);
+      for (const code of data.values) counts.set(code, (counts.get(code) ?? 0) + 1);
+    }
+    assert.deepEqual(Object.fromEntries(counts), region.classCounts);
+    const report = JSON.parse(readFileSync(new URL(`../../data/prepared/d05/${region.id}/validation.json`, root)));
+    assert.equal(region.sourceSha256, report.sha256);
+    if (report.nodataPixels) counts.delete(255);
+    assert.deepEqual(Object.fromEntries(counts), report.classCounts);
+  }
 });
 function loaded() {
   const field = new ElevationTiles(projection, null);

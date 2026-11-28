@@ -11,8 +11,13 @@ this surface.
 In the Oslo–Lillestrøm, Aurland and Herning pilots, Copernicus GLO-30 elevation tiles add 480 m, 120 m and 30 m
 samples. They are surface-model heights, including vegetation and buildings, in metres above EGM2008; they are not
 bare-earth lidar. At local views, the shaded relief and ground-cover patterns follow the elevation mesh. The relief
-uses the 500 m colour tiles where available and keeps the 1 km image until those tiles arrive. Forest and field
-patterns use the existing 1 km cover masks. Their tree and field shapes are illustrations.
+uses the 500 m colour tiles where available and keeps the 1 km image until those tiles arrive.
+
+At widths of 10 km or less, the three pilots use ESA WorldCover 2021 for 10 m terrain colours. In closer views,
+illustrated tree crowns appear only over the mapped tree-cover class, and cultivated ground gets a light texture
+within the cropland class. Tree positions and field shapes are illustrative. The app keeps the existing ground
+patterns where WorldCover has no samples or the detailed tiles have yet to load. N50 and the existing map decide
+where water draws and can be picked. The WorldCover water class is kept as a source observation.
 
 At widths of 10 km or less, the WebGL preview loads Kartverket N50 water and land cover for Oslo–Lillestrøm and Aurland.
 The 3.84 km tiles contain 10 m land and water samples and the mapped stream lines visible outside water polygons.
@@ -52,7 +57,8 @@ Layers can still use `frame.project`, view, pitch and world.
 - `coverage` is the weight of the loaded elevation tiles from 0 to 1. `elevationResolutionM` is the finest tile
   spacing contributing to the triangle. `meshResolutionM` is the drawn grid spacing, or the radius for a hex fan.
 - `landCover` gives the strongest available cover mask or the hex cover class, with its source and resolution.
-  `reliefResolutionM` describes the colour image. Cover resolution describes the source mask, even at close zoom.
+  `coverObservation` gives the WorldCover class, raw code and year where the tile has a value, including over mapped water.
+  `reliefResolutionM` describes the colour image. Cover resolution describes the source grid.
 
 Unavailable values are `null`. The original `water` field still returns true for water and outside points, and
 false for land. Unknown locations return `null`.

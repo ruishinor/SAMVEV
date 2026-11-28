@@ -25,7 +25,7 @@ async def settle(page):
     }""", timeout=30000)
     await page.wait_for_function("""() => {
         const t = __app.terrain.stats();
-        return t.tiles.pending === 0 && !t.waterTiles?.pending;
+        return t.tiles.pending === 0 && !t.waterTiles?.pending && !t.landCoverTiles?.pending;
     }""", timeout=30000)
     await page.wait_for_timeout(180)
 
@@ -86,6 +86,12 @@ async def run(browser, url, ok, errors, out):
                and x["stats"]["detailSpacingM"] == 30 and x["stats"]["landVertices"] > 0
                and x["stats"]["surfaceOpacity"] == 1 and x["stats"]["materialBytes"] > 0
                and x["stats"]["materialBytes"] <= 5 * 1024 * 1024 for x in observations), observations)
+        ok("72 WorldCover loads within the viewport budget at all four fixed views",
+           all(x["stats"]["landCoverTiles"]["active"] > 0
+               and x["stats"]["landCoverTiles"]["viewportBytes"] < 512 * 1024
+               and x["stats"]["landCoverTiles"]["bytes"] <= 8 * 1024 * 1024
+               for x in observations)
+           and not observations[-1]["stats"]["waterTiles"]["active"], observations)
 
         # Both points lie in coarse land hexes. The coast and lake masks must override them.
         water = []
@@ -121,6 +127,8 @@ async def run(browser, url, ok, errors, out):
         ok("71 N50 distinguishes the Oslo harbour, the Sognsvann reservoir and Hovedøya",
            all(item["loaded"] and item["sample"]["classificationSource"] == "kartverket-n50"
                and item["sample"]["classificationCoverage"] == 1
+               and item["sample"]["coverObservation"]["year"] == 2021
+               and (not water_type or item["sample"]["landCover"] is None)
                and item["picked"]["waterType"] == item["sample"]["waterType"] == water_type
                and item["sample"]["kind"] == ("water" if water_type else "land") and city is None
                and (water_type != "reservoir" or item["sample"]["renderElevationM"] > 100)
@@ -180,6 +188,7 @@ async def run(browser, url, ok, errors, out):
     await fallback_ctx.add_init_script("localStorage.setItem('nc-intro','1')")
     await fallback_ctx.route("**/terrain/tiles/2-*.bin", lambda route: route.abort())
     await fallback_ctx.route("**/terrain/water/tiles/*.bin", lambda route: route.abort())
+    await fallback_ctx.route("**/terrain/landcover/tiles/*.bin", lambda route: route.abort())
     await fallback_ctx.route("**/data/relief/L1/*.webp", lambda route: route.abort())
     fallback = await fallback_ctx.new_page()
     fallback.on("pageerror",lambda e:errors.append("Terrain tile fallback: "+str(e)))
@@ -193,14 +202,17 @@ async def run(browser, url, ok, errors, out):
            st["available"] and st["detailVertices"]>0 and st["tiles"]["failed"]>0
            and st["tiles"]["loadedByLevel"][1]>0 and st["tiles"]["loadedByLevel"][2]==0
            and sample["elevationResolutionM"]==120 and sample["reliefResolutionM"]==1000
-           and st["waterTiles"]["failed"]>0 and sample["classificationCoverage"]==0, {"terrain":st,"sample":sample})
+           and st["waterTiles"]["failed"]>0 and sample["classificationCoverage"]==0
+           and st["landCoverTiles"]["failed"]>0 and sample["coverObservation"] is None, {"terrain":st,"sample":sample})
         await fallback_ctx.unroute("**/terrain/tiles/2-*.bin")
         await fallback_ctx.unroute("**/terrain/water/tiles/*.bin")
+        await fallback_ctx.unroute("**/terrain/landcover/tiles/*.bin")
         await fallback.locator("#terrain-options").evaluate("e=>e.open=true")
         await fallback.click("#terrain-retry")
         await fallback.wait_for_function("""() => {
             const s=__app.terrain.stats();
-            return s.tiles.loadedByLevel[2]>0 && !s.tiles.pending && s.waterTiles.active>0 && !s.waterTiles.pending;
+            return s.tiles.loadedByLevel[2]>0 && !s.tiles.pending && s.waterTiles.active>0 && !s.waterTiles.pending
+                && s.landCoverTiles.active>0 && !s.landCoverTiles.pending;
         }""")
         recovery=await fallback.evaluate("() => __app.terrain.stats().tiles")
         ok("68 Retrying failed elevation restores the fine surface", recovery["failed"]==0,recovery)

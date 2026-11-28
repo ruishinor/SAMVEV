@@ -3,7 +3,6 @@ import argparse
 import gzip
 import hashlib
 import json
-import struct
 from collections import Counter
 from pathlib import Path
 from zipfile import ZipFile
@@ -21,10 +20,8 @@ from shapely.strtree import STRtree
 
 from d04_water_prep import CRS, REGIONS, ROOT, bounds, digest, parts, save_json
 from d05_landcover import grid
+from surface_tiles import SAMPLES, SPAN_KM, STEP_M, write_tile
 
-SPAN_KM = 3.84
-STEP_M = 10
-SAMPLES = round(SPAN_KM * 1000 / STEP_M)
 PILOTS = ("aurland", "oslo-lillestrom")
 WATER = {"havflate": 2, "innsjø": 3, "innsjøregulert": 4, "elv": 5, "elvbekk": 5}
 LAND = {"alpinbakke", "bymessigbebyggelse", "dyrketmark", "golfbane", "gravplass", "hyttefelt",
@@ -71,35 +68,6 @@ def read_classes(region, acquisition, archives):
                 if code:
                     selected.append((orient(part, sign=1.0), code))
     return selected, counts
-
-
-def encode_raster(data):
-    flat = np.ascontiguousarray(data, dtype=np.uint8).ravel()
-    breaks = np.flatnonzero(flat[1:] != flat[:-1]) + 1
-    payload = bytearray()
-    start = 0
-    for end in (*breaks, flat.size):
-        while start < end:
-            count = min(int(end) - start, 65535)
-            payload.extend(struct.pack("<HB", count, flat[start]))
-            start += count
-    return payload
-
-
-def write_tile(directory, tag, x, y, data, lines=()):
-    raster = encode_raster(data)
-    payload = bytearray(struct.pack("<4sI", tag, len(raster)))
-    payload.extend(raster)
-    for coords in lines:
-        payload.extend(struct.pack("<H", len(coords)))
-        payload.extend(coords.astype("<u2").tobytes())
-    path = directory / f"{x}-{y}.bin"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(payload)
-    sha = digest(path)
-    final = path.with_name(f"{x}-{y}-{sha[:12]}.bin")
-    path.replace(final)
-    return dict(level=0, x=x, y=y, key=f"0-{x}-{y}", path=f"tiles/{final.name}", bytes=len(payload), sha256=sha)
 
 
 def compile_region(region_id, staging, archives, output):

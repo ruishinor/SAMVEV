@@ -6,6 +6,8 @@ const SAMPLES = CELLS * CELLS;
 const LIMITS = Object.freeze({ entries: 40, bytes: 8 * 1024 * 1024, requests: 4 });
 const WATER_NAMES = [null, null, "sea", "lake", "reservoir", "river", "water"];
 export const waterType = code => WATER_NAMES[code] ?? null;
+const LAND_COVER_CODES = new Set([10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 100, 255]);
+export const LAND_COVER_NODATA = 255;
 
 export function atlasValueAt(atlas, x, y) {
   if (!atlas || !Number.isFinite(x) || !Number.isFinite(y)) return 0;
@@ -39,9 +41,11 @@ export function decodeSurfaceTile(buffer, descriptor, magic, validCode, withLine
   if (rasterEnd > buffer.byteLength || (rasterEnd - 8) % 3) throw new Error("Invalid surface tile grid");
   const values = new Uint8Array(SAMPLES);
   let count = 0;
+  let complete = true;
   for (let i = 8; i < rasterEnd; i += 3) {
     const run = view.getUint16(i, true), code = view.getUint8(i + 2);
     if (!run || count + run > SAMPLES || !validCode(code)) throw new Error("Invalid surface tile samples");
+    if (code === LAND_COVER_NODATA) complete = false;
     values.fill(code, count, count + run);
     count += run;
   }
@@ -61,7 +65,7 @@ export function decodeSurfaceTile(buffer, descriptor, magic, validCode, withLine
     lines.push(line);
     lineBytes += line.byteLength;
   }
-  return { values, lines, byteLength: values.byteLength + lineBytes };
+  return { values, lines, complete, byteLength: values.byteLength + lineBytes };
 }
 
 const WATER = {
@@ -71,6 +75,28 @@ const WATER = {
   spacingM: [10],
   fallbackMessage: "Detailed water could not load. Showing the existing map.",
   decode: (buffer, descriptor) => decodeSurfaceTile(buffer, descriptor, 0x4e435731, code => code <= 6, true),
+};
+
+export const LAND_COVER = {
+  root: "terrain/landcover/",
+  validate(doc, projection) {
+    validateSurfaceIndex(doc, projection);
+    if (doc.source !== "ESA WorldCover 2021 v200" || doc.year !== 2021 || doc.nodata !== LAND_COVER_NODATA ||
+        [...LAND_COVER_CODES].some(code => code !== LAND_COVER_NODATA && typeof doc.classes?.[code] !== "string")) {
+      throw new Error("Invalid WorldCover source metadata");
+    }
+    return doc;
+  },
+  levelForWidth: WATER.levelForWidth,
+  spacingM: WATER.spacingM,
+  fallbackMessage: "Detailed land cover could not load. Showing the existing map.",
+  async decode(buffer, descriptor) {
+    if (buffer.byteLength !== descriptor.bytes) throw new Error("Incomplete WorldCover tile");
+    const stream = new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const raw = await new Response(stream).arrayBuffer();
+    if (raw.byteLength > 8 + SAMPLES * 3) throw new Error("Oversized WorldCover grid");
+    return decodeSurfaceTile(raw, { bytes: raw.byteLength }, 0x4e434c31, code => LAND_COVER_CODES.has(code));
+  },
 };
 
 export class SurfaceTiles extends TerrainTiles {
@@ -106,7 +132,7 @@ export class SurfaceTiles extends TerrainTiles {
       const to = ((tile.y - y0) * CELLS + row) * cols + (tile.x - x0) * CELLS;
       values.set(tile.data.values.subarray(from, from + CELLS), to);
     }
-    return this.currentAtlas = { key, col0: x0 * CELLS, row0: y0 * CELLS, cols, rows, values };
+    return this.currentAtlas = { key, col0: x0 * CELLS, row0: y0 * CELLS, cols, rows, values, tiles };
   }
 
   drawWaterways(ctx, vp) {
@@ -153,4 +179,27 @@ export class SurfaceTiles extends TerrainTiles {
     return { ...super.stats(), active: active.length, viewportBytes: active.reduce((sum, t) => sum + t.bytes, 0),
       atlasBytes: this.currentAtlas?.values.byteLength ?? 0 };
   }
+}
+
+// The existing ground artwork remains visible between the detailed tiles and through any missing pixels.
+export function clipOutsideLandCover(ctx, atlas, bounds) {
+  const { x0, y0, x1, y1 } = bounds;
+  const path = new Path2D();
+  path.rect(x0, y0, x1 - x0, y1 - y0);
+  for (const tile of atlas.tiles) {
+    const x = tile.x * SPAN_KM, y = tile.y * SPAN_KM;
+    if (tile.data.complete) {
+      path.rect(x, y, SPAN_KM, SPAN_KM);
+      continue;
+    }
+    for (let row = 0; row < CELLS; row++) {
+      let start = 0;
+      for (let col = 0; col <= CELLS; col++) {
+        if (col < CELLS && tile.data.values[row * CELLS + col] !== LAND_COVER_NODATA) continue;
+        if (col > start) path.rect(x + start / 100, y + row / 100, (col - start) / 100, 0.01);
+        start = col + 1;
+      }
+    }
+  }
+  ctx.clip(path, "evenodd");
 }

@@ -16,7 +16,7 @@ export function installTerrainControls(app, renderer, host) {
   const pitch = host.querySelector("#terrain-pitch"), description = host.querySelector("#terrain-description");
   pitch.value = app.cam.pitch;
   pitch.addEventListener("input", () => app.setPitch(Number(pitch.value)));
-  const tileSources = [renderer.tiles, renderer.waterTiles];
+  const tileSources = [renderer.tiles, renderer.waterTiles, renderer.landCoverTiles];
   host.querySelector("#terrain-retry").addEventListener("click", () => {
     for (const tiles of tileSources) {
       tiles.failed.clear();
@@ -35,14 +35,16 @@ export function installTerrainControls(app, renderer, host) {
     app.hash.flush(); e.currentTarget.href = `?renderer=canvas${location.hash}`;
   });
   const update = () => {
-    const s = renderer.stats(), t = s.tiles, water = s.waterTiles;
+    const s = renderer.stats(), t = s.tiles, water = s.waterTiles, cover = s.landCoverTiles;
     if (!s.available) return;
     host.querySelector("#terrain-retry").hidden = !tileSources.some(tiles => tiles.error || tiles.failed.size);
     pitch.value = app.cam.pitch;
-    const text = t?.error || water?.error || (t?.failed ? "Some elevation tiles could not load. Coarser terrain is shown." :
+    const text = t?.error || water?.error || cover?.error || (t?.failed ? "Some elevation tiles could not load. Coarser terrain is shown." :
       t?.pending ? "Loading elevation. Coarser terrain is shown while tiles arrive." :
         water?.failed ? "Some water tiles could not load. The existing map is shown there." :
         water?.pending ? "Loading detailed water." :
+        cover?.failed ? "Some land cover tiles could not load. The existing map is shown there." :
+        cover?.pending ? "Loading detailed land cover." :
         s.detailVertices ? `Elevation grid: ${s.detailSpacingM} m. Vertical scale: 1×.` :
           "Outside the close-up coverage. Showing the existing hex elevations.");
     if (description.textContent !== text) description.textContent = text;

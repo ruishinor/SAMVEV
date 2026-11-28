@@ -118,7 +118,7 @@ export class TerrainTiles {
       const digest = btoa(String.fromCharCode(...t.sha256.match(/../g).map(s => parseInt(s, 16))));
       const response = await this.fetcher(`${this.format.root}${t.path}`, { signal: controller.signal, integrity: `sha256-${digest}` });
       if (!response.ok) throw new Error(`Elevation tile: HTTP ${response.status}`);
-      const data = this.format.decode(await response.arrayBuffer(), t, this.index);
+      const data = await this.format.decode(await response.arrayBuffer(), t, this.index);
       if (this.disposed || controller.signal.aborted || !this.wanted.has(t.key)) return;
       while (this.cache.size >= this.limits.entries || this.bytes + data.byteLength > this.limits.bytes) {
         const victim = [...this.cache.keys()].find(id => !this.wanted.has(id));
