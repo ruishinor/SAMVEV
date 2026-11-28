@@ -2,7 +2,7 @@ name: R02 geographic detail
 on:
   push:
     branches: [staging/r02-geographic-detail]
-    paths: [tools/r02_geographic_detail.py, tools/r02_laea_tiles.py, .github/workflows/r02-geographic-detail.yml]
+    paths: [tools/r02_laea_tiles.py, .github/workflows/r02-geographic-detail.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,7 +13,7 @@ jobs:
   stage:
     if: github.ref == 'refs/heads/staging/r02-geographic-detail'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,66 +21,39 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install 'numpy>=1.26' 'rasterio>=1.4,<2' 'pyproj>=3.6' 'shapely>=2,<3' 'osmium==4.3.2'
-      - name: Reuse Herning source and compile LAEA tiles
-        id: herning
-        continue-on-error: true
-        run: python tools/r02_laea_tiles.py herning
-      - name: Bounded Aurland buildings and LAEA tiles
-        id: aurland
+      - run: pip install 'numpy>=1.26' 'rasterio>=1.4,<2' 'pyproj>=3.6' 'shapely>=2,<3'
+      - name: Verify existing Herning index and compile Norwegian footprints offline
+        id: stage
         continue-on-error: true
         run: |
-          if ! test -f data/prepared/r02/osm/aurland/validation.json; then
-            if test -f data/prepared/r02/osm/aurland/source.json; then
-              python tools/r02_geographic_detail.py osm --pilot aurland --offline
-            else
-              python tools/r02_geographic_detail.py osm --pilot aurland
-            fi
-          fi
-          python tools/r02_laea_tiles.py aurland
-      - name: Bounded Oslo-Lillestrom buildings and LAEA tiles
-        id: oslo
-        continue-on-error: true
-        run: |
-          if ! test -f data/prepared/r02/osm/oslo-lillestrom/validation.json; then
-            if test -f data/prepared/r02/osm/oslo-lillestrom/source.json; then
-              python tools/r02_geographic_detail.py osm --pilot oslo-lillestrom --offline
-            else
-              python tools/r02_geographic_detail.py osm --pilot oslo-lillestrom
-            fi
-          fi
-          python tools/r02_laea_tiles.py oslo-lillestrom
-      - name: Preserve each verified result independently
+          result=0
+          for pilot in aurland oslo-lillestrom; do
+            python tools/r02_laea_tiles.py "$pilot" --provider overture || result=1
+          done
+          exit "$result"
+      - name: Preserve independently verified results
         if: always()
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for pilot in herning aurland oslo-lillestrom; do
-            if test -f "data/prepared/r02/osm/$pilot/validation.json"; then
-              git add -- "data/prepared/r02/osm/$pilot"
-            fi
-            if test -f "data/prepared/r02/laea/osm/$pilot/index.json"; then
-              git add -- "data/prepared/r02/laea/osm/$pilot"
+          for pilot in aurland oslo-lillestrom; do
+            path="data/prepared/r02/laea/overture/$pilot"
+            if test -f "$path/index.json"; then
+              git add -- "$path"
             fi
           done
           git diff --cached --check
           if ! git diff --cached --quiet; then
-            git commit -m 'R02: preserve bounded building and LAEA staging assets'
+            git commit -m 'R02: preserve verified Overture LAEA building tiles'
             git pull --rebase origin staging/r02-geographic-detail
             git push origin HEAD:refs/heads/staging/r02-geographic-detail
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r02-laea-staging
-          path: |
-            data/prepared/r02/osm/
-            data/prepared/r02/laea/
+          name: r02-overture-laea
+          path: data/prepared/r02/laea/overture/
           if-no-files-found: warn
       - name: Report partial failure
         if: always()
-        run: |
-          echo 'Herning: ${{ steps.herning.outcome }}; Aurland: ${{ steps.aurland.outcome }}; Oslo: ${{ steps.oslo.outcome }}'
-          test "${{ steps.herning.outcome }}" = success
-          test "${{ steps.aurland.outcome }}" = success
-          test "${{ steps.oslo.outcome }}" = success
+        run: test "${{ steps.stage.outcome }}" = success
