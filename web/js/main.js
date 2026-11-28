@@ -24,6 +24,7 @@ import { initMaps } from "./app/maps.js";
 import { opening } from "./opening.js";
 import { installTerrainControls } from "./ui/terrain-controls.js";
 import { SURFACE_CONTRACT_VERSION } from "./render/surface-contract.js";
+import { BuildingTiles } from "./render/building-tiles.js";
 import {
   TERRAIN_LAYER_TYPES, VERTICAL_EXAGGERATION, WebGLTerrainRenderer, terrainElevationAt,
 } from "./render/webgl-terrain.js";
@@ -193,6 +194,7 @@ async function main() {
   // plus a margin. Panning blits it; zooming blits it scaled and re-renders once the camera settles.
   const cache = { cv: document.createElement("canvas"), key: null, vp: null, hits: { resources: [] } };
   const cctx = cache.cv.getContext("2d");
+  const buildingTiles = terrainRenderer?.available ? new BuildingTiles(world.projection, () => window.__app?.invalidate()) : null;
   // Continuous relief, municipal polygons and borders load after the first frame; the map redraws as each arrives.
   initRelief(loadJSON, () => { cache.key = null; requestDraw(); });
   // Each registered layer's id, visibility and own sig() are part of the key, so toggling or restyling a layer
@@ -237,6 +239,7 @@ async function main() {
         vp = { ...vp, x0:v.x0-m+ox, y0:v.y0-my+oy, x1:v.x1+m+ox, y1:v.y1+my+oy, cameraCenterKm:[cam.x,cam.y] };
       }
     }
+    buildingTiles?.update(terrainRenderer?.available && !state.lens ? vp : {...vp, widthKm: Infinity}, cam.pitch);
     const W = Math.ceil(vp.cssW * dpr), H = Math.ceil(vp.cssH * dpr);
     if (cache.cv.width !== W || cache.cv.height !== H) {
       cache.cv.width = W;
@@ -246,7 +249,7 @@ async function main() {
     const timings = {};
     drawStatic(cctx, vp, w, {
       lens: state.lens, showResources: state.showResources, resourceFilter: state.resourceFilter, selectedCity: state.selectedCity, hits: hitsOut,
-      layers: staticLayers, app, terrainRenderer: terrainRenderer?.available ? terrainRenderer : null, pitch: cam.pitch, timings,
+      layers: staticLayers, app, terrainRenderer: terrainRenderer?.available ? terrainRenderer : null, pitch: cam.pitch, timings, buildingTiles,
     });
     perf.sections = timings;
     cam.surfaceRevision = terrainRenderer?.surfaceRevision ?? 0;
@@ -1034,7 +1037,6 @@ async function main() {
   // The topmost registered static layer item under a screen point (css px): {layer, item} or null. Layers are asked
   // from the highest z down, only when drawn at the current zoom, with the pointer in world km.
   function hitLayer(mx, my) {
-    if (!staticLayers.length) return null;
     const Rpx = w.grid.R * cam.scale;
     let xy = null;
     for (let k = staticLayers.length - 1; k >= 0; k--) {
@@ -1048,6 +1050,11 @@ async function main() {
         layerError(l, "hit", err);
       }
       if (item != null) return { layer: l, item };
+    }
+    if (!state.lens && terrainRenderer?.available && cam.w / cam.scale <= 10 && buildingTiles) {
+      xy ??= cam.toWorld(mx, my);
+      const item = buildingTiles.hit(xy[0], xy[1], cam.scale);
+      if (item) return {layer:{id:"n50-buildings", tooltip:f=>f.kind === "building-area" ? "Mapped building area · Kartverket N50 (CC BY 4.0)" : "Mapped building point · Kartverket N50 (CC BY 4.0)"},item};
     }
     return null;
   }
@@ -1401,6 +1408,7 @@ async function main() {
     terrain: {
       layerTypes: TERRAIN_LAYER_TYPES,
       surfaceContractVersion: SURFACE_CONTRACT_VERSION,
+      buildingStats: () => buildingTiles?.stats() ?? null,
       registerLayer(layer) {
         if (!terrainRenderer?.available) throw new Error("enable the WebGL renderer with ?renderer=webgl before registering terrain layers");
         const remove = terrainRenderer.registerLayer(layer);
