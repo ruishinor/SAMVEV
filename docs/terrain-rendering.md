@@ -67,5 +67,7 @@ reports buffer upload time, CPU-side WebGL submission time and Canvas compositio
 only when the browser supports `EXT_disjoint_timer_query_webgl2`; `gpuMedianMs` stays `null` when no GPU samples are
 available.
 
-The D03R comparison uses the same places, map widths, 1440 × 900 viewport and 24° pitch for both revisions.
+The D03R comparison shows Oslo, Lillestrøm, Aurland, Herning and Bergen at matching map widths and centres.
+Both sides use a 1440 × 900 viewport and 24° pitch. [View the comparison](visual/d03r-comparison.jpg)
+
 Run `python tests/terrain_review.py BASE_URL OUT_DIR --composition` against each revision to repeat the captures.
