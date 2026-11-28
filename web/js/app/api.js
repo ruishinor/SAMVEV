@@ -396,7 +396,7 @@ export function createUi(app, { toast, onLayout }) {
  *        hash: {register, update, value}, onChange()}
  */
 export function createMapToggles({ dock, after, area, hash, onChange }) {
-  const toggles = new Map(); // id → {id, label, icon, title, get, set, def}
+  const toggles = new Map(); // id → {id, label, icon, title, get, set, def, share}
   let btn = null, pop = null, restoreFocus = null;
   const mobileBtn = document.getElementById("btn-maplayers-mobile");
   // The ids the URL asked for (a Set), or null when the URL has no layers= key. Ids of toggles that are not
@@ -413,9 +413,10 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
   const glyph = (ic, size) => (ic ? (hasIcon(ic) ? icon(ic, "•", { size }) : `<span class="emoji" aria-hidden="true">${esc(ic)}</span>`) : "");
 
   // URL: layers=a,b (the ones on) while anything differs from its default; "none" = every toggle off.
+  const shared = () => [...toggles.values()].filter(t => t.share);
   const pending = () => (wanted ? [...wanted].filter((id) => id !== "none" && !toggles.has(id)) : []);
   function hashGet() {
-    const list = [...toggles.values()];
+    const list = shared();
     const waiting = pending();
     if (!waiting.length && list.every((t) => isOn(t) === t.def)) return wanted && !list.length ? [...wanted].join(",") : null;
     const on = [...list.filter(isOn).map((t) => t.id), ...waiting];
@@ -424,13 +425,13 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
   const parse = (v) => new Set(String(v).split(",").map((s) => s.trim()).filter(Boolean));
   function hashSet(v) {
     wanted = v == null ? null : parse(v);
-    for (const t of toggles.values()) setOn(t, wanted ? wanted.has(t.id) : t.def);
+    for (const t of shared()) setOn(t, wanted ? wanted.has(t.id) : t.def);
     render();
     onChange?.();
   }
   // After a change in the menu the URL follows the switches (plus ids still waiting for their toggle).
   const syncWanted = () => {
-    if (wanted) wanted = new Set([...[...toggles.values()].filter(isOn).map((t) => t.id), ...pending()]);
+    if (wanted) wanted = new Set([...shared().filter(isOn).map(t => t.id), ...pending()]);
   };
   hash.register("layers", { get: hashGet, set: hashSet });
 
@@ -488,12 +489,14 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     btn.setAttribute("aria-label", `Map layers (${nOn} of ${list.length} on)`);
     btn.innerHTML = `${glyph("terrain", 15)}<span>Map</span>${nOn ? `<b class="ml-count">${nOn}</b>` : ""}`;
     if (pop.hidden) return;
+    const focused = pop.contains(document.activeElement) ? document.activeElement.dataset.toggle : null;
     pop.innerHTML = `<div class="ml-head">Map layers</div>` + list.map((t) => {
       const on = isOn(t);
       return `<button type="button" class="ml-row${on ? " on" : ""}" role="menuitemcheckbox" aria-checked="${on}" data-toggle="${esc(t.id)}"
         ${t.title ? `title="${esc(t.title)}"` : ""}><span class="ml-ic">${glyph(t.icon, 16)}</span><span class="ml-lbl">${esc(t.label)}</span>
         <span class="ml-switch" aria-hidden="true"></span></button>`;
     }).join("");
+    if (focused) pop.querySelector(`[data-toggle="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   }
 
   function open() {
@@ -514,13 +517,13 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     return true;
   }
 
-  function add({ id, label, icon: ic = "", get, set, title = "", default: def } = {}) {
+  function add({ id, label, icon: ic = "", get, set, title = "", default: def, share = true } = {}) {
     if (!id || typeof get !== "function" || typeof set !== "function") throw new Error("addMapToggle({id, label, icon, get, set})");
-    const t = { id: String(id), label: label || String(id), icon: ic, title, get, set, def: false };
+    const t = { id: String(id), label: label || String(id), icon: ic, title, get, set, def: false, share };
     t.def = def === undefined ? isOn(t) : !!def;
     toggles.set(t.id, t);
     ensureDom();
-    if (wanted) {
+    if (wanted && share) {
       setOn(t, wanted.has(t.id));
       onChange?.();
     }

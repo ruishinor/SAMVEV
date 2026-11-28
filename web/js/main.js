@@ -973,19 +973,15 @@ async function main() {
 
   // --- resources toggle + minimap toggle -------------------------------------------------------------------------
   const resBtn = document.getElementById("btn-res");
+  function syncResources() {
+    resBtn?.classList.toggle("active", state.showResources);
+    resBtn?.setAttribute("aria-pressed", String(state.showResources));
+  }
   if (resBtn) {
     resBtn.hidden = !w.resources;
     resBtn.innerHTML = `${icon("resources", "⛏️", { size: 15 })}<span>Resources</span>`;
-    const sync = () => {
-      resBtn.classList.toggle("active", state.showResources);
-      resBtn.setAttribute("aria-pressed", String(state.showResources));
-    };
-    resBtn.onclick = () => {
-      state.showResources = !state.showResources;
-      sync();
-      requestDraw();
-    };
-    sync();
+    resBtn.onclick = () => mapToggles.set("resources", !state.showResources);
+    syncResources();
   }
   const mmBtn = document.getElementById("btn-minimap");
   if (mmBtn) {
@@ -1011,6 +1007,11 @@ async function main() {
     dock: document.getElementById("lens-dock"), after: resBtn, area: document.getElementById("lens-area"),
     hash: { register: url.register, update: url.schedule, value: url.value },
     onChange: () => requestDraw(),
+  });
+  if (w.resources) mapToggles.add({
+    id: "resources", label: "Resources", icon: "resources", share: false,
+    get: () => state.showResources,
+    set: on => { state.showResources = on; syncResources(); },
   });
   ui.addMapToggle = mapToggles.add;
   ui.mapToggles = mapToggles.list;
@@ -1394,7 +1395,7 @@ async function main() {
     highlightBounds: (h = state.highlight) => highlightBounds(w, h),
     setResourceFilter(f) { state.resourceFilter = f || null; requestDraw(); },
     setShowResources(on) {
-      if (!!on !== state.showResources && w.resources) resBtn?.click();
+      if (!!on !== state.showResources && w.resources) mapToggles.set("resources", on);
     },
     // selection, lenses, camera
     terrain: {
