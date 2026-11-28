@@ -24,7 +24,7 @@ From the repository root, use Python 3.12 with numpy, pyproj, rasterio and shape
 ```sh
 python tools/w06_fields.py --out /path/to/rebuilt --offline data/prepared/w06/herning/source-sanitized.json.gz
 ```
-Compare the regenerated asset hashes to manifest.json. The offline CLI does not acquire WorldCover or contact the WFS. The live acquisition utility and serialized polygon read-back were exercised on the runner; an independent offline regeneration run has not been recorded.
+Compare the regenerated asset hashes to manifest.json. The offline CLI does not acquire WorldCover or contact the WFS. The live acquisition utility and serialized polygon read-back were exercised on the runner. Independent offline regeneration passed in [run 46200286871](https://github.com/ruishinor/nordicciv/actions/runs/46200286871); both compressed assets and uncompressed payloads were byte-identical, and all 19 compared metrics matched. See `data/prepared/w06/herning/offline-validation.json`.
 
 ## Rights
 
