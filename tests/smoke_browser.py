@@ -41,7 +41,7 @@ URL = _pos[0] if _pos else "http://127.0.0.1:8765/"
 CANDIDATE = Path(_arg("--candidate", str(ROOT))).resolve()
 OUT = Path(_arg("--out", str(ROOT / "tests" / "results"))).resolve()
 # every journey must run and pass for a release (journey ids are the leading numbers of the names below)
-MANDATORY = [str(i) for i in range(0, 73)]  # Includes terrain fallback, pitched lenses and the bounded terrain pilot.
+MANDATORY = [str(i) for i in range(0, 74)]  # Includes terrain fallback, pitched lenses and the bounded terrain and building pilots.
 AXE = ROOT / "tests" / ".node" / "node_modules" / "axe-core" / "axe.min.js"
 AXE_ALT = Path(os.environ.get("NORDICCIV_AXE", "/nonexistent"))
 
@@ -422,7 +422,8 @@ async def main():
         await pg3.wait_for_function("() => window.__app && __app.explore", timeout=30000)
         intro_after = await pg3.evaluate("!!document.getElementById('intro')")
         await pg3.evaluate("__app.selectCity('NO-1856', {fly: false})")
-        await pg3.wait_for_timeout(600)
+        # The inspector preserves its last tab, including across selection changes.
+        await pg3.locator("#city-panel [data-cptab='Overview']").click()
         st = await pg3.locator("#city-panel .standout li").filter(
             has=pg3.locator("[data-facet='growth']")).inner_text()
         await pg3.click("#city-panel .standout [data-facet='growth']")

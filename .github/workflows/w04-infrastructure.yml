@@ -1,0 +1,38 @@
+name: W04 infrastructure staging
+on:
+  push:
+    branches: [staging/w04-infrastructure]
+    paths:
+      - tools/w04_infrastructure.py
+      - .github/workflows/w04-infrastructure.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: w04-infrastructure-staging
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/staging/w04-infrastructure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy>=1.26' 'pyproj>=3.6' 'shapely>=2.0' 'rasterio>=1.4,<2'
+      - run: python tools/w04_infrastructure.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w04-n50-oslo-lillestrom
+          path: data/prepared/w04/n50/oslo-lillestrom/
+          if-no-files-found: error
+      - name: Preserve validated staging tiles on isolated branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/prepared/w04/n50/oslo-lillestrom
+          git diff --cached --check
+          git diff --cached --quiet || git commit -m "W04: preserve verified Oslo-Lillestrom infrastructure tiles"
+          git push origin HEAD:refs/heads/staging/w04-infrastructure

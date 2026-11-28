@@ -93,9 +93,25 @@ export const LAND_COVER = {
   async decode(buffer, descriptor) {
     if (buffer.byteLength !== descriptor.bytes) throw new Error("Incomplete WorldCover tile");
     const stream = new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"));
-    const raw = await new Response(stream).arrayBuffer();
-    if (raw.byteLength > 8 + SAMPLES * 3) throw new Error("Oversized WorldCover grid");
-    return decodeSurfaceTile(raw, { bytes: raw.byteLength }, 0x4e434c31, code => LAND_COVER_CODES.has(code));
+    // RLE has at most one three-byte run per cell. Never accumulate output past that bound.
+    const reader = stream.getReader();
+    const output = new Uint8Array(8 + SAMPLES * 3);
+    let length = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value.byteLength > output.length - length) throw new Error("Oversized WorldCover grid");
+        output.set(value, length);
+        length += value.byteLength;
+      }
+    } catch (error) {
+      await reader.cancel().catch(() => {});
+      throw error;
+    } finally {
+      reader.releaseLock();
+    }
+    return decodeSurfaceTile(output.buffer.slice(0, length), { bytes: length }, 0x4e434c31, code => LAND_COVER_CODES.has(code));
   },
 };
 

@@ -126,7 +126,9 @@ async def run(browser, url, ok, errors, out):
         ok("70 Local coast and lake masks agree with pitched water picking",
            all(item["coarse"] == 0 and item["sample"]["classificationSource"] == "relief-mask"
                and item["sample"]["kind"] == item["picked"]["kind"] == "water"
-               and item["sample"]["elevationResolutionM"] is None and item["outside"] == "outside"
+               and item["sample"]["elevationResolutionM"] is None
+               and item["sample"]["elevationM"] is None and item["sample"]["renderElevationM"] == 0
+               and item["sample"]["elevationSource"] is None and item["outside"] == "outside"
                for item in water), water)
 
         detailed_water = []
