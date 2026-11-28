@@ -1,0 +1,47 @@
+name: D07 transport geometry preparation
+on:
+  push:
+    branches: [feature/d07-transport-geography]
+    paths:
+      - tools/d07_transport.py
+      - .github/workflows/d07-transport.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: d07-transport-preparation
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/feature/d07-transport-geography'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reuse pinned W04 and R02 staging snapshots
+        run: |
+          set -euo pipefail
+          w04=d3cbcb5538474f970554f1fb0575d35d5df77b77
+          r02=c1b72f571972bfd37fa139605a50414f9970ca5e
+          git fetch --no-tags --depth=1 origin "$w04" "$r02"
+          mkdir -p "$RUNNER_TEMP/d07/w04" "$RUNNER_TEMP/d07/r02"
+          git archive "$w04" data/prepared/w04/n50/oslo-lillestrom | tar -x -C "$RUNNER_TEMP/d07/w04"
+          git archive "$r02" data/prepared/r02/laea/osm/herning | tar -x -C "$RUNNER_TEMP/d07/r02"
+          python tools/d07_transport.py n50 "$RUNNER_TEMP/d07/w04/data/prepared/w04/n50/oslo-lillestrom"
+          python tools/d07_transport.py osm "$RUNNER_TEMP/d07/r02/data/prepared/r02/laea/osm/herning"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d07-transport-geometry
+          path: data/prepared/d07/
+          if-no-files-found: error
+      - name: Preserve the prepared geometry on the D07 branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/prepared/d07
+          git diff --cached --check
+          git diff --cached --quiet || git commit -m "D07: preserve verified transport-only LAEA tiles"
+          git push origin HEAD:refs/heads/feature/d07-transport-geography
