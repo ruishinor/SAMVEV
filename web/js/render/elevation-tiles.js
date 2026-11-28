@@ -183,7 +183,7 @@ export class ElevationTiles extends TerrainTiles {
     const dx = x - tx * span, dy = y - ty * span;
     let height = null;
     let coverage = 0;
-    let elevationResolutionM = null;
+    let elevationResolutionM = null, elevationCoarsestResolutionM = null;
     for (let level = 0; level <= this.level; level++) {
       const tile = this.cache.get(key(level, tx, ty));
       if (!tile) continue;
@@ -199,8 +199,9 @@ export class ElevationTiles extends TerrainTiles {
       height = below + (h - below) * weight;
       coverage += (1 - coverage) * weight;
       elevationResolutionM = Math.round(spec.stepKm * 1000);
+      if (weight === 1 || elevationCoarsestResolutionM === null) elevationCoarsestResolutionM = elevationResolutionM;
     }
-    return { elevationM: height ?? fallback(x, y), coverage, elevationResolutionM };
+    return { elevationM: height ?? fallback(x, y), coverage, elevationResolutionM, elevationCoarsestResolutionM };
   }
 
   sample(x, y, fallback) { return this.sampleAt(x, y, fallback).elevationM; }

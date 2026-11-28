@@ -92,9 +92,14 @@ def compile_region(region_id, staging, archives, output):
     staged = rasterize(staged_polygons, out_shape=dims, transform=affine)
     disagreement = int(np.count_nonzero((known >= 2) & (staged == 0)))
     staged_without_class = int(np.count_nonzero((staged != 0) & (known < 2)))
-    # Keep the staged water footprint. Recovered N50 classes describe its mapped water pixels.
-    known[(known >= 2) & (staged == 0)] = 0
-    known[(staged != 0) & (known < 2)] = 6
+    # The published Norwegian pilots have zero discrepancies. Do not silently accept new ones.
+    if disagreement or staged_without_class:
+        raise ValueError(
+            f"{region_id}: staged/recovered N50 water mismatch: "
+            f"recoveredWaterOutsideStaged={disagreement}, "
+            f"stagedWithoutRecoveredClass={staged_without_class}. "
+            "Review both source geometries before compiling."
+        )
     line_index = STRtree(visible_lines)
     left, _, _, top = bounds(region)
     tx, ty = (round(value / SPAN_KM) for value in region["bounds"][:2])

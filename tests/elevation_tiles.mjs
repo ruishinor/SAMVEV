@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
+import { WebGLTerrainRenderer } from "../web/js/render/webgl-terrain.js";
 import { readFileSync } from "node:fs";
 import { Camera } from "../web/js/camera.js";
 import { parseHash, formatHash } from "../web/js/app/urlstate.js";
@@ -70,6 +72,50 @@ test("WorldCover tiles retain the validated 2021 class counts and nodata", async
     assert.deepEqual(Object.fromEntries(counts), report.classCounts);
   }
 });
+test("WorldCover decompression rejects output beyond the maximum RLE size", async () => {
+  const compressed = Uint8Array.from(gzipSync(Buffer.alloc(8 + 384 * 384 * 3 + 1))).buffer;
+  await assert.rejects(LAND_COVER.decode(compressed, { bytes: compressed.byteLength }), /Oversized WorldCover grid/);
+});
+
+test("real N50 and WorldCover disagreements retain source observations and effective material", async () => {
+  const water = new URL("water/", root), cover = new URL("landcover/", root);
+  const w = JSON.parse(readFileSync(new URL("index.json", water)));
+  const c = JSON.parse(readFileSync(new URL("index.json", cover)));
+  const found = new Set();
+  for (const t of w.tiles) {
+    const other = c.tiles.find(tile => tile.key === t.key);
+    if (!other) continue;
+    const a = decodeSurfaceTile(Uint8Array.from(readFileSync(new URL(t.path, water))).buffer, t, 0x4e435731, code => code <= 6, true);
+    const b = await LAND_COVER.decode(Uint8Array.from(readFileSync(new URL(other.path, cover))).buffer, other);
+    for (const [label, predicate] of [
+      ["land", (n, v) => n === 1 && v === 80],
+      ["water", (n, v) => n >= 2 && v !== 80 && v !== 255],
+    ]) {
+      if (found.has(label)) continue;
+      const i = a.values.findIndex((n, j) => predicate(n, b.values[j]));
+      if (i < 0) continue;
+      const x = t.x * 3.84 + (i % 384 + 0.5) / 100;
+      const y = t.y * 3.84 + (Math.floor(i / 384) + 0.5) / 100;
+      const atlas = values => ({ col0: t.x * 384, row0: t.y * 384, cols: 384, rows: 384, values });
+      const renderer = Object.create(WebGLTerrainRenderer.prototype);
+      Object.assign(renderer, {
+        world: { grid: { cellAt: () => 0, R: 6 }, raw: { width: 10000, height: 10000 }, water: [1] },
+        materialAt: () => ({ rasterAt: () => false }),
+        waterAtlas: atlas(a.values), landCoverAtlas: atlas(b.values), landCoverTiles: { index: c },
+      });
+      const sample = renderer.surfaceAt(x, y);
+      assert.equal(sample.kind, label);
+      assert.equal(sample.classificationSource, "kartverket-n50");
+      assert.equal(sample.coverObservation.code, b.values[i]);
+      assert.equal(sample.material, label === "water" ? "n50-water" : "hex-color");
+      assert.equal(sample.landCover, null);
+      found.add(label);
+    }
+    if (found.size === 2) break;
+  }
+  assert.equal(found.size, 2);
+});
+
 function loaded() {
   const field = new ElevationTiles(projection, null);
   field.index = doc; field.descriptors = new Map(doc.tiles.map(t => [t.key, t])); field.level = 2;
@@ -148,8 +194,9 @@ test("tile coverage follows usable samples and falls back when fine tiles are mi
   const parent = field.sampleAt(x, y, fallback);
   assert.ok(parent.coverage > 0, "coarser parent remains visible");
   assert.equal(parent.elevationResolutionM, 120);
+  assert.ok(parent.elevationCoarsestResolutionM >= 120);
   for (const id of [...field.cache.keys()]) field.cache.delete(id);
-  assert.deepEqual(field.sampleAt(x, y, fallback), { elevationM: 137, coverage: 0, elevationResolutionM: null });
+  assert.deepEqual(field.sampleAt(x, y, fallback), { elevationM: 137, coverage: 0, elevationResolutionM: null, elevationCoarsestResolutionM: null });
   field.cache.set(key, fine);
   assert.ok(field.sampleAt(x, y, fallback).coverage > 0);
   assert.equal(field.sampleAt(x, y, fallback).elevationResolutionM, 30);

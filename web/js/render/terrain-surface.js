@@ -26,13 +26,17 @@ export function sampleMesh(mesh, x, y) {
     surfaceNormal(heights[end] - heights[b], heights[end] - heights[a], mesh.step);
   const vertices = [upper ? i : end, a, b];
   const weights = upper ? [1 - dx - dy, dx, dy] : [dx + dy - 1, 1 - dy, 1 - dx];
-  let coverage = 0, elevationResolutionM = Infinity;
+  let coverage = 0, elevationResolutionM = Infinity, elevationCoarsestResolutionM = 0;
   for (let k = 0; k < weights.length; k++) {
     const j = vertices[k], weight = weights[k];
     coverage += weight * mesh.coverage[j];
-    if (weight > 0 && spacing[j]) elevationResolutionM = Math.min(elevationResolutionM, spacing[j]);
+    if (weight > 0 && spacing[j]) {
+      elevationResolutionM = Math.min(elevationResolutionM, spacing[j]);
+      elevationCoarsestResolutionM = Math.max(elevationCoarsestResolutionM, mesh.coarsestSpacing?.[j] || spacing[j]);
+    }
   }
-  return { elevationM, normal, coverage, elevationResolutionM, meshResolutionM: mesh.step * 1000 };
+  return { elevationM, normal, coverage, elevationResolutionM,
+    elevationCoarsestResolutionM: elevationCoarsestResolutionM || null, meshResolutionM: mesh.step * 1000 };
 }
 
 // Intersect an orthographic camera ray with the exact triangle strips sent to WebGL.
@@ -101,19 +105,21 @@ export function buildSurfaceMesh(tiles, fallback, vp, pitch, exaggeration = 1, i
   } while (true);
   const n = cols * rows;
   const heights = new Float32Array(n), coverage = new Float32Array(n), spacing = new Uint16Array(n), land = new Uint8Array(n);
+  const coarsestSpacing = new Uint16Array(n);
   const geographicHeights = renderHeightAt ? new Float32Array(n) : heights;
   const positions = new Float32Array(n * 3), colors = new Uint8Array(n * 3);
   const indices = new Uint32Array((cols - 1) * (rows - 1) * 6);
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const i = r * cols + c;
     const x = x0 + c * step, y = y0 + r * step;
-    const { elevationM: h, coverage: weight, elevationResolutionM } = tiles.sampleAt(x, y, fallback);
+    const { elevationM: h, coverage: weight, elevationResolutionM, elevationCoarsestResolutionM } = tiles.sampleAt(x, y, fallback);
     geographicHeights[i] = h;
     heights[i] = renderHeightAt ? renderHeightAt(x, y, h) : h;
     land[i] = isWaterAt(x, y) ? 0 : 1;
     positions.set([c * step, r * step, heights[i] / 1000], i * 3);
     coverage[i] = weight;
     spacing[i] = elevationResolutionM ?? 0;
+    coarsestSpacing[i] = elevationCoarsestResolutionM ?? spacing[i];
     const landColor = landColorAt(x, y);
     colors.set(landColor || [125, 151, 92], i * 3);
     if (c < cols - 1 && r < rows - 1) {
@@ -122,6 +128,6 @@ export function buildSurfaceMesh(tiles, fallback, vp, pitch, exaggeration = 1, i
     }
   }
   const shades = detailLighting(heights, coverage, cols, rows, step, exaggeration);
-  return { positions, colors, shades, coverage, spacing, land, indices, heights, geographicHeights, cols, rows, step, x0, y0,
+  return { positions, colors, shades, coverage, spacing, coarsestSpacing, land, indices, heights, geographicHeights, cols, rows, step, x0, y0,
     x1: x0 + (cols - 1) * step, y1: y0 + (rows - 1) * step, vertices: n, triangles: indices.length / 3 };
 }

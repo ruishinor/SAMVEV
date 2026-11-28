@@ -79,6 +79,7 @@ export function surfaceSample(x, y, value) {
     coverage: Math.min(1, Math.max(0, finite(value?.coverage) ?? 0)),
     elevationSource: value?.elevationSource ?? null,
     elevationResolutionM: finite(value?.elevationResolutionM),
+    elevationCoarsestResolutionM: finite(value?.elevationCoarsestResolutionM),
     geometry: value?.geometry ?? null,
     meshResolutionM: finite(value?.meshResolutionM),
     classificationSource: value?.classificationSource ?? null,

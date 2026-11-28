@@ -107,7 +107,9 @@ async def run(browser, url, ok, errors, out):
         ok("70 Local coast and lake masks agree with pitched water picking",
            all(item["coarse"] == 0 and item["sample"]["classificationSource"] == "relief-mask"
                and item["sample"]["kind"] == item["picked"]["kind"] == "water"
-               and item["sample"]["elevationResolutionM"] is None and item["outside"] == "outside"
+               and item["sample"]["elevationResolutionM"] is None
+                and item["sample"]["elevationM"] is None and item["sample"]["renderElevationM"] == 0
+                and item["sample"]["material"] == "legacy-water" and item["outside"] == "outside"
                for item in water), water)
 
         detailed_water = []
@@ -128,7 +130,7 @@ async def run(browser, url, ok, errors, out):
            all(item["loaded"] and item["sample"]["classificationSource"] == "kartverket-n50"
                and item["sample"]["classificationCoverage"] == 1
                and item["sample"]["coverObservation"]["year"] == 2021
-               and (not water_type or item["sample"]["landCover"] is None)
+               and (not water_type or (item["sample"]["landCover"] is None and item["sample"]["material"] == "n50-water"))
                and item["picked"]["waterType"] == item["sample"]["waterType"] == water_type
                and item["sample"]["kind"] == ("water" if water_type else "land") and city is None
                and (water_type != "reservoir" or item["sample"]["renderElevationM"] > 100)

@@ -420,26 +420,29 @@ export class WebGLTerrainRenderer {
     const classificationResolutionM = code ? 10 : raster ? 1000 : null;
     const coverObservation = this.coverAt(x, y);
     if (kind === SURFACE_KIND.WATER && !code) {
-      return { kind, classificationSource, classificationResolutionM, coverObservation, elevationM: 0, normal: [0, 0, 1], geometry: "water-plane" };
+      return { kind, classificationSource, classificationResolutionM, coverObservation, elevationM: null, renderElevationM: 0, normal: [0, 0, 1], geometry: "water-plane", material: "legacy-water" };
     }
     const detailed = sampleMesh(this.detailMesh, x, y);
-    const geometry = detailed ?? coarseSurfaceAt(this.world, x, y, true);
+    const coarse = detailed ? null : coarseSurfaceAt(this.world, x, y, true);
+    const geometry = detailed ?? (typeof coarse === "number" ? { elevationM: coarse } : coarse);
     const elevationM = code ? surfaceHeight(this.detailMesh, x, y, this.detailMesh?.geographicHeights) : geometry.elevationM;
     const table = this.world.tables?.cover;
     const id = this.world.cover?.[cell];
     const coarseCover = id > 0 && this.world.water[cell] === 0 && table?.find(t => t.id === id)?.key;
     const fallbackCover = (raster ? illustratedCoverAt(x, y) : null) ??
       (coarseCover ? { classification: coarseCover, source: "world-hex", resolutionM: null } : null);
-    const landCover = coverObservation && coverObservation.code !== 80 ? coverObservation : fallbackCover;
+    const usesWorldCover = kind === SURFACE_KIND.LAND && coverObservation && coverObservation.code !== 80;
+    const landCover = usesWorldCover ? coverObservation : fallbackCover;
     return {
       ...geometry, kind, classificationSource, classificationResolutionM, classificationCoverage: code ? 1 : 0,
       elevationM, renderElevationM: geometry.elevationM, waterType: waterType(code),
       landCover: kind === SURFACE_KIND.LAND ? landCover : null, coverObservation,
-      elevationSource: detailed?.coverage > 0 ? "copernicus-glo-30" : "world-hex",
+      elevationSource: elevationM === null ? null : detailed?.coverage > 0
+        ? (detailed.coverage < 1 - 1e-6 ? "mixed" : "copernicus-glo-30") : "world-hex",
       geometry: detailed ? "terrain-grid" : "hex-mesh",
       meshResolutionM: detailed ? detailed.meshResolutionM : this.world.grid.R * 1000,
-      material: kind === SURFACE_KIND.LAND && coverObservation && coverObservation.code !== 80 ? "worldcover" :
-        raster ? "shaded-relief" : "hex-color",
+      material: kind === SURFACE_KIND.WATER ? "n50-water" :
+        usesWorldCover ? "worldcover" : raster ? "shaded-relief" : "hex-color",
       reliefResolutionM: raster ? material.resolutionAt(x, y) : null,
     };
   }

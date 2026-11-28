@@ -93,8 +93,25 @@ export const LAND_COVER = {
   async decode(buffer, descriptor) {
     if (buffer.byteLength !== descriptor.bytes) throw new Error("Incomplete WorldCover tile");
     const stream = new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"));
-    const raw = await new Response(stream).arrayBuffer();
-    if (raw.byteLength > 8 + SAMPLES * 3) throw new Error("Oversized WorldCover grid");
+    const limit = 8 + SAMPLES * 3;
+    const output = new Uint8Array(limit);
+    const reader = stream.getReader();
+    let size = 0;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value.byteLength > limit - size) {
+          await reader.cancel().catch(() => {});
+          throw new Error("Oversized WorldCover grid");
+        }
+        output.set(value, size);
+        size += value.byteLength;
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    const raw = output.buffer.slice(0, size);
     return decodeSurfaceTile(raw, { bytes: raw.byteLength }, 0x4e434c31, code => LAND_COVER_CODES.has(code));
   },
 };
