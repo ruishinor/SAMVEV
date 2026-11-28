@@ -5,8 +5,9 @@ import datetime
 import gzip
 import json
 import subprocess
-from urllib.parse import urlencode, urlparse
+from urllib.parse import urlencode, urlparse, urljoin
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 
 from shapely import from_wkt, force_2d, make_valid
 from shapely.geometry import box, shape, mapping
@@ -65,7 +66,7 @@ def stage(pilot, provider):
         for typ,kind in ((60,"bridge"),(581,"tunnel")):
             # srid applies to both bbox and geometry. Only geometry and version metadata requested.
             url=NVDB+str(typ)+"?"+urlencode([("kartutsnitt",",".join(map(str,bbox))),
-                ("srid",4326),("inkluder","geometri"),("inkluder","metadata"),("antall",500)])
+                ("srid",4326),("inkluder","geometri,metadata"),("antall",500)])
             pages=set()
             while url:
                 if len(pages)>=12 or url in pages: raise ValueError("NVDB page cap or loop")
@@ -73,8 +74,11 @@ def stage(pilot, provider):
                 u=urlparse(url)
                 if u.scheme!="https" or u.netloc!="nvdbapiles.atlas.vegvesen.no" or u.path.rstrip("/")!=urlparse(NVDB+str(typ)).path:
                     raise ValueError("Unexpected NVDB pagination destination")
-                with urlopen(Request(url,headers={"X-Client":"NordicCiv-R02","Accept":"application/json"}),timeout=60) as response:
-                    raw=response.read(LIMIT+1)
+                try:
+                    with urlopen(Request(url,headers={"X-Client":"NordicCiv-R02","Accept":"application/json"}),timeout=60) as response:
+                        raw=response.read(LIMIT+1)
+                except HTTPError as exc:
+                    raise ValueError(f"NVDB HTTP {exc.code} for type {typ}, pilot {pilot}") from exc
                 if len(raw)>LIMIT: raise ValueError("NVDB response exceeds cap")
                 import hashlib
                 j=json.loads(raw)
@@ -92,9 +96,13 @@ def stage(pilot, provider):
                     inputs.append((ident,kind,force_2d(from_wkt(geom["wkt"])),{"nvdbType":typ,
                         "version":meta.get("versjon"),"startDate":meta.get("startdato"),
                         "geometryMetadata":{k:v for k,v in geom.items() if k not in ("wkt",)}}))
-                url=(j.get("metadata",{}).get("neste") or {}).get("href")
-        source={"source":"Statens vegvesen, Nasjonal vegdatabank","licence":"NLOD 2.0",
-                "licenceUrl":"https://data.norge.no/nlod/no/2.0","attribution":"Statens vegvesen, NVDB",
+                page=j["metadata"]
+                if page["returnert"]!=len(rows): raise ValueError("NVDB reported page count differs")
+                if not rows: break
+                nxt=(page.get("neste") or {}).get("href")
+                url=urljoin(url,nxt) if nxt else None
+        source={"source":"Statens vegvesen, Nasjonal vegdatabank","licence":"NLOD 1.0",
+                "licenceUrl":"https://data.norge.no/nlod/no/1.0","attribution":"Statens vegvesen, NVDB",
                 "attributionUrl":"https://dataut.vegvesen.no/dataset/nasjonal-vegdatabank",
                 "queries":queries,"objectTypes":{"60":"bridge","581":"tunnel"}}
     rows=[]; originals=[]; counts=collections.Counter(); missing=collections.Counter(); repaired=collections.Counter(); seen=set()
@@ -127,7 +135,9 @@ def stage(pilot, provider):
         "queryBboxWSEN":list(bbox),"boundsMapKm":REGIONS[pilot]["bounds"],"projection":CRS,
         "boundsProjectedM":list(extent.bounds),"retainedSource":metadata(retained),
         "coverage":"Bounded source observations; not a completeness guarantee."})
-    if provider=="overture": tmp.unlink()
+    if provider=="overture":
+        tmp.unlink()
+        tmp.with_suffix(tmp.suffix+".state").unlink(missing_ok=True)
     save_json(out/"source.json",source)
     check=json.loads(gzip.decompress(file.read_bytes()))["features"]
     if len(check)!=len({f["id"] for f in check}) or len(check)!=len(rows) or any(not shape(f["geometry"]).is_valid or not extent.buffer(0.01).covers(transform(TO_LAEA,shape(f["geometry"]))) for f in check):
@@ -142,4 +152,9 @@ if __name__=="__main__":
     p.add_argument("provider",choices=["overture","nvdb"])
     p.add_argument("pilot",choices=["aurland","oslo-lillestrom"])
     a=p.parse_args()
-    stage(a.pilot,a.provider)
+    try:
+        stage(a.pilot,a.provider)
+    except Exception as exc:
+        if a.provider=="nvdb":
+            save_json(OUT/"nvdb"/a.pilot/"failure.json",{"provider":"NVDB","pilot":a.pilot,"exception":type(exc).__name__,"detail":str(exc)[:1000],"utc":datetime.datetime.now(datetime.timezone.utc).isoformat()})
+        raise
