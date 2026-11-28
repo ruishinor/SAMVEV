@@ -2,7 +2,7 @@
   "source": "SGAV / LandbrugsGIS Marker",
   "layer": "Marker:Marker_2026",
   "year": 2026,
-  "acquiredUTC": "2026-11-28T23:02:14.741724+00:00",
+  "acquiredUTC": "2026-11-28T23:05:39.216889+00:00",
   "boundsMapKm": [
     453.12,
     1835.52,
@@ -12,8 +12,8 @@
   "sourceCRS": "EPSG:25832",
   "outputCRS": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
   "catalogue": "https://arealdata.miljoeportal.dk/datasets/urn:dmp:ds:marker-2026",
-  "licence": "CC0 reported by openlanddata for WFS; exact 2026 official record not yet directly verified",
-  "redistribution": "Hold until official layer-specific licence confirmed",
+  "licence": "CC0 1.0",
+  "redistribution": "Permitted; official catalogue record recorded in licence-verification.json",
   "sourceMeaning": "Declared agricultural fields, not ownership or cadastral parcels",
   "cropCodeMeaning": "Declared crop or land-use code for application year; not interpreted across years",
   "schemaResponse": {
@@ -39,7 +39,7 @@
     "url": "https://geodata.fvm.dk/geoserver/Marker/wfs?service=WFS&version=2.0.0&request=GetFeature&resultType=hits&typeNames=Marker%3AMarker_2026&bbox=489530.65772238537%2C6216787.639597846%2C506164.291889145%2C6233508.801488205%2CEPSG%3A25832&srsName=EPSG%3A25832",
     "status": 200,
     "bytes": 858,
-    "sha256": "42f1d6181dcc40e9f23fed965d62d11ae31cfffa1109c52297ddd7ef01d2a2ab",
+    "sha256": "8d1db929f7143ab92b2db36ad6d35770977c805af90501c1e9b0db6a296fd046",
     "etag": null,
     "lastModified": null,
     "contentType": "text/xml"
@@ -49,7 +49,7 @@
     "url": "https://geodata.fvm.dk/geoserver/Marker/wfs?service=WFS&version=2.0.0&request=GetFeature&count=4293&propertyName=the_geom%2CAfgkode&outputFormat=application%2Fjson&typeNames=Marker%3AMarker_2026&bbox=489530.65772238537%2C6216787.639597846%2C506164.291889145%2C6233508.801488205%2CEPSG%3A25832&srsName=EPSG%3A25832",
     "status": 200,
     "bytes": 7206782,
-    "sha256": "1661965fc288cee2710e073c0c38a7c50ffa7b1cb8e270820ac16b6eb5d8848c",
+    "sha256": "0000d16b49a4a885579800c2f904930bdcb3a7829523ae884a42db389bb1e9fc",
     "etag": null,
     "lastModified": null,
     "contentType": "application/json;charset=ISO-8859-1"
@@ -95,5 +95,10 @@
       "sha256": "607889d52a0133893a1577188abfda7897ba6e3d64da929f7ccad46a3a7cd0b5"
     }
   },
-  "status": "processed"
+  "status": "processed",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "SGAV / LandbrugsGIS Marker 2026; clipped and reprojected by NordicCiv",
+  "firstAcquisitionResponseSha256": "1661965fc288cee2710e073c0c38a7c50ffa7b1cb8e270820ac16b6eb5d8848c",
+  "sameResponseAsFirstAcquisition": false,
+  "reacquisitionReason": "Initial validated polygons were withheld from public storage until official licence was confirmed."
 }
