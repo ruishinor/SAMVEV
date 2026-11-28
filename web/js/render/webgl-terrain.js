@@ -424,7 +424,8 @@ export class WebGLTerrainRenderer {
         renderElevationM: 0, normal: [0, 0, 1], geometry: "water-plane", material: "legacy-water" };
     }
     const detailed = sampleMesh(this.detailMesh, x, y);
-    const geometry = detailed ?? coarseSurfaceAt(this.world, x, y, true);
+    const coarse = detailed ? null : coarseSurfaceAt(this.world, x, y, true);
+    const geometry = detailed ?? (typeof coarse === "number" ? { elevationM: coarse } : coarse);
     const elevationM = code ? surfaceHeight(this.detailMesh, x, y, this.detailMesh?.geographicHeights) : geometry.elevationM;
     const table = this.world.tables?.cover;
     const id = this.world.cover?.[cell];
@@ -437,7 +438,8 @@ export class WebGLTerrainRenderer {
     const landCover = usesWorldCover ? coverObservation : coverObservation?.code === 80 ?
       (raster ? null : (coarseCover ? { classification: coarseCover, source: "world-hex", resolutionM: null } : null)) : fallbackCover;
     const elevationCoverage = detailed?.coverage ?? 0;
-    const elevationSource = elevationCoverage >= 1 - 1e-7 ? "copernicus-glo-30" :
+    const elevationSource = !Number.isFinite(elevationM) ? null :
+      elevationCoverage >= 1 - 1e-7 ? "copernicus-glo-30" :
       elevationCoverage > 0 ? "copernicus-glo-30+world-hex" : "world-hex";
     return {
       ...geometry, kind, classificationSource, classificationResolutionM, classificationCoverage: code ? 1 : 0,

@@ -303,6 +303,17 @@ test("actual N50 and WorldCover disagreements retain observations and describe d
       assert.equal(legacy.elevationSource,null);
       assert.equal(legacy.coverObservation.code,c[i]);
       renderer.waterAtlas=saved;
+      // Material bounds can extend beyond the drawn mesh; no geographic height is sampled there.
+      const savedMesh=renderer.detailMesh;
+      renderer.detailMesh=null;
+      renderer.world.water[0]=1;
+      const offMesh=renderer.surfaceAt(x,y);
+      assert.equal(offMesh.elevationM,null);
+      assert.equal(offMesh.elevationSource,null);
+      assert.equal(offMesh.renderElevationM,0);
+      assert.equal(offMesh.coverObservation.code,c[i]);
+      renderer.world.water[0]=0;
+      renderer.detailMesh=savedMesh;
       found.add(scenario);
     }
     if(found.size===3)break;
