@@ -1,0 +1,71 @@
+name: R02 geographic detail
+on:
+  push:
+    branches: [staging/r02-geographic-detail]
+    paths: [tools/r02_geographic_detail.py, .github/workflows/r02-geographic-detail.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: r02-geographic-detail
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/staging/r02-geographic-detail'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy>=1.26' 'rasterio>=1.4,<2' 'pyproj>=3.6' 'shapely>=2,<3' 'osmium==4.3.2' pmtiles mapbox-vector-tile
+      - name: Bounded Herning acquisition
+        id: osm
+        continue-on-error: true
+        run: |
+          if test -f data/prepared/r02/osm/herning/source.json; then
+            python tools/r02_geographic_detail.py osm --offline
+          else
+            python tools/r02_geographic_detail.py osm
+          fi
+      - name: Build pinned Tippecanoe
+        id: build
+        continue-on-error: true
+        run: |
+          git clone --depth 1 --branch 2.79.0 https://github.com/felt/tippecanoe.git "$RUNNER_TEMP/tippecanoe"
+          make -C "$RUNNER_TEMP/tippecanoe" -j2
+          echo "$RUNNER_TEMP/tippecanoe" >> "$GITHUB_PATH"
+      - name: Measure W04 packaging
+        id: benchmark
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: python tools/r02_geographic_detail.py benchmark
+      - name: Preserve successful independent outputs
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if test "${{ steps.osm.outcome }}" = success; then
+            git add -- data/prepared/r02/osm
+          fi
+          if test "${{ steps.benchmark.outcome }}" = success; then
+            git add -- data/prepared/r02/benchmark
+          fi
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git commit -m 'R02: preserve measured staging outputs'
+            git push origin HEAD:refs/heads/staging/r02-geographic-detail
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r02-staging-attempt
+          path: data/prepared/r02/
+          if-no-files-found: warn
+      - name: Report partial failure
+        if: always()
+        run: |
+          echo 'OSM: ${{ steps.osm.outcome }}; Tippecanoe build: ${{ steps.build.outcome }}; benchmark: ${{ steps.benchmark.outcome }}'
+          test "${{ steps.osm.outcome }}" = success
+          test "${{ steps.benchmark.outcome }}" = success
