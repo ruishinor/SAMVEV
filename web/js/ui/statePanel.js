@@ -36,10 +36,11 @@ export function openStatePanel(idx, ctx) {
       <span class="cr-pop">${popShort(c.population)}</span><span class="cr-go" aria-hidden="true">›</span></button>`).join("")}</div>
       ${cities.length > 10 ? `<p class="muted small">${cities.length - 10} more municipalities.</p>` : ""}`;
   const land = st.land || {};
-  const landBar = `<div class="landbar">${LAND.filter(([k]) => land[k] > 0.005).map(([k, name, c]) =>
+  const landBar = LAND.some(([k]) => Number.isFinite(land[k]) && land[k] > 0) ? `<div class="landbar">${LAND.filter(([k]) => land[k] > 0.005).map(([k, name, c]) =>
     `<i style="flex:${land[k]};background:${c}" title="${name}: ${pct(land[k], 0)}"></i>`).join("")}</div>
     <div class="landlegend">${LAND.filter(([k]) => land[k] >= 0.03).map(([k, name, c]) => `<span><b style="background:${c}"></b>${name} ${pct(land[k], 0)}</span>`).join("")}</div>
-    <p class="muted small">Average share of hex land in each CORINE 2018 group (1 km cells).</p>`;
+    <p class="muted small">Average share of hex land in each CORINE 2018 group (1 km cells).</p>`
+    : '<p class="muted">Land cover figures are unavailable for this region.</p>';
   const growth = Number.isFinite(st.growth) ? ` · <span class="growth ${st.growth >= 0 ? "good" : "bad"}">${st.growth >= 0 ? "▲" : "▼"} ${Math.abs(st.growth * 100).toFixed(1)}% <span class="since">since ${st.growth_years?.[0]}</span></span>` : "";
   const regionMaps = regionTarget(st.name || geo.name, cities, { grid: w.grid });
   const mapsHtml = regionMaps ? `<div class="cp-actions">${mapsLink(regionMaps, { id: "region" })}</div>` : "";
@@ -50,6 +51,7 @@ export function openStatePanel(idx, ctx) {
   }
   showPanel({
     kind: "state",
+    id: st.fips,
     stripe: css(w.stateColor[idx] || [190, 190, 190]),
     title: st.name || geo.name,
     sub: `${flag(cc)} ${KIND[cc] || "Region"} · ${COUNTRY[cc] || ""} · ${int(st.municipalities)} municipalities · ${int(st.land_km2)} km² land`,

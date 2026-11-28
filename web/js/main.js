@@ -1477,8 +1477,15 @@ async function main() {
 
   // --- go --------------------------------------------------------------------------------------------------------
   renderTopbar(nation);
-  url.register("hud", { get: () => hudScope() || "all", set: value => { if (value) setHudScope(nation, value === "all" ? "" : value); } });
-  url.register("panel-tab", { get: () => panelEl.hidden ? null : panelEl.querySelector("[data-cptab][aria-selected=true]")?.dataset.cptab || null, set: value => { if (value) showPanelTab(value); } });
+  const initialHudScope = hudScope();
+  url.register("hud", {
+    get: () => hudScope() || "all",
+    set: value => setHudScope(nation, value === "all" ? "" : value ?? initialHudScope),
+  });
+  url.register("panel-tab", {
+    get: () => panelEl.querySelector("[data-cptab][aria-selected=true]")?.dataset.cptab || null,
+    set: value => showPanelTab(value, { fallback: true }),
+  });
   url.register("report", { get: () => reports.view, set: value => reports.restoreView(value) });
   resize();
   setLens(null);

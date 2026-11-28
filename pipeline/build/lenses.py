@@ -225,13 +225,14 @@ def build():
     clc, clc90 = cells["clc"], cells["clc1990"]
     art18 = (clc >= 1) & (clc <= 11)
     art90 = (clc90 >= 1) & (clc90 <= 11)
-    ok = clc90 > 0
+    ok = (clc90 >= 1) & (clc90 <= 44) & (clc >= 1) & (clc <= 44) & (cell >= 0)
     grow = np.bincount(cell[ok & art18 & ~art90], minlength=n)
+    paired = np.bincount(cell[ok], minlength=n)
     add("urban_growth", "land", "New built-up land 1990–2018", "🏗️", "km² (1 km cells)", "int",
-        [None if owner[i] < 0 else int(grow[i]) for i in range(n)], ramp=RAMP_WARM, source="gisco_grids",
+        [None if owner[i] < 0 or not paired[i] else int(grow[i]) for i in range(n)], ramp=RAMP_WARM, source="gisco_grids",
         domain=[0, 10], description="Number of 1 km cells in the hex whose CORINE class became artificial (built-up, "
                                     "industrial, mines, transport) between 1990 and 2018.",
-        note="1 km cells take one class each, so only substantial change registers.")
+        note="Only 1 km cells with a class in both years are compared.")
 
     # civil preparedness (v0.4): registered places in DSB's public shelters, by municipality, in bands. Norway only;
     # Swedish and Danish municipalities carry no value ("no data": dataset not integrated), never 0. A Norwegian

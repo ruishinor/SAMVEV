@@ -960,3 +960,21 @@ body.minimap-collapsed #lens-area { left:calc(64px + var(--dock-left, 0px)); }
 .lp-group[data-group="base"] { grid-column: 1 / -1; }
 .lp-group[data-group="base"] .lp-tiles { max-width:235px; }
 .lp-tile:disabled { opacity:.45; cursor:default; }
+
+:is(.intro, .discovery, #city-panel) button.chip,
+.cp-save-star, .yield-info summary, .metric-source summary,
+.yield-explanation summary { min-height: 24px; min-width: 24px; }
+.yield-info summary, .metric-source summary { align-items: center; justify-content: center; }
+.metric-source summary { display: inline-flex; }
+.cp-pop .metric-source[open] { flex-basis: 100%; }
+#city-panel[data-kind="city"] .cp-head { padding-block-end: 8px; }
+#city-panel[data-kind="city"] .cp-name { overflow-wrap: anywhere; }
+#city-panel[data-kind="city"] .cp-pop { margin-top: 4px; }
+#city-panel[data-kind="city"] .cp-section { padding-block: 8px; }
+.cp-actions .chip, .cp-full .chip, .stat-row .cmp { white-space: normal; overflow-wrap: anywhere; }
+.yield-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.yield-tile :is(.lbl, .val, .rank) { overflow-wrap: anywhere; }
+@media (pointer: coarse) {
+  :is(.intro, .discovery, #city-panel) button.chip,
+  .cp-save-star, .yield-info summary, .metric-source summary, .yield-explanation summary { min-height: 32px; }
+}

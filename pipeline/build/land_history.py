@@ -81,11 +81,15 @@ def build(acquire=False, write=True):
     paired = accum["paired"][owned]
     if not np.any(paired):
         raise ValueError("No paired CORINE observations on the NordicCiv map")
-    # Independently reproduce the original urban-gain lens before introducing new values.
+    # Preserve the measured gains in older builds, which used zero for unobserved hexes.
     old_lens = next(l for l in lenses["lenses"] if l["id"] == "urban_growth")
     expected = accum["urban_gain"][owned]
-    if len(old_lens["values"]) != len(owned) or not np.array_equal(np.asarray(old_lens["values"]), expected):
+    values = [int(g) if p else None for g, p in zip(expected, paired)]
+    if len(old_lens["values"]) != len(owned) or any(
+            old != value and not (value is None and old == 0) for old, value in zip(old_lens["values"], values)):
         raise ValueError("Recovered CORINE tiles do not reproduce the existing urban-growth lens")
+    old_lens["values"] = values
+    old_lens["note"] = "Only 1 km cells with a class in both years are compared."
     new_lenses = []
     for key, (lo, hi, title, icon, emoji) in GROUPS.items():
         gain, loss = accum[key + "_gain"][owned], accum[key + "_loss"][owned]

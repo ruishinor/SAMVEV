@@ -141,10 +141,14 @@ async def main():
             const out = {}; const {nation, states} = __app.data;
             for (const cc of ["", "NO", "SE", "DK"]) {
                 const n = cc ? nation.countries[cc] : nation.nation;
-                const rep = __app.reports.build("production", cc);
-                const rows = rep.boards.modes.flatMap(m => [...m.states, ...m.metros]);
-                const valid = rows.length > 0 && rows.every(row => !cc || (row.kind === "city" ? row.ref.startsWith(cc+"-") : states[row.ref].country === cc));
-                out[cc || "all"] = { valid, total: rep.total, expected: n.yields_published?.production ?? n.yields.production };
+                const keys = ["population", "food", "production", "gold", "science", "culture", "welfare"];
+                out[cc || "all"] = keys.map(key => {
+                    const rep = __app.reports.build(key, cc);
+                    const rows = rep.boards.modes.flatMap(m => [...m.states, ...m.metros]);
+                    const valid = rows.length > 0 && rows.every(row => !cc || (row.kind === "city" ? row.ref.startsWith(cc+"-") : states[row.ref].country === cc));
+                    const expected = key === "population" ? n.population_published : n.yields_published[key];
+                    return { key, valid, total: rep.total, expected };
+                });
             }
             return out;
         })()""")
@@ -152,7 +156,9 @@ async def main():
         report_no = await pg.inner_text("#yield-report")
         await pg.click("#yield-report .yr-close")
         await pg.select_option("#hud-scope", "")
-        ok("2a scoped reports agree with the selected country", all(x["valid"] and x["total"] == x["expected"] for x in scoped.values()) and "Norway" in report_no and "521K" in report_no, str(scoped))
+        ok("2a all seven scoped reports use the published totals and rank places in scope",
+           all(len(rows) == 7 and all(x["valid"] and x["total"] == x["expected"] for x in rows) for rows in scoped.values())
+           and "Norway" in report_no and "521K" in report_no, str(scoped))
         ok("2 overview HUD names its scope and measures", "22.3M" in hud and ("5.6M" in hud_no or "5.63M" in hud_no) and "22.3M" not in hud_no and "residents" in hud and "jobs" in hud,
            hud.replace("\n", " ")[60:180] + " | NO: " + hud_no.replace("\n", " ")[60:110])
 
@@ -400,7 +406,9 @@ async def main():
         intro = await pg3.evaluate("!!document.getElementById('intro')")
         axe3 = AXE if AXE.exists() else AXE_ALT if AXE_ALT.exists() else None
         a11y = []
-        scan3 = "axe.run(document, {runOnly: ['wcag2a','wcag2aa','wcag21aa','wcag22aa']}).then(r => r.violations.filter(v => ['serious','critical'].includes(v.impact)).map(v => v.id))"
+        scan3 = """axe.run(document, {runOnly: ['wcag2a','wcag2aa','wcag21aa','wcag22aa']})
+            .then(r => r.violations.filter(v => ['serious','critical'].includes(v.impact))
+                .flatMap(v => v.nodes.map(n => [v.id, n.target])))"""
         if axe3:
             await pg3.add_script_tag(path=str(axe3))
             a11y += await pg3.evaluate(scan3)
@@ -415,13 +423,15 @@ async def main():
         intro_after = await pg3.evaluate("!!document.getElementById('intro')")
         await pg3.evaluate("__app.selectCity('NO-1856', {fly: false})")
         await pg3.wait_for_timeout(600)
-        st = await pg3.evaluate("document.querySelector('#city-panel .standout')?.innerText || ''")
+        st = await pg3.locator("#city-panel .standout li").filter(
+            has=pg3.locator("[data-facet='growth']")).inner_text()
         await pg3.click("#city-panel .standout [data-facet='growth']")
         await pg3.wait_for_timeout(300)
         lens_after = await pg3.evaluate("__app.state.lens?.id || null")
         await pg3.close()
         ok("21 discovery: first-run hint, Discover names a real place and opens it, hint stays dismissed, 'what stands out' links to a lens",
-           intro and disc["shown"] and disc["city"] and disc["city"] in disc["text"] and not intro_after and "fastest-shrinking" in st and lens_after == "growth"
+           intro and disc["shown"] and disc["city"] and disc["city"] in disc["text"] and not intro_after
+           and "Røst has one of the lowest population growth rates" in st and "−" in st and lens_after == "growth"
            and axe3 is not None and not a11y,
            f"intro={intro} card={disc} introAfterReload={intro_after} lens={lens_after} axe(hint, card)={a11y if axe3 else 'not installed'} standout={st[:60]!r}")
 

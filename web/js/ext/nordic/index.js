@@ -424,13 +424,19 @@ export function install(app) {
       const out = [];
       const sel = c ? [c] : r ? cities.filter((x) => x.states[0] === r.fips) : cities;
       const cells = sel.flatMap((x) => hexesOf.get(x.id) || []);
-      const avg = (k) => sum(cells.map((i) => w.raw.pct?.[k]?.[i])) / Math.max(1, cells.length) / 100;
-      const tcd = sum(cells.map((i) => w.raw.tcd?.[i])) / Math.max(1, cells.filter((i) => fin(w.raw.tcd?.[i])).length);
-      out.push(obs(`${c ? cityLink(c) : r ? esc(r.name) : "Scandinavia"}: forest ${pct(avg("forest"), 0)}, farmland ${pct(avg("crop") + avg("pasture"), 0)}, fjell heath and bare rock ${pct(avg("heath") + avg("bare"), 0)}, mires ${pct(avg("wetland"), 0)}, built-up ${pct(avg("developed"), 1)}; mean tree cover density ${fin(tcd) ? tcd.toFixed(0) : "–"}%.`,
-        { lensId: "cover", source: "CORINE 2018, Copernicus TCD 2018 (1 km)" }));
+      const covered = cells.filter(i => w.raw.cover?.[i] > 0);
+      const avg = k => sum(covered.map(i => w.raw.pct?.[k]?.[i])) / covered.length / 100;
+      const trees = cells.map(i => w.raw.tcd?.[i]).filter(fin);
+      const where = c ? cityLink(c) : r ? esc(r.name) : "Scandinavia";
+      if (covered.length) out.push(obs(`${where}: forest ${pct(avg("forest"), 0)}, farmland ${pct(avg("crop") + avg("pasture"), 0)}, fjell heath and bare rock ${pct(avg("heath") + avg("bare"), 0)}, mires ${pct(avg("wetland"), 0)}, built-up ${pct(avg("developed"), 1)}.`,
+        { lensId: "cover", source: "CORINE Land Cover 2018 (1 km)" }));
+      else out.push(obs(`${where}: land cover figures are unavailable.`));
+      if (trees.length) out.push(obs(`Mean tree cover density: ${(sum(trees) / trees.length).toFixed(0)}%.`,
+        { lensId: "forest", source: "Copernicus Tree Cover Density 2018 (1 km)" }));
       const ug = lens("urban_growth");
-      if (ug) {
-        const n = sum(cells.map((i) => ug.values[i]));
+      const urban = ug ? cells.map(i => ug.values[i]).filter(fin) : [];
+      if (urban.length) {
+        const n = sum(urban);
         out.push(obs(`Between 1990 and 2018 about <b>${int(n)}</b> one-kilometre cells ${c ? "here" : "in this area"} turned into built-up, industrial or transport land on the CORINE grid.`, { lensId: "urban_growth", source: "CORINE 1990 and 2018" }));
       }
       const paired = app.data.lenses?.land_history?.paired_cells || [];

@@ -124,14 +124,17 @@ export function initLensDock(opts) {
       </div>`;
   }
 
-  function pick(id, fromPicker) {
+  function pick(id) {
     const lens = id ? byId.get(id) || null : null;
     opts.onPick(lens && lens.id === active?.id ? null : lens);
   }
 
   quick.onclick = (e) => {
     const b = e.target.closest("button[data-id]");
-    if (b) pick(b.dataset.id, false);
+    if (!b) return;
+    const id = b.dataset.id;
+    pick(id);
+    quick.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
   };
   picker.onclick = (e) => {
     if (e.target.closest(".lp-close")) return closePicker();
@@ -144,7 +147,7 @@ export function initLensDock(opts) {
       recent = recent.includes(id) ? recent.filter(x => x !== id) : [...recent, id];
       saveRecent(recent); renderQuick(); renderPicker(); picker.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus(); return;
     }
-    pick(b.dataset.id, true);
+    pick(b.dataset.id);
     closePicker();
   };
   moreBtn.onclick = () => (picker.hidden ? openPicker() : closePicker());

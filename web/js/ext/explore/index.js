@@ -5,6 +5,7 @@ import { FACETS, discoveries } from "../../explore.js";
 import { esc, sentenceCase } from "../../format.js";
 import { buildJourneys, buildConnectionJourneys, contextLinks, resolveJourney } from "./journeys.js";
 import { placeLists } from "./places.js";
+import { showPanelTab } from "../../ui/infoPanel.js";
 
 export async function install(app) {
   const { cities, nation } = app.data;
@@ -232,7 +233,7 @@ export async function install(app) {
     if (custom) { app.setLens(null); app.setHighlight(hl); }
     else if (d.group) app.emit("focus-industry", { group: d.group, from: c.id });
     else { app.setLens(d.lens || null); app.setHighlight(hl); }
-    if (d.key === "history") setTimeout(() => app.panels.element?.querySelector?.('[data-cptab="Society"]')?.click(), 60);
+    if (d.key === "history") showPanelTab("Society");
     const f = FACETS.find((x) => x.id === d.facet);
     const def = d.def || f?.def;
     card.innerHTML = `<div class="disc-k">Discovery ${pos}/${all.length}</div>
@@ -244,7 +245,7 @@ export async function install(app) {
     const journeysButton = card.querySelector('[data-d="journeys"]');
     if (journeysButton) journeysButton.onclick = menu;
     card.querySelector('[data-d="close"]').onclick = closeCard;
-    if (custom) setTimeout(() => custom(d), 0);
+    if (custom) custom(d);
   }
   /** Other extensions add discoveries of their own kind (same card); onShow(d) runs after the place is selected. */
   function addDiscoveries(list, onShow) {

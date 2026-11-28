@@ -110,7 +110,7 @@ const SOURCES = {
   SE: [["Population, area", "SCB TAB628 (31 December 2007–2025)"], ["Age", "SCB TAB5557 (2025)"],
     ["Jobs by industry", "SCB TAB3204 (employed 16–74 by place of work, November 2024)"], ["Income", "SCB TAB4840 (median net income 20+, 2024)"]],
   DK: [["Population, age", "DST FOLK1A (1st quarter 2008–2026)"], ["Area", "DST ARE207"],
-    ["Jobs by industry", "DST RAS501 (employed by place of work, November 2024)"], ["Income", "DST INDKP101 (average disposable income, 2024)"]],
+    ["Jobs by industry", "DST RAS501 (employed by place of work, November 2024)"], ["Income", "DST INDKP101 (average disposable income per person, 2024)"]],
 };
 
 export function openCityPanel(city, ctx) {
@@ -135,7 +135,7 @@ export function openCityPanel(city, ctx) {
     : ` · <span class="muted" title="${esc(city.growth_note || "")}">no comparable ${gy[0]} figure <button class="link" data-cptab-go="Society">why?</button></span>`;
   const head = `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <b>${int(city.population)}</b> residents <span class="muted">(1 Jan ${nation.year})</span>${sourceLink(popRef, "Population source")}${growth}${sourceLink(popRef, "Population change source", `Calculated from population figures for ${gy.join(" and ")} on comparable municipal boundaries.`)}</div>
     <div class="cp-pop">${icon("y-production", "🏢", { size: 14 })} <b>${int(city.jobs_total)}</b> jobs located here
-    <span class="muted">(place of work, 2024 · ${fin(city.jobs_per_100) ? Math.round(city.jobs_per_100) : "–"} per 100 residents)</span>${sourceLink(jobsRef, "Jobs source")}</div>`;
+    <span class="muted">(place of work, 2024 · ${fin(city.jobs_per_100) ? Math.round(city.jobs_per_100) : "–"} per 100 residents)</span>${sourceLink(jobsRef, "Jobs and jobs per 100 residents source", "Jobs per 100 residents uses the population figure above.")}</div>`;
 
   const cmp = (v, nv, f) => (fin(v) && fin(nv) ? `${COUNTRY[city.country]} ${f(nv)}` : "");
   const incDef = nation.income_definitions?.[city.country] || "";
@@ -179,11 +179,12 @@ export function openCityPanel(city, ctx) {
   const peerHtml = peers.length ? `<div class="chips">${peers.map((p) => `<button class="chip" data-city="${esc(p.id)}" title="${esc(p.full)}">${flag(p.country)} ${esc(p.name)} · ${popShort(p.population)}</button>`).join("")}</div>
     <p class="muted small">Municipalities in Scandinavia with a similar number of residents. <button class="link" data-compare="${esc(city.id)}">Compare by other criteria</button>.</p>` : "";
   const gdpBlock = city.gdp != null
-    ? `<div class="stat-row"><span class="sl">${icon("y-gold", "🪙", { size: 14 })}Economic output (estimate)</span><span><b>≈ ${money(city.gdp)}</b>${sourceLink(gdpRef, "Economic output source", "Municipal output is estimated from regional accounts and local jobs.")}<span class="cmp">${city.population ? "≈ " + money(city.gdp / city.population) + " per resident" : ""}</span></span></div>
-      <p class="muted small">${esc(city.gdp_region_name || city.gdp_region)}'s published ${city.gdp_year} output (${esc(city.gdp_concept || "")}) shared ${city.gdp_method === "sector"
+    ? `<div class="stat-row"><span class="sl">${icon("y-gold", "🪙", { size: 14 })}Economic output (estimate)</span><span><b>≈ ${money(city.gdp)}</b>${sourceLink(gdpRef, "Regional accounts source", "Regional output is split using local jobs or population, depending on the industry.")}<span class="cmp">${city.population ? "≈ " + money(city.gdp / city.population) + " per resident" : ""}</span></span></div>
+      <div class="muted small">${esc(city.gdp_region_name || city.gdp_region)}'s published ${city.gdp_year} output (${esc(city.gdp_concept || "")}) shared ${city.gdp_method === "sector"
         ? "by each industry's regional value added and this municipality's jobs in that industry (real estate by residents)" : "by this municipality's share of the region's jobs"}.
-        Estimated from published regional statistics. ${fin(city.gdp_jobshare) ? `A plain job-share split would give ≈ ${money(city.gdp_jobshare)}.` : ""}
-        Concepts differ between countries; Norway excludes the continental shelf.</p>` : `<p class="muted">No output estimate.</p>`;
+        ${sourceLink(jobsRef, "Jobs used in the output estimate")}${sourceLink(popRef, "Population used in the output estimate")}
+        ${fin(city.gdp_jobshare) ? `Splitting the whole figure by jobs alone would give ≈ ${money(city.gdp_jobshare)}.` : ""}
+        ${city.country === "NO" ? "Norway’s figures exclude the continental shelf." : ""}</div>` : `<p class="muted">No output estimate.</p>`;
 
   const actions = `<div class="cp-actions" role="group" aria-label="Explore from here">
       <button class="chip" data-act="neighbours" title="Compare with the municipalities that border it">Compare with neighbours</button>
@@ -218,6 +219,7 @@ export function openCityPanel(city, ctx) {
   const sectionsFor = (tab) => extra.filter((section) => section.tab === tab);
   showPanel({
     kind: "city",
+    id: city.id,
     stripe: col,
     title: city.name,
     titleHtml: `${esc(city.name)} ${badge} <button type="button" class="cp-save-star" data-save-star="${esc(city.id)}" aria-pressed="false" aria-label="Save ${esc(city.name)}" title="Save this place" hidden>☆</button>`,
@@ -226,14 +228,14 @@ export function openCityPanel(city, ctx) {
       <button class="chip" data-compare="${esc(city.id)}" title="Compare this municipality with others">Compare ⇄</button></div>`,
     headExtra: head,
     sections: [
-      { tab: "Overview", title: "What stands out", html: distinctiveHtml(city, ctx.cities || []) },
       { tab: "Overview", title: "Yields", html: `<details class="yield-explanation"><summary title="Five categories count local jobs in 2024; Gold is estimated economic output.">About yields</summary><p>Five categories count jobs located here in 2024. Gold is estimated economic output.</p></details><p class="muted small">Rank among municipalities in Scandinavia (1 = highest)</p><div class="yield-grid">${yieldTiles(nation, city, nation.rank_of?.municipalities || count)}</div>
 ` },
-      { tab: "Overview", title: "Economic profile", html: specSummary },
       { tab: "Overview", title: "Explore from here", html: actions },
       mapsHtml && { tab: "Overview", title: "Maps", html: mapsHtml },
+      { tab: "Overview", title: "What stands out", html: distinctiveHtml(city, ctx.cities || []) },
       ...sectionsFor("Overview"),
       { tab: "Economy", title: "Economic output", html: gdpBlock },
+      { tab: "Economy", title: "Economic profile", html: specSummary },
       { tab: "Economy", title: "Specialisations", html: specs + (detailTxt ? `<p class="muted small">Finer detail published by ${COUNTRY[city.country]}: ${esc(detailTxt)}</p>` : "") },
       { tab: "Economy", title: "Jobs by industry · place of work, 2024", html: industryBars(city, nation) },
       { tab: "Economy", title: "Resources, wonders & hubs", html: siteHtml },

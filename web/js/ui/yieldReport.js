@@ -68,7 +68,9 @@ export function statDefs(nation, scope = "") {
       : partial ? "at least this many jobs" : "published figures";
     return {
       key: y.key, label: y.label, name: y.label, color: y.color, yield: y, unit: y.unit, measure: y.measure,
-      description: `${where}: ${String(y.measure || "").replace(/^./, c => c.toUpperCase())}. ${y.description}`, status, partial,
+      description: y.key === "gold"
+        ? scope ? `${where}: ${nation.gdp_components?.[scope]?.concept || "regional output"} in 2023.` : "Combined regional output for Norway, Sweden and Denmark in 2023."
+        : `${where}: ${String(y.measure || "").replace(/^./, c => c.toUpperCase())}. ${y.description}`, status, partial,
       source: y.key === "gold" ? (scope === "NO" ? "Statistics Norway: Regional accounts (2023)" : scope === "SE" ? "Statistics Sweden: Regional accounts (2023)" : scope === "DK" ? "Statistics Denmark: Regional accounts (2023)" : nation.gdp_vintage || nation.vintage || "") : scope ? ({ NO: "Statistics Norway: Table 07984 (2024)", SE: "Statistics Sweden: Table TAB3204 (2024)", DK: "Statistics Denmark: Table RAS501 (2024)" }[scope]) : (pub != null ? n.yields_published_note : "") || nation.vintage || "",
       value: pub ?? (y.key === "gold" ? n.gdp ?? n.yields?.gold ?? null : n.yields?.[y.key] ?? null),
     };
@@ -253,7 +255,7 @@ function reportGold(rep, nation, n, st, metros) {
   const pp = ratio(rep.total, n.population);
   // GDP and population come from different years: say which.
   const popYear = fin(nation.year) ? nation.year : null;
-  const years = n.gdp_year && popYear && n.gdp_year !== popYear ? `${n.gdp_year} GDP ÷ ${popYear} residents` : "GDP ÷ residents";
+  const years = n.gdp_year && popYear && n.gdp_year !== popYear ? `${n.gdp_year} output ÷ ${popYear} residents` : "Regional output ÷ residents";
   if (pp != null) rep.context.push(`${money(pp)} per person (${years})`);
   if (n.gdp_year) rep.context.push(`Year ${n.gdp_year}, current prices in euro`);
   if (!rep.scope.country && nation.gdp_label) rep.context.push(nation.gdp_label);
@@ -267,7 +269,7 @@ function reportGold(rep, nation, n, st, metros) {
       const s = ratio(v, rep.total);
       return { label, full, iconId: industryIcon(k), emoji: DISTRICT_ICON[k] || "•", value: v, text: money(v), sub: s != null ? pct(s) : "" };
     });
-  if (rows.length) rep.breakdown = { title: "GDP by industry", groups: [{ rows }], collapseAfter: GDP_ROWS };
+  if (rows.length) rep.breakdown = { title: "Economic output by industry", groups: [{ rows }], collapseAfter: GDP_ROWS };
 
   const perPerson = (o) => ratio(gdp(o), o.population);
   rep.boards.modes = [
@@ -290,11 +292,11 @@ function reportJobs(rep, def, nation, n, st, metros) {
   const gdpOf = inds.map((k) => n.gdp_by_industry?.[k]);
   if (inds.length && gdpOf.every(fin) && fin(n.gdp)) {
     const sum = gdpOf.reduce((a, b) => a + b, 0);
-    rep.context.push(`${inds.length > 1 ? "These industries produce" : "The industry produces"} ${money(sum)} of GDP (${pct(sum / n.gdp)}${n.gdp_year ? `, ${n.gdp_year}` : ""})`);
+    rep.context.push(`${inds.length > 1 ? "These industries produce" : "The industry produces"} ${money(sum)} of regional output (${pct(sum / n.gdp)}${n.gdp_year ? `, ${n.gdp_year}` : ""})`);
   }
-  // Worker counts are ACS (where people live); the GDP figures are BEA (where the work is done): credit both.
+  // Jobs by workplace and regional accounts come from different tables.
   if (inds.some((k) => fin(n.gdp_by_industry?.[k])) && nation.gdp_vintage && nation.gdp_vintage !== rep.source) {
-    rep.source = `${rep.source ? `${rep.source} (workers); ` : ""}${nation.gdp_vintage} (GDP)`;
+    rep.source = `${rep.source ? `${rep.source} (jobs). ` : ""}${nation.gdp_vintage} (output).`;
   }
   const rows = inds
     .map((k) => {
@@ -303,7 +305,7 @@ function reportJobs(rep, def, nation, n, st, metros) {
       const { label, full } = industryLabel(nation, k);
       const s = ratio(v, n.employed);
       const g = n.gdp_by_industry?.[k];
-      const sub = [s != null ? `${pct(s)} of all jobs` : "", fin(g) ? `GDP ${money(g)}` : ""].filter(Boolean).join(" · ");
+      const sub = [s != null ? `${pct(s)} of all jobs` : "", fin(g) ? `Output ${money(g)}` : ""].filter(Boolean).join(" · ");
       return { label, full, iconId: industryIcon(k), emoji: DISTRICT_ICON[k] || "•", value: v, text: compact(v), sub };
     })
     .filter(Boolean)
@@ -581,7 +583,7 @@ export function initYieldReports(opts) {
 
   // The report is a non-modal popover that logically follows its stat button: Shift+Tab from its first control
   // goes back to the button, Tab past its last control closes it and moves on to whatever follows the button.
-  const FOCUSABLE = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+  const FOCUSABLE = "button:not([disabled]):not([tabindex='-1']), summary, [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
   const visible = (el) => el.getClientRects().length > 0 && !el.closest("[hidden]");
   pop.addEventListener("keydown", (e) => {
     if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey || !current) return;
@@ -652,7 +654,7 @@ export function initYieldReports(opts) {
       if (!value) { close(false); return; }
       const [key, nextTab, nextMode] = value.split(":");
       const btn = buttons().find(b => b.dataset.report === key);
-      if (!btn) return;
+      if (!btn) return close(false);
       open(key, btn);
       if (["states", "metros"].includes(nextTab)) tab = nextTab;
       if (current.rep.boards.modes.some(m => m.id === nextMode)) mode = nextMode;

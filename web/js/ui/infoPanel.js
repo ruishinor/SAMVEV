@@ -106,7 +106,7 @@ export const popLine = (o, extra = "") =>
  */
 export function showPanel(spec) {
   const panel = panelEl();
-  const key=spec.kind+":"+spec.title;
+  const key=spec.kind+":"+(spec.id ?? spec.title);
   const same=key===currentKey;
   if(!same) collapsed=false;
   currentKey=key;
@@ -162,10 +162,10 @@ function tabBar(spec) {
   const a = activeTab(spec);
   return `<div class="cp-tabs" role="tablist" aria-label="Sections">${t.map((x) => `<button role="tab" data-cptab="${esc(x)}" aria-selected="${x === a}" tabindex="${x === a ? 0 : -1}">${esc(x)}</button>`).join("")}</div>`;
 }
-export function showPanelTab(name) {
+export function showPanelTab(name, { fallback = false } = {}) {
   const panel = panelEl();
-  const b = panel?.querySelector(`[data-cptab="${CSS.escape(name)}"]`);
-  b?.click();
+  const b = name && panel?.querySelector(`[data-cptab="${CSS.escape(name)}"]`);
+  (b || (fallback && panel?.querySelector("[data-cptab]")))?.click?.();
 }
 function wireTabs(panel, spec) {
   const btns = [...panel.querySelectorAll("[data-cptab]")];
