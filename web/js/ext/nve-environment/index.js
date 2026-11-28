@@ -48,7 +48,7 @@ export function install(app) {
   }
   function section() {
     if (!data()) return "";
-    return '<div class="nve-environment"><p>Blue areas show NVE’s modelled 200-year flood extent at mapped locations in a southeast Norway pilot area (9–12.8°E, 58.8–61.5°N). Only polygons fully inside that area are shown. Other areas may also flood. This is not a current warning or a property-level map.</p>'+
+    return '<div class="nve-environment"><p>Blue areas show NVE’s modelled 200-year flood extent at mapped locations in a southeast Norway pilot area (9–12.8°E, 58.8–61.5°N). A 200-year flood has a modelled 0.5% chance of being reached or exceeded in any given year. Only polygons fully inside that area are shown. Other areas may also flood. This is not a current warning or a property-level map.</p>'+
       '<div class="chips"><button class="chip" data-nve-map="nve-flood200">Show 200-year flood zones</button></div>'+
       '<p class="muted small">Source: NVE (NLOD 1.0). The display uses simplified outlines. <a href="https://temakart.nve.no/tema/flomsone" target="_blank" rel="noopener noreferrer external" referrerpolicy="no-referrer">NVE flood map ↗</a></p></div>';
   }

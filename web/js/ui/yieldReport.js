@@ -259,7 +259,7 @@ function reportGold(rep, nation, n, st, metros) {
   if (pp != null) rep.context.push(`${money(pp)} per person (${years})`);
   if (n.gdp_year) rep.context.push(`Year ${n.gdp_year}, current prices in euro`);
   if (!rep.scope.country && nation.gdp_label) rep.context.push(nation.gdp_label);
-  if (!rep.scope.country && nation.extra_regio?.note) rep.context.push(nation.extra_regio.note);
+  if ((!rep.scope.country || rep.scope.country === "NO") && nation.extra_regio?.note) rep.context.push(nation.extra_regio.note);
 
   const rows = Object.entries(n.gdp_by_industry || {})
     .filter(([, v]) => fin(v))
