@@ -19,11 +19,23 @@ function drawSites(ctx, vp, o, list, paint) {
   const s = vp.s;
   const pad = 90 / s;
   for (const it of list) {
-    if (!inVp(it, vp, pad)) continue;
-    const size = siteSize(it, o.Rpx) / s;
-    if (it.dim) ctx.globalAlpha = 0.5;
-    paint(it, size);
-    ctx.globalAlpha = 1;
+    const sizePx = siteSize(it, o.Rpx);
+    if (it.geographicAnchor) {
+      // Close-zoom symbols have a fixed screen size and are anchored to the
+      // shared surface, not flattened into the terrain as fake footprints.
+      const [sx, sy] = o.toScreen(it.x, it.y);
+      const width = (vp.x1 - vp.x0) * s;
+      const height = (vp.y1 - vp.y0) * (vp.yScale ?? s);
+      if (sx < -90 || sx > width + 90 || sy < -90 || sy > height + 90) continue;
+      if (it.dim) ctx.globalAlpha = 0.5;
+      o.screen();
+      try { paint(it, sizePx, sx, sy); } finally { o.world(); ctx.globalAlpha = 1; }
+    } else {
+      if (!inVp(it, vp, pad)) continue;
+      if (it.dim) ctx.globalAlpha = 0.5;
+      paint(it, sizePx / s, it.x, it.y);
+      ctx.globalAlpha = 1;
+    }
   }
 }
 
@@ -90,13 +102,13 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     sig: ver,
     list: (Rpx) => visibleSites(m, "hubs", [...m.ports, ...m.airports], Rpx),
     draw(ctx, vp, w, o) {
-      drawSites(ctx, vp, o, hubs.list(o.Rpx), (it, size) => {
-        if (it.kind === "port") drawPort(ctx, it.x, it.y, size, { tier: it.tier, type: it.data.type });
-        else drawAirport(ctx, it.x, it.y, size, { tier: it.tier });
+      drawSites(ctx, vp, o, hubs.list(o.Rpx), (it, size, x, y) => {
+        if (it.kind === "port") drawPort(ctx, x, y, size, { tier: it.tier, type: it.data.type });
+        else drawAirport(ctx, x, y, size, { tier: it.tier });
       });
     },
     warm(ctx, vp, w, o) { hubs.draw(ctx, vp, w, o); },
-    hit: (x, y, Rpx) => hitSites(hubs.list(Rpx), x, y, Rpx, grid()),
+    hit: (x, y, Rpx) => hitSites(hubs.list(Rpx), x, y, Rpx, grid(), app?.cam),
     tooltip: (it) => moved(it, (it.kind === "port" ? tips.port?.(it.data, m) : tips.airport?.(it.data, m)) ?? null),
   };
   const forts = {
@@ -119,12 +131,12 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     sig: ver,
     list: (Rpx) => visibleSites(m, "wonders", m.wonders, Rpx),
     draw(ctx, vp, w, o) {
-      drawSites(ctx, vp, o, wonders.list(o.Rpx), (it, size) => {
-        drawWonder(ctx, it.wkind, it.x, it.y, size, { variant: it.variant, motif: it.motif, rank: it.data.rank });
+      drawSites(ctx, vp, o, wonders.list(o.Rpx), (it, size, x, y) => {
+        drawWonder(ctx, it.wkind, x, y, size, { variant: it.variant, motif: it.motif, rank: it.data.rank });
       });
     },
     warm(ctx, vp, w, o) { wonders.draw(ctx, vp, w, o); },
-    hit: (x, y, Rpx) => hitSites(wonders.list(Rpx), x, y, Rpx, grid()),
+    hit: (x, y, Rpx) => hitSites(wonders.list(Rpx), x, y, Rpx, grid(), app?.cam),
     tooltip: (it) => moved(it, tips.wonder?.(it.data, m) ?? null),
   };
   const trade = {
