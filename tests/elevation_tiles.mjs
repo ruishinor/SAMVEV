@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { WebGLTerrainRenderer } from "../web/js/render/webgl-terrain.js";
 import { Camera } from "../web/js/camera.js";
 import { parseHash, formatHash } from "../web/js/app/urlstate.js";
 import { ElevationTiles, validateTerrainIndex, decodeElevation, triangleHeight } from "../web/js/render/elevation-tiles.js";
@@ -228,4 +230,82 @@ test("request concurrency, eviction, cancellation and failure retries stay bound
   assert.ok(field.failed.size > 0);
   assert.equal(field.sample(b[0]+3.5,b[1]+3.5,()=>123),123);
   field.dispose(); assert.equal(field.bytes,0); assert.equal(field.cache.size,0);
+});
+
+test("WorldCover expansion rejects excess output and corrupt gzip without changing tile format", async () => {
+  const bomb = Uint8Array.from(gzipSync(Buffer.alloc(8 + 384 * 384 * 3 + 1))).buffer;
+  await assert.rejects(LAND_COVER.decode(bomb, {bytes:bomb.byteLength}), /Oversized WorldCover grid/);
+  const invalid = Uint8Array.from([31,139,8,0,0,0,0,0,0,0,0]).buffer;
+  await assert.rejects(LAND_COVER.decode(invalid, {bytes:invalid.byteLength}));
+});
+
+test("actual N50 and WorldCover disagreements retain observations and describe drawn material", async () => {
+  const water = new URL("water/", root), cover = new URL("landcover/", root);
+  const wi = JSON.parse(readFileSync(new URL("index.json",water)));
+  const ci = JSON.parse(readFileSync(new URL("index.json",cover)));
+  const found = new Set();
+  for (const wt of wi.tiles) {
+    const ct = ci.tiles.find(t => t.key === wt.key);
+    if (!ct) continue;
+    const w = decodeSurfaceTile(Uint8Array.from(readFileSync(new URL(wt.path,water))).buffer, wt, 0x4e435731, c=>c<=6, true).values;
+    const c = (await LAND_COVER.decode(Uint8Array.from(readFileSync(new URL(ct.path,cover))).buffer,ct)).values;
+    const x0=wt.x*3.84,y0=wt.y*3.84;
+    const renderer = Object.create(WebGLTerrainRenderer.prototype);
+    renderer.world = {raw:{width:2000,height:3000},grid:{cellAt:()=>0,R:6},
+      water:[0],cover:[1],tables:{cover:[{id:1,key:"forest"}]}};
+    renderer.material = {x0,y0,x1:x0+3.84,y1:y0+3.84,rasterAt:()=>true,resolutionAt:()=>500,
+      cols:1,rows:1,mask:Uint8Array.of(0)};
+    renderer.waterAtlas={col0:wt.x*384,row0:wt.y*384,cols:384,rows:384,values:w};
+    renderer.landCoverAtlas={...renderer.waterAtlas,values:c};
+    renderer.landCoverTiles={index:ci};
+    renderer.detailMesh={x0,y0,x1:x0+3.84,y1:y0+3.84,step:3.84,cols:2,rows:2,
+      heights:Float32Array.of(120,120,120,120),geographicHeights:Float32Array.of(130,130,130,130),
+      coverage:Float32Array.of(.5,.5,.5,.5),spacing:Uint16Array.of(30,30,30,30)};
+    for(let i=0;i<w.length;i++){
+      const scenario=w[i]===1&&c[i]===80 ? "land-water" :
+        w[i]>=2&&c[i]!==80&&c[i]!==255 ? "water-land" :
+        w[i]===1&&c[i]===10 ? "land-tree" : null;
+      if(!scenario||found.has(scenario))continue;
+      const x=x0+(i%384+.5)/100,y=y0+(Math.floor(i/384)+.5)/100;
+      const sample=renderer.surfaceAt(x,y);
+      assert.equal(sample.classificationSource,"kartverket-n50");
+      assert.equal(sample.classificationCoverage,1);
+      assert.equal(sample.coverObservation.code,c[i]);
+      assert.equal(sample.coverObservation.year,2021);
+      assert.equal(sample.elevationSource,"copernicus-glo-30+world-hex");
+      assert.ok(Math.abs(sample.coverage-.5)<1e-7);
+      assert.equal(sample.elevationResolutionM,30);
+      if(scenario==="land-water"){
+        assert.equal(sample.kind,"land");
+        assert.equal(sample.landCover,null);
+        assert.equal(sample.material,"shaded-relief");
+      }else if(scenario==="water-land"){
+        assert.equal(sample.kind,"water");
+        assert.equal(sample.landCover,null);
+        assert.equal(sample.material,"n50-water");
+      }else{
+        assert.equal(sample.kind,"land");
+        assert.equal(sample.landCover.code,10);
+        assert.equal(sample.material,"worldcover");
+      }
+      console.log("W05 sample",scenario,wt.key,x,y,w[i],c[i]);
+      renderer.detailMesh.coverage.fill(1);
+      assert.equal(renderer.surfaceAt(x,y).elevationSource,"copernicus-glo-30");
+      renderer.detailMesh.coverage.fill(0);
+      assert.equal(renderer.surfaceAt(x,y).elevationSource,"world-hex");
+      renderer.detailMesh.coverage.fill(.5);
+      const saved=renderer.waterAtlas;
+      renderer.waterAtlas=null;
+      const legacy=renderer.surfaceAt(x,y);
+      assert.equal(legacy.kind,"water");
+      assert.equal(legacy.elevationM,null);
+      assert.equal(legacy.renderElevationM,0);
+      assert.equal(legacy.elevationSource,null);
+      assert.equal(legacy.coverObservation.code,c[i]);
+      renderer.waterAtlas=saved;
+      found.add(scenario);
+    }
+    if(found.size===3)break;
+  }
+  assert.deepEqual([...found].sort(),["land-tree","land-water","water-land"]);
 });
