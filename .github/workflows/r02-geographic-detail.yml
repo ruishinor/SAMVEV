@@ -2,7 +2,7 @@ name: R02 geographic detail
 on:
   push:
     branches: [staging/r02-geographic-detail]
-    paths: [tools/r02_geographic_detail.py, .github/workflows/r02-geographic-detail.yml]
+    paths: [tools/r02_geographic_detail.py, tools/r02_laea_tiles.py, .github/workflows/r02-geographic-detail.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,59 +13,73 @@ jobs:
   stage:
     if: github.ref == 'refs/heads/staging/r02-geographic-detail'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: staging/r02-geographic-detail
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install 'numpy>=1.26' 'rasterio>=1.4,<2' 'pyproj>=3.6' 'shapely>=2,<3' 'osmium==4.3.2' pmtiles mapbox-vector-tile
-      - name: Bounded Herning acquisition
-        id: osm
+      - run: pip install 'numpy>=1.26' 'rasterio>=1.4,<2' 'pyproj>=3.6' 'shapely>=2,<3' 'osmium==4.3.2'
+      - name: Reuse Herning source and compile LAEA tiles
+        id: herning
+        continue-on-error: true
+        run: python tools/r02_laea_tiles.py herning
+      - name: Bounded Aurland buildings and LAEA tiles
+        id: aurland
         continue-on-error: true
         run: |
-          if test -f data/prepared/r02/osm/herning/source.json; then
-            python tools/r02_geographic_detail.py osm --offline
-          else
-            python tools/r02_geographic_detail.py osm
+          if ! test -f data/prepared/r02/osm/aurland/validation.json; then
+            if test -f data/prepared/r02/osm/aurland/source.json; then
+              python tools/r02_geographic_detail.py osm --pilot aurland --offline
+            else
+              python tools/r02_geographic_detail.py osm --pilot aurland
+            fi
           fi
-      - name: Build pinned Tippecanoe
-        id: build
+          python tools/r02_laea_tiles.py aurland
+      - name: Bounded Oslo-Lillestrom buildings and LAEA tiles
+        id: oslo
         continue-on-error: true
         run: |
-          git clone --depth 1 --branch 2.79.0 https://github.com/felt/tippecanoe.git "$RUNNER_TEMP/tippecanoe"
-          make -C "$RUNNER_TEMP/tippecanoe" -j2
-          echo "$RUNNER_TEMP/tippecanoe" >> "$GITHUB_PATH"
-      - name: Measure W04 packaging
-        id: benchmark
-        if: steps.build.outcome == 'success'
-        continue-on-error: true
-        run: python tools/r02_geographic_detail.py benchmark
-      - name: Preserve successful independent outputs
+          if ! test -f data/prepared/r02/osm/oslo-lillestrom/validation.json; then
+            if test -f data/prepared/r02/osm/oslo-lillestrom/source.json; then
+              python tools/r02_geographic_detail.py osm --pilot oslo-lillestrom --offline
+            else
+              python tools/r02_geographic_detail.py osm --pilot oslo-lillestrom
+            fi
+          fi
+          python tools/r02_laea_tiles.py oslo-lillestrom
+      - name: Preserve each verified result independently
         if: always()
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if test "${{ steps.osm.outcome }}" = success; then
-            git add -- data/prepared/r02/osm
-          fi
-          if test "${{ steps.benchmark.outcome }}" = success; then
-            git add -- data/prepared/r02/benchmark
-          fi
+          for pilot in herning aurland oslo-lillestrom; do
+            if test -f "data/prepared/r02/osm/$pilot/validation.json"; then
+              git add -- "data/prepared/r02/osm/$pilot"
+            fi
+            if test -f "data/prepared/r02/laea/osm/$pilot/index.json"; then
+              git add -- "data/prepared/r02/laea/osm/$pilot"
+            fi
+          done
           git diff --cached --check
           if ! git diff --cached --quiet; then
-            git commit -m 'R02: preserve measured staging outputs'
+            git commit -m 'R02: preserve bounded building and LAEA staging assets'
             git push origin HEAD:refs/heads/staging/r02-geographic-detail
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: r02-staging-attempt
-          path: data/prepared/r02/
+          name: r02-laea-staging
+          path: |
+            data/prepared/r02/osm/
+            data/prepared/r02/laea/
           if-no-files-found: warn
       - name: Report partial failure
         if: always()
         run: |
-          echo 'OSM: ${{ steps.osm.outcome }}; Tippecanoe build: ${{ steps.build.outcome }}; benchmark: ${{ steps.benchmark.outcome }}'
-          test "${{ steps.osm.outcome }}" = success
-          test "${{ steps.benchmark.outcome }}" = success
+          echo 'Herning: ${{ steps.herning.outcome }}; Aurland: ${{ steps.aurland.outcome }}; Oslo: ${{ steps.oslo.outcome }}'
+          test "${{ steps.herning.outcome }}" = success
+          test "${{ steps.aurland.outcome }}" = success
+          test "${{ steps.oslo.outcome }}" = success
