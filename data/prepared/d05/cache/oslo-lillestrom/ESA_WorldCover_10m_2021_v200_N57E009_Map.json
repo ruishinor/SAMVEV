@@ -1,0 +1,27 @@
+{
+  "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N57E009_Map.tif",
+  "boundsMapKm": [
+    591.36,
+    1420.8,
+    622.0799999999999,
+    1443.84
+  ],
+  "sourceResolutionDegrees": [
+    8.333333333333333e-05,
+    8.333333333333333e-05
+  ],
+  "window": [
+    19344,
+    0,
+    6895,
+    1898
+  ],
+  "sourceCRS": "EPSG:4326",
+  "sourceHeaders": {
+    "ETag": "\"eb83d2e0b49b50d930be7e414ebcdb0e-5\"",
+    "Last-Modified": "Wed, 26 Oct 2022 12:55:48 GMT",
+    "Content-Range": "bytes 0-15/40660208"
+  },
+  "acquisition": "HTTP range window",
+  "sha256": "f2fd6a42b990c687d3f2c15e8e7e989c9e55bd3836a1ac5cbf895722d69510bc"
+}
