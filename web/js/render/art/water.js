@@ -824,9 +824,18 @@ export function drawRivers(ctx, w, { s, Rpx, lod, lens = false, vp = null }) {
       for (let i=2;i<p.length;i+=2) {
         const x0=p[i-2],y0=p[i-1],x1=p[i],y1=p[i+1];
         if (Math.max(x0,x1)<vp.x0 || Math.min(x0,x1)>vp.x1 || Math.max(y0,y1)<vp.y0-0.2 || Math.min(y0,y1)>vp.y1+4) continue;
-        ctx.moveTo(x0,vp.surfaceY(x0,y0));
         const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/Math.max(0.03,4/s)));
-        for(let j=1;j<=n;j++){const x=x0+(x1-x0)*j/n,y=y0+(y1-y0)*j/n;ctx.lineTo(x,vp.surfaceY(x,y));}
+        let connected = false;
+        for (let j = 0; j <= n; j++) {
+          const x = x0 + (x1 - x0) * j / n, y = y0 + (y1 - y0) * j / n;
+          const land = !vp.terrainMaterial || vp.terrainLandAt(x, y);
+          if (land) {
+            const sy = vp.surfaceY(x, y);
+            if (connected) ctx.lineTo(x, sy);
+            else ctx.moveTo(x, sy);
+          }
+          connected = land;
+        }
       }
       ctx.lineWidth=Math.min(4,Math.max(1,(10-river.rank)*0.4))/s;ctx.stroke();
     }

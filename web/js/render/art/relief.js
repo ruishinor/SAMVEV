@@ -10,7 +10,7 @@ import { terrainGrain } from "./landscape.js";
 //
 // Everything here is optional: before the files arrive (or if they are missing) the map draws as hex tiles.
 
-import { initIllustration, drawIllustration, ILLUSTRATE_MIN } from "./illustrate.js";
+import { initIllustration, drawIllustration, illustrationRevision, illustrationSeason, ILLUSTRATE_MIN } from "./illustrate.js";
 
 let state = null; // {index, L0, gray, tiles: Map(key -> {img, ok}), munis, coast, invalidate}
 const tileKey = (x, y) => `${x}_${y}`;
@@ -63,6 +63,20 @@ export function drawSea(ctx) {
 }
 export const reliefState = () => state;
 
+function reliefTile(level, x, y) {
+  const key = tileKey(x, y);
+  const have = state.tilesSet ||= new Set(level.tiles.map(([x, y]) => tileKey(x, y)));
+  if (!have.has(key)) return null;
+  let tile = state.tiles.get(key);
+  if (tile) return tile;
+  tile = loadImage(`data/${level.path.replace("{x}", x).replace("{y}", y)}`, () => {
+    state.materialRevision = (state.materialRevision || 0) + 1;
+    state.invalidate();
+  });
+  state.tiles.set(key, tile);
+  return tile;
+}
+
 /** Draw the colour relief (explore) or the gray hillshade (analyze) into ctx, which is in world units (km). */
 export function drawRelief(ctx, vp, { gray = false } = {}) {
   if (!reliefReady()) return false;
@@ -82,22 +96,26 @@ export function drawRelief(ctx, vp, { gray = false } = {}) {
   const [w0, h0] = l0.size;
   // L0 always underneath (no holes while tiles load); L1 on top once one L0 pixel spans more than ~1.3 device px
   ctx.drawImage(state.L0, 0, 0, w0 * l0.km_per_px, h0 * l0.km_per_px);
-  const l1 = idx.levels[1];
-  if (l1 && devPerKm * l0.km_per_px > 1.3) {
+  if (devPerKm * l0.km_per_px > 1.3) drawReliefTiles(ctx, vp);
+  ctx.restore();
+  return true;
+}
+
+function drawReliefTiles(ctx, vp, replace = false, loaded = null) {
+  const l1 = state.index.levels[1];
+  if (l1) {
     const span = l1.tile_px * l1.km_per_px;
     const tx0 = Math.floor(vp.x0 / span), tx1 = Math.floor(vp.x1 / span);
     const ty0 = Math.floor(vp.y0 / span), ty1 = Math.floor(vp.y1 / span);
-    const have = state.tilesSet || (state.tilesSet = new Set(l1.tiles.map(([x, y]) => tileKey(x, y))));
     for (let ty = ty0; ty <= ty1; ty++) {
       for (let tx = tx0; tx <= tx1; tx++) {
-        const k = tileKey(tx, ty);
-        if (!have.has(k)) continue;
-        let t = state.tiles.get(k);
-        if (!t) {
-          t = loadImage(`data/${l1.path.replace("{x}", tx).replace("{y}", ty)}`, state.invalidate);
-          state.tiles.set(k, t);
-        }
-        if (t._ok) {
+        const t = reliefTile(l1, tx, ty);
+        if (t?._ok && replace) {
+          loaded?.add(tileKey(tx, ty));
+          const w = t.width * l1.km_per_px, h = t.height * l1.km_per_px;
+          ctx.clearRect(tx * span, ty * span, w, h);
+          ctx.drawImage(t, tx * span, ty * span, w, h);
+        } else if (t?._ok) {
           // overlap by a fraction of a pixel so tile seams never show
           const e = 0.5 * l1.km_per_px / l1.tile_px;
           ctx.drawImage(t, tx * span - e, ty * span - e, span + 2 * e, span + 2 * e);
@@ -105,8 +123,92 @@ export function drawRelief(ctx, vp, { gray = false } = {}) {
       }
     }
   }
-  ctx.restore();
-  return true;
+}
+
+// The terrain atlas uses a fixed map grid. Panning inside the same bounds reuses both textures.
+// The colour is already lit. The dry mask combines the more detailed coast with the lake cutouts
+// from gray.webp, whose alpha otherwise shares the 1 km colour image's footprint.
+const MATERIAL_MAX_PX = 1024;
+const MATERIAL_GRID_KM = 4;
+let terrainMaterial = null;
+
+export function reliefTerrainMaterial(world, vp, pitch, widthKm) {
+  if (!reliefReady() || !state.gray?._ok || widthKm > 100 || vp.s < 8) return null;
+  const step = MATERIAL_GRID_KM;
+  const x0 = Math.floor((vp.x0 - 0.5) / step) * step;
+  const y0 = Math.floor((vp.y0 - 1) / step) * step;
+  const x1 = Math.ceil((vp.x1 + 0.5) / step) * step;
+  const y1 = Math.ceil((vp.y1 + 1 + 4 * Math.tan(pitch * Math.PI / 180)) / step) * step;
+  const width = x1 - x0, height = y1 - y0;
+  const targetDensity = widthKm <= 10 ? 128 : widthKm <= 30 ? 32 : 4;
+  const pixelsPerKm = Math.min(targetDensity, 2 ** Math.floor(Math.log2(MATERIAL_MAX_PX / Math.max(width, height))));
+  if (pixelsPerKm < 2) return null;
+  const bounds = { x0, y0, x1, y1 };
+  const groundOpacity = Math.max(0, Math.min(4, Math.round((40 - widthKm) / 7))) / 4;
+  const key = [x0, y0, x1, y1, pixelsPerKm, state.materialRevision || 0,
+    groundOpacity, groundOpacity ? illustrationRevision() : 0, groundOpacity ? illustrationSeason() : ""].join(",");
+  if (terrainMaterial?.key === key) return terrainMaterial;
+
+  const make = (density, read = false) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width * density;
+    canvas.height = height * density;
+    const ctx = canvas.getContext("2d", { willReadFrequently: read });
+    ctx.setTransform(density, 0, 0, density, -x0 * density, -y0 * density);
+    return ctx;
+  };
+  const l0 = state.index.levels[0], gray = state.index.gray;
+  const native = make(2, true);
+  const read = () => native.getImageData(0, 0, native.canvas.width, native.canvas.height);
+  drawRelief(native, { ...bounds, s: 1, dpr: 1 }, { gray: true });
+  const dry = read().data;
+  native.clearRect(x0, y0, width, height);
+  native.drawImage(state.L0, 0, 0, l0.size[0] * l0.km_per_px, l0.size[1] * l0.km_per_px);
+  const coarse = read().data;
+  const coastTiles = new Set();
+  drawReliefTiles(native, bounds, true, coastTiles);
+  const lakes = read();
+  const { data } = lakes;
+  const cols = native.canvas.width, rows = native.canvas.height;
+  const mask = new Uint8Array(cols * rows);
+  const missing = fallbackHexes();
+  for (let i = 0, j = 3; i < mask.length; i++, j += 4) {
+    const x = x0 + (i % cols + 0.5) / 2, y = y0 + (Math.floor(i / cols) + 0.5) / 2;
+    const cell = world.grid.cellAt(x, y);
+    const inRaster = x >= 0 && y >= 0 && x < gray.size[0] * gray.km_per_px && y < gray.size[1] * gray.km_per_px;
+    const coast = data[j], lake = Math.max(0, coarse[j] - dry[j]) / Math.max(128, coarse[j]);
+    if (cell >= 0 && inRaster && !missing.has(cell)) {
+      mask[i] = Math.round(coast * (1 - lake));
+    } else if (cell >= 0 && world.water[cell] === 0) {
+      mask[i] = 255;
+    }
+    // Ocean has its own background. Keep the existing painted lake colour at ground level.
+    data[j] = inRaster && !missing.has(cell) && coast >= 128 && mask[i] < 128 ? Math.round(255 * lake) : 0;
+  }
+  native.putImageData(lakes, 0, 0);
+
+  const color = make(pixelsPerKm);
+  color.drawImage(state.L0, 0, 0, l0.size[0] * l0.km_per_px, l0.size[1] * l0.km_per_px);
+  drawReliefTiles(color, bounds, true);
+  if (groundOpacity) drawIllustration(color, { ...bounds, s: pixelsPerKm, dpr: 1 }, pixelsPerKm, groundOpacity);
+  const l1 = state.index.levels[1], span = l1.tile_px * l1.km_per_px;
+  terrainMaterial = { key, ...bounds, width, height, cols, rows, mask, color: color.canvas, lakes: native.canvas,
+    rasterAt: (cell, x, y) => !missing.has(cell) && x >= 0 && y >= 0 && x < gray.size[0] * gray.km_per_px && y < gray.size[1] * gray.km_per_px,
+    resolutionAt: (x, y) => coastTiles.has(tileKey(Math.floor(x / span), Math.floor(y / span))) ? l1.km_per_px * 1000 : l0.km_per_px * 1000 };
+  return terrainMaterial;
+}
+
+export function reliefDryAt(material, x, y) {
+  const u = Math.min(material.cols - 1, Math.max(0, (x - material.x0) * 2 - 0.5));
+  const v = Math.min(material.rows - 1, Math.max(0, (y - material.y0) * 2 - 0.5));
+  const c = Math.floor(u), r = Math.floor(v);
+  const dx = u - c, dy = v - r;
+  const i = r * material.cols + c;
+  const right = c + 1 < material.cols ? 1 : 0;
+  const below = r + 1 < material.rows ? material.cols : 0;
+  const a = material.mask[i] * (1 - dx) + material.mask[i + right] * dx;
+  const b = material.mask[i + below] * (1 - dx) + material.mask[i + below + right] * dx;
+  return a * (1 - dy) + b * dy >= 127.5;
 }
 
 // ---- close-zoom ground texture ------------------------------------------------------------------------------------
