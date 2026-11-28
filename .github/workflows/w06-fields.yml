@@ -1,0 +1,41 @@
+name: W06 Herning bounded fields
+on:
+  push:
+    branches: ['staging/w06-herning-fields']
+    paths: ['.github/workflows/w06-fields.yml', 'tools/w06_fields.py']
+permissions:
+  contents: write
+concurrency:
+  group: w06-herning-fields
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy>=1.26,<3' 'pyproj>=3.6,<4' 'rasterio>=1.4,<2' 'shapely>=2,<3'
+      - name: Process bounded field polygons
+        id: process
+        continue-on-error: true
+        run: python tools/w06_fields.py --out "${RUNNER_TEMP}/w06"
+      - name: Preserve measured report only until redistribution verified
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p data/prepared/w06/herning
+          test -f "${RUNNER_TEMP}/w06/manifest.json"
+          cp "${RUNNER_TEMP}/w06/manifest.json" data/prepared/w06/herning/manifest.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f data/prepared/w06/herning/manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record W06 bounded acquisition and geometry validation results"
+            git push origin HEAD:staging/w06-herning-fields
+          fi
+      - name: Check processing outcome
+        if: steps.process.outcome != 'success'
+        run: exit 1
