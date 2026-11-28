@@ -1,0 +1,59 @@
+{
+  "region": "aurland",
+  "product": "ESA WorldCover 2021 v200",
+  "identityBasis": "Pinned publisher distribution URL, range response headers, expected CRS and native spacing; no independent signed source manifest",
+  "gridSpacingM": 10,
+  "shape": [
+    1536,
+    1536
+  ],
+  "validPixels": 2359296,
+  "nodataPixels": 0,
+  "validFraction": 1.0,
+  "classCounts": {
+    "10": 651160,
+    "20": 568,
+    "30": 695951,
+    "40": 15,
+    "50": 6263,
+    "60": 113191,
+    "70": 176538,
+    "80": 289870,
+    "90": 587,
+    "100": 425153
+  },
+  "sha256": "e7545a21079aa8a8194e5a17ea597431ca0b8beaa256a3feddebb81d811f0954",
+  "outputBytes": 193322,
+  "sourceWindowBytes": 373338,
+  "httpTransferBytes": null,
+  "transferNote": "GDAL HTTP range total not instrumented; window size is measured disk storage, not wire bytes",
+  "inputs": [
+    {
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60E006_Map.tif",
+      "windowBytes": 373338,
+      "sha256": "8df23e0a564efb9d9bc6c91549e1fe3aa4e2b44b81748bb5d7fdea3f6abde591",
+      "nativeCodeCounts": {
+        "10": 1892173,
+        "20": 1744,
+        "30": 2111834,
+        "40": 33,
+        "50": 15467,
+        "60": 333197,
+        "70": 473291,
+        "80": 756866,
+        "90": 1647,
+        "100": 1387660
+      },
+      "nativeCropNodata": 0,
+      "sourceSpacingDegrees": [
+        8.333333333333333e-05,
+        8.333333333333333e-05
+      ],
+      "sourceHeaders": {
+        "ETag": "\"ec065a65fccaf4666fc87f21c1a5032e-12\"",
+        "Last-Modified": "Wed, 26 Oct 2022 12:57:32 GMT",
+        "Content-Range": "bytes 0-15/96750593"
+      }
+    }
+  ]
+}
