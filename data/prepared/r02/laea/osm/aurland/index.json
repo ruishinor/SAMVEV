@@ -1,0 +1,291 @@
+{
+  "version": 1,
+  "pilot": "aurland",
+  "source": "OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors",
+  "snapshot": "2026-11-28T23:29:33Z",
+  "input": {
+    "file": "features.geojson.gz",
+    "bytes": 134091,
+    "sha256": "4c5d372089746b6b194a327932b7a04cb837300862331577520db8ccd556c2d5"
+  },
+  "sourceManifest": {
+    "file": "source.json",
+    "bytes": 1645,
+    "sha256": "3fc705412f0c2dc9ec4a4375be13e838c275fc3f345f7394d8a150a7405c7a5f"
+  },
+  "boundsMapKm": [
+    407.03999999999996,
+    1297.9199999999998,
+    422.4,
+    1313.28
+  ],
+  "boundsProjectedM": [
+    -428676.3238994208,
+    -213101.84194128079,
+    -413316.3238994208,
+    -197741.84194128064
+  ],
+  "projection": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+  "coordinateUnits": "absolute LAEA metres east/north",
+  "tileSpanKm": 3.84,
+  "uniqueSourceParts": {
+    "building-area": 1776
+  },
+  "tileFragments": {
+    "building-area": 1776
+  },
+  "measures": {
+    "building-area": 222563.69583579764
+  },
+  "measureUnits": "polygon m2, line m, point count",
+  "tileCount": 16,
+  "tileBytes": 256818,
+  "maxTileBytes": 116463,
+  "tiles": [
+    {
+      "key": "0-106-338",
+      "x": 106,
+      "y": 338,
+      "path": "tiles/0-106-338-52d18f3d4518.json.gz",
+      "boundsProjectedM": [
+        -428676.3238994208,
+        -201581.84194128064,
+        -424836.3238994208,
+        -197741.84194128064
+      ],
+      "features": 14,
+      "bytes": 1658,
+      "sha256": "52d18f3d45189684b8bc455fe168986b38f044ee68d60419d056028e0d461637"
+    },
+    {
+      "key": "0-107-338",
+      "x": 107,
+      "y": 338,
+      "path": "tiles/0-107-338-907a2a99028b.json.gz",
+      "boundsProjectedM": [
+        -424836.3238994208,
+        -201581.84194128064,
+        -420996.3238994208,
+        -197741.84194128064
+      ],
+      "features": 1,
+      "bytes": 273,
+      "sha256": "907a2a99028bff9229d9b6581dc957b72fe8b6dcc25fb75fd0c3a1b134226416"
+    },
+    {
+      "key": "0-108-338",
+      "x": 108,
+      "y": 338,
+      "path": "tiles/0-108-338-d7f74a394096.json.gz",
+      "boundsProjectedM": [
+        -420996.3238994208,
+        -201581.84194128064,
+        -417156.3238994208,
+        -197741.84194128064
+      ],
+      "features": 4,
+      "bytes": 547,
+      "sha256": "d7f74a394096cd535ed54ace4c5cb6b2057dd286c9065cfa63ec2a92692d96bc"
+    },
+    {
+      "key": "0-109-338",
+      "x": 109,
+      "y": 338,
+      "path": "tiles/0-109-338-9b0ebf5a2011.json.gz",
+      "boundsProjectedM": [
+        -417156.3238994208,
+        -201581.84194128064,
+        -413316.3238994208,
+        -197741.84194128064
+      ],
+      "features": 0,
+      "bytes": 65,
+      "sha256": "9b0ebf5a2011dbaaa4e7d891b65c1e013993dd0730e18e412b8fb8cc227b1dd3"
+    },
+    {
+      "key": "0-106-339",
+      "x": 106,
+      "y": 339,
+      "path": "tiles/0-106-339-52a7ad649465.json.gz",
+      "boundsProjectedM": [
+        -428676.3238994208,
+        -205421.84194128064,
+        -424836.3238994208,
+        -201581.84194128064
+      ],
+      "features": 152,
+      "bytes": 21717,
+      "sha256": "52a7ad649465e14a6a15d402ca2b20cd67c42bf8d402fcab5e900ae94333908d"
+    },
+    {
+      "key": "0-107-339",
+      "x": 107,
+      "y": 339,
+      "path": "tiles/0-107-339-781269b51aa2.json.gz",
+      "boundsProjectedM": [
+        -424836.3238994208,
+        -205421.84194128064,
+        -420996.3238994208,
+        -201581.84194128064
+      ],
+      "features": 50,
+      "bytes": 6925,
+      "sha256": "781269b51aa2fd8bfb82ec159de4adf7599ab13c9cdf8ddefc6b3a5687020c2b"
+    },
+    {
+      "key": "0-108-339",
+      "x": 108,
+      "y": 339,
+      "path": "tiles/0-108-339-5f223aa1ac69.json.gz",
+      "boundsProjectedM": [
+        -420996.3238994208,
+        -205421.84194128064,
+        -417156.3238994208,
+        -201581.84194128064
+      ],
+      "features": 0,
+      "bytes": 65,
+      "sha256": "5f223aa1ac69306cec077bba306aa9d77051ec79909f96662b68d2237cef0184"
+    },
+    {
+      "key": "0-109-339",
+      "x": 109,
+      "y": 339,
+      "path": "tiles/0-109-339-c46cd695f6e6.json.gz",
+      "boundsProjectedM": [
+        -417156.3238994208,
+        -205421.84194128064,
+        -413316.3238994208,
+        -201581.84194128064
+      ],
+      "features": 0,
+      "bytes": 65,
+      "sha256": "c46cd695f6e6efe63d7ec938840a7d4e9e242d02e69e1520eb7c184565c8970e"
+    },
+    {
+      "key": "0-106-340",
+      "x": 106,
+      "y": 340,
+      "path": "tiles/0-106-340-17daaea51518.json.gz",
+      "boundsProjectedM": [
+        -428676.3238994208,
+        -209261.84194128064,
+        -424836.3238994208,
+        -205421.84194128064
+      ],
+      "features": 1,
+      "bytes": 278,
+      "sha256": "17daaea5151848242a9b40ff3541606f8f9e465c5f044875b9fee204dcc9e04f"
+    },
+    {
+      "key": "0-107-340",
+      "x": 107,
+      "y": 340,
+      "path": "tiles/0-107-340-21734dc34d1b.json.gz",
+      "boundsProjectedM": [
+        -424836.3238994208,
+        -209261.84194128064,
+        -420996.3238994208,
+        -205421.84194128064
+      ],
+      "features": 768,
+      "bytes": 116463,
+      "sha256": "21734dc34d1b7f4961fa1b81e940dafc5e491bccdc0820e2ccbc02be16c12051"
+    },
+    {
+      "key": "0-108-340",
+      "x": 108,
+      "y": 340,
+      "path": "tiles/0-108-340-018af9997e3f.json.gz",
+      "boundsProjectedM": [
+        -420996.3238994208,
+        -209261.84194128064,
+        -417156.3238994208,
+        -205421.84194128064
+      ],
+      "features": 51,
+      "bytes": 6662,
+      "sha256": "018af9997e3f29f350c904e4841d1f48618fe8b6decb3c057016e60870f78907"
+    },
+    {
+      "key": "0-109-340",
+      "x": 109,
+      "y": 340,
+      "path": "tiles/0-109-340-87842b5f3893.json.gz",
+      "boundsProjectedM": [
+        -417156.3238994208,
+        -209261.84194128064,
+        -413316.3238994208,
+        -205421.84194128064
+      ],
+      "features": 1,
+      "bytes": 274,
+      "sha256": "87842b5f38936b1649421d758b57adb50261189a9a47276fa818f37fd055ca98"
+    },
+    {
+      "key": "0-106-341",
+      "x": 106,
+      "y": 341,
+      "path": "tiles/0-106-341-b4a501a3654c.json.gz",
+      "boundsProjectedM": [
+        -428676.3238994208,
+        -213101.84194128064,
+        -424836.3238994208,
+        -209261.84194128064
+      ],
+      "features": 318,
+      "bytes": 45233,
+      "sha256": "b4a501a3654cc728b17fe47cee2637d90ae2583c6f3537d2ddd7573ba934f80e"
+    },
+    {
+      "key": "0-107-341",
+      "x": 107,
+      "y": 341,
+      "path": "tiles/0-107-341-2c2ecc191c07.json.gz",
+      "boundsProjectedM": [
+        -424836.3238994208,
+        -213101.84194128064,
+        -420996.3238994208,
+        -209261.84194128064
+      ],
+      "features": 25,
+      "bytes": 3506,
+      "sha256": "2c2ecc191c0702dcd33708146c8ee9092536cbc2bcddb0c989021f3813a98c7c"
+    },
+    {
+      "key": "0-108-341",
+      "x": 108,
+      "y": 341,
+      "path": "tiles/0-108-341-9bfa19933278.json.gz",
+      "boundsProjectedM": [
+        -420996.3238994208,
+        -213101.84194128064,
+        -417156.3238994208,
+        -209261.84194128064
+      ],
+      "features": 195,
+      "bytes": 26447,
+      "sha256": "9bfa199332782f14a289651de4603fab6b6f60423f0ff2a80d509e62051c4aa0"
+    },
+    {
+      "key": "0-109-341",
+      "x": 109,
+      "y": 341,
+      "path": "tiles/0-109-341-f1eabe468c5b.json.gz",
+      "boundsProjectedM": [
+        -417156.3238994208,
+        -213101.84194128064,
+        -413316.3238994208,
+        -209261.84194128064
+      ],
+      "features": 196,
+      "bytes": 26640,
+      "sha256": "f1eabe468c5b5ea9046c0319d157d0b603799c830820b700c4374936a9adaf05"
+    }
+  ],
+  "coverage": "Mapped source only; no blanket suppression of existing layers.",
+  "validation": "Input hash, class count, grid, per-feature measure conservation, readback geometry and source IDs checked."
+}

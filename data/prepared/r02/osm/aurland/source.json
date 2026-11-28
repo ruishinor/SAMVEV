@@ -1,0 +1,53 @@
+{
+  "source": "OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors",
+  "attributionUrl": "https://www.openstreetmap.org/copyright",
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "query": "[out:xml][timeout:120];(way[building](60.8498630,7.0546636,61.0082110,7.3799586);relation[building][type=multipolygon](60.8498630,7.0546636,61.0082110,7.3799586););(._;>>;);out body;",
+  "snapshot": "2026-11-28T23:29:33Z",
+  "queryBboxSWNE": [
+    60.84986302979069,
+    7.054663602113929,
+    61.00821095761833,
+    7.379958580927289
+  ],
+  "boundsMapKm": [
+    407.03999999999996,
+    1297.9199999999998,
+    422.4,
+    1313.28
+  ],
+  "boundsProjectedM": [
+    -428676.3238994208,
+    -213101.84194128079,
+    -413316.3238994208,
+    -197741.84194128064
+  ],
+  "projection": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+  "originalResponseSha256": "1a2047a5deebf44acd1713fbfa0d8d054b6c901dd022ba45f1d0e5f48a155924",
+  "originalResponseBytes": 1752816,
+  "retainedSource": {
+    "file": "source.osm.gz",
+    "bytes": 202526,
+    "sha256": "3a7774d71dfac84845e5f4a83b4425582e19b45625587a6856d8cc0c8fd49c3c"
+  },
+  "retainedTags": [
+    "area",
+    "bridge",
+    "building",
+    "covered",
+    "crossing",
+    "highway",
+    "landuse",
+    "layer",
+    "man_made",
+    "railway",
+    "service",
+    "surface",
+    "tunnel",
+    "type"
+  ],
+  "coverage": "OSM bbox selection and 250 m projected buffer; objects enclosing the bbox without selected members may be missed; not complete coverage."
+}
