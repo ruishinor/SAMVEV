@@ -744,6 +744,8 @@ async def main():
         await run_terrain(b, URL, ok, errors, OUT)
         from journeys_detailed_terrain import run as run_detailed_terrain
         await run_detailed_terrain(b, URL, ok, errors, OUT)
+        from journeys_sites import run as run_sites
+        await run_sites(b, URL, ok, errors, OUT)
 
         from journeys_atlas_ui import run as run_atlas_ui
         await run_atlas_ui(b, URL, ok, errors, OUT)
