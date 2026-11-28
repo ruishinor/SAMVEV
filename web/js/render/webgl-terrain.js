@@ -37,6 +37,7 @@ void main() {
 
 const FRAGMENT_SHADER = `#version 300 es
 precision highp float;
+precision highp int;
 in vec3 v_color;
 in float v_shade;
 in vec2 v_world;
