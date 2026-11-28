@@ -1,6 +1,6 @@
 """Fixed geographical views and warm render measurements. No source downloads.
 
-python tests/terrain_review.py URL OUT [--baseline]
+python tests/terrain_review.py URL OUT [--baseline | --composition]
 """
 import asyncio
 import json
@@ -19,6 +19,7 @@ async def main():
     url, out = sys.argv[1], Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
     baseline = "--baseline" in sys.argv
+    composition = "--composition" in sys.argv
     results = {"platform": platform.platform(), "viewport": [1440, 900], "baseline": baseline, "cases": []}
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=os.environ.get("NORDICCIV_CHROME"),
@@ -33,8 +34,16 @@ async def main():
         await page.wait_for_function("() => window.__app?.terrain?.stats()?.available", timeout=60000)
         await page.wait_for_function("() => !document.getElementById('opening')", timeout=60000)
         await page.wait_for_timeout(1500)
-        for case in CASES:
-            for scale in ([48] if baseline else [48, 720]):
+        cases = CASES + [{"id": "bergen", "name": "Bergen outside the pilots", "lon": 5.32, "lat": 60.39}] if composition else CASES
+        for case in cases:
+            if composition:
+                widths = [10] if case["id"] == "bergen" else [30, 10, 2]
+                if case["id"] == "oslo":
+                    widths = [100, *widths]
+                scales = [1440 / width for width in widths]
+            else:
+                scales = [48] if baseline else [48, 720]
+            for scale in scales:
                 await page.evaluate("""async ({lon, lat, scale}) => {
                     const a = __app, g = await import('./js/util/geo.js');
                     const q = g.lonLatToMap(g.projectionFrom(a.w), lon, lat);
@@ -53,7 +62,7 @@ async def main():
                     await page.evaluate("""() => { const a=__app, q=__reviewPoint;
                         [a.cam.x,a.cam.y]=a.cam.centerAt(q.x,q.y,a.cam.w/2,a.cam.h/2); a.invalidate(); }""")
                     await page.wait_for_timeout(700)
-                name = f"{case['id']}-{scale}"
+                name = f"{case['id']}-{1440 / scale:g}km" if composition else f"{case['id']}-{scale}"
                 await page.screenshot(path=str(out / (name + ".png")))
                 samples = []
                 for _ in range(5):

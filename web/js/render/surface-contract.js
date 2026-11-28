@@ -1,6 +1,9 @@
 // Shared geographic surface interface for terrain meshes and future surface layers.
 // Horizontal coordinates use the app's Nordic LAEA map frame in kilometres; heights are metres.
-export const SURFACE_CONTRACT_VERSION = 1;
+export const SURFACE_CONTRACT_VERSION = 2;
+export const SURFACE_KIND = Object.freeze({
+  LAND: "land", WATER: "water", UNKNOWN: "unknown", OUTSIDE: "outside",
+});
 export const SURFACE_LOD_LIMITS_KM = Object.freeze([100, 30, 10, 2]);
 export const SURFACE_LOD = Object.freeze({
   OVERVIEW: "overview",
@@ -38,7 +41,7 @@ export function legacySettlementPosition(city, hexCenter, close = false) {
 }
 
 export function canPlaceLegacySettlement(cell, water) {
-  return Number.isInteger(cell) && cell >= 0 && !!water && cell < water.length && !water[cell];
+  return Number.isInteger(cell) && cell >= 0 && water?.[cell] === 0;
 }
 
 export function createSurfaceContract({ projection, widthKm, sample, project }) {
@@ -52,18 +55,34 @@ export function createSurfaceContract({ projection, widthKm, sample, project }) 
     verticalUnit: "m",
     widthKm,
     lod: physicalLodForWidth(widthKm),
-    sample(x, y) {
-      const value = sample(x, y);
-      return {
-        elevationM: Number.isFinite(value?.elevationM) ? value.elevationM : 0,
-        coverage: Number.isFinite(value?.coverage) ? Math.min(1, Math.max(0, value.coverage)) : 0,
-        water: value?.water === true,
-      };
-    },
+    sample: (x, y) => surfaceSample(x, y, sample(x, y)),
     project(x, y, elevationM) {
-      const z = Number.isFinite(elevationM) ? elevationM : contract.sample(x, y).elevationM;
+      const z = Number.isFinite(elevationM) ? elevationM : (sample(x, y)?.elevationM ?? 0);
       return project(x, y, z);
     },
   };
   return Object.freeze(contract);
+}
+
+export function surfaceSample(x, y, value) {
+  const finite = (n) => Number.isFinite(n) ? n : null;
+  const kind = value?.kind ?? (typeof value?.water === "boolean"
+    ? (value.water ? SURFACE_KIND.WATER : SURFACE_KIND.LAND) : SURFACE_KIND.UNKNOWN);
+  return {
+    x: finite(x), y: finite(y), kind,
+    water: kind === SURFACE_KIND.UNKNOWN ? null : kind !== SURFACE_KIND.LAND,
+    elevationM: finite(value?.elevationM),
+    normal: value?.normal ?? null,
+    slopeDegrees: value?.normal ? Math.atan2(Math.hypot(value.normal[0], value.normal[1]), value.normal[2]) * 180 / Math.PI : null,
+    coverage: Math.min(1, Math.max(0, finite(value?.coverage) ?? 0)),
+    elevationSource: value?.elevationSource ?? null,
+    elevationResolutionM: finite(value?.elevationResolutionM),
+    geometry: value?.geometry ?? null,
+    meshResolutionM: finite(value?.meshResolutionM),
+    classificationSource: value?.classificationSource ?? null,
+    classificationResolutionM: finite(value?.classificationResolutionM),
+    landCover: value?.landCover ?? null,
+    material: value?.material ?? null,
+    reliefResolutionM: finite(value?.reliefResolutionM),
+  };
 }

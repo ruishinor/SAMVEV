@@ -81,7 +81,25 @@ async def run(browser, url, ok, errors, out):
         ok("63 Close terrain uses 30 m samples and aligned triangle picking in all four fixed views",
            all(1 <= x["widthKm"] <= 3 and x["error"] < 0.1 and x["stats"]["tiles"]["loadedByLevel"][2] > 0
                and x["stats"]["detailSpacingM"] == 30 and x["stats"]["landVertices"] > 0
-               and 0 < x["stats"]["surfaceOpacity"] < 1 for x in observations), observations)
+               and x["stats"]["surfaceOpacity"] == 1 and x["stats"]["materialBytes"] > 0
+               and x["stats"]["materialBytes"] <= 5 * 1024 * 1024 for x in observations), observations)
+
+        # Both points lie in coarse land hexes. The coast and lake masks must override them.
+        water = []
+        for case, lon, lat in [(CASES[2], 7.161, 60.917), (CASES[1], 11.16, 59.89)]:
+            await page.evaluate(POSITION, {**case, "scale": 48})
+            await settle(page)
+            water.append(await page.evaluate("""async ({lon,lat}) => {
+                const a=__app,g=await import('./js/util/geo.js'),q=g.lonLatToMap(g.projectionFrom(a.w),lon,lat);
+                const sample=a.terrain.surfaceAt(q.x,q.y);
+                const picked=a.terrain.surfaceAt(...a.cam.toWorld(...a.cam.toScreenSurface(q.x,q.y)));
+                return {sample,picked,coarse:a.w.water[a.w.grid.cellAt(q.x,q.y)],outside:a.terrain.surfaceAt(-1,-1).kind};
+            }""", {"lon": lon, "lat": lat}))
+        ok("70 Local coast and lake masks agree with pitched water picking",
+           all(item["coarse"] == 0 and item["sample"]["classificationSource"] == "relief-mask"
+               and item["sample"]["kind"] == item["picked"]["kind"] == "water"
+               and item["sample"]["elevationResolutionM"] is None and item["outside"] == "outside"
+               for item in water), water)
 
         tour = []
         for _ in range(2):
@@ -136,16 +154,19 @@ async def run(browser, url, ok, errors, out):
     fallback_ctx = await browser.new_context(viewport={"width":1440,"height":900}, bypass_csp=True)
     await fallback_ctx.add_init_script("localStorage.setItem('nc-intro','1')")
     await fallback_ctx.route("**/terrain/tiles/2-*.bin", lambda route: route.abort())
+    await fallback_ctx.route("**/data/relief/L1/*.webp", lambda route: route.abort())
     fallback = await fallback_ctx.new_page()
     fallback.on("pageerror",lambda e:errors.append("Terrain tile fallback: "+str(e)))
     try:
         await fallback.goto(target); await ready(fallback)
-        await fallback.evaluate(POSITION,CASES[2]); await settle(fallback)
+        q = await fallback.evaluate(POSITION,CASES[2]); await settle(fallback)
         st=await fallback.evaluate("() => __app.terrain.stats()")
+        sample = await fallback.evaluate("({x,y}) => __app.terrain.surfaceAt(x,y)", q)
         await fallback.screenshot(path=str(Path(out)/"d02-coarse-fallback.png"))
         ok("67 Failed fine elevation requests keep a continuous coarser terrain surface",
            st["available"] and st["detailVertices"]>0 and st["tiles"]["failed"]>0
-           and st["tiles"]["loadedByLevel"][1]>0 and st["tiles"]["loadedByLevel"][2]==0, st)
+           and st["tiles"]["loadedByLevel"][1]>0 and st["tiles"]["loadedByLevel"][2]==0
+           and sample["elevationResolutionM"]==120 and sample["reliefResolutionM"]==1000, {"terrain":st,"sample":sample})
         await fallback_ctx.unroute("**/terrain/tiles/2-*.bin")
         await fallback.locator("#terrain-options").evaluate("e=>e.open=true")
         await fallback.click("#terrain-retry")

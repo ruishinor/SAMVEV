@@ -146,23 +146,26 @@ export class ElevationTiles {
   sampleAt(x, y, fallback) {
     const span = this.index?.tileSpanKm || 3.84, tx = Math.floor(x / span), ty = Math.floor(y / span);
     const dx = x - tx * span, dy = y - ty * span;
-    let height = fallback(x, y);
+    let height = null;
     let coverage = 0;
+    let elevationResolutionM = null;
     for (let level = 0; level <= this.level; level++) {
       const tile = this.cache.get(key(level, tx, ty));
       if (!tile) continue;
-      const spec = this.index.levels[level];
-      const h = triangleHeight(tile.data, spec.samples, dx / spec.stepKm + 1, dy / spec.stepKm + 1) * 0.25;
       let weight = this.regionCoverage(x, y);
       // Fade into the parent at a missing neighbour. One continuous viewport grid prevents T-junctions.
       for (const [nx, ny, distance] of [[tx - 1, ty, dx], [tx + 1, ty, span - dx], [tx, ty - 1, dy], [tx, ty + 1, span - dy]]) {
         if (!this.cache.has(key(level, nx, ny))) weight = Math.min(weight, smooth(distance / 0.48));
       }
       if (weight <= 0) continue;
-      height += (h - height) * weight;
+      const spec = this.index.levels[level];
+      const h = triangleHeight(tile.data, spec.samples, dx / spec.stepKm + 1, dy / spec.stepKm + 1) * 0.25;
+      const below = weight === 1 ? h : (height ?? fallback(x, y));
+      height = below + (h - below) * weight;
       coverage += (1 - coverage) * weight;
+      elevationResolutionM = Math.round(spec.stepKm * 1000);
     }
-    return { elevationM: height, coverage };
+    return { elevationM: height ?? fallback(x, y), coverage, elevationResolutionM };
   }
 
   sample(x, y, fallback) { return this.sampleAt(x, y, fallback).elevationM; }

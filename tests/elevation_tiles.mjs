@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { Camera } from "../web/js/camera.js";
 import { parseHash, formatHash } from "../web/js/app/urlstate.js";
 import { ElevationTiles, validateTerrainIndex, decodeElevation, triangleHeight } from "../web/js/render/elevation-tiles.js";
-import { buildSurfaceMesh, surfaceHeight, intersectSurface, MAX_SURFACE_VERTICES } from "../web/js/render/terrain-surface.js";
+import { buildSurfaceMesh, sampleMesh, surfaceHeight, intersectSurface, MAX_SURFACE_VERTICES } from "../web/js/render/terrain-surface.js";
 import {
   SURFACE_LOD, createSurfaceContract, legacySettlementRadiusKm, physicalLodForWidth, terrainLevelForWidth,
   legacySettlementPosition, canPlaceLegacySettlement,
@@ -42,15 +42,21 @@ test("physical surface LOD follows viewport width without inventing sub-30 m det
   const projection = { ...doc.projection };
   const surface = createSurfaceContract({
     projection, widthKm: 2,
-    sample: (x, y) => ({ elevationM: x + y, coverage: 1.5, water: false }),
+    sample: (x, y) => x < 0 ? null : ({ elevationM: x + y, coverage: 1.5, kind: "land",
+      normal: [-Math.SQRT1_2, 0, Math.SQRT1_2], elevationResolutionM: 30, meshResolutionM: 60,
+      landCover: { classification: "farm", source: "relief-cover", resolutionM: 1000 } }),
     project: (x, y, z) => [x, y, z],
   });
-  assert.equal(surface.version, 1);
+  assert.equal(surface.version, 2);
   assert.equal(surface.horizontalUnit, "km");
   assert.equal(surface.verticalUnit, "m");
   assert.equal(surface.lod, SURFACE_LOD.CLOSE);
   assert.equal(terrainLevelForWidth(0), -1);
-  assert.deepEqual(surface.sample(2, 3), { elevationM: 5, coverage: 1, water: false });
+  const sample = surface.sample(2, 3);
+  assert.deepEqual([sample.x, sample.y, sample.elevationM, sample.coverage, sample.water, sample.slopeDegrees], [2, 3, 5, 1, false, 45]);
+  assert.deepEqual([sample.elevationResolutionM, sample.meshResolutionM, sample.landCover.resolutionM], [30, 60, 1000]);
+  const missing = surface.sample(-1, 3);
+  assert.deepEqual([missing.kind, missing.water, missing.elevationM, missing.normal, missing.landCover], ["unknown", null, null, null, null]);
   assert.deepEqual(surface.project(2, 3), [2, 3, 5]);
   assert.ok(legacySettlementRadiusKm(6, 720) * 720 <= 18);
   assert.ok(legacySettlementRadiusKm(6, 12) * 12 <= 18);
@@ -83,14 +89,17 @@ test("tile coverage follows usable samples and falls back when fine tiles are mi
   const key = `2-${Math.floor(x / 3.84)}-${Math.floor(y / 3.84)}`;
   const fine = field.cache.get(key);
   field.cache.delete(key);
-  assert.ok(field.sampleAt(x, y, fallback).coverage > 0, "coarser parent remains visible");
+  const parent = field.sampleAt(x, y, fallback);
+  assert.ok(parent.coverage > 0, "coarser parent remains visible");
+  assert.equal(parent.elevationResolutionM, 120);
   for (const id of [...field.cache.keys()]) field.cache.delete(id);
-  assert.deepEqual(field.sampleAt(x, y, fallback), { elevationM: 137, coverage: 0 });
+  assert.deepEqual(field.sampleAt(x, y, fallback), { elevationM: 137, coverage: 0, elevationResolutionM: null });
   field.cache.set(key, fine);
   assert.ok(field.sampleAt(x, y, fallback).coverage > 0);
+  assert.equal(field.sampleAt(x, y, fallback).elevationResolutionM, 30);
 });
 
-test("rectangular meshes preserve one sampled surface, keep water transparent and align picking", () => {
+test("rectangular meshes preserve the source and drawn geometry for surface queries", () => {
   const field = loaded(), b = doc.regions[1].bounds;
   const vp = {x0:b[0]+5,y0:b[1]+5,x1:b[0]+7,y1:b[1]+6.2,s:720};
   const waterLine = (x) => x > b[0] + 6;
@@ -98,11 +107,17 @@ test("rectangular meshes preserve one sampled surface, keep water transparent an
     (x) => waterLine(x) ? null : [200, 30, 40]);
   assert.ok(mesh.vertices <= MAX_SURFACE_VERTICES);
   assert.notEqual(mesh.cols, mesh.rows);
-  assert.ok(mesh.positions.every(Number.isFinite)); assert.ok(mesh.shades.every(Number.isFinite));
+  assert.ok(mesh.positions.every(Number.isFinite));
   assert.ok(mesh.land.some(v => v === 0)); assert.ok(mesh.land.some(v => v === 1));
-  for (let i=0;i<mesh.vertices;i++) if (waterLine(mesh.x0+(i%mesh.cols)*mesh.step)) assert.equal(mesh.coverage[i],0);
   const coveredVertex = mesh.land.findIndex((v,i) => v === 1 && mesh.heights[i] > 0);
   assert.ok(mesh.colors[coveredVertex*3] > 150, "the existing land-cover colour remains in the detailed mesh");
+  const x = vp.x0 + 0.01, y = vp.y0 + 0.01, eps = 0.00001;
+  const sample = sampleMesh(mesh, x, y);
+  const sx = (surfaceHeight(mesh, x + eps, y) - sample.elevationM) / (eps * 1000);
+  const sy = (surfaceHeight(mesh, x, y + eps) - sample.elevationM) / (eps * 1000);
+  assert.ok(Math.abs(sample.normal[0] + sx * sample.normal[2]) < 1e-6);
+  assert.ok(Math.abs(sample.normal[1] + sy * sample.normal[2]) < 1e-6);
+  assert.equal(sample.meshResolutionM, 30);
   const cam = new Camera(2000, 3000); cam.resize(1440, 900); cam.scale = 720; cam.setPitch(35);
   cam.elevationAt = (x, y) => surfaceHeight(mesh, x, y);
   cam.surfaceRay = (x, y, k) => intersectSurface(mesh, x, y, k);
@@ -119,6 +134,9 @@ test("steep and occluded terrain picks the nearest triangle instead of iterating
   const hit = intersectSurface(mesh, 0.5, 0.5, 0.001);
   assert.ok(hit > 3 && hit < 4, `Front-most intersection: ${hit}`);
   assert.ok(Math.abs(hit - surfaceHeight(mesh, 0.5, hit)*0.001 - 0.5) < 1e-9);
+  const visible = intersectSurface(mesh, 0.5, 0.5, 0.001, (_, y) => y < 3);
+  assert.ok(visible > 2 && visible < 3, `First unmasked intersection: ${visible}`);
+  assert.equal(intersectSurface(mesh, 0.5, 0.5, 0.001, () => false), null);
   assert.equal(triangleHeight(new Float32Array([0,0, 10,10, 20,20]), 2, 0.5, 1.5), 15);
 });
 

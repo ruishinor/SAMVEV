@@ -23,6 +23,7 @@ import { initHelp } from "./app/help.js";
 import { initMaps } from "./app/maps.js";
 import { opening } from "./opening.js";
 import { installTerrainControls } from "./ui/terrain-controls.js";
+import { SURFACE_CONTRACT_VERSION } from "./render/surface-contract.js";
 import {
   TERRAIN_LAYER_TYPES, VERTICAL_EXAGGERATION, WebGLTerrainRenderer, terrainElevationAt,
 } from "./render/webgl-terrain.js";
@@ -1390,7 +1391,7 @@ async function main() {
     // selection, lenses, camera
     terrain: {
       layerTypes: TERRAIN_LAYER_TYPES,
-      surfaceContractVersion: 1,
+      surfaceContractVersion: SURFACE_CONTRACT_VERSION,
       registerLayer(layer) {
         if (!terrainRenderer?.available) throw new Error("enable the WebGL renderer with ?renderer=webgl before registering terrain layers");
         const remove = terrainRenderer.registerLayer(layer);
