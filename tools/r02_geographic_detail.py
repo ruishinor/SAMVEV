@@ -72,9 +72,8 @@ def osm_role(t, area=False):
         return t["man_made"]
     return None
 
-def osm_stage(offline=False):
+def osm_stage(offline=False, pilot="herning"):
     import osmium
-    pilot = "herning"
     out = OUT/"osm"/pilot
     out.mkdir(parents=True, exist_ok=True)
     extent = box(*bounds(REGIONS[pilot]))
@@ -87,6 +86,8 @@ def osm_stage(offline=False):
         'way[man_made~"^(pier|quay|bridge)$"]',
         'relation[man_made~"^(pier|quay|bridge)$"][type=multipolygon]',
         'node[highway=crossing]', 'node[railway~"^(crossing|level_crossing)$"]']
+    if pilot != "herning":
+        selectors = ["way[building]", "relation[building][type=multipolygon]"]
     query = "[out:xml][timeout:120];("+"".join(f"{x}({bb});" for x in selectors)+");(._;>>;);out body;"
     src = out/"source.osm.gz"
     manifest = out/"source.json"
@@ -193,7 +194,7 @@ def osm_stage(offline=False):
         "output":metadata(file),"source":metadata(manifest),"pyosmium":importlib.metadata.version("osmium"),
         "status":"partial" if rejects else "validated-selected-features",
         "limitations":"No routing, no bridge deck heights, no coverage claim. Source IDs are OSM element IDs; part suffixes snapshot-specific."})
-    print("Herning OSM",len(rows),dict(counts),dict(rejects))
+    print(pilot,"OSM",len(rows),dict(counts),dict(rejects))
 
 def export_w04(out):
     idx=json.loads((W04/"index.json").read_text())
@@ -283,6 +284,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("mode",choices=["osm","benchmark"])
     parser.add_argument("--offline",action="store_true")
+    parser.add_argument("--pilot",choices=["herning","aurland","oslo-lillestrom"],default="herning")
     args=parser.parse_args()
-    if args.mode=="osm": osm_stage(args.offline)
+    if args.mode=="osm": osm_stage(args.offline,args.pilot)
     else: benchmark()
