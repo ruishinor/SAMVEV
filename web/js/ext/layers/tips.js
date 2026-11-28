@@ -26,7 +26,7 @@ export const tips = {
     return [
       `<b>${esc(p.name)}</b> ${muted(esc(p.country || ""))}`,
       `#${esc(p.rank)} by goods handled · <b>${num(p.tonnes)}</b> tonnes (${esc(p.year ?? "")})`,
-      muted("Eurostat maritime statistics (main ports, gross weight of goods). Placed at the port's town."),
+      muted("Eurostat maritime statistics (main ports, gross weight of goods). The port symbol uses an approximate town or port reference, not a harbour layout."),
     ].join("<br>");
   },
   airport(a) {
@@ -34,7 +34,7 @@ export const tips = {
     const lines = [`<b>${esc(a.iata || a.id)} · ${esc(a.name)}</b> ${muted(esc([a.city, a.country].filter(Boolean).join(", ")))}`];
     if (a.hub) lines.push(esc(HUB[a.hub] || a.hub));
     if (a.passengers != null) lines.push(`<b>${num(a.passengers)}</b> passengers carried in ${esc(a.year)} (arrivals + departures)`);
-    lines.push(muted("Eurostat avia_paoa; positions from OurAirports."));
+    lines.push(muted("Eurostat avia_paoa; airport reference points from OurAirports. The runway artwork is a symbol, not the actual airport layout."));
     return lines.join("<br>");
   },
   fort(f, m) {
@@ -68,6 +68,7 @@ export const tips = {
     if (x.kind === "university") lines.push(`${mt.students ? `${int(mt.students)} students` : "student count not recorded"}${mt.founded ? ` · founded ${esc(mt.founded)}` : ""}`);
     if (mt.length_km != null) lines.push(`${esc(mt.type)} · ${esc(mt.length_km)} km · opened ${esc(mt.opened)}`);
     if (rule?.text) lines.push(muted(esc(rule.text)));
+    lines.push(muted("Landmark symbol at a reference point; it does not show the site's footprint or boundaries."));
     return lines.join("<br>");
   },
   route(rt, m) {
