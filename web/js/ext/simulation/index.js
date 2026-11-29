@@ -102,10 +102,11 @@ export function install(app) {
     make("p","From "+(origin?.name||"Selected location")+" · "+out.destination_count+" selected destinations. Changed connection: "+nodeName(eventEdge.from)+" – "+nodeName(eventEdge.to)+".",body);
     const dates=[...new Set([...(s.provenance.sources||[]),...(s.provenance.operator?[s.provenance.operator]:[])].map(x=>x.accessed).filter(Boolean))];
     const periods=[...new Set(s.edges.map(e=>e.source_period).filter(Boolean))];
-    make("p","Scenario assumptions, not live service conditions. Estimated model costs in minutes; "+(dates.length?"source references checked "+dates.join(", "):"source date unavailable")+(periods.length?"; observed traffic period "+periods.join(", ")+" (not capacity)":"")+".",body);
-    make("p","Map: solid = unchanged or restored; short dashes = closed; long dashes = limited; dots = new path segment; × = no path to a selected destination. Lines are schematic.",body);
+    make("p","Scenario assumptions, not live service conditions. Actual service availability and capacity are unavailable here. Estimated model costs in minutes; "+(dates.length?"source references checked "+dates.join(", "):"source date unavailable")+(periods.length?"; observed traffic period "+periods.join(", ")+" (not capacity)":"")+".",body);
+    const legend=make("p","Map: solid = unchanged or restored; short dashes = closed; long dashes = limited; dots = new path segment; × = no path to a selected destination. Lines are schematic.",body);
+    legend.dataset.simulationLegend="";
     if(preview){
-      const p=make("p","Map only: experiment period "+preview.period+" · "+names[preview.phase]+" · "+nodeName(preview.destination)+(preview.path?.length?" · modelled path shown":" · no path in selected network")+". The comparison below still shows the guided exercise.",body);
+      const p=make("p","Map only: experiment period "+preview.period+" · "+names[preview.phase]+" · "+nodeName(preview.destination)+" · "+cost(experimentState.result?.comparison?.[preview.phase]?.cost_min??null)+". The comparison below still shows the guided exercise.",body);
       p.dataset.simulationPreviewNotice="";
     }
     const actions=make("div",null,body);actions.className="chips";
@@ -126,12 +127,13 @@ export function install(app) {
     btn(actions,"Frame map",frame);
     make("h4","Compare with normal service",body);
     make("p","Guided exercise: "+names[view.state.phase]+(replay?" · recorded step "+replay.index+" of "+live.commands.length:" · no simulated clock")+". "+({baseline:"No restriction applied.",closed:"The assumed closure remains in effect.",limited:"Partial service is assumed; normal service has not resumed.",restored:"Normal service is assumed restored."}[view.state.phase]),body);
-    make("p",baseline.reachable_count+"/"+baseline.destination_count+" → "+out.reachable_count+"/"+out.destination_count+" selected destinations reachable",body);
+    const summary=make("p",baseline.reachable_count+"/"+baseline.destination_count+" → "+out.reachable_count+"/"+out.destination_count+" selected destinations reachable",body);
+    summary.dataset.simulationConsequence="";summary.setAttribute("aria-live","polite");
     make("p","Only the listed destinations and connections are included, not regional accessibility.",body);
     const list=make("ul",null,body);
     for(const d of out.destinations){const row=make("li",null,list),n=s.nodes.find(n=>n.id===d.id),b=baseline.destinations.find(x=>x.id===d.id);
       const destButton=btn(row,n.name,()=>select("node",n.id));destButton.dataset.simFocus="destination:"+n.id;destButton.setAttribute("aria-pressed",String(selected?.kind==="node"&&selected.id===n.id));make("span"," "+cost(b.cost_min)+" → "+cost(d.cost_min),row);
-      make("div",pathOutcome(b,d),row);
+      const outcome=make("div",pathOutcome(b,d),row);outcome.dataset.simulationPathOutcome=n.id;
       if(d.path_edge_ids?.length){const labels=d.path_edge_ids.map(id=>{const e=s.edges.find(e=>e.id===id);return e.connection_type==="transfer"?"assumed transfer ("+e.baseline_cost_min+" min)":s.nodes.find(n=>n.id===e.from).name+" – "+s.nodes.find(n=>n.id===e.to).name;});make("div","Path: "+labels.join(" · "),row);}
     }
     for(const threshold of s.metrics.thresholds_min)make("p","Within "+threshold+" min: "+baseline.within_min[threshold]+" → "+out.within_min[threshold]+" of "+out.destination_count+" selected destinations",body);
@@ -179,7 +181,8 @@ export function install(app) {
   app.registerOverlay({id:"simulation",z:125,space:"screen",draw(ctx,cam){
     if(!active||!scenario||!positions||!live)return;
     const s=scenario,view=displayed(),preview=experimentState?.preview,phase=preview?.phase||view.state.phase,base=baselineFor(s);
-    const destinations=preview?[{id:preview.destination,path_edge_ids:preview.path||[],cost_min:preview.path?.length?0:null}]:view.result.destinations;
+    const previewCost=preview?experimentState.result?.comparison?.[preview.phase]?.cost_min:null;
+    const destinations=preview?[{id:preview.destination,path_edge_ids:preview.path||[],cost_min:previewCost??null}]:view.result.destinations;
     const paths=new Set(destinations.flatMap(d=>d.path_edge_ids||[])),rerouted=new Set();
     for(const d of destinations){const before=base.destinations.find(x=>x.id===d.id);for(const id of d.path_edge_ids||[])if(before&&!before.path_edge_ids?.includes(id))rerouted.add(id);}
     for(const e of s.edges){
