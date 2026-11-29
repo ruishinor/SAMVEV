@@ -30,6 +30,7 @@ export function install(app) {
   }
   function previewChanged(){
     const p=experimentState?.preview;
+    if(experimentState)experimentState.passengerPreview=null;
     report(p?"Map preview only · period "+p.period+" · "+names[p.phase]:"What-if scenario · "+names[live.state.phase]);
     render();app.requestDraw();
   }
@@ -40,9 +41,9 @@ export function install(app) {
     drafts.set(scenario.id,{scenario,identity,live,positions,selected,experimentState,advanced});
   }
   function cancelLoad(){loader?.abort();loader=null;}
-  function resetPreview(){if(experimentState)experimentState.preview=null;const input=advanced?.querySelector('[data-experiment-preview]');if(input)input.value='';}
+  function resetPreview(){if(experimentState){experimentState.preview=null;experimentState.passengerPreview=null;}const input=advanced?.querySelector('[data-experiment-preview]');if(input)input.value='';}
   function attachAdvanced(){
-    if(!advanced){advanced=make('section',null);advanced.className='simulation-advanced';experimentUI.mountExperiment(advanced,scenario,identity,experimentState,previewChanged);networkUI.mountNetwork(advanced,scenario,identity,experimentState);timedUI.mountTimed(advanced,scenario,identity,experimentState);mountPassenger(advanced,scenario,identity,experimentState);}
+    if(!advanced){advanced=make('section',null);advanced.className='simulation-advanced';experimentUI.mountExperiment(advanced,scenario,identity,experimentState,previewChanged);networkUI.mountNetwork(advanced,scenario,identity,experimentState);timedUI.mountTimed(advanced,scenario,identity,experimentState);mountPassenger(advanced,scenario,identity,experimentState,p=>{if(!active||replay)return;experimentState.passengerPreview=p;app.requestDraw();});}
     if(advanced.parentNode!==dock)dock.append(advanced);
     advanced.hidden=!!replay;
   }
@@ -188,12 +189,18 @@ export function install(app) {
   }
   function exit(){clearReplay();park();cancelLoad();active=false;request++;scenario=null;live=null;positions=null;selected=null;experimentState=null;advanced=null;button?.setAttribute("aria-pressed","false");mobileButton?.setAttribute("aria-pressed","false");dock?.classList.remove("simulation-dock");app.ui.undock("left");app.requestDraw();}
   app.registerMode("simulation",{enter,exit});
-  app.simulation={get active(){return active;},get state(){return live?structuredClone(live.state):null;},get replay(){return replay?{...replay,phase:displayed().state.phase}:null;},get result(){return live?structuredClone(live.result):null;},get selection(){return selected?{...selected}:null;},get experiment(){return experimentState?.result?structuredClone(experimentState.result):null;},get networkAnalysis(){return experimentState?.networkResult?structuredClone(experimentState.networkResult):null;},get allocation(){return experimentState?.allocationResult?structuredClone(experimentState.allocationResult):null;},get timedExperiment(){return experimentState?.timedResult?structuredClone(experimentState.timedResult):null;},get timedSensitivity(){return experimentState?.timedSensitivity?structuredClone(experimentState.timedSensitivity):null;},get experimentPreview(){return experimentState?.preview?structuredClone(experimentState.preview):null;},get positions(){return positions?Object.fromEntries([...positions].map(([k,v])=>[k,{...v}])):null;},get routeGeometry(){const g=activeGeometry();return g?{edges:Object.fromEntries([...g.edges].map(([k,v])=>[k,v.map(p=>({...p}))])),anchors:Object.fromEntries([...g.anchors].map(([k,v])=>[k,{...v}]))}:null;}};
+  app.simulation={get active(){return active;},get state(){return live?structuredClone(live.state):null;},get replay(){return replay?{...replay,phase:displayed().state.phase}:null;},get result(){return live?structuredClone(live.result):null;},get selection(){return selected?{...selected}:null;},get experiment(){return experimentState?.result?structuredClone(experimentState.result):null;},get networkAnalysis(){return experimentState?.networkResult?structuredClone(experimentState.networkResult):null;},get allocation(){return experimentState?.allocationResult?structuredClone(experimentState.allocationResult):null;},get timedExperiment(){return experimentState?.timedResult?structuredClone(experimentState.timedResult):null;},get timedSensitivity(){return experimentState?.timedSensitivity?structuredClone(experimentState.timedSensitivity):null;},get experimentPreview(){return experimentState?.preview?structuredClone(experimentState.preview):null;},get passengerPreview(){return experimentState?.passengerPreview?{period:experimentState.passengerPreview.period,dispatched:experimentState.passengerPreview.row.dispatched,waiting:experimentState.passengerPreview.row.waiting}:null;},get positions(){return positions?Object.fromEntries([...positions].map(([k,v])=>[k,{...v}])):null;},get routeGeometry(){const g=activeGeometry();return g?{edges:Object.fromEntries([...g.edges].map(([k,v])=>[k,v.map(p=>({...p}))])),anchors:Object.fromEntries([...g.anchors].map(([k,v])=>[k,{...v}]))}:null;}};
   app.hash.register("simulation",{get:()=>active?currentId:null,set(id){if(!id){if(active)app.setMode(null);return;}if(!CATALOG.some(c=>c.id===id))return;frameOnLoad=!app.hash.value("at");if(active)choose(id,frameOnLoad);else {currentId=id;app.setMode("simulation");}}});
   function screen(cam,n){const p=displayPosition(n);return cam.toScreenSurface(p.x,p.y);}
   function edgeScreenPoints(cam,e){return edgePoints(e).map(p=>cam.toScreenSurface(p.x,p.y));}
   app.registerOverlay({id:"simulation",z:125,space:"screen",draw(ctx,cam){
     if(!active||!scenario||!positions||!live)return;
+    const passenger=experimentState?.passengerPreview;
+    if(passenger&&!replay){const {graph,row,period}=passenger,points=new Map(graph.nodes.map(n=>[n.id,lonLatToMap(projection,n.x,n.y)]));
+      for(const e of graph.edges){if(e.connection_type==="transfer")continue;const a=points.get(e.from),b=points.get(e.to),used=row.edges.find(x=>x.id===e.id)?.used??0,lim=row.edges.find(x=>x.id===e.id)?.limit??0;const p=cam.toScreenSurface(a.x,a.y),q=cam.toScreenSurface(b.x,b.y);ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.strokeStyle="#18292e";ctx.lineWidth=7;ctx.stroke();ctx.strokeStyle=lim===0?"#ff9b91":used>0?"#80ddd0":"#c5c5c5";ctx.lineWidth=used>0?4:2;ctx.setLineDash(lim===0?[6,6]:used>0?[]:[2,5]);ctx.stroke();ctx.setLineDash([]);}
+      for(const n of graph.nodes.filter(n=>!n.id.endsWith("-rail"))){const p=points.get(n.id),[x,y]=cam.toScreenSurface(p.x,p.y);ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fillStyle="#e8e8dc";ctx.fill();ctx.strokeStyle="#18292e";ctx.lineWidth=2;ctx.stroke();ctx.font="600 12px system-ui";ctx.lineWidth=4;ctx.strokeText(n.name,x+9,y-8);ctx.fillStyle="#f4f6ee";ctx.fillText(n.name,x+9,y-8);}
+      const area=app.visibleArea(),label="Passenger preview · period "+period+" · dispatched "+row.dispatched+" · waiting "+row.waiting;ctx.font="600 12px system-ui";ctx.fillStyle="#18292e";ctx.fillRect(area.x0+8,area.y0+8,Math.min(area.x1-area.x0-16,ctx.measureText(label).width+16),26);ctx.fillStyle="#f4f6ee";ctx.fillText(label,area.x0+16,area.y0+25,Math.max(20,area.x1-area.x0-32));return;
+    }
     const s=scenario,view=displayed(),preview=experimentState?.preview,phase=preview?.phase||view.state.phase,base=baselineFor(s);
     const previewCost=preview?experimentState.result?.comparison?.[preview.phase]?.cost_min:null;
     const destinations=preview?[{id:preview.destination,path_edge_ids:preview.path||[],cost_min:previewCost??null}]:view.result.destinations;
@@ -217,6 +224,7 @@ export function install(app) {
   }});
   app.on("mapclick",e=>{
     if(!active||!positions||!scenario)return;
+    if(experimentState?.passengerPreview){experimentState.passengerPreview=null;app.requestDraw();return true;}
     const a=[e.x,e.y],dist=p=>Math.hypot(p[0]-a[0],p[1]-a[1]);
     for(const n of scenario.nodes.filter(n=>!n.physical_node_id))if(dist(screen(app.cam,n.id))<15){select("node",n.id);return true;}
     let best=null,nearest=10;

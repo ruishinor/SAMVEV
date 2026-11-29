@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "source-checkpoint-only; no runtime graph admission",
+  "status": "bounded representative passenger crosswalk implemented; no coordinated timetable or observed capacity",
   "accessed": "2026-11-29",
   "repository": {
     "revision": "d512d43a3fa3eb8af0547b5684b1da66ba6df449",
@@ -61,5 +61,26 @@
     "Separate published leg times from explicitly hypothetical waiting/check-in/interchange allowances.",
     "No empirical demand or capacity conversion from annual aggregate observation.",
     "Preserve frozen scenario packets and saved identities."
-  ]
+  ],
+  "crosswalk": {
+    "version": 1,
+    "checked": "2026-11-29",
+    "direction": "Oslo S to Stockholm C",
+    "published_minutes": [
+      19,
+      60,
+      18
+    ],
+    "assumed_interchange_minutes": [
+      90,
+      30
+    ],
+    "model_minutes": 217,
+    "source_links": [
+      "https://flytoget.no/ruter-og-stasjoner/den-raskeste-veien-fra-oslo-s-til-gardermoen/",
+      "https://beta-partner.avinor.no/en/airport/oslo/direct-routes/",
+      "https://www.arlandaexpress.com/plan-your-journey/stockholm-arlanda-airport"
+    ],
+    "limitation": "Representative route membership checked at access date; no dated coordinated itinerary, frequency, occupancy or capacity."
+  }
 }

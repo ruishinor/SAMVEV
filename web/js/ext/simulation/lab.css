@@ -47,6 +47,6 @@
 .simulation-dock :is(button,select,summary,a,input):focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px;}
 @media(max-width:700px){.simulation-dock .simulation-chooser select{min-height:44px;}.simulation-dock h2{font-size:18px;}}
 
-.simulation-passenger table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0;}
-.simulation-passenger th,.simulation-passenger td{padding:5px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
-.simulation-passenger th{color:var(--gold-bright);font-weight:600;}
+:is(.simulation-passenger,.simulation-passenger-multimodal) table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0;}
+:is(.simulation-passenger,.simulation-passenger-multimodal) th,:is(.simulation-passenger,.simulation-passenger-multimodal) td{padding:5px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+:is(.simulation-passenger,.simulation-passenger-multimodal) th{color:var(--gold-bright);font-weight:600;}

@@ -130,6 +130,16 @@ async def run(browser, url, ok, errors, out):
                     await expect(passenger.locator("[data-passenger-output]")).to_contain_text("New passengers: 0")
                     assert await page.evaluate("__app.simulation.state") == snapshot
                     await passenger.locator("summary").first.click()
+                    multi = dock.locator(".simulation-passenger-multimodal")
+                    await multi.locator("summary").first.click()
+                    await expect(multi.locator("[data-passenger-output]")).to_contain_text("Normal path: 217 min")
+                    await multi.get_by_text("Inspect shared capacity and competing occupancy", exact=True).click()
+                    await multi.get_by_role("button", name="Show selected period on map").click()
+                    assert (await page.evaluate("__app.simulation.passengerPreview")).get("period") == 1
+                    assert await page.evaluate("__app.simulation.state") == snapshot
+                    await multi.get_by_role("button", name="Return to guided map").click()
+                    assert await page.evaluate("__app.simulation.passengerPreview") is None
+                    await multi.locator("summary").first.click()
             exp = dock.locator(".simulation-experiment")
             await exp.locator("summary").click()
             await exp.locator('[data-experiment-field="threshold_min"]').fill("1440")
