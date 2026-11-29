@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "acquisition_run_id": 46213008418,
+  "artifact_id": 15290263432,
+  "manifest_sha256": "de2f647d363df4dc8c13eca10d93397dba452fc410177b22d76c61836f17afb3",
+  "status": "structurally_valid_staging_not_runtime_approved",
+  "regions": [
+    {
+      "entity_id": "territory:NO-JM",
+      "land_cells": 461,
+      "water_class_inside_mask": 98,
+      "negative_elevation_inside_mask": 97,
+      "both": 75,
+      "permanent_snow_and_ice_class": 0
+    },
+    {
+      "entity_id": "territory:FO",
+      "land_cells": 1327,
+      "water_class_inside_mask": 331,
+      "negative_elevation_inside_mask": 148,
+      "both": 145,
+      "permanent_snow_and_ice_class": 0
+    },
+    {
+      "entity_id": "territory:NO-SV",
+      "land_cells": 15543,
+      "water_class_inside_mask": 996,
+      "negative_elevation_inside_mask": 604,
+      "both": 522,
+      "permanent_snow_and_ice_class": 8334
+    },
+    {
+      "entity_id": "territory:GL",
+      "land_cells": 134620,
+      "water_class_inside_mask": 3714,
+      "negative_elevation_inside_mask": 962,
+      "both": 501,
+      "permanent_snow_and_ice_class": 110123
+    }
+  ],
+  "limitations": [
+    "Generalized coastline mismatch permits marine elevations and water inside land mask. Preserve observations; do not treat them as terrestrial heights.",
+    "Natural Earth 50m clipping has zero inland water features in all four territories and no glaciated features in Jan Mayen. These are source gaps.",
+    "CCI class 220 combines permanent snow and ice and does not distinguish glacier outlines. CCI class 200 does not identify exposed rock. Tundra, seasonal snow and sea ice require separate source products."
+  ]
+}
