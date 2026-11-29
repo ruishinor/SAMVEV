@@ -1,17 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120">
+  <!-- Static version of the opening-screen compass; no page CSS can alter its paint. -->
   <defs>
     <radialGradient id="disc" cx="40%" cy="35%" r="75%">
       <stop offset="0" stop-color="#263f59"/>
       <stop offset="1" stop-color="#101f32"/>
     </radialGradient>
   </defs>
-  <circle r="53" fill="#142638" stroke="#a4b7cb" stroke-width="1.5"/>
-  <circle r="38" fill="none" stroke="#a4b7cb" stroke-width="1" opacity=".65"/>
+  <circle r="54" fill="#101f32" stroke="#a4b7cb" stroke-width="1.6"/>
+  <circle r="47.5" fill="none" stroke="#a4b7cb" stroke-width="4" stroke-dasharray=".55 3.595" opacity=".55"/>
+  <circle r="47.5" fill="none" stroke="#e2ebf5" stroke-width="6" stroke-dasharray="1.2 36.106" stroke-dashoffset=".6"/>
+  <path d="M0 -59l3 5h-6zM59 0l-5 3v-6zM0 59l-3 -5h6zM-59 0l5 -3v6z" fill="#e2ebf5"/>
+  <circle r="38" fill="none" stroke="#a4b7cb" stroke-width="1" opacity=".8"/>
   <circle r="35" fill="url(#disc)"/>
-  <path d="M0 -59l3 5h-6zM59 0l-5 3v-6zM0 59l-3 -5h6zM-59 0l5 -3v6z" fill="#a4b7cb"/>
-  <g transform="rotate(9)">
-    <path d="M0 -31L4.2 0H-4.2Z" fill="#e2ebf5"/>
-    <path d="M0 31L4.2 0H-4.2Z" fill="#8297ad"/>
+  <g transform="rotate(-12)">
+    <path d="M0 -31L4.2 0H-4.2Z" fill="#e2ebf5" stroke="#172b40" stroke-width=".9"/>
+    <path d="M0 31L4.2 0H-4.2Z" fill="#8297ad" stroke="#172b40" stroke-width=".9" opacity=".9"/>
     <circle r="2.6" fill="#a4b7cb" stroke="#172b40" stroke-width=".6"/>
   </g>
 </svg>
