@@ -31,7 +31,7 @@ export function initPedia(data) {
       covers the same ground area and the north is not stretched) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
       hexes, ${(data.world.grid.radius * Math.sqrt(3)).toFixed(1)} km across (${(2.598 * data.world.grid.radius ** 2).toFixed(0)} km² each).
       Each hex summarises the ~94 one-kilometre cells of the European reference grids inside it: EU-DEM elevation,
-      CORINE Land Cover 2018, Copenhagen tree-cover density and the GEOSTAT population grid.</p>
+      CORINE Land Cover 2018, Copernicus tree-cover density and the GEOSTAT population grid.</p>
       <p><b>Cities are municipalities</b> (kommune / kommun): the basic unit of local government and of official statistics in
       all three countries. Their banners sit on the main settlement. Clicking any land hex opens the municipality it belongs to.</p>
       <h4>Map data and definitions</h4>

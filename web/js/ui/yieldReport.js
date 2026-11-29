@@ -441,10 +441,24 @@ export function initYieldReports(opts) {
         ${rep.context.length ? `<ul class="yr-ctx">${rep.context.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</div>
       ${rep.definition ? `<p class="yr-def">${esc(rep.definition)}</p>` : ""}
       ${rep.source ? `<details class="yr-src"><summary>Sources</summary><p>${esc(rep.source)}</p>${(rep.scope.country ? [rep.scope.country] : ["NO","SE","DK"]).map(cc => {
-        const table = rep.key === "population" ? {NO:"07459",SE:"TAB628",DK:"FOLK1A"}[cc] : rep.key === "gold" ? {NO:"09391",SE:"TAB3138",DK:"NRHP"}[cc] : {NO:"07984",SE:"TAB3204",DK:"RAS501"}[cc];
-        const ref = sourceRef(opts.sources || [], cc, table, rep.key === "population" ? "Population" : rep.key === "gold" ? "Regional economic output" : "Jobs by industry");
-        return ref ? `<div>${esc(ref.publisher)} – Table ${esc(ref.table)} ${sourceLink(ref, "Source table " + ref.table)}</div>` : "";
-      }).join("")}</details>` : ""}
+        const output = rep.key === "gold" || rep.source.includes("(output)");
+        const inputs = [
+          [{NO:"07459",SE:"TAB628",DK:"FOLK1A"}[cc], "Population", "Residents at the start of 2026; earlier years for population change."],
+          [{NO:"07984",SE:"TAB3204",DK:"RAS501"}[cc], "Jobs by industry", "Jobs at the place of work, 2024."],
+          ...(output ? [[{NO:"09391",SE:"TAB3138",DK:"NRHP"}[cc], "Regional economic output", "Regional accounts, 2023."]] : []),
+          ...(output && cc === "NO" ? [["11713", "Regional value added by industry", "2023; used for industry figures and municipal estimates."]] : []),
+        ];
+        return inputs.map(([table, label, note]) => {
+          const ref = sourceRef(opts.sources || [], cc, table, label);
+          return ref ? `<div>${esc(ref.publisher)} – ${esc(label)} ${sourceLink(ref, "Source table " + ref.table, note)}</div>` : "";
+        }).join("");
+      }).join("")}${(rep.key === "gold" || rep.source.includes("(output)")) ? [
+        ["nama_10r_3gva", "Regional value added by industry", "2023; Sweden and Denmark."],
+        ["ert_bil_eur_a", "Annual exchange rates", "2023 annual average."]
+      ].filter(([table]) => table !== "nama_10r_3gva" || rep.scope.country !== "NO").map(([table, label, note]) => {
+        const ref = sourceRef(opts.sources || [], "EU", table, label);
+        return ref ? `<div>Eurostat – ${esc(label)} ${sourceLink(ref, "Source table " + ref.table, note)}</div>` : "";
+      }).join("") : ""}</details>` : ""}
       ${rep.breakdown ? `<section class="yr-sec"><h3>${esc(rep.breakdown.title)}</h3>
         ${rep.breakdown.note ? `<p class="yr-note">${esc(rep.breakdown.note)}</p>` : ""}
         <div class="yr-bars">${barsHtml(rep.breakdown, expanded)}</div></section>` : ""}
