@@ -8,10 +8,10 @@ Coverage varies by location. The source records show the published outline geome
 ground perimeters, completeness and building heights have not been verified.
 
 At map widths up to 2.1 km, Aurland displays the R02 footprints automatically. Oslo–Lillestrøm
-uses N50 by default. The Terrain pilot checkbox selects Overture in loaded tiles that contain
-footprints. Both sources use the same 3.84 km grid, so the renderer can choose one source per
-tile. Empty, unavailable and out-of-view Overture tiles leave N50 in use. Where adjacent tiles
-use different sources, a structure crossing the boundary can change shape at the seam.
+uses N50 by default. The Terrain pilot checkbox enables Overture up to 2.1 km across
+Oslo–Lillestrøm and up to 10 km around Lillestrøm. The wider view uses the 16 tiles in the
+15.36 × 15.36 km Lillestrøm area. Only drawn outlines replace overlapping N50 buildings.
+N50 fills gaps and stays available when an outline tile fails.
 
 Kartverket N50 has building points, generalized areas and roof-edge lines. The map draws the
 areas and, closer in, the points. Roof edges remain available in the data. Herning uses mapped
@@ -61,8 +61,9 @@ requests except Aurlandsvangen, which used one. Cache bytes are the loader's est
 | Herning OSM | 30° | 3,488,992 | 2,513,819 | 15,685 / 150,106 | 15,725,782 |
 
 The Oslo option retains N50 as a fallback, so its cold view requests both providers. Steep camera
-angles can request more N50 tiles. Overture retains at most four tiles per area and loads one at a
-time. Low-end device and slow-network interaction timings were not measured.
+angles can request more N50 tiles. Overture retains at most four tiles per area at 2.1 km and at
+most 16 in the wider Lillestrøm view. It loads one tile at a time. The 16 Lillestrøm tiles total
+7,036,341 compressed bytes. Low-end device and slow-network interaction timings were not measured.
 
 Browser journey 77 checks Overture in Aurlandsvangen, original footprint IDs in Oslo and Lillestrøm,
 attribution, failed-tile recovery, municipality clicks and zoom fallback. The existing Herning and

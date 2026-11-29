@@ -83,12 +83,28 @@ async def run(browser, url, ok, errors, out):
         await page.wait_for_function("() => __app.state.selectedCity?.name === 'Lillestrøm'")
         await page.evaluate("() => __app.clearSelection()")
 
-        await page.evaluate(POSITION, {**LILLESTROM, "scale": 480})
+        await page.evaluate("() => __app.setPitch(24)")
+        await page.evaluate(POSITION, {**LILLESTROM, "scale": 144})
+        await settle(page)
+        await await_footprints(page, "oslo")
+        obs["lillestrom10km"] = await page.evaluate("""async () => {
+            const a=__app, g=await import('./js/util/geo.js');
+            const {x,y}=g.lonLatToMap(g.projectionFrom(a.w),11.037393,59.952218);
+            return {buildings:a.terrain.overtureBuildingStats().oslo,
+                bridge:a.terrain.transportHit(...a.cam.toScreenSurface(x,y))?.id,
+                water:a.terrain.surfaceAt(x,y).waterType, width:a.cam.w/a.cam.scale};
+        }""")
+        await page.screenshot(path=str(Path(out) / "lillestrom-10km.png"))
+        wide = obs.pop("lillestrom10km")
+        assert wide["width"]==10 and wide["water"]=="river" and wide.get("bridge")=="nvdb:bridge:272390600:0", wide
+        assert 0<wide["buildings"]["entries"]<=16 and wide["buildings"]["bytes"]<=64*1024*1024, wide
+        await page.evaluate(POSITION, {**LILLESTROM, "scale": 130})
         await page.wait_for_function("""() => __app.terrain.overtureBuildingStats().oslo.active === 0 &&
             __app.terrain.buildingStats().drawn > 0 &&
             document.getElementById('terrain-overture-attribution').hidden""")
         await set_oslo_source(page, False)
-        ok(name, all(s["entries"] <= 4 and s["bytes"] <= 64 * 1024 * 1024 for s in obs.values()), obs)
+        ok(name, all(s["entries"] <= 4 and s["bytes"] <= 64 * 1024 * 1024 for s in obs.values()),
+           {**obs,"lillestrom10km":wide})
     except Exception as exc:
         ok(name, False, {"observations": obs, "error": repr(exc)})
     finally:
