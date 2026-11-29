@@ -1,5 +1,6 @@
 name: Compile D10 retained runtime assets
 on:
+  workflow_dispatch:
   push:
     branches: [feat/d10-territorial-detail]
     paths: [.github/workflows/d10-compile-detail-once.yml, tools/d10_detail_runtime.py, tools/d10_runtime.py]
@@ -27,6 +28,7 @@ jobs:
       - name: Retain compiled assets on candidate branch
         run: |
           git add web/data/north-atlantic.json web/data/territories web/data/territory-detail
+          git diff --cached --stat
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'D10: retain compiled shared-map environmental and detail packets'
           git push origin HEAD:refs/heads/feat/d10-territorial-detail
