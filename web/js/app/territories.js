@@ -145,6 +145,9 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
     for(const [id,part] of packets) {
       if(app.cam.scale>=0.35) for(const p of part.data.places)
         if(Math.hypot(x-p.xy[0],y-p.xy[1])<=tolerance) return {id,place:p};
+      const localHit=detail.coastalHit(id,x,y,hitCtx);
+      if(localHit===true)return {id,place:null};
+      if(localHit===false)continue;
       if(x>=boxes[id][0]&&x<=boxes[id][2]&&y>=boxes[id][1]&&y<=boxes[id][3]&&hitCtx.isPointInPath(part.land,x,y,"evenodd"))
         return {id,place:null};
     }

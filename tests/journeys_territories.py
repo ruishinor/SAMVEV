@@ -78,6 +78,18 @@ async def run(browser,url,ok,errors,out):
                 await page.wait_for_function("()=>!window.__app.cam.moving")
                 await page.screenshot(path=str(Path(out)/("territories-main-phone.png" if mobile else "territories-main-desktop.png")))
                 costs.append({"viewport":"phone" if mobile else "desktop","phase":"primary-map","resources":await page.evaluate("""()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/data/territories/')||e.name.endsWith('/data/north-atlantic.json')).map(e=>({name:e.name,decodedBodySize:e.decodedBodySize,encodedBodySize:e.encodedBodySize,transferSize:e.transferSize,durationMs:e.duration}))""")})
+                # Detail packets are loaded only for visible close views.
+                await page.wait_for_function("()=>window.__app?.territories?.detailStats().index")
+                assert not await page.evaluate("()=>window.__app.territories.detailStats().packets.length"), "Hidden detail fetched"
+                await page.evaluate("""async()=>{const a=window.__app;await a.territories.select('territory:GL');return a.territories.openDetail('nuuk')}""")
+                await page.wait_for_function("""()=>{const a=window.__app;return !a.cam.moving && Math.abs(a.cam.w/a.cam.scale-2)<.02 && a.territories.detailStats().packets.includes('nuuk.json') && a.territories.detailStats().images.includes('nuuk-relief.png')}""",timeout=30000)
+                await page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+                detail=await page.evaluate("""()=>{const a=window.__app;return {widthKm:a.cam.w/a.cam.scale,stats:a.territories.detailStats(),resources:performance.getEntriesByType('resource').filter(e=>e.name.includes('/data/territory-detail/')).map(e=>({name:e.name,decodedBodySize:e.decodedBodySize,encodedBodySize:e.encodedBodySize,transferSize:e.transferSize,durationMs:e.duration}))}}""")
+                assert set(detail["stats"]["packets"])=={"nuuk.json"},detail
+                assert not detail["stats"]["failed"],detail
+                assert len([r for r in detail["resources"] if r["name"].endswith("/nuuk.json")])==1,detail
+                costs.append({"viewport":"phone" if mobile else "desktop","phase":"nuuk-2km",**detail})
+                await page.screenshot(path=str(Path(out)/("nuuk-detail-phone.png" if mobile else "nuuk-detail-desktop.png")))
                 observations.append("phone" if mobile else "desktop")
             finally: await ctx.close()
         (Path(out)/"territorial-load-costs.json").write_text(json.dumps(costs,indent=2))

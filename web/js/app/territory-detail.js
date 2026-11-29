@@ -96,7 +96,13 @@ export function installTerritoryDetail(app,invalidate,projection){
       ctx.restore();o.world();
     }
   }
-  return {ready,drawOverview,drawLocal,
+  function coastalHit(id,x,y,ctx){
+    if(!index||app.cam.w/app.cam.scale>12)return null;
+    const desc=index.details.find(d=>d.entity_id===id&&contains(d.bounds,[x,y]));
+    const masks=desc&&packets.get(desc.packet.file)?.masks;
+    return masks?ctx.isPointInPath(masks["coastal-land"],x,y,"evenodd"):null;
+  }
+  return {ready,drawOverview,drawLocal,coastalHit,
     byId:id=>index?.details.find(x=>x.id===id)||null,
     pilot:(id,xy)=>index?.details.find(x=>x.entity_id===id&&(!xy||contains(x.bounds,xy)))||null,
     stats:()=>({index:!!index,images:[...images.keys()],packets:[...packets.keys()],pending:[...pending.keys()],failed:[...failed],metrics:[...metrics]})};
