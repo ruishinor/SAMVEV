@@ -48,16 +48,20 @@ def main():
                 for name, lon, lat in places:
                     for width in (100, 30, 10, 2):
                         page.evaluate("performance.clearResourceTimings()")
-                        page.evaluate("""async ([lon,lat,width]) => {
+                        center = page.evaluate("""async ([lon,lat,width]) => {
                             const {lonLatToMap,projectionFrom} = await import('./js/util/geo.js');
                             const a=__app, q=lonLatToMap(projectionFrom(a.w), lon, lat), c=a.cam;
                             a.setLens(null); c.stop(); c.scale=c.clampScale(c.w/width);
                             [c.x,c.y]=c.centerAt(q.x,q.y,c.w/2,c.h/2); a.invalidate();
+                            return [c.x,c.y];
                         }""", [lon, lat, width])
-                        page.wait_for_function("""width => { const s=__app.terrain.stats();
-                                return Math.abs(s.tiles?.widthKm-width)<0.1 && s.detailVertices > 0 &&
-                                       !s.tiles.pending && !s.landCoverTiles.pending && !s.waterTiles.pending;
-                        }""", arg=width, timeout=30000)
+                        newPilot = (name, lon, lat) in expanded
+                        page.wait_for_function("""([width, center, water]) => {
+                            const s=__app.terrain.stats(), t=s.tiles;
+                            return t?.centerKm && Math.hypot(t.centerKm[0]-center[0], t.centerKm[1]-center[1])<.05 &&
+                                   Math.abs(t.widthKm-width)<0.1 && s.detailVertices > 0 && (!water || s.worldCoverWaterBytes>0) &&
+                                   !t.pending && !s.landCoverTiles.pending && !s.waterTiles.pending;
+                        }""", arg=[width, center, newPilot and width <= 10], timeout=30000)
                         view = page.evaluate("""async () => {
                             const a=__app, c=a.cam, s=a.terrain.stats();
                             const center=a.terrain.surfaceAt(...c.toWorld(c.w/2,c.h/2));
@@ -80,11 +84,15 @@ def main():
                         }""")
                         view["medianRedrawMs"] = round(statistics.median(view.pop("redraw")), 1)
                         result["views"].append(dict(place=name, widthKm=width, **view))
-                        if (name, lon, lat) in expanded:
+                        if newPilot:
                             assert view["coverage"] > 0 and view["errorPx"] < .1, view
                             assert view["spacing"] == {100: 480, 30: 120, 10: 30, 2: 30}[width], view
                             assert bool(view["coverActive"]) == (width <= 10), view
                             assert not view["waterActive"], view
+                            if "--captures" in sys.argv and width in (10, 2):
+                                out = ROOT / "tests/results"
+                                out.mkdir(parents=True, exist_ok=True)
+                                page.screenshot(path=out / f"d10-{name}-{width}km.png")
                 assert not errors, errors
                 ctx.close()
             print(json.dumps(result, ensure_ascii=True, indent=2), flush=True)
