@@ -1,0 +1,150 @@
+{
+  "archives": [
+    {
+      "archive_sha256": "7c4e0fe899e329d027cfb2d9a11adf681af91d08b0b1dd7cbf665818ed8f0a14",
+      "artifact_id": 15290665196,
+      "files": [
+        {
+          "bytes": 2213348,
+          "path": "environment/d10-environment-10m.json",
+          "sha256": "652169a0ff86bb5778a1dc42ce524bcf67d4a433e736e7b1d22059ffba9d49b0"
+        }
+      ],
+      "kind": "environment",
+      "run_id": 46212436325
+    },
+    {
+      "archive_sha256": "7facec26bdede0164fc2ca1a47f44ffbcd2ab30467e74efc91bd69d5edb8fc30",
+      "artifact_id": 15290357213,
+      "files": [
+        {
+          "bytes": 2581,
+          "path": "rasters/faroe-torshavn/elevation-120m.tif",
+          "sha256": "afaec9bc75a075b7265cbe35feccee50e001c02f55d13cbc0a426937b603db44"
+        },
+        {
+          "bytes": 788,
+          "path": "rasters/faroe-torshavn/land-mask.tif",
+          "sha256": "78c3b3f03d2a4e1b32b50bb3f106ff28c3c48e03ee82e909c5597dc2a46df374"
+        },
+        {
+          "bytes": 3286,
+          "path": "rasters/faroe-torshavn/worldcover-120m.json",
+          "sha256": "53ef3c332ba38a80c491ad00bcf96c2ec611142c2ab14dfeab60ae2f33d9efbb"
+        },
+        {
+          "bytes": 914,
+          "path": "rasters/faroe-torshavn/worldcover-120m.tif",
+          "sha256": "a0f93ef48b52455d03f4c946fef99edb6f5f5617de2654c7ff181a6638a94b24"
+        },
+        {
+          "bytes": 2117,
+          "path": "rasters/greenland-nuuk/elevation-120m.tif",
+          "sha256": "dd0575fdcb0cb43ddd7a92c390eb2f4bcb4d33a4d2ca2f400d119a4c7a021f0f"
+        },
+        {
+          "bytes": 768,
+          "path": "rasters/greenland-nuuk/land-mask.tif",
+          "sha256": "a9148ca8b14e30fe7bfe944e611a52c8a8a8e4e2fc6ab28afa8809a5b8080bfb"
+        },
+        {
+          "bytes": 3308,
+          "path": "rasters/greenland-nuuk/worldcover-120m.json",
+          "sha256": "956227cd35d5428e19d96cc730d5a55929cfe0955c7ad8deffc0caa3f20ea642"
+        },
+        {
+          "bytes": 1037,
+          "path": "rasters/greenland-nuuk/worldcover-120m.tif",
+          "sha256": "5cf6eee014ee59a9f46e5bd6dee0a43713b3240a00663e157816a9dc249f1b7a"
+        },
+        {
+          "bytes": 3129,
+          "path": "rasters/jan-mayen-interior/elevation-120m.tif",
+          "sha256": "d4f2c9a5f130d0bd85434ebda9abdc905ae4d923ed9901e05909fac6ec293a55"
+        },
+        {
+          "bytes": 739,
+          "path": "rasters/jan-mayen-interior/land-mask.tif",
+          "sha256": "c903caf815cdd786e5859ce0e7c95c461ef04932012745512b94d4e453d3d0a8"
+        },
+        {
+          "bytes": 3288,
+          "path": "rasters/jan-mayen-interior/worldcover-120m.json",
+          "sha256": "08a099789aa6b93b3d261528a54a0596366dd722c3d7e6a3d496def2af6967ce"
+        },
+        {
+          "bytes": 1107,
+          "path": "rasters/jan-mayen-interior/worldcover-120m.tif",
+          "sha256": "753e13eeb6aea6b68a7c37dea2391d4067be6a8912dccdbfe3b5f300958b50b2"
+        },
+        {
+          "bytes": 23755,
+          "path": "rasters/manifest.json",
+          "sha256": "75f94b12adb4de3dbc407245ba9ab4c9a15b327c6829ba332ecd0b33cd05bfd9"
+        },
+        {
+          "bytes": 2237,
+          "path": "rasters/svalbard-longyearbyen/elevation-120m.tif",
+          "sha256": "4551403511c913ac0c4f0c433d51c49cd18bfc990dcaa1d8e6a4504f2864cd42"
+        },
+        {
+          "bytes": 808,
+          "path": "rasters/svalbard-longyearbyen/land-mask.tif",
+          "sha256": "7663535d975adfaeb2f6ca59a49568f830c9f32d4660dd114c098e80be8f70d0"
+        },
+        {
+          "bytes": 3329,
+          "path": "rasters/svalbard-longyearbyen/worldcover-120m.json",
+          "sha256": "d0968d3b7183e9656114265da2ebda0f0176246af15eabc5cb71c3dadcb266b6"
+        },
+        {
+          "bytes": 997,
+          "path": "rasters/svalbard-longyearbyen/worldcover-120m.tif",
+          "sha256": "fb780e33d8296c74d1594df7ced2e5b3c21a79d5a628b383ab3166b3a8efd2db"
+        }
+      ],
+      "kind": "rasters",
+      "run_id": 46212587435
+    },
+    {
+      "archive_sha256": "074f417ccde5e2723b60b25875019a9f1b6357874d5ce8dedcbaf8d40f0a8d02",
+      "artifact_id": 15290537350,
+      "files": [
+        {
+          "bytes": 2994,
+          "path": "infrastructure/manifest.json",
+          "sha256": "4a4906548d5d46154edc5143b0414e187d33b649b5464d5a1f8391601d2a6d51"
+        },
+        {
+          "bytes": 80314,
+          "path": "infrastructure/osm/jan-mayen/features.geojson.gz",
+          "sha256": "86161e52c30c907312b1d919c2a134be2c37f7a28534a6b34a80314a651206de"
+        },
+        {
+          "bytes": 3400,
+          "path": "infrastructure/osm/jan-mayen/source.json",
+          "sha256": "37dc03cc7e8ab289d18164a90025d8e5a742f18748cf4a768ac95028fcc91a4e"
+        },
+        {
+          "bytes": 119195,
+          "path": "infrastructure/osm/jan-mayen/source.osm.gz",
+          "sha256": "1492b5d93f3b4c0e4f22ebbdc335c5aa8612d32b3b23458258f44b9abdee2cea"
+        },
+        {
+          "bytes": 802,
+          "path": "infrastructure/osm/jan-mayen/validation.json",
+          "sha256": "2d3f8c422eb6295edac76d03703d10a44591e20d90fc758cba9bceeefcee4e49"
+        }
+      ],
+      "kind": "infrastructure",
+      "run_id": 46212908709
+    }
+  ],
+  "limitations": [
+    "Generalized land masks and glaciation, no Natural Earth lake coverage.",
+    "Four local raster pilots; coastal disagreements preserved.",
+    "Detailed OSM acquisition only succeeded for Jan Mayen."
+  ],
+  "schema_version": 1,
+  "status": "staging_only"
+}

@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "id": "s04-oresund-ferry",
+  "title": "Helsingør–Helsingborg: ferry closure",
+  "model_kind": "bounded_simplified_connectivity",
+  "result_kind": "simulation",
+  "baseline_source_revision": "b10344281dda4867f71112c01d091bc1e969d0c9",
+  "geography": {
+    "coordinate_system": "NordicCiv map-frame kilometres; same x/y as transport.json, not raw LAEA easting/northing",
+    "bounds_xy": [
+      666.9,
+      1853,
+      711.3,
+      1893.3
+    ],
+    "geometry_kind": "schematic_endpoint_links",
+    "origin": "port:DK_0DKHLS",
+    "destinations": [
+      "port:SE_1SEHEL"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "port:DK_0DKHLS",
+      "kind": "port",
+      "municipality_id": "DK-217",
+      "name": "Helsingør (Elsinore)",
+      "country": "DK",
+      "x": 686.9,
+      "y": 1873
+    },
+    {
+      "id": "port:SE_1SEHEL",
+      "kind": "port",
+      "municipality_id": "SE-1283",
+      "name": "Helsingborg",
+      "country": "SE",
+      "x": 691.3,
+      "y": 1873.3
+    }
+  ],
+  "edges": [
+    {
+      "id": "ferry:s04-oresund-ferry:0",
+      "from": "port:DK_0DKHLS",
+      "to": "port:SE_1SEHEL",
+      "connection_type": "ferry",
+      "bidirectional": true,
+      "baseline_cost_min": 20,
+      "source_flow_id": "SKIB32:10240:8005:2024",
+      "source_table": "SKIB32",
+      "source_period": "2024",
+      "cost_source": "duration-0",
+      "geometry_kind": "schematic_endpoint_link"
+    }
+  ],
+  "event": {
+    "id": "event:s04-oresund-ferry",
+    "hypothetical": true,
+    "edge_id": "ferry:s04-oresund-ferry:0",
+    "type": "bidirectional_closure",
+    "duration": "until player selects a restoration action; no simulated clock",
+    "limited_service_extra_min": 60
+  },
+  "metrics": {
+    "thresholds_min": [
+      30,
+      90
+    ],
+    "denominator": "1 selected destination port(s); origin excluded",
+    "cost_unit": "minutes",
+    "cost_meaning": "typical sailing duration plus hypothetical limited-service penalty; not end-to-end journey time"
+  },
+  "initial_phase": "baseline",
+  "transitions": {
+    "baseline": {
+      "close": "closed",
+      "restart": "baseline"
+    },
+    "closed": {
+      "hold": "closed",
+      "limited_service": "limited",
+      "restore": "restored",
+      "restart": "baseline"
+    },
+    "limited": {
+      "hold": "limited",
+      "close": "closed",
+      "restore": "restored",
+      "restart": "baseline"
+    },
+    "restored": {
+      "close": "closed",
+      "restart": "baseline"
+    }
+  },
+  "actions": {
+    "close": "Apply temporary closure",
+    "hold": "Keep closure or limited service as it is",
+    "limited_service": "Assume limited service resumes, with 60 extra minutes",
+    "restore": "Assume normal service resumes",
+    "restart": "Restart scenario"
+  },
+  "provenance": {
+    "transport": {
+      "path": "web/data/transport.json",
+      "git_blob_sha": "1b34519c40eaf668b23b4d60a77f77e9302fd736",
+      "revision": "b10344281dda4867f71112c01d091bc1e969d0c9",
+      "publisher": "Statistics Denmark",
+      "tables": [
+        {
+          "id": "SKIB32",
+          "url": "https://www.statbank.dk/SKIB32",
+          "note": "Five selected international ferry routes. Annual passenger movements and freight tonnes, both directions combined.",
+          "updated": "2026-05-12T08:00:00",
+          "unit_scale": 1000,
+          "publisher": "Statistics Denmark",
+          "period": "2024",
+          "direction": "combined"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "duration-0",
+        "publisher": "ØRESUNDSLINJEN",
+        "url": "https://www.oresundslinjen.com/timetable",
+        "accessed": "2026-11-29",
+        "description": "Published representative crossing duration: 20 minutes; not a specific departure or observed 2024 journey."
+      }
+    ]
+  },
+  "assumptions": [
+    "Selected ferry services only. No road, rail, aviation, other ferry operators or connections are included.",
+    "2024 published passenger movements identify the service; current representative crossing times are separate operator facts, not historical measured duration.",
+    "Bidirectional symmetry and 60-minute limited-service penalty are explicit assumptions.",
+    "No check-in, departure frequency, transfer, waiting, sailing geometry, real capacity or demand is modelled.",
+    "Unreachable means no path in this selected graph; alternative ports are not alternative routes to the same destination.",
+    "Existing approximate repository port coordinates are retained."
+  ]
+}

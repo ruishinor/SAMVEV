@@ -1,14 +1,43 @@
 import { projectionFrom, lonLatToMap } from "../util/geo.js";
 
+function rendererLink(app, link, renderer) {
+  const original = link.getAttribute("href");
+  const update = () => {
+    app.hash.flush();
+    const url = new URL(location.href);
+    url.searchParams.set("renderer", renderer);
+    url.searchParams.delete("pitch");
+    const hash = new URLSearchParams(url.hash.slice(1));
+    hash.delete("pitch");
+    // Keep the existing at=x,y,zoom encoding used by shared links.
+    url.hash = Array.from(hash, ([key, value]) => key === "at" ? `at=${value}` : `${encodeURIComponent(key)}=${encodeURIComponent(value)}`).join("&");
+    link.href = url.href;
+  };
+  link.href = original + location.hash;
+  for (const event of ["focus", "pointerenter", "click"]) link.addEventListener(event, update);
+}
+
+export function installTerrainLauncher(app, host, unavailable = false) {
+  if (!host) return;
+  host.removeAttribute("role");
+  host.hidden = false;
+  host.innerHTML = unavailable
+    ? '<span role="status">3D terrain is unavailable. Showing the standard map.</span> <a href="?renderer=canvas">Keep the standard map</a>'
+    : '<a href="?renderer=webgl">Try 3D terrain</a>';
+  rendererLink(app, host.querySelector("a"), unavailable ? "canvas" : "webgl");
+}
+
 export function installTerrainControls(app, renderer, host, buildingLayers, transport) {
   if (!host) return;
   host.removeAttribute("role");
-  host.innerHTML = `<details id="terrain-options"><summary>Terrain pilot</summary>
+  host.innerHTML = `<details id="terrain-options"><summary>3D terrain</summary>
     <p id="terrain-description" role="status"></p>
     <label for="terrain-place">Visit a pilot area</label>
     <select id="terrain-place"><option value="">Choose a place</option><option value="oslo">Oslo</option>
       <option value="lillestrom">Lillestrøm</option><option value="aurlandsvangen">Aurlandsvangen</option>
-      <option value="aurland">Aurland mountains</option><option value="herning">Herning</option></select>
+      <option value="aurland">Aurland mountains</option><option value="herning">Herning</option>
+      <option value="stockholm-nacka">Stockholm–Nacka</option><option value="bergen">Bergen</option>
+      <option value="mons-klint">Møns Klint</option></select>
     <label for="terrain-pitch">Camera tilt</label><input id="terrain-pitch" type="range" min="0" max="45" step="1">
     <p>Heights include vegetation and buildings. Landscape colours follow height and slope.</p>
     <label><input id="terrain-overture-oslo" type="checkbox"> Show Overture footprints in Oslo–Lillestrøm</label>
@@ -39,16 +68,18 @@ export function installTerrainControls(app, renderer, host, buildingLayers, tran
     app.invalidate();
   });
   const places = { oslo: [10.7522, 59.9139], lillestrom: [11.0492, 59.9559],
-    aurlandsvangen: [7.19, 60.906], aurland: [7.236, 60.909], herning: [8.973, 56.139] };
+    aurlandsvangen: [7.19, 60.906], aurland: [7.236, 60.909],
+    herning: [8.973, 56.139], "stockholm-nacka": [18.13, 59.32, 8], bergen: [5.3221, 60.393, 8],
+    "mons-klint": [12.5346, 54.9667, 8] };
   host.querySelector("#terrain-place").addEventListener("change", e => {
-    const ll = places[e.target.value];
-    if (!ll) return;
-    const point = lonLatToMap(projectionFrom(app.w), ...ll);
-    app.setLens(null); app.flyTo(point.x, point.y, app.cam.maxScale, 750);
+    const place = places[e.target.value];
+    if (!place) return;
+    const [lon, lat, widthKm] = place;
+    const point = lonLatToMap(projectionFrom(app.w), lon, lat);
+    app.setLens(null);
+    app.flyTo(point.x, point.y, widthKm ? app.cam.w / widthKm : app.cam.maxScale, 750);
   });
-  host.querySelector('a[href="?renderer=canvas"]').addEventListener("click", e => {
-    app.hash.flush(); e.currentTarget.href = `?renderer=canvas${location.hash}`;
-  });
+  rendererLink(app, host.querySelector('a[href="?renderer=canvas"]'), "canvas");
   const update = () => {
     const s = renderer.stats(), t = s.tiles, water = s.waterTiles, cover = s.landCoverTiles, building = buildings?.stats(), osm = herning?.stats();
     if (!s.available) return;

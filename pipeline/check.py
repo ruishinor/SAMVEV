@@ -635,8 +635,10 @@ def check_release(r, cities, nation, accept=False, evidence=None, candidate_root
 
 def _mandatory_journeys():
     txt = (ROOT / "tests" / "smoke_browser.py").read_text(encoding="utf-8")
-    m = re.search(r"MANDATORY = \[str\(i\) for i in range\((\d+), (\d+)\)\]", txt)
-    return [str(i) for i in range(int(m.group(1)), int(m.group(2)))] if m else []
+    m = re.search(r"MANDATORY = \[str\(i\) for i in range\((\d+), (\d+)\)\](?: \+ (\[[^\n]*?\]))?", txt)
+    if not m:
+        return []
+    return [str(i) for i in range(int(m.group(1)), int(m.group(2)))] + json.loads(m.group(3) or "[]")
 
 
 def main(argv=None):

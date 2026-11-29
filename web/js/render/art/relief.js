@@ -185,7 +185,9 @@ export function reliefTerrainMaterial(world, vp, pitch, widthKm, waterAtlas = nu
       mask[i] = 255;
     }
     // Ocean has its own background. Keep the existing painted lake colour at ground level.
-    data[j] = inRaster && !missing.has(cell) && coast >= 128 && mask[i] < 128 && !atlasValueAt(waterAtlas, x, y)
+    const water = atlasValueAt(waterAtlas, x, y);
+    const keepBaseWater = !water || (water === 6 && waterAtlas.source === "esa-worldcover");
+    data[j] = inRaster && !missing.has(cell) && coast >= 128 && mask[i] < 128 && keepBaseWater
       ? Math.round(255 * lake) : 0;
   }
   native.putImageData(lakes, 0, 0);

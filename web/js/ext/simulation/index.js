@@ -1,0 +1,129 @@
+import { projectionFrom, lonLatToMap } from "../../util/geo.js";
+const CATALOG = [{"id":"s02a-bornholm-ferry-closure","title":"Bornholm: a ferry connection closes"},{"id":"s02a2-oslo-tromso-flight","title":"Oslo–Tromsø: direct flight connection closes"},{"id":"s02a2-oslo-bergen-rail","title":"Bergensbanen: through service interrupted"},{"id":"s02a2-oslo-stockholm-rail","title":"Oslo–Stockholm: through service interrupted"},{"id":"s04-hirtshals-ferries","title":"Hirtshals: two Norway ferry connections"},{"id":"s04-frederikshavn-gothenburg","title":"Frederikshavn–Göteborg: ferry closure"},{"id":"s04-oresund-ferry","title":"Helsingør–Helsingborg: ferry closure"}];
+const names={baseline:"Normal service",closed:"Closed",limited:"Limited service",restored:"Restored"};
+const colors={baseline:"#80ddd0",closed:"#ff9b91",limited:"#ffd17a",restored:"#b6f29a"};
+const make=(tag,txt,host)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(host)host.append(e);return e;};
+const btn=(host,txt,fn)=>{const b=make("button",txt,host);b.type="button";b.className="chip";b.addEventListener("click",fn);return b;};
+const cost=v=>v===null?"No path in model":v+" min";
+export function install(app) {
+  let dock,scenario,identity,live,positions,selected,model,math,experiments,experimentUI,networkUI,experimentState,request=0,active=false,currentId=CATALOG[0].id,frameOnLoad=true;
+  const storage="nordicciv.simulation.v1";
+  const projection=projectionFrom(app.data.world);
+  let status,body,chooser;
+  const stylesheet=document.createElement("link");stylesheet.rel="stylesheet";stylesheet.href=new URL("lab.css",import.meta.url);document.head.append(stylesheet);
+  const button=app.ui.addTopButton({id:"btn-simulation",icon:"Σ",label:"Simulate",title:"Open Simulation Lab",onClick:()=>app.setMode(app.mode==="simulation"?null:"simulation")});
+  const mobileNav=document.getElementById("mobile-nav");
+  const mobileButton=mobileNav?make("button",null,mobileNav):null;
+  if(mobileButton){mobileNav.classList.add("simulation-nav");mobileButton.type="button";mobileButton.setAttribute("aria-label","Open Simulation Lab");const glyph=make("span","Σ",mobileButton);glyph.setAttribute("aria-hidden","true");mobileButton.append("Simulate");mobileButton.onclick=()=>app.setMode(app.mode==="simulation"?null:"simulation");}
+  const report=t=>{if(status)status.textContent=t;};
+  const isCurrent=(token)=>active&&request===token;
+  function frame(){if(!positions?.size)return;const p=[...positions.values()];app.fitBounds(Math.min(...p.map(n=>n.x))-15,Math.min(...p.map(n=>n.y))-15,Math.max(...p.map(n=>n.x))+15,Math.max(...p.map(n=>n.y))+15,{maxScale:6});}
+  async function choose(id,frameMap=true) {
+    if(!CATALOG.some(c=>c.id===id))return;
+    const token=++request;currentId=id;scenario=null;live=null;positions=null;selected=null;experimentState=null;
+    body.replaceChildren();chooser.value=id;report("Loading exercise…");app.requestDraw();
+    try{
+      [model,math,experiments,experimentUI,networkUI]=await Promise.all([import("./session.mjs"),import("./reference.mjs"),import("./experiments.mjs"),import("./experiment-ui.mjs"),import("./network-ui.mjs")]);
+      const response=await fetch(new URL(id+".json",import.meta.url));if(!response.ok)throw Error("Scenario data unavailable");
+      const raw=await response.text(),s=JSON.parse(raw),hash=await model.digest(raw);
+      math.validate(s);if(s.id!==id)throw Error("Scenario identity mismatch");
+      const coords=new Map();
+      for(const n of s.nodes){
+        if(!app.cityById.has(n.municipality_id))throw Error("Municipality not in current map: "+n.municipality_id);
+        const p=s.geography.coordinate_system.startsWith("EPSG:4326")?lonLatToMap(projection,n.x,n.y):{x:n.x,y:n.y};
+        if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.y<0||p.x>app.data.world.width||p.y>app.data.world.height)throw Error("Invalid map position: "+n.id);
+        coords.set(n.id,p);
+      }
+      if(!isCurrent(token))return;
+      scenario=s;identity=hash;positions=coords;live=model.session(s);experimentState={open:false,config:null,result:null};report("Hypothetical exercise · "+names[live.state.phase]);render();if(frameMap)frame();app.hash.soon();
+    }catch(e){if(isCurrent(token)){report(e.message);btn(body,"Retry",()=>choose(id));}}
+  }
+  function update(commands){if(!scenario)return;try{live=model.session(scenario,commands);if(experimentState)experimentState.preview=null;report("Hypothetical exercise · "+names[live.state.phase]);render();app.requestDraw();}catch(e){report(e.message);}}
+  function select(kind,id){selected={kind,id};render();app.requestDraw();}
+  function render(){
+    if(!active||!scenario||!live)return;
+    const focus=document.activeElement?.dataset?.simFocus;
+    body.replaceChildren();
+    const s=scenario,out=live.result,baseline=math.evaluate(s,"baseline");
+    make("h3",s.title,body);
+    make("p","Selected service connections only. Lines are schematic, not navigable routes. Results are not predictions.",body);
+    const key=make("p",null,body);key.className="simulation-key";for(const phase of ["baseline","closed","limited","restored"]){const item=make("span",names[phase],key);item.dataset.phase=phase;}
+    const actions=make("div",null,body);actions.className="chips";
+    for(const action of math.legalActions(s,live.state.phase)){
+      const b=btn(actions,s.actions[action],()=>update(action==="restart"?[]:[...live.commands,{type:action}]));b.dataset.simAction=action;b.dataset.simFocus=action;
+      if(action!=="restart"&&live.commands.length>=model.MAX_ACTIONS)b.disabled=true;
+    }
+    btn(actions,"Frame map",frame);
+    make("h4","Accessibility · baseline → scenario",body);
+    make("p",baseline.reachable_count+"/"+baseline.destination_count+" → "+out.reachable_count+"/"+out.destination_count+" selected destinations reachable",body);
+    const list=make("ul",null,body);
+    for(const d of out.destinations){const row=make("li",null,list),n=s.nodes.find(n=>n.id===d.id),b=baseline.destinations.find(x=>x.id===d.id);
+      btn(row,n.name,()=>select("node",n.id));make("span"," "+cost(b.cost_min)+" → "+cost(d.cost_min),row);
+      if(d.path_edge_ids?.length){const labels=d.path_edge_ids.map(id=>{const e=s.edges.find(e=>e.id===id);return e.connection_type==="transfer"?"assumed transfer ("+e.baseline_cost_min+" min)":s.nodes.find(n=>n.id===e.from).name+" – "+s.nodes.find(n=>n.id===e.to).name;});make("div","Path: "+labels.join(" · "),row);}
+    }
+    for(const threshold of s.metrics.thresholds_min)make("p","Within "+threshold+" min: "+baseline.within_min[threshold]+" → "+out.within_min[threshold]+" selected destinations",body);
+    make("p",s.metrics.cost_meaning,body);
+    make("h4","Inspect connections and locations",body);
+    const edges=make("div",null,body);edges.className="chips";
+    const edgeLabel=e=>s.nodes.find(n=>n.id===e.from).name+" – "+s.nodes.find(n=>n.id===e.to).name;
+    for(const e of s.edges)btn(edges,edgeLabel(e),()=>select("edge",e.id));
+    for(const n of s.nodes.filter(n=>!n.physical_node_id))btn(edges,n.name,()=>select("node",n.id));
+    if(selected?.kind==="node"){const n=s.nodes.find(n=>n.id===selected.id);make("p",n.name+" · "+n.municipality_id+" · "+n.kind,body);const ref=experiments.sourceRecord(s,n);make("p","Source identity: "+ref.kind+" · "+ref.id,body);if(ref.path)make("p",ref.path,body);btn(body,"Explore municipality",()=>{const id=n.municipality_id;app.setMode(null);app.selectCity(id);});if(ref.url){const link=make("a","Coordinate source",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}
+    if(selected?.kind==="edge"){const e=s.edges.find(e=>e.id===selected.id),a=math.activeEdges(s,live.state.phase).find(x=>x.id===e.id);make("p","Exercise state: "+edgeLabel(e)+" · "+cost(e.baseline_cost_min)+" → "+(a?cost(a.cost_min):"Closed"),body);make("p","Schematic service connection; not physical routing topology.",body);for(const ref of experiments.edgeSources(s,e)){make("p",ref.kind+(ref.id?" · "+ref.id:""),body);if(ref.url){const link=make("a",ref.publisher||"Service reference",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}}
+    const history=make("details",null,body);make("summary","Event history ("+live.events.length+")",history);const log=make("ol",null,history);
+    for(const e of live.events)make("li",e.sequence+" · "+(s.actions[e.type]||e.type)+" · "+names[e.phase],log);
+    const persistence=make("div",null,body);persistence.className="chips";
+    btn(persistence,"Save locally",async()=>{const token=request;try{const d=await model.save(s,identity,live.commands);if(!isCurrent(token))return;localStorage.setItem(storage+":"+s.id,model.canonical(d));report("Exercise saved on this device.");}catch(e){report("Save failed: "+e.message);}});
+    btn(persistence,"Load saved",async()=>{const token=request;try{const raw=localStorage.getItem(storage+":"+s.id);if(!raw||raw.length>65536)throw Error("No compatible saved exercise");const restored=await model.load(s,identity,JSON.parse(raw));if(isCurrent(token))update(restored.commands);}catch(e){report("Load failed: "+e.message);}});
+    btn(persistence,"Replay",()=>update(live.commands));
+    btn(persistence,"Export save",async()=>{const token=request;try{const d=await model.save(s,identity,live.commands);if(!isCurrent(token))return;const url=URL.createObjectURL(new Blob([model.canonical(d)],{type:"application/json"}));const a=make("a",null,document.body);a.href=url;a.download=s.id+".json";a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){if(isCurrent(token))report("Export failed: "+e.message);}});
+    const importLabel=make("label","Import save",body),input=make("input",null,importLabel);input.type="file";input.accept=".json,application/json";input.addEventListener("change",async()=>{const token=request;try{const file=input.files[0];if(!file||file.size>65536)throw Error("Invalid or oversized save");const loaded=await model.load(s,identity,JSON.parse(await file.text()));if(isCurrent(token))update(loaded.commands);}catch(e){if(isCurrent(token))report("Import failed: "+e.message);}});
+    const details=make("details",null,body);make("summary","Sources and assumptions",details);
+    for(const a of s.assumptions)make("p",a,details);
+    make("p","Source revision: "+s.baseline_source_revision,details);
+    const seen=new Set();function sources(v){if(!v||typeof v!=="object")return;if(typeof v.url==="string"&&/^https:\/\//.test(v.url)&&!seen.has(v.url)){seen.add(v.url);const p=make("p",null,details),a=make("a",v.publisher||v.id||v.file||v.url,p);a.href=v.url;a.target="_blank";a.rel="noopener noreferrer";if(v.description||v.note)make("span"," — "+(v.description||v.note),p);}for(const x of Object.values(v))sources(x);}
+    sources(s.provenance);
+    experimentUI.mountExperiment(body,s,identity,experimentState,()=>app.requestDraw());
+    networkUI.mountNetwork(body,s,identity,experimentState);
+    if(focus){const next=body.querySelector('[data-sim-focus="'+focus+'"]')||body.querySelector("[data-sim-action]:not(:disabled)")||status;next.focus({preventScroll:true});}
+  }
+  function enter(){
+    active=true;button?.setAttribute("aria-pressed","true");mobileButton?.setAttribute("aria-pressed","true");app.nordic?.toggle(false);app.clearSelection();
+    dock=app.ui.dock("left",{width:390,label:"Simulation Lab"});dock.classList.add("simulation-dock");dock.replaceChildren();
+    const h=make("header",null,dock);make("h2","Simulation Lab",h);btn(h,"Return to Explore",()=>app.setMode(null));
+    const label=make("label","Exercise ",dock);chooser=make("select",null,label);
+    for(const c of CATALOG){const o=make("option",c.title,chooser);o.value=c.id;}chooser.addEventListener("change",()=>choose(chooser.value));
+    status=make("p",null,dock);status.setAttribute("role","status");status.tabIndex=-1;body=make("section",null,dock);body.className="simulation-body";
+    choose(currentId,frameOnLoad);frameOnLoad=true;
+  }
+  function exit(){active=false;request++;scenario=null;live=null;positions=null;experimentState=null;button?.setAttribute("aria-pressed","false");mobileButton?.setAttribute("aria-pressed","false");dock?.classList.remove("simulation-dock");app.ui.undock("left");app.requestDraw();}
+  app.registerMode("simulation",{enter,exit});
+  app.simulation={get active(){return active;},get state(){return live?structuredClone(live.state):null;},get result(){return live?structuredClone(live.result):null;},get selection(){return selected?{...selected}:null;},get experiment(){return experimentState?.result?structuredClone(experimentState.result):null;},get networkAnalysis(){return experimentState?.networkResult?structuredClone(experimentState.networkResult):null;},get allocation(){return experimentState?.allocationResult?structuredClone(experimentState.allocationResult):null;},get experimentPreview(){return experimentState?.preview?structuredClone(experimentState.preview):null;},get positions(){return positions?Object.fromEntries([...positions].map(([k,v])=>[k,{...v}])):null;}};
+  app.hash.register("simulation",{get:()=>active?currentId:null,set(id){if(!id){if(active)app.setMode(null);return;}if(!CATALOG.some(c=>c.id===id))return;currentId=id;frameOnLoad=!app.hash.value("at");if(active)choose(id,frameOnLoad);else app.setMode("simulation");}});
+  function screen(cam,n){const p=positions.get(n);return cam.toScreenSurface(p.x,p.y);}
+  app.registerOverlay({id:"simulation",z:125,space:"screen",draw(ctx,cam){
+    if(!active||!scenario||!positions||!live)return;
+    const s=scenario,preview=experimentState?.preview,phase=preview?.phase||live.state.phase,paths=new Set(preview?(preview.path||[]):live.result.destinations.flatMap(d=>d.path_edge_ids||[]));
+    for(const e of s.edges){
+      if(e.connection_type==="transfer")continue;
+      const a=screen(cam,e.from),b=screen(cam,e.to),state=e.id===s.event.edge_id?phase:"baseline";
+      ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle="#18292e";ctx.lineWidth=7;ctx.stroke();
+      ctx.strokeStyle=colors[state];ctx.lineWidth=selected?.id===e.id?5:paths.has(e.id)?3:2;ctx.setLineDash(state==="closed"?[6,6]:state==="limited"?[12,4]:[]);ctx.stroke();ctx.setLineDash([]);
+    }
+    for(const n of s.nodes.filter(n=>!n.physical_node_id)){
+      const [x,y]=screen(cam,n.id);ctx.beginPath();ctx.arc(x,y,selected?.id===n.id?9:6,0,Math.PI*2);ctx.fillStyle="#e8e8dc";ctx.fill();ctx.strokeStyle="#18292e";ctx.lineWidth=2;ctx.stroke();
+      if(preview?.destination===n.id){ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.strokeStyle="#ffd17a";ctx.lineWidth=3;ctx.stroke();}
+      const area=app.visibleArea();if(x>=area.x0&&x<=area.x1&&y>=area.y0&&y<=area.y1){ctx.font="600 12px system-ui";ctx.lineWidth=4;const maxW=Math.max(20,area.x1-area.x0-24),width=Math.min(maxW,ctx.measureText(n.name).width);const left=x+10+width>area.x1-4;const lx=Math.max(area.x0+4,Math.min(area.x1-width-4,left?x-10-width:x+10));const ly=Math.max(area.y0+15,Math.min(area.y1-4,y-8));ctx.strokeStyle="#18292e";ctx.strokeText(n.name,lx,ly,maxW);ctx.fillStyle="#f4f6ee";ctx.fillText(n.name,lx,ly,maxW);}
+    }
+    if(preview){const area=app.visibleArea(),label="Experiment preview · period "+preview.period+" · "+names[phase];ctx.font="600 13px system-ui";const width=ctx.measureText(label).width;const x=area.x0+12,y=area.y0+12;ctx.fillStyle="#18292e";ctx.fillRect(x,y,width+16,26);ctx.fillStyle="#f4f6ee";ctx.fillText(label,x+8,y+18);}
+  }});
+  app.on("mapclick",e=>{
+    if(!active||!positions||!scenario)return;
+    const a=[e.x,e.y],dist=p=>Math.hypot(p[0]-a[0],p[1]-a[1]);
+    for(const n of scenario.nodes.filter(n=>!n.physical_node_id))if(dist(screen(app.cam,n.id))<15){select("node",n.id);return true;}
+    for(const edge of scenario.edges.filter(e=>e.connection_type!=="transfer")){
+      const p=screen(app.cam,edge.from),q=screen(app.cam,edge.to),dx=q[0]-p[0],dy=q[1]-p[1],den=dx*dx+dy*dy;
+      if(den){const t=Math.max(0,Math.min(1,((a[0]-p[0])*dx+(a[1]-p[1])*dy)/den));if(dist([p[0]+t*dx,p[1]+t*dy])<10){select("edge",edge.id);return true;}}
+    }return true;
+  });
+}

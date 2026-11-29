@@ -1,0 +1,606 @@
+{
+  "schema_version": 1,
+  "status": "pilot_staging_only",
+  "projection": {
+    "proj4": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=km +no_defs",
+    "x0_km": -835.7163238994208,
+    "y1_km": 1100.1781580587192,
+    "axis": "map km, x right, y down",
+    "rounding_km": 0.001
+  },
+  "spacing_m": 120,
+  "extent_km": 3.84,
+  "coverage": "Four local pilots, not complete territorial elevation or land cover.",
+  "regions": [
+    {
+      "id": "faroe-torshavn",
+      "entity_id": "territory:FO",
+      "anchor": {
+        "place_id": "ne-place:1159146943",
+        "name": "Tórshavn"
+      },
+      "bounds_map_km": [
+        -284.15999999999997,
+        1013.76,
+        -280.32,
+        1017.6
+      ],
+      "shape": [
+        32,
+        32
+      ],
+      "land_cells": 708,
+      "sources": {
+        "elevation": {
+          "status": "prepared",
+          "file": "elevation-120m.tif",
+          "sha256": "afaec9bc75a075b7265cbe35feccee50e001c02f55d13cbc0a426937b603db44",
+          "bytes": 2581,
+          "source": "Copernicus GLO-30 Public DSM, 2021 AWS distribution",
+          "vertical_datum": "EGM2008",
+          "unit_m": 0.25,
+          "nodata": -32768,
+          "range_m": [
+            0.0,
+            343.5
+          ],
+          "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+          "license": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+          "liability": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+          "resampling": "bilinear point samples",
+          "source_windows": [
+            {
+              "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N62_00_W007_00_DEM/Copernicus_DSM_COG_10_N62_00_W007_00_DEM.tif",
+              "etag": "\"ef66c9202cf8d044a7f70fca8a4344ac\"",
+              "lastModified": "Mon, 09 May 2022 14:39:31 GMT",
+              "rangeProbe": "bytes 0-15/3003533",
+              "nativeShape": [
+                3600,
+                1800
+              ],
+              "nativeSpacingDegrees": [
+                0.0005555555555555556,
+                0.0002777777777777778
+              ],
+              "crs": "EPSG:4326",
+              "transform": [
+                0.0005555555555555556,
+                0.0,
+                -7.000277777777778,
+                0.0,
+                -0.0002777777777777778,
+                63.00013888888889
+              ],
+              "window": [
+                265,
+                3367,
+                170,
+                159
+              ],
+              "cropFile": "Copernicus_DSM_COG_10_N62_00_W007_00_DEM-29a3b62c1adcf372.npz",
+              "cropSha256": "ddaba31966f9f0a51cb730e2259bf7843c1ce95bb3003a1e60747d81337aae8a",
+              "cropBytes": 66689
+            }
+          ]
+        },
+        "land_cover": {
+          "status": "prepared",
+          "file": "worldcover-120m.tif",
+          "sha256": "a0f93ef48b52455d03f4c946fef99edb6f5f5617de2654c7ff181a6638a94b24",
+          "bytes": 914,
+          "nodata": 255,
+          "land_class_counts": {
+            "10": 36,
+            "30": 549,
+            "50": 47,
+            "60": 18,
+            "80": 58
+          },
+          "land_nodata_cells": 0,
+          "unavailable_windows": [],
+          "source": {
+            "name": "ESA WorldCover 2021 v200",
+            "publisher": "ESA WorldCover consortium",
+            "year": 2021,
+            "coverage": "Global, all three pilots",
+            "nativeResolution": "1/12000 degree; nominal 10 m, native pixels vary with latitude",
+            "nativeCRS": "EPSG:4326",
+            "format": "3 by 3 degree COG map tiles",
+            "documentation": "https://esa-worldcover.org/en/data-access",
+            "doi": "https://doi.org/10.5281/zenodo.7254221",
+            "urlTemplate": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif",
+            "access": "Public HTTP range windows; no login; object URLs derived from documented distribution, not probed live",
+            "license": "CC BY 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+            "redistribution": "Allowed with attribution, licence and indication of changes",
+            "codes": {
+              "10": "Tree cover",
+              "20": "Shrubland",
+              "30": "Grassland",
+              "40": "Cropland",
+              "50": "Built-up",
+              "60": "Bare or sparse vegetation",
+              "70": "Snow and ice",
+              "80": "Permanent water bodies",
+              "90": "Herbaceous wetland",
+              "95": "Mangroves",
+              "100": "Moss and lichen"
+            },
+            "validCodes": [
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90,
+              95,
+              100
+            ],
+            "limitations": "2021 classification, not surveyed objects or field boundaries; grassland is not necessarily pasture; wetland class is herbaceous; water class is not detailed hydrology; global overall accuracy 76.7%, not pilot accuracy."
+          },
+          "resampling": "nearest source pixel"
+        }
+      },
+      "mask": {
+        "file": "land-mask.tif",
+        "sha256": "78c3b3f03d2a4e1b32b50bb3f106ff28c3c48e03ee82e909c5597dc2a46df374",
+        "meaning": "Generalized polygon mask; 1 inside, 0 outside, 255 NoData"
+      }
+    },
+    {
+      "id": "greenland-nuuk",
+      "entity_id": "territory:GL",
+      "anchor": {
+        "place_id": "ne-place:1159150939",
+        "name": "Nuuk"
+      },
+      "bounds_map_km": [
+        -1804.8,
+        -583.68,
+        -1800.96,
+        -579.8399999999999
+      ],
+      "shape": [
+        32,
+        32
+      ],
+      "land_cells": 703,
+      "sources": {
+        "elevation": {
+          "status": "prepared",
+          "file": "elevation-120m.tif",
+          "sha256": "dd0575fdcb0cb43ddd7a92c390eb2f4bcb4d33a4d2ca2f400d119a4c7a021f0f",
+          "bytes": 2117,
+          "source": "Copernicus GLO-30 Public DSM, 2021 AWS distribution",
+          "vertical_datum": "EGM2008",
+          "unit_m": 0.25,
+          "nodata": -32768,
+          "range_m": [
+            0.0,
+            230.75
+          ],
+          "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+          "license": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+          "liability": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+          "resampling": "bilinear point samples",
+          "source_windows": [
+            {
+              "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N64_00_W052_00_DEM/Copernicus_DSM_COG_10_N64_00_W052_00_DEM.tif",
+              "etag": "\"6cebe336cd57ea11efbe343c452c2e4f\"",
+              "lastModified": "Mon, 09 May 2022 14:41:28 GMT",
+              "rangeProbe": "bytes 0-15/17961162",
+              "nativeShape": [
+                3600,
+                1800
+              ],
+              "nativeSpacingDegrees": [
+                0.0005555555555555556,
+                0.0002777777777777778
+              ],
+              "crs": "EPSG:4326",
+              "transform": [
+                0.0005555555555555556,
+                0.0,
+                -52.000277777777775,
+                0.0,
+                -0.0002777777777777778,
+                65.00013888888888
+              ],
+              "window": [
+                428,
+                2841,
+                198,
+                165
+              ],
+              "cropFile": "Copernicus_DSM_COG_10_N64_00_W052_00_DEM-de95d733e803f1fb.npz",
+              "cropSha256": "daa5afe75f753e0769a893e305864164825bd3fa340831f3da3129795ebfc66a",
+              "cropBytes": 58852
+            }
+          ]
+        },
+        "land_cover": {
+          "status": "prepared",
+          "file": "worldcover-120m.tif",
+          "sha256": "5cf6eee014ee59a9f46e5bd6dee0a43713b3240a00663e157816a9dc249f1b7a",
+          "bytes": 1037,
+          "nodata": 255,
+          "land_class_counts": {
+            "30": 76,
+            "50": 23,
+            "60": 134,
+            "80": 363,
+            "90": 2,
+            "100": 105
+          },
+          "land_nodata_cells": 0,
+          "unavailable_windows": [],
+          "source": {
+            "name": "ESA WorldCover 2021 v200",
+            "publisher": "ESA WorldCover consortium",
+            "year": 2021,
+            "coverage": "Global, all three pilots",
+            "nativeResolution": "1/12000 degree; nominal 10 m, native pixels vary with latitude",
+            "nativeCRS": "EPSG:4326",
+            "format": "3 by 3 degree COG map tiles",
+            "documentation": "https://esa-worldcover.org/en/data-access",
+            "doi": "https://doi.org/10.5281/zenodo.7254221",
+            "urlTemplate": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif",
+            "access": "Public HTTP range windows; no login; object URLs derived from documented distribution, not probed live",
+            "license": "CC BY 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+            "redistribution": "Allowed with attribution, licence and indication of changes",
+            "codes": {
+              "10": "Tree cover",
+              "20": "Shrubland",
+              "30": "Grassland",
+              "40": "Cropland",
+              "50": "Built-up",
+              "60": "Bare or sparse vegetation",
+              "70": "Snow and ice",
+              "80": "Permanent water bodies",
+              "90": "Herbaceous wetland",
+              "95": "Mangroves",
+              "100": "Moss and lichen"
+            },
+            "validCodes": [
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90,
+              95,
+              100
+            ],
+            "limitations": "2021 classification, not surveyed objects or field boundaries; grassland is not necessarily pasture; wetland class is herbaceous; water class is not detailed hydrology; global overall accuracy 76.7%, not pilot accuracy."
+          },
+          "resampling": "nearest source pixel"
+        }
+      },
+      "mask": {
+        "file": "land-mask.tif",
+        "sha256": "a9148ca8b14e30fe7bfe944e611a52c8a8a8e4e2fc6ab28afa8809a5b8080bfb",
+        "meaning": "Generalized polygon mask; 1 inside, 0 outside, 255 NoData"
+      }
+    },
+    {
+      "id": "svalbard-longyearbyen",
+      "entity_id": "territory:NO-SV",
+      "anchor": {
+        "place_id": "ne-place:1159146433",
+        "name": "Longyearbyen"
+      },
+      "bounds_map_km": [
+        848.64,
+        -595.1999999999999,
+        852.48,
+        -591.3599999999999
+      ],
+      "shape": [
+        32,
+        32
+      ],
+      "land_cells": 449,
+      "sources": {
+        "elevation": {
+          "status": "prepared",
+          "file": "elevation-120m.tif",
+          "sha256": "4551403511c913ac0c4f0c433d51c49cd18bfc990dcaa1d8e6a4504f2864cd42",
+          "bytes": 2237,
+          "source": "Copernicus GLO-30 Public DSM, 2021 AWS distribution",
+          "vertical_datum": "EGM2008",
+          "unit_m": 0.25,
+          "nodata": -32768,
+          "range_m": [
+            0.0,
+            470.0
+          ],
+          "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+          "license": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+          "liability": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+          "resampling": "bilinear point samples",
+          "source_windows": [
+            {
+              "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N78_00_E015_00_DEM/Copernicus_DSM_COG_10_N78_00_E015_00_DEM.tif",
+              "etag": "\"f2b386f77380f9b7469573bdc938fff3\"",
+              "lastModified": "Mon, 09 May 2022 14:50:29 GMT",
+              "rangeProbe": "bytes 0-15/10958897",
+              "nativeShape": [
+                3600,
+                1200
+              ],
+              "nativeSpacingDegrees": [
+                0.0008333333333333333,
+                0.0002777777777777778
+              ],
+              "crs": "EPSG:4326",
+              "transform": [
+                0.0008333333333333333,
+                0.0,
+                14.999583333333334,
+                0.0,
+                -0.0002777777777777778,
+                79.00013888888888
+              ],
+              "window": [
+                674,
+                2726,
+                202,
+                128
+              ],
+              "cropFile": "Copernicus_DSM_COG_10_N78_00_E015_00_DEM-78e54e1453580392.npz",
+              "cropSha256": "385f7462672e9a7b1362aa24defbb3defc67cde73a250e8f396c2664508efcc6",
+              "cropBytes": 51592
+            }
+          ]
+        },
+        "land_cover": {
+          "status": "prepared",
+          "file": "worldcover-120m.tif",
+          "sha256": "fb780e33d8296c74d1594df7ced2e5b3c21a79d5a628b383ab3166b3a8efd2db",
+          "bytes": 997,
+          "nodata": 255,
+          "land_class_counts": {
+            "30": 66,
+            "50": 8,
+            "60": 145,
+            "80": 37,
+            "90": 4,
+            "100": 189
+          },
+          "land_nodata_cells": 0,
+          "unavailable_windows": [],
+          "source": {
+            "name": "ESA WorldCover 2021 v200",
+            "publisher": "ESA WorldCover consortium",
+            "year": 2021,
+            "coverage": "Global, all three pilots",
+            "nativeResolution": "1/12000 degree; nominal 10 m, native pixels vary with latitude",
+            "nativeCRS": "EPSG:4326",
+            "format": "3 by 3 degree COG map tiles",
+            "documentation": "https://esa-worldcover.org/en/data-access",
+            "doi": "https://doi.org/10.5281/zenodo.7254221",
+            "urlTemplate": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif",
+            "access": "Public HTTP range windows; no login; object URLs derived from documented distribution, not probed live",
+            "license": "CC BY 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+            "redistribution": "Allowed with attribution, licence and indication of changes",
+            "codes": {
+              "10": "Tree cover",
+              "20": "Shrubland",
+              "30": "Grassland",
+              "40": "Cropland",
+              "50": "Built-up",
+              "60": "Bare or sparse vegetation",
+              "70": "Snow and ice",
+              "80": "Permanent water bodies",
+              "90": "Herbaceous wetland",
+              "95": "Mangroves",
+              "100": "Moss and lichen"
+            },
+            "validCodes": [
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90,
+              95,
+              100
+            ],
+            "limitations": "2021 classification, not surveyed objects or field boundaries; grassland is not necessarily pasture; wetland class is herbaceous; water class is not detailed hydrology; global overall accuracy 76.7%, not pilot accuracy."
+          },
+          "resampling": "nearest source pixel"
+        }
+      },
+      "mask": {
+        "file": "land-mask.tif",
+        "sha256": "7663535d975adfaeb2f6ca59a49568f830c9f32d4660dd114c098e80be8f70d0",
+        "meaning": "Generalized polygon mask; 1 inside, 0 outside, 255 NoData"
+      }
+    },
+    {
+      "id": "jan-mayen-interior",
+      "entity_id": "territory:NO-JM",
+      "anchor": {
+        "method": "representative interior point of staged map unit"
+      },
+      "bounds_map_km": [
+        3.84,
+        49.92,
+        7.68,
+        53.760000000000005
+      ],
+      "shape": [
+        32,
+        32
+      ],
+      "land_cells": 1024,
+      "sources": {
+        "elevation": {
+          "status": "prepared",
+          "file": "elevation-120m.tif",
+          "sha256": "d4f2c9a5f130d0bd85434ebda9abdc905ae4d923ed9901e05909fac6ec293a55",
+          "bytes": 3129,
+          "source": "Copernicus GLO-30 Public DSM, 2021 AWS distribution",
+          "vertical_datum": "EGM2008",
+          "unit_m": 0.25,
+          "nodata": -32768,
+          "range_m": [
+            26.75,
+            562.75
+          ],
+          "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+          "license": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+          "liability": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+          "resampling": "bilinear point samples",
+          "source_windows": [
+            {
+              "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N70_00_W009_00_DEM/Copernicus_DSM_COG_10_N70_00_W009_00_DEM.tif",
+              "etag": "\"59347084914af53ce811ab3c77296a33\"",
+              "lastModified": "Mon, 09 May 2022 14:46:54 GMT",
+              "rangeProbe": "bytes 0-15/630213",
+              "nativeShape": [
+                3600,
+                1200
+              ],
+              "nativeSpacingDegrees": [
+                0.0008333333333333333,
+                0.0002777777777777778
+              ],
+              "crs": "EPSG:4326",
+              "transform": [
+                0.0008333333333333333,
+                0.0,
+                -9.000416666666666,
+                0.0,
+                -0.0002777777777777778,
+                71.00013888888888
+              ],
+              "window": [
+                720,
+                0,
+                86,
+                31
+              ],
+              "cropFile": "Copernicus_DSM_COG_10_N70_00_W009_00_DEM-d32eb36b43e57708.npz",
+              "cropSha256": "e30c98e29431ab57b6096091100e8690ea9da10e0d4a738aed0314ba22f7f9a4",
+              "cropBytes": 9692
+            },
+            {
+              "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N71_00_W009_00_DEM/Copernicus_DSM_COG_10_N71_00_W009_00_DEM.tif",
+              "etag": "\"a8ecbaf3874efbff58190ef7f9019597\"",
+              "lastModified": "Mon, 09 May 2022 14:47:34 GMT",
+              "rangeProbe": "bytes 0-15/956215",
+              "nativeShape": [
+                3600,
+                1200
+              ],
+              "nativeSpacingDegrees": [
+                0.0008333333333333333,
+                0.0002777777777777778
+              ],
+              "crs": "EPSG:4326",
+              "transform": [
+                0.0008333333333333333,
+                0.0,
+                -9.000416666666666,
+                0.0,
+                -0.0002777777777777778,
+                72.00013888888888
+              ],
+              "window": [
+                684,
+                3470,
+                167,
+                130
+              ],
+              "cropFile": "Copernicus_DSM_COG_10_N71_00_W009_00_DEM-b72422029d6873ef.npz",
+              "cropSha256": "3eb815ea87f5b830fbfb856808656b5f307c6fc4543aa39fb94b5c4830d6903e",
+              "cropBytes": 76522
+            }
+          ]
+        },
+        "land_cover": {
+          "status": "prepared",
+          "file": "worldcover-120m.tif",
+          "sha256": "753e13eeb6aea6b68a7c37dea2391d4067be6a8912dccdbfe3b5f300958b50b2",
+          "bytes": 1107,
+          "nodata": 255,
+          "land_class_counts": {
+            "10": 8,
+            "30": 447,
+            "60": 351,
+            "70": 71,
+            "80": 8,
+            "100": 139
+          },
+          "land_nodata_cells": 0,
+          "unavailable_windows": [],
+          "source": {
+            "name": "ESA WorldCover 2021 v200",
+            "publisher": "ESA WorldCover consortium",
+            "year": 2021,
+            "coverage": "Global, all three pilots",
+            "nativeResolution": "1/12000 degree; nominal 10 m, native pixels vary with latitude",
+            "nativeCRS": "EPSG:4326",
+            "format": "3 by 3 degree COG map tiles",
+            "documentation": "https://esa-worldcover.org/en/data-access",
+            "doi": "https://doi.org/10.5281/zenodo.7254221",
+            "urlTemplate": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif",
+            "access": "Public HTTP range windows; no login; object URLs derived from documented distribution, not probed live",
+            "license": "CC BY 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+            "redistribution": "Allowed with attribution, licence and indication of changes",
+            "codes": {
+              "10": "Tree cover",
+              "20": "Shrubland",
+              "30": "Grassland",
+              "40": "Cropland",
+              "50": "Built-up",
+              "60": "Bare or sparse vegetation",
+              "70": "Snow and ice",
+              "80": "Permanent water bodies",
+              "90": "Herbaceous wetland",
+              "95": "Mangroves",
+              "100": "Moss and lichen"
+            },
+            "validCodes": [
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90,
+              95,
+              100
+            ],
+            "limitations": "2021 classification, not surveyed objects or field boundaries; grassland is not necessarily pasture; wetland class is herbaceous; water class is not detailed hydrology; global overall accuracy 76.7%, not pilot accuracy."
+          },
+          "resampling": "nearest source pixel"
+        }
+      },
+      "mask": {
+        "file": "land-mask.tif",
+        "sha256": "c903caf815cdd786e5859ce0e7c95c461ef04932012745512b94d4e453d3d0a8",
+        "meaning": "Generalized polygon mask; 1 inside, 0 outside, 255 NoData"
+      }
+    }
+  ]
+}
