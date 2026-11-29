@@ -1,0 +1,20 @@
+{
+  "features": 192309,
+  "classes": {
+    "building-area": 192309
+  },
+  "missingGeometry": {},
+  "repaired": {},
+  "sourceObjects": 204523,
+  "output": {
+    "file": "features.geojson.gz",
+    "bytes": 23880182,
+    "sha256": "795b67e7e0d42fccd9ce52e6d3c5d88a92dd5c3bdd1f4df8048fcd7014d51d1a"
+  },
+  "source": {
+    "file": "source.json",
+    "bytes": 1490,
+    "sha256": "bcd62a26f86345e74c166b72e272b4790def59a3aa8e21b35e46e4f789d4cc18"
+  },
+  "limitations": "No inferred heights, surveyed accuracy, or routing; NVDB geometry may be road-centreline-derived."
+}
