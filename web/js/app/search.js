@@ -31,6 +31,8 @@ export function initSearch(opts) {
       pop: s.population || 0, sub: `${({ NO: "County", SE: "County (län)", DK: "Region" })[s.country] || "Region"}`, label: s.name });
   });
 
+  for (const entry of opts.territories || []) entries.push({kind:"territory",entry,name:entry.name,n:norm(entry.name),full:norm((entry.aliases||[]).join(" ")),pop:0,sub:entry.sub||"North Atlantic territory",label:entry.name});
+
   let results = [];
   let sel = -1;
 
@@ -66,7 +68,7 @@ export function initSearch(opts) {
 
   function render() {
     if (!results.length) {
-      box.innerHTML = input.value.trim() ? `<div class="sr-empty">No place matches “${esc(input.value.trim())}”</div>` : "";
+      box.innerHTML = input.value.trim() ? `<div class="sr-empty">No place or region matches “${esc(input.value.trim())}”</div>` : "";
       box.hidden = !input.value.trim();
       input.setAttribute("aria-expanded", String(!box.hidden));
       input.removeAttribute("aria-activedescendant");
@@ -93,7 +95,7 @@ export function initSearch(opts) {
     input.value = "";
     input.blur();
     if (e.kind === "site") e.pick();
-    else opts.onPick(e.kind === "city" ? { kind: "city", city: e.city } : { kind: "state", index: e.index });
+    else opts.onPick(e.kind === "territory" ? {kind:"territory",entry:e.entry} : e.kind === "city" ? { kind: "city", city: e.city } : { kind: "state", index: e.index });
   }
 
   function close() {

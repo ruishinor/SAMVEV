@@ -5,9 +5,10 @@ export class Minimap {
     this.w = world;
     this.cam = camera;
     const W = 230;
-    this.k = W / world.raw.width;
-    this.cssW = W;
-    this.cssH = Math.round(world.raw.height * this.k);
+    this.bounds=camera.bounds;
+    this.k=W/(this.bounds.x1-this.bounds.x0);
+    this.cssW=W;
+    this.cssH=Math.round((this.bounds.y1-this.bounds.y0)*this.k);
     const dpr = window.devicePixelRatio || 1;
     canvas.width = this.cssW * dpr;
     canvas.height = this.cssH * dpr;
@@ -21,7 +22,7 @@ export class Minimap {
     let dragging = false;
     const jump = (e) => {
       const r = canvas.getBoundingClientRect();
-      onJump((e.clientX - r.left) / this.k, (e.clientY - r.top) / this.k);
+      onJump((e.clientX-r.left)/this.k+this.bounds.x0,(e.clientY-r.top)/this.k+this.bounds.y0);
     };
     canvas.addEventListener("pointerdown", (e) => { dragging = true; canvas.setPointerCapture(e.pointerId); jump(e); });
     canvas.addEventListener("pointermove", (e) => dragging && jump(e));
@@ -37,8 +38,10 @@ export class Minimap {
     const cw = g.W * k + 1, ch = g.H * k + 1;
     for (let i = 0; i < g.size; i++) {
       ctx.fillStyle = this.w.colors[i];
-      ctx.fillRect((g.cx(i) - g.W / 2) * k, (g.cy(i) - g.H / 2) * k, cw, ch);
+      ctx.fillRect((g.cx(i)-g.W/2-this.bounds.x0)*k,(g.cy(i)-g.H/2-this.bounds.y0)*k,cw,ch);
     }
+    ctx.save();ctx.setTransform(k,0,0,k,-this.bounds.x0*k,-this.bounds.y0*k);
+    this.territories?.drawOverview(ctx);ctx.restore();
     this.sig = "";
     this.draw();
   }
@@ -56,6 +59,6 @@ export class Minimap {
     ctx.strokeStyle = "#ffe9a8";
     ctx.lineWidth = 1.5 * this.dpr;
     const width = Math.max(3 * this.dpr, (v.x1 - v.x0) * k), height = Math.max(3 * this.dpr, (v.y1 - v.y0) * k);
-    ctx.strokeRect((v.x0 + v.x1) * k / 2 - width / 2, (v.y0 + v.y1) * k / 2 - height / 2, width, height);
+    ctx.strokeRect(((v.x0+v.x1)/2-this.bounds.x0)*k-width/2,((v.y0+v.y1)/2-this.bounds.y0)*k-height/2, width, height);
   }
 }
