@@ -1,0 +1,178 @@
+{
+  "source": "W04 exact clipped fragments; Kartverket CC BY 4.0",
+  "inputIndex": {
+    "file": "index.json",
+    "bytes": 198830,
+    "sha256": "6369d577f2848bc2fc33b3d6519be9af6799a81e3215c41b53b407f33edd945a"
+  },
+  "inputSequence": {
+    "file": "w04-input.geojsonseq",
+    "bytes": 31095025,
+    "sha256": "3713152010ca9cc77f94085fa0a56bc4f83e6595d48731613cf1d53ebd745554"
+  },
+  "sourceParts": 44101,
+  "inputFragments": 45945,
+  "static": {
+    "tiles": 48,
+    "compressedBytes": 5556306,
+    "maxTileBytes": 374490,
+    "indexBytes": 198830
+  },
+  "tippecanoe": "tippecanoe v2.79.0",
+  "variants": {
+    "normal": {
+      "seconds": 2.112152291000001,
+      "args": [
+        "-Z12",
+        "-z16",
+        "-B12",
+        "-r1",
+        "--no-feature-limit",
+        "--no-tile-size-limit",
+        "--no-tiny-polygon-reduction",
+        "-l",
+        "infrastructure",
+        "--attribution",
+        "Kartverket N50 Kartdata CC BY 4.0",
+        "-o",
+        "/home/runner/work/nordicciv/nordicciv/data/prepared/r02/benchmark/oslo-lillestrom/normal.pmtiles",
+        "/home/runner/work/nordicciv/nordicciv/data/prepared/r02/benchmark/oslo-lillestrom/w04-input.geojsonseq"
+      ],
+      "archive": {
+        "file": {
+          "file": "normal.pmtiles",
+          "bytes": 14093767,
+          "sha256": "04e72333bd2dc6d63aafa7fee752be81bb4b7192f8ad0c00c62cae435017f018"
+        },
+        "zooms": {
+          "12": {
+            "tiles": 42,
+            "compressedBytes": 1520057,
+            "maxTileBytes": 139636,
+            "fragments": 51114,
+            "vertices": 243819,
+            "uniqueInputFragments": 45871
+          },
+          "13": {
+            "tiles": 140,
+            "compressedBytes": 1770324,
+            "maxTileBytes": 55293,
+            "fragments": 52741,
+            "vertices": 262252,
+            "uniqueInputFragments": 45902
+          },
+          "14": {
+            "tiles": 500,
+            "compressedBytes": 2169589,
+            "maxTileBytes": 17921,
+            "fragments": 55385,
+            "vertices": 281387,
+            "uniqueInputFragments": 45924
+          },
+          "15": {
+            "tiles": 1835,
+            "compressedBytes": 3118948,
+            "maxTileBytes": 7581,
+            "fragments": 61573,
+            "vertices": 315494,
+            "uniqueInputFragments": 45930
+          },
+          "16": {
+            "tiles": 6414,
+            "compressedBytes": 5495739,
+            "maxTileBytes": 3554,
+            "fragments": 73778,
+            "vertices": 378222,
+            "uniqueInputFragments": 45937
+          }
+        },
+        "coldLocalRead": {
+          "z": 16,
+          "x": 34741,
+          "y": 19069,
+          "reads": 4,
+          "bytesRead": 10917,
+          "payloadBytes": 3554
+        }
+      }
+    },
+    "no-line-simplification": {
+      "seconds": 2.100713325000015,
+      "args": [
+        "-Z12",
+        "-z16",
+        "-B12",
+        "-r1",
+        "--no-feature-limit",
+        "--no-tile-size-limit",
+        "--no-tiny-polygon-reduction",
+        "-l",
+        "infrastructure",
+        "--attribution",
+        "Kartverket N50 Kartdata CC BY 4.0",
+        "--no-line-simplification",
+        "-o",
+        "/home/runner/work/nordicciv/nordicciv/data/prepared/r02/benchmark/oslo-lillestrom/no-line-simplification.pmtiles",
+        "/home/runner/work/nordicciv/nordicciv/data/prepared/r02/benchmark/oslo-lillestrom/w04-input.geojsonseq"
+      ],
+      "archive": {
+        "file": {
+          "file": "no-line-simplification.pmtiles",
+          "bytes": 14511122,
+          "sha256": "7890890cabd03dbf9cb63211ab5e04d0ca58541698d9771fe7902c6313245624"
+        },
+        "zooms": {
+          "12": {
+            "tiles": 42,
+            "compressedBytes": 1636401,
+            "maxTileBytes": 148931,
+            "fragments": 51114,
+            "vertices": 317072,
+            "uniqueInputFragments": 45871
+          },
+          "13": {
+            "tiles": 140,
+            "compressedBytes": 1875767,
+            "maxTileBytes": 58018,
+            "fragments": 52741,
+            "vertices": 324086,
+            "uniqueInputFragments": 45902
+          },
+          "14": {
+            "tiles": 500,
+            "compressedBytes": 2265470,
+            "maxTileBytes": 18494,
+            "fragments": 55385,
+            "vertices": 331698,
+            "uniqueInputFragments": 45924
+          },
+          "15": {
+            "tiles": 1835,
+            "compressedBytes": 3194265,
+            "maxTileBytes": 7807,
+            "fragments": 61573,
+            "vertices": 348499,
+            "uniqueInputFragments": 45930
+          },
+          "16": {
+            "tiles": 6414,
+            "compressedBytes": 5520072,
+            "maxTileBytes": 3496,
+            "fragments": 73778,
+            "vertices": 380327,
+            "uniqueInputFragments": 45937
+          }
+        },
+        "coldLocalRead": {
+          "z": 16,
+          "x": 34741,
+          "y": 19069,
+          "reads": 4,
+          "bytesRead": 10858,
+          "payloadBytes": 3496
+        }
+      }
+    }
+  },
+  "limitations": "W04 uses one LAEA level; archive has 5 Web Mercator levels and quantized MVT. Local reads not network latency. Fragment survival is not positional accuracy."
+}
