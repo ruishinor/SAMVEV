@@ -1,0 +1,53 @@
+{
+  "source": "OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors",
+  "attributionUrl": "https://www.openstreetmap.org/copyright",
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "query": "[out:xml][timeout:120];(way[highway](56.0936739,8.8267381,56.2488634,9.1034636);way[railway](56.0936739,8.8267381,56.2488634,9.1034636);way[building](56.0936739,8.8267381,56.2488634,9.1034636);relation[building][type=multipolygon](56.0936739,8.8267381,56.2488634,9.1034636);way[landuse~\"^(industrial|residential|commercial)$\"](56.0936739,8.8267381,56.2488634,9.1034636);relation[landuse~\"^(industrial|residential|commercial)$\"][type=multipolygon](56.0936739,8.8267381,56.2488634,9.1034636);way[man_made~\"^(pier|quay|bridge)$\"](56.0936739,8.8267381,56.2488634,9.1034636);relation[man_made~\"^(pier|quay|bridge)$\"][type=multipolygon](56.0936739,8.8267381,56.2488634,9.1034636);node[highway=crossing](56.0936739,8.8267381,56.2488634,9.1034636);node[railway~\"^(crossing|level_crossing)$\"](56.0936739,8.8267381,56.2488634,9.1034636););(._;>>;);out body;",
+  "snapshot": "2026-11-28T23:05:49Z",
+  "queryBboxSWNE": [
+    56.09367391514682,
+    8.826738141760885,
+    56.248863380295916,
+    9.10346358978827
+  ],
+  "boundsMapKm": [
+    453.12,
+    1835.52,
+    468.47999999999996,
+    1850.8799999999999
+  ],
+  "boundsProjectedM": [
+    -382596.3238994208,
+    -750701.8419412806,
+    -367236.32389942085,
+    -735341.8419412808
+  ],
+  "projection": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+  "originalResponseSha256": "01b07a4eca85408bd56a2a219651e143069c3c594865d60a48b4a323b39ba647",
+  "originalResponseBytes": 34504332,
+  "retainedSource": {
+    "file": "source.osm.gz",
+    "bytes": 5153709,
+    "sha256": "f7f2c551cef3d47ac0d0f4163e7c3688dd7785127997189e517207fcae6d9b96"
+  },
+  "retainedTags": [
+    "area",
+    "bridge",
+    "building",
+    "covered",
+    "crossing",
+    "highway",
+    "landuse",
+    "layer",
+    "man_made",
+    "railway",
+    "service",
+    "surface",
+    "tunnel",
+    "type"
+  ],
+  "coverage": "OSM bbox selection and 250 m projected buffer; objects enclosing the bbox without selected members may be missed; not complete coverage."
+}
