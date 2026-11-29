@@ -29,6 +29,8 @@ svg.icon { display: inline-block; flex: none; }
 }
 .terrain-status summary { cursor: pointer; min-height: 24px; display: list-item; }
 .terrain-status label, .terrain-status a { display: block; margin-top: 8px; }
+.terrain-status a { color: var(--gold-bright); text-underline-offset: 2px; }
+.terrain-status > a { display: flex; align-items: center; min-height: 24px; margin-top: 2px; }
 .terrain-status select, .terrain-status input { display: block; width: 100%; min-height: 32px; }
 .terrain-status p { max-width: 280px; margin: 8px 0; }
 

@@ -100,16 +100,48 @@ async def run(browser, url, ok, errors, out):
                 await page.evaluate("(pitch) => __app.setPitch(pitch)", pitch)
                 await page.evaluate(POSITION, {"lon":lon,"lat":lat})
                 await settle(page)
-                await page.wait_for_function("() => {const s=__app.terrain.buildingStats();return s && !s.pending && s.drawn>0;}",timeout=30000)
+                await page.wait_for_function("() => {const s=__app.terrain.buildingStats();return s && !s.pending && s.active>0;}",timeout=30000)
                 info = await page.evaluate("() => ({buildings:__app.terrain.buildingStats(),perf:__perf(),heap:performance.memory?.usedJSHeapSize??null})")
                 buildings.append({"place":name,"pitch":pitch,**info})
                 await page.screenshot(path=str(Path(out)/f"d06-{name}-{pitch}.png"))
+        await page.evaluate("() => __app.setPitch(24)")
+        detail = []
+        for width in (10, 2):
+            await page.evaluate(POSITION, {**CASES[1], "scale": 1440 / width})
+            await settle(page)
+            await page.wait_for_function("""() => {
+                const a=__app.terrain, b=a.lillestromBuildingStats(), t=a.transportStats();
+                return b.drawn>0 && !b.pending && t.n50.drawn>0 && t.nvdbOslo.drawn>0 &&
+                    !t.n50.pending && !t.nvdbOslo.pending && !document.getElementById('terrain-overture-attribution').hidden;
+            }""", timeout=45000)
+            detail.append(await page.evaluate("() => __app.terrain.lillestromBuildingStats()"))
+            await page.screenshot(path=str(Path(out)/f"lillestrom-detail-{width}km.png"))
+        await page.evaluate("""() => {
+            __app.on('hover', ({layer,item}) => { window.__pilotHover = {layer,id:item?.id ?? null}; });
+        }""")
+        locate = """async ([lon,lat]) => {
+            const a=__app, g=await import('./js/util/geo.js');
+            const {x,y}=g.lonLatToMap(g.projectionFrom(a.w),lon,lat);
+            const screen=a.cam.toScreenSurface(x,y);
+            return {screen, water:a.terrain.surfaceAt(x,y).waterType, transport:a.terrain.transportHit(...screen)?.id};
+        }"""
+        footprint = await page.evaluate(locate, [11.05425757, 59.95909196])
+        await page.mouse.move(*footprint["screen"])
+        footprint_hit = await page.evaluate("() => window.__pilotHover")
+        bridge = await page.evaluate(locate, [11.037393, 59.952218])
         await page.evaluate("() => __app.setLens('density')")
-        await page.wait_for_function("() => __app.terrain.buildingStats().entries===0 && __app.terrain.buildingStats().drawn===0")
+        await page.wait_for_function("""() => {
+            const a=__app.terrain, b=a.lillestromBuildingStats();
+            return !b.entries && !b.drawn && !a.buildingStats().entries && !a.buildingStats().drawn;
+        }""")
         await page.evaluate("() => {__app.setLens(null);__app.setPitch(30)}")
-        ok("73 N50 building geometry loads at close zoom, with bounded storage and lens fallback",
-           all(b["buildings"]["active"]>0 and b["buildings"]["drawn"]>0 and b["buildings"]["bytes"]<=32*1024*1024
-               and b["buildings"]["entries"]<=16 for b in buildings), buildings)
+        ok("73 Lillestrøm footprints, mapped transport geometry and lens fallback",
+           all(b["buildings"]["active"]>0 and (b["place"]=="lillestrom" or b["buildings"]["drawn"]>0)
+               and b["buildings"]["bytes"]<=32*1024*1024 and b["buildings"]["entries"]<=16 for b in buildings)
+           and all(s["drawn"]>0 and not s["failed"] and s["entries"]<=16 and s["bytes"]<=112*1024*1024 for s in detail)
+           and footprint_hit == {"layer":"overture-buildings","id":"overture:building-area:9411ce36-8ded-4504-8b7b-1793eaed08c1:0"}
+           and bridge["water"]=="river" and bridge.get("transport")=="nvdb:bridge:272390600:0",
+           {"outlines":detail,"footprint":footprint_hit,"bridge":bridge})
         (Path(out)/"d06-buildings.json").write_text(json.dumps(buildings,indent=2),encoding="utf-8")
 
         # Herning uses a separate ODbL database, loaded only at close zoom.
@@ -253,7 +285,20 @@ async def run(browser, url, ok, errors, out):
                 && s.landCoverTiles.active>0 && !s.landCoverTiles.pending;
         }""")
         recovery=await fallback.evaluate("() => __app.terrain.stats().tiles")
-        ok("68 Retrying failed elevation restores the fine surface", recovery["failed"]==0,recovery)
+        outlines = "**/terrain/buildings/overture/lillestrom/tiles/*.bin"
+        await fallback_ctx.route(outlines, lambda route: route.abort())
+        await fallback.evaluate(POSITION, CASES[1]); await settle(fallback)
+        await fallback.wait_for_function("""() => {
+            const a=__app.terrain;
+            return a.lillestromBuildingStats().failed>0 && !a.lillestromBuildingStats().drawn && a.buildingStats().drawn>0;
+        }""")
+        await fallback_ctx.unroute(outlines)
+        await fallback.click("#terrain-retry")
+        await fallback.wait_for_function("""() => {
+            const b=__app.terrain.lillestromBuildingStats();
+            return !b.failed && !b.pending && b.drawn>0;
+        }""", timeout=45000)
+        ok("68 Failed tiles preserve fallback and retry restores fine terrain and outlines", recovery["failed"]==0,recovery)
     except Exception as e:
         ok("67 Failed fine elevation requests keep a continuous coarser terrain surface",False,str(e))
     finally:

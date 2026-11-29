@@ -1,7 +1,12 @@
-// D06: mapped N50 building areas and points; separately licensed OSM building outlines. No measured heights.
+// Mapped N50 building areas and points, and separately licensed building outlines.
 import { TerrainTiles } from "./elevation-tiles.js";
+import {
+  DETAIL_SPAN_KM as SPAN, detailPaths, readDetailTile,
+  validateLillestromIndex, viewIntersectsLillestrom,
+} from "./detail-tiles.js";
+export { boundedGunzip } from "./detail-tiles.js";
 
-const SPAN = 3.84, MAX_RAW = 8 * 1024 * 1024;
+const MAX_RAW = 8 * 1024 * 1024;
 const LIMITS = Object.freeze({ entries: 16, bytes: 32 * 1024 * 1024, requests: 2 });
 const KINDS = new Map([["building-area","Polygon"],["building-point","Point"],["roof-edge","LineString"]]);
 export function validateBuildingIndex(doc, projection) {
@@ -22,71 +27,36 @@ export function validateBuildingIndex(doc, projection) {
   return doc;
 }
 
-export async function boundedGunzip(buffer, cap = MAX_RAW) {
-  const reader = new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
-  const chunks = [];
-  let size = 0;
-  try {
-    for (;;) {
-      const {value, done} = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > cap) throw Error("Oversized building tile");
-      chunks.push(value);
-    }
-  } finally {
-    await reader.cancel().catch(() => {});
-    reader.releaseLock();
-  }
-  const raw = new Uint8Array(size);
-  let pos = 0;
-  for (const chunk of chunks) { raw.set(chunk, pos); pos += chunk.byteLength; }
-  return raw;
-}
-
 export async function decodeBuildingTile(buffer, t, index) {
   const osm = index.source === "OpenStreetMap contributors";
-  if (buffer.byteLength !== t.bytes) throw Error("Incomplete building tile");
-  const raw = await boundedGunzip(buffer, osm ? 16 * 1024 * 1024 : MAX_RAW);
-  const doc = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(raw));
-  if (doc.version !== 1 || doc.key !== t.key || !Array.isArray(doc.features) || doc.features.length !== t.features)
-    throw Error("Invalid building tile payload");
+  const overture = index.source === "Overture Maps Foundation buildings";
+  const provider = overture ? "overture" : osm ? "osm" : "n50";
+  const started = performance.now();
+  const source = await readDetailTile(buffer, t, provider === "n50" ? MAX_RAW : 16 * 1024 * 1024);
   const features = [];
-  const p = index.projection;
   let vertices = 0;
-  for (const f of doc.features) {
-    if (osm ? f.kind !== "building-area" : !KINDS.has(f.kind)) continue;
+  for (const f of source.features) {
+    if (provider === "n50" ? !KINDS.has(f.kind) : f.kind !== "building-area") continue;
     const g = f.geometry;
-    if (g?.type !== KINDS.get(f.kind) || typeof f.id !== "string" || !f.id ||
-        !Number.isInteger(f.part) || f.part < 0 || (osm ? !f.id.startsWith("osm:") || f.attrs?.kind !== "building-area" || typeof f.attrs?.building !== "string" : f.sourceClass !== (f.kind === "roof-edge" ? "Takkant" : "Bygning")))
+    if (typeof f.id !== "string" || !f.id) throw Error("Invalid building identity");
+    const validSource = overture ? f.id.startsWith("overture:building-area:") && f.attrs?.kind === "building-area" :
+      osm ? f.id.startsWith("osm:") && f.attrs?.kind === "building-area" && typeof f.attrs?.building === "string" :
+        f.sourceClass === (f.kind === "roof-edge" ? "Takkant" : "Bygning");
+    if (g?.type !== KINDS.get(f.kind) ||
+        !Number.isInteger(f.part) || f.part < 0 || !validSource)
       throw Error("Invalid building feature");
-    const paths = g.type === "Point" ? [[g.coordinates]] : g.type === "LineString" ? [g.coordinates] : g.coordinates;
-    if (!Array.isArray(paths) || !paths.length) throw Error("Missing building coordinates");
-    const bounds = [Infinity,Infinity,-Infinity,-Infinity];
-    const rings = paths.map(path => {
-      if (!Array.isArray(path) || path.length < (g.type === "Polygon" ? 4 : g.type === "LineString" ? 2 : 1))
-        throw Error("Incomplete building geometry");
-      const out = new Float64Array(path.length * 2);
-      for (let i=0;i<path.length;i++) {
-        const xy = path[i];
-        if (!Array.isArray(xy) || xy.length !== 2 || !xy.every(Number.isFinite)) throw Error("Invalid building coordinate");
-        const x = xy[0]/1000-p.x0_km, y = p.y1_km-xy[1]/1000;
-        if (x<t.x*SPAN-1e-6 || x>(t.x+1)*SPAN+1e-6 || y<t.y*SPAN-1e-6 || y>(t.y+1)*SPAN+1e-6)
-          throw Error("Building outside tile");
-        out.set([x,y],i*2);
-        bounds[0]=Math.min(bounds[0],x); bounds[1]=Math.min(bounds[1],y);
-        bounds[2]=Math.max(bounds[2],x); bounds[3]=Math.max(bounds[3],y);
-      }
-      if (g.type==="Polygon" && (out[0]!==out[out.length-2] || out[1]!==out[out.length-1]))
-        throw Error("Unclosed building ring");
-      vertices += path.length;
-      return out;
-    });
-    features.push({id:f.id,part:f.part,kind:f.kind,provider:osm?"osm":"n50",representation:osm?"mapped-outline":f.kind,sourceClass:osm?f.attrs.building:f.sourceClass,rings,bounds,attrs:f.attrs});
+    const path = detailPaths(g, t, index.projection);
+    if (overture) path.directions = path.rings.map((ring, i) => (signedArea(ring) > 0) === (i === 0) ? 1 : -1);
+    vertices += path.vertices;
+    features.push({id:f.id, part:f.part, kind:f.kind, provider, ...path,
+      representation: provider === "n50" ? f.kind : "mapped-outline",
+      sourceClass: overture ? f.attrs.class : osm ? f.attrs.building : f.sourceClass,
+      attrs: overture ? undefined : f.attrs});
   }
   // Retained typed-array bytes + conservative allowance for parsed attributes and objects.
   // This is a cache accounting estimate, not a browser heap measurement.
-  return {features,vertices,byteLength:raw.byteLength+vertices*16+features.length*256};
+  return {features, vertices, decodeMs: performance.now() - started,
+    byteLength: source.rawBytes + vertices * 16 + features.length * 256};
 }
 
 const FORMAT = {
@@ -114,36 +84,59 @@ function nearby(f,x,y,r) {
   });
 }
 
+function signedArea(ring) {
+  const x = ring[0], y = ring[1];
+  let area = 0;
+  for (let i = 2; i < ring.length - 2; i += 2) {
+    area += (ring[i] - x) * (ring[i+3] - y) - (ring[i+2] - x) * (ring[i+1] - y);
+  }
+  return area / 2;
+}
+
+function appendBuilding(ctx, feature, surfaceY) {
+  for (let q = 0; q < feature.rings.length; q++) {
+    const ring = feature.rings[q], step = (feature.directions?.[q] ?? 1) * 2;
+    ctx.moveTo(ring[0], surfaceY(ring[0], ring[1]));
+    for (let i = step > 0 ? 2 : ring.length - 4; i > 0 && i < ring.length - 2; i += step)
+      ctx.lineTo(ring[i], surfaceY(ring[i], ring[i+1]));
+    ctx.closePath();
+  }
+}
+
 export class BuildingTiles extends TerrainTiles {
   constructor(projection,onChange,options={},format=FORMAT,limits=LIMITS) {
     super(projection,onChange,format,{limits,...options});
-    this.rendered=[]; this.started=false;
+    this.rendered=[]; this.areaBins = new Map(); this.started=false;
   }
   update(vp,pitch=0) {
-    this.rendered=[];
+    this.rendered=[]; this.areaBins.clear();
     if (!this.started && this.format.levelForWidth(vp.widthKm)>=0) { this.started=true; void this.init(); }
     super.update(vp,pitch);
-    for(const [key,t] of this.cache) if(!this.wanted.has(key)) {
+    for(const [key,t] of this.cache) if(!this.wanted.has(key) && (!this.format.batchFill || this.level < 0)) {
       this.bytes-=t.data.byteLength; this.cache.delete(key); this.evictions++;
     }
   }
-  draw(ctx,vp) {
-    this.rendered=[];
+  draw(ctx,vp,skip = null) {
+    this.rendered=[]; this.areaBins.clear();
     if (vp.widthKm>10 || !vp.surfaceY || !vp.terrainLandAt) return;
     const tiles=[...this.wanted].map(k=>this.cache.get(k)).filter(Boolean);
     const points=vp.widthKm<=3;
+    const batchFill = this.format.batchFill;
+    // Filter details that occupy less than a few pixels at the neighbourhood view.
+    const minPx = batchFill ? Math.max(0.8, 0.8 + 0.23 * (vp.widthKm - 3)) : 0.8;
+    const yPad = batchFill ? this.yPad : 4;
     const visible=[];
     for(const tile of tiles)for(const f of tile.data.features) {
       const [a,b,c,d]=f.bounds;
-      if(c<vp.x0||a>vp.x1||d<vp.y0-0.2||b>vp.y1+4||f.kind==="roof-edge")continue;
+      if(c<vp.x0||a>vp.x1||d<vp.y0-0.2||b>vp.y1+yPad||f.kind==="roof-edge")continue;
       if(f.kind==="building-point"&&!points)continue;
-      if(f.kind==="building-area"&&Math.max(c-a,d-b)*vp.s<0.8)continue;
+      if(f.kind==="building-area"&&Math.max(c-a,d-b)*vp.s<minPx)continue;
       const x=f.rings[0][0],y=f.rings[0][1];
-      if(!vp.terrainLandAt(x,y))continue;
+      if(!vp.terrainLandAt(x,y) || skip?.(f))continue;
       visible.push(f);
     }
     const areas=visible.filter(f=>f.kind==="building-area");
-    const bins = new Map();
+    const bins = this.areaBins;
     for (const area of areas) {
       const [a,b,c,d] = area.bounds;
       for(let x=Math.floor(a/0.1);x<=Math.floor(c/0.1);x++)for(let y=Math.floor(b/0.1);y<=Math.floor(d/0.1);y++) {
@@ -153,17 +146,22 @@ export class BuildingTiles extends TerrainTiles {
       }
     }
     ctx.save();
-    ctx.fillStyle="#b9aa91";
-    for(const f of areas) {
-      ctx.beginPath();
-      for(const ring of f.rings) {
-        ctx.moveTo(ring[0],vp.surfaceY(ring[0],ring[1]));
-        for(let i=2;i<ring.length;i+=2)ctx.lineTo(ring[i],vp.surfaceY(ring[i],ring[i+1]));
-        ctx.closePath();
+    ctx.fillStyle = batchFill ? "#88745f" : "#b9aa91";
+    if (batchFill) {
+      // Exterior rings wind the same way and holes wind the other way, so overlapping outlines still fill.
+      for (let start = 0; start < areas.length; start += 512) {
+        ctx.beginPath();
+        for (let i = start; i < Math.min(start + 512, areas.length); i++) appendBuilding(ctx, areas[i], vp.surfaceY);
+        ctx.fill();
       }
-      ctx.fill("evenodd");
-      this.rendered.push(f);
+    } else {
+      for (const f of areas) {
+        ctx.beginPath();
+        appendBuilding(ctx, f, vp.surfaceY);
+        ctx.fill("evenodd");
+      }
     }
+    this.rendered = areas;
     ctx.fillStyle="#8c7761";
     for(const f of visible)if(f.kind==="building-point") {
       const [x,y]=f.rings[0];
@@ -175,6 +173,9 @@ export class BuildingTiles extends TerrainTiles {
     ctx.restore();
   }
   overlapsLegacy(x,y,r) {return this.rendered.some(f=>nearby(f,x,y,r));}
+  outlineAt(x, y) {
+    return this.areaBins.get(Math.floor(x/0.1)+":"+Math.floor(y/0.1))?.findLast(f => contains(f, x, y)) ?? null;
+  }
   hit(x,y,scale) {
     const r=3/scale;
     for(let i=this.rendered.length-1;i>=0;i--) {
@@ -187,7 +188,8 @@ export class BuildingTiles extends TerrainTiles {
     const active=[...this.wanted].map(k=>this.cache.get(k)).filter(Boolean);
     return {...super.stats(),active:active.length,payloadBytes:active.reduce((n,t)=>n+t.bytes,0),
       features:active.reduce((n,t)=>n+t.data.features.length,0),vertices:active.reduce((n,t)=>n+t.data.vertices,0),
-      drawn:this.rendered.length};
+      drawn:this.rendered.length, drawnVertices:this.rendered.reduce((n,f)=>n+(f.vertices ?? 0),0),
+      decodeMs:active.reduce((n,t)=>n+(t.data.decodeMs ?? 0),0)};
   }
 }
 
@@ -224,13 +226,63 @@ export class HerningBuildingTiles extends BuildingTiles {
     super.update(inside?vp:{...vp,widthKm:Number.MAX_VALUE},pitch);
   }
 }
+
+const OVERTURE_FORMAT = {
+  root: "terrain/buildings/overture/lillestrom/",
+  validate: (doc, projection) => validateLillestromIndex(doc, projection, {
+    source: "Overture Maps Foundation buildings", licence: "ODbL 1.0", maxFeatures: 12000, maxBytes: 3 * 1024 * 1024,
+  }),
+  decode: decodeBuildingTile, levelForWidth: FORMAT.levelForWidth, spacingM: [null],
+  batchFill: true,
+  fallbackMessage: "Lillestrøm building outlines could not load. Showing the existing buildings and settlements.",
+};
+
+class LillestromBuildingTiles extends BuildingTiles {
+  constructor(projection, onChange) {
+    super(projection, onChange, {}, OVERTURE_FORMAT, {entries: 16, bytes: 112 * 1024 * 1024, requests: 2});
+  }
+  update(vp, pitch = 0) {
+    this.yPad = 4 * Math.tan(pitch * Math.PI / 180);
+    super.update(viewIntersectsLillestrom(vp, pitch) ? vp : {...vp, widthKm: Infinity}, pitch);
+  }
+  covers(building) {
+    const [x, y] = building.rings[0];
+    if (building.kind === "building-point") return !!this.outlineAt(x, y);
+    const [a, b, c, d] = building.bounds;
+    const cx = (a + c) / 2, cy = (b + d) / 2;
+    if (!contains(building, cx, cy)) return false;
+    const outline = this.outlineAt(cx, cy);
+    if (!outline) return false;
+    // A small intersection at the edge is insufficient to replace a mapped area.
+    const ring = building.rings[0];
+    let inside = 0;
+    for (let i = 0; i < ring.length - 2; i += 2) {
+      if (contains(outline, ring[i], ring[i + 1])) inside++;
+    }
+    return inside * 4 >= ring.length - 2;
+  }
+}
+
 export class BuildingLayers {
   constructor(projection,onChange) {
     this.n50=new BuildingTiles(projection,onChange);
     this.osm=new HerningBuildingTiles(projection,onChange);
+    this.overture = new LillestromBuildingTiles(projection, onChange);
   }
-  update(vp,pitch) {this.n50.update(vp,pitch);this.osm.update(vp,pitch);}
-  draw(ctx,vp) {this.n50.draw(ctx,vp);this.osm.draw(ctx,vp);}
-  hit(x,y,scale) {return this.osm.hit(x,y,scale)||this.n50.hit(x,y,scale);}
-  overlapsLegacy(x,y,r) {return this.n50.overlapsLegacy(x,y,r)||this.osm.overlapsLegacy(x,y,r);}
+  update(vp,pitch) {
+    this.n50.update(vp,pitch);
+    this.osm.update(vp,pitch);
+    this.overture.update(vp,pitch);
+  }
+  draw(ctx,vp) {
+    this.overture.draw(ctx,vp);
+    this.n50.draw(ctx,vp,f => this.overture.covers(f));
+    this.osm.draw(ctx,vp);
+  }
+  hit(x,y,scale) {
+    return this.osm.hit(x,y,scale) || this.overture.outlineAt(x,y) || this.n50.hit(x,y,scale);
+  }
+  overlapsLegacy(x,y,r) {
+    return this.n50.overlapsLegacy(x,y,r) || this.osm.overlapsLegacy(x,y,r) || this.overture.overlapsLegacy(x,y,r);
+  }
 }

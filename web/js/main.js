@@ -1062,6 +1062,9 @@ async function main() {
     if (!state.lens && terrainRenderer?.available && cam.w / cam.scale <= 10 && buildingTiles) {
       xy ??= cam.toWorld(mx, my);
       const item = buildingTiles.hit(xy[0], xy[1], cam.scale);
+      if (item?.provider === "overture") {
+        return {layer: {id: "overture-buildings", tooltip: () => "Mapped building outline · Overture Maps (ODbL)"}, item};
+      }
       if (item) return {layer:{id:item.provider==="osm"?"osm-buildings":"n50-buildings", tooltip:f=>f.provider==="osm" ? "Mapped building outline · © OpenStreetMap contributors (ODbL)" : f.kind === "building-area" ? "Mapped building area · Kartverket N50 (CC BY 4.0)" : "Mapped building point · Kartverket N50 (CC BY 4.0)"},item};
     }
     return null;
@@ -1418,6 +1421,7 @@ async function main() {
       surfaceContractVersion: SURFACE_CONTRACT_VERSION,
       buildingStats: () => buildingTiles?.n50.stats() ?? null,
       herningBuildingStats: () => buildingTiles?.osm.stats() ?? null,
+      lillestromBuildingStats: () => buildingTiles?.overture.stats() ?? null,
       transportStats: () => transportTiles?.stats() ?? null,
       transportHit: (mx,my) => !state.lens && cam.w/cam.scale<=30 ? transportTiles?.hit(mx,my,cam) ?? null : null,
       registerLayer(layer) {
@@ -1491,7 +1495,7 @@ async function main() {
   window.__app = app;
   if (terrainRenderer?.available) {
     url.register("pitch", { get: () => String(cam.pitch), set: () => {} });
-    installTerrainControls(app, terrainRenderer, terrainStatus, buildingTiles?.n50, buildingTiles?.osm, transportTiles);
+    installTerrainControls(app, terrainRenderer, terrainStatus, buildingTiles?.n50, buildingTiles?.osm, transportTiles, buildingTiles?.overture);
   }
   // Rendering timings for tests and profiling: medians (ms) of the last static renders, frames and warm-up strips.
   const med = (a) => { const v = [...a].sort((x, y) => x - y); return v.length ? +v[v.length >> 1].toFixed(1) : null; };
