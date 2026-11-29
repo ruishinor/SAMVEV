@@ -330,7 +330,8 @@ export class OvertureBuildingTiles extends BuildingTiles {
     this.limits = this.wideLillestrom ? LILLESTROM_LIMITS : OVERTURE_LIMITS;
     this.minOutlinePx = this.wideLillestrom ? Math.max(0.8,0.8+0.23*(vp.widthKm-3)) : 0.8;
     this.renderPadKm = 4*Math.tan(pitch*Math.PI/180);
-    super.update(this.eligible ? vp : {...vp,widthKm:Infinity},pitch,this.wideLillestrom?isLillestromTile:null);
+    // The tile loader treats a non-finite width as missing and derives it from the viewport.
+    super.update(this.eligible ? vp : {...vp,widthKm:Number.MAX_VALUE},pitch,this.wideLillestrom?isLillestromTile:null);
   }
   draw(ctx,vp) {
     super.draw(ctx,vp.widthKm<=OVERTURE_MAX_WIDTH_KM || this.wideLillestrom ? vp : {...vp,widthKm:Infinity});
