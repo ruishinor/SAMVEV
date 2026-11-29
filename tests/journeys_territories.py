@@ -160,12 +160,14 @@ async def run(browser,url,ok,errors,out):
                 await page.wait_for_function("""()=>{const a=__app;return !a.cam.moving &&
                   Math.abs(a.cam.w/a.cam.scale-2)<.02 && a.territories.detailStats().packets.includes('torshavn.json')}""")
                 await page.screenshot(path=str(Path(out)/("torshavn-detail-phone.png" if mobile else "torshavn-detail-desktop.png")))
+                await select("territory:NO-SV","Longyearbyen","ne-place:1159146433")
+                await expect(panel).to_contain_text("selected buildings and roads")
+                await activate(panel.get_by_role("button",name="Explore detailed 2 km view"))
+                await page.wait_for_function("""()=>{const a=__app;return !a.cam.moving &&
+                  Math.abs(a.cam.w/a.cam.scale-2)<.02 && a.territories.detailStats().packets.includes('longyearbyen.json')}""")
+                assert not await page.evaluate("()=>__app.territories.detailStats().failed.length")
+                await page.screenshot(path=str(Path(out)/("longyearbyen-detail-phone.png" if mobile else "longyearbyen-detail-desktop.png")))
                 if not mobile:
-                    await select("territory:NO-SV","Longyearbyen","ne-place:1159146433")
-                    await activate(panel.get_by_role("button",name="Explore detailed 2 km view"))
-                    await page.wait_for_function("""()=>{const a=__app;return !a.cam.moving &&
-                      a.territories.detailStats().packets.includes('longyearbyen.json')}""")
-                    await page.screenshot(path=str(Path(out)/"longyearbyen-detail-desktop.png"))
                     await select("territory:NO-JM","Jan Mayen")
                     await activate(panel.get_by_role("button",name="Explore detailed 2 km view"))
                     await page.wait_for_function("""()=>{const a=__app;return !a.cam.moving &&

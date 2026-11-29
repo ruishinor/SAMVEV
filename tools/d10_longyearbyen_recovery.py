@@ -5,10 +5,9 @@ import hashlib
 import json
 from pathlib import Path
 from zipfile import ZipFile
-from collections import Counter
-from shapely.geometry import shape, box
+from shapely.geometry import shape
 from pipeline.core.geo import Frame
-from tools.d10_detail_runtime import source_features, write
+from tools.d10_detail_runtime import extend_longyearbyen, write
 
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE=ROOT/"data/prepared/d10/acquired/longyearbyen-settlement"
@@ -49,19 +48,8 @@ def retain(archive):
     packet=OUT/"longyearbyen.json"; before=packet.read_bytes()
     if sha(before)!=BASE_SHA or entry["packet"]["sha256"]!=BASE_SHA or entry["packet"]["bytes"]!=len(before): raise ValueError("Existing water-only packet changed")
     base=json.loads(before)
-    if base["bounds"]!=source["boundsMapKm"] or len(base["features"])!=32: raise ValueError("Pilot extent or water inventory differs")
-    dry=shape(base["masks"]["coastal-land"]).difference(shape(base["masks"]["mapped-inland-water"]))
     projection=idx["projection"];frame=Frame(projection["x0_km"],projection["y1_km"])
-    features,_,_=source_features(SOURCE,frame,dry)
-    if not features or {f["kind"] for f in features}!={"building-area","road-or-path"}: raise ValueError("Settlement classes missing")
-    extent=box(*base["bounds"])
-    for f in features:
-        g=shape(f["geometry"])
-        if not g.is_valid or not extent.buffer(1e-8).covers(g) or not dry.buffer(1e-8).covers(g): raise ValueError("Settlement escapes retained dry-land mask")
-    all_features=base["features"]+features
-    if len({f["id"] for f in all_features})!=len(all_features): raise ValueError("Duplicate runtime ID")
-    data={**base,"features":all_features,"snapshots":base["snapshots"]+[source["snapshot"]],
-          "settlement_source":{"retrieved_utc":source["snapshot"],"time_basis":source["snapshotBasis"],"source_sha256":v["output"]["sha256"],"source_counts":v["classes"],"runtime_counts":dict(Counter(f["kind"] for f in features)),"limitations":"Selected mapped buildings and ordinary surface roads/paths; clipped to retained dry land; not a complete inventory, routing or operational status."}}
+    data=extend_longyearbyen(base,frame,SOURCE)
     desc=write(packet,data)
     if desc["bytes"]>2*1024*1024: raise ValueError("Runtime packet size cap")
     entry["features"]=len(all_features);entry["packet"]=desc
