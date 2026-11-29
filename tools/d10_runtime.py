@@ -42,12 +42,31 @@ def build():
         g=union_all(polygon_parts(make_valid(shape(r["geometry"]))))
         assert g.is_valid and g.area>0
         land.append({**r,"bbox":list(g.bounds),"geometry":mapping(g)})
+    # Keep the original 1:10m environmental snapshot; clip only effective Jan Mayen geometry.
+    jm=next(r for r in land if r["entity_id"]=="territory:NO-JM")
+    assert jm["source_publisher"]=="Norsk Polarinstitutt"
+    mask=shape(jm["geometry"])
+    features=[]
+    mask_adjustments=[]
+    for feature in env["features"]:
+        if feature["entity_id"]!="territory:NO-JM":
+            features.append(feature)
+            continue
+        original=shape(feature["geometry"])
+        clipped=union_all(polygon_parts(make_valid(original.intersection(mask))))
+        assert clipped.is_valid and not clipped.is_empty and clipped.area>0
+        features.append({**feature,"geometry":mapping(clipped)})
+        mask_adjustments.append({"entity_id":jm["entity_id"],"layer":feature["layer"],
+                                 "source_area_km2":original.area,"runtime_area_km2":clipped.area,
+                                 "land_source_id":jm["source_id"]})
+    assert len(features)==314 and len(mask_adjustments)==1
+    validation={**env["validation"],"runtime_land_mask_adjustments":mask_adjustments}
     return {"schema_version":1,"projection":overview["projection"],"entities":overview["entities"],
-        "land":land,"places":overview["places"],"environment":env["features"],
-        "geometry_sources":overview["sources"]+env["sources"],"environment_validation":env["validation"],
+        "land":land,"places":overview["places"],"environment":features,
+        "geometry_sources":overview["sources"]+env["sources"],"environment_validation":validation,
         "population":pop["observations"],"population_sources":pop["sources"],"unavailable":pop["unavailable"],
         "inputs":{str(p.relative_to(STAGING)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (overview_path,pop_path,env_path)},
-        "limitations":["Generalized Natural Earth coastlines and selected named locations.",
+        "limitations":["Generalized Natural Earth coastlines except Jan Mayen (Norwegian Polar Institute J50); selected named locations.",
                        "1:10m mapped glaciated areas; this source has no retained lake polygons. Not current conditions or complete coverage.",
                        "Population is a manually transcribed publication snapshot with distinct statistical domains.",
                        "Separate overview raster and detailed pilot layers; no territorial hex grid, municipal polygons or simulation."]}
@@ -72,7 +91,7 @@ def main():
     args=p.parse_args()
     for path,packet in split_packets(build()).items():
         if args.check:
-            assert read(path)==packet, f"{path} differs from staged sources"
+            assert read(path)==json.loads(json.dumps(packet,allow_nan=False)), f"{path} differs from staged sources"
         else:
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_text(json.dumps(packet,ensure_ascii=False,allow_nan=False,separators=(",",":"),sort_keys=True)+"\n",encoding="utf-8")

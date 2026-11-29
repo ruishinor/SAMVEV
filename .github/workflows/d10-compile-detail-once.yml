@@ -27,10 +27,14 @@ jobs:
           python -m tools.d10_detail_runtime
           python -m unittest discover -s tests -p test_d10_runtime.py
           python -m unittest discover -s tests -p test_d10_detail_runtime.py
+          python -m unittest discover -s tests -p test_d10_j50_source.py
+          python -m unittest discover -s tests -p test_d04_extended_geography.py
+          python -m tools.d10_runtime --check
       - name: Retain compiled assets on candidate branch
         run: |
           git add web/data/north-atlantic.json web/data/territories web/data/territory-detail
           git diff --cached --stat
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/feat/d10-territorial-detail | cut -f1)"
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'D10: retain compiled shared-map environmental and detail packets'
           git push origin HEAD:refs/heads/feat/d10-territorial-detail

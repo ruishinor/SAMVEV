@@ -124,7 +124,11 @@ def source_features(folder,frame,dry=None):
 def build():
     check_acquired();check_detail()
     OUT.mkdir(parents=True,exist_ok=True)
-    projection=read(STAGING/"north-atlantic-overview.json")["projection"]
+    territorial_overview=read(STAGING/"north-atlantic-overview.json")
+    projection=territorial_overview["projection"]
+    jm=next(r for r in territorial_overview["land"] if r["entity_id"]=="territory:NO-JM")
+    assert jm["source_publisher"]=="Norsk Polarinstitutt"
+    jm_land=shape(jm["geometry"])
     frame=Frame(projection["x0_km"],projection["y1_km"])
     idx={"schema_version":1,"projection":projection,"overview":[],"details":[]}
     overview=read(OVERVIEW/"manifest.json")
@@ -138,7 +142,17 @@ def build():
         classes=c[0].copy()
         for child in (11,12,61,62,71,72,81,82,121,122,151,152,153,201,202):
             classes[c[0]==child]=child//10*10
-        img=paint(OUT/f"overview-{key}.png",h[0],h[1],classes,c[1],m[1]&(m[0]==1),CCI,210,region["spacing_km"]*1000)
+        dry_mask=m[1]&(m[0]==1)
+        if key=="NO-JM":
+            # Restrict retained samples to corrected land without extrapolation.
+            l,t,r,b=region["bounds_map_km"]
+            x,y=np.meshgrid(l+(np.arange(h[0].shape[1])+.5)*(r-l)/h[0].shape[1],
+                            t+(np.arange(h[0].shape[0])+.5)*(b-t)/h[0].shape[0])
+            dry_mask &= contains_xy(jm_land,x,y)
+        img=paint(OUT/f"overview-{key}.png",h[0],h[1],classes,c[1],dry_mask,CCI,210,region["spacing_km"]*1000)
+        if key=="NO-JM":
+            img["land_mask_source"]=jm["source_id"]
+            img["land_mask_method"]="intersection of retained sample coverage and J50 land at raster cell centres"
         idx["overview"].append({"entity_id":eid,"bounds":region["bounds_map_km"],"image":img})
     geo,coast=compile_coast()
     masks={f["properties"]["kind"]:make_valid(transform(lambda x,y,z=None:frame.from_ll(x,y),shape(f["geometry"]))) for f in geo["features"]}
@@ -152,7 +166,9 @@ def build():
         folders=[detail_root/n for n in names] if names else [ACQUIRED/"infrastructure/osm/jan-mayen"]
         features=[];sources=[]
         for folder in folders:
-            rows,source=source_features(folder,frame,dry if key=="nuuk" else None)
+            rows,source=source_features(folder,frame,dry if key=="nuuk" else jm_land if key=="jan-mayen" else None)
+            if key=="jan-mayen":
+                rows=[r for r in rows if r["kind"]!="coastline-line"]
             features.extend(rows);sources.append(source)
         bounds=sources[0]["boundsMapKm"]
         if any(not np.allclose(s["boundsMapKm"],bounds,atol=1e-9,rtol=0) for s in sources): raise ValueError("Detail extents differ")

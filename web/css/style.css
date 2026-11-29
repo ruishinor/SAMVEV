@@ -914,7 +914,7 @@ a.maps-open svg { flex-shrink: 0; }
 .inspector-restore { position:fixed; right:12px; top:64px; z-index:26; max-width:180px; padding:9px 12px; cursor:pointer; color:var(--gold-bright); font:600 12px var(--sans); }
 .minimap-toggle { display:grid; place-items:center; position:fixed; bottom:18px; left:calc(18px + var(--dock-left, 0px)); z-index:12; width:34px; height:34px; cursor:pointer; color:var(--gold-bright); padding:0; }
 body.minimap-collapsed #minimap-wrap { display:none; }
-body.minimap-collapsed #lens-area { left:calc(64px + var(--dock-left, 0px)); }
+body.minimap-collapsed #lens-area { left:calc(104px + var(--dock-left, 0px)); }
 .maplayers-mobile { display:none; }
 @media (min-width:701px) and (max-width:1000px) {
   body.panel-open .minimap-toggle { display:none; }
@@ -982,3 +982,8 @@ body.minimap-collapsed #lens-area { left:calc(64px + var(--dock-left, 0px)); }
   :is(.intro, .discovery, #city-panel) button.chip,
   .cp-save-star, .yield-info summary, .metric-source summary, .yield-explanation summary { min-height: 32px; }
 }
+
+/* D10: camera reset beside the compact minimap toggle; never covers the thumbnail centre. */
+.minimap-reset { left:calc(58px + var(--dock-left, 0px)); }
+.minimap-reset:focus-visible { outline:2px solid var(--gold-bright); outline-offset:2px; }
+@media(max-width:700px){ .minimap-reset{left:54px;} }
