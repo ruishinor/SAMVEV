@@ -1,0 +1,43 @@
+{
+  "archive_sha256": "ce3ac296a6c5bf872ed5d4b36eb0d2dfba4cf72e0faf5d04d2d6dd61f636a605",
+  "artifact_id": 15292774295,
+  "files": [
+    {
+      "bytes": 202745,
+      "file": "faroe-klaksvik-settlement.bin",
+      "sha256": "b725615e637a620138f312b3a090511c1ce865cd9960ed948c5be5b5bf77907c"
+    },
+    {
+      "bytes": 42132,
+      "file": "greenland-nuuk-coast-mask.bin",
+      "sha256": "fb689e73b98775d04cba7b7d62aecd4b87860c3f2aa38fd617e13da8f0aa01cb"
+    },
+    {
+      "bytes": 1150,
+      "file": "greenland-nuuk-raster-mask.bin",
+      "sha256": "e779747b9a15b3afb22d881cec4f72af80665fd544e20b1bd5cf79dcd7bf86f1"
+    },
+    {
+      "bytes": 320602,
+      "file": "greenland-nuuk-settlement.bin",
+      "sha256": "11bb2c11f15dffcdab487f9c082be42cd242e1d21c85ebd26ffd2e42b4c84874"
+    },
+    {
+      "bytes": 41420,
+      "file": "greenland-nuuk-water.bin",
+      "sha256": "232946f686d64255a4793b54c6fec721cf9c4fe7636177e25be421a3eef13f5f"
+    },
+    {
+      "bytes": 3014,
+      "file": "index.json",
+      "sha256": "b7c09561006241bec2eb879e49574a4ea03d98a25bcaef27aec6de91fc88c250"
+    },
+    {
+      "bytes": 18002,
+      "file": "svalbard-longyearbyen-water.bin",
+      "sha256": "b127654f52e71af540f3723f25fcb2c18bf4ace4e4e2dd005e40b7831e59703a"
+    }
+  ],
+  "kind": "detail",
+  "run_id": 46219081767
+}
