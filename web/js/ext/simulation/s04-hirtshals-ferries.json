@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "id": "s04-hirtshals-ferries",
+  "title": "Hirtshals: two Norway ferry connections",
+  "model_kind": "bounded_simplified_connectivity",
+  "result_kind": "simulation",
+  "baseline_source_revision": "b10344281dda4867f71112c01d091bc1e969d0c9",
+  "geography": {
+    "coordinate_system": "EPSG:4326 longitude/latitude; existing NordicCiv projection at runtime",
+    "bounds_xy": [
+      7.491515,
+      57.092333333333336,
+      10.548946666666666,
+      59.54000166666667
+    ],
+    "geometry_kind": "schematic_endpoint_links",
+    "origin": "port:DK-HIRTSHALS",
+    "destinations": [
+      "port:NO_0NOLAR",
+      "port:NO_0NOKRS"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "port:DK-HIRTSHALS",
+      "kind": "port",
+      "municipality_id": "DK-860",
+      "name": "Hirtshals",
+      "country": "DK",
+      "x": 9.966746666666667,
+      "y": 57.592333333333336,
+      "coordinate_source": "terminal-gps",
+      "source_entity": {
+        "path": "web/data/transport.json",
+        "id": "port:DK-HIRTSHALS"
+      }
+    },
+    {
+      "id": "port:NO_0NOLAR",
+      "kind": "port",
+      "municipality_id": "NO-3909",
+      "name": "Larvik",
+      "country": "NO",
+      "x": 10.048946666666666,
+      "y": 59.04000166666667,
+      "coordinate_source": "terminal-gps",
+      "source_entity": {
+        "path": "web/data/transport.json",
+        "id": "port:NO_0NOLAR"
+      }
+    },
+    {
+      "id": "port:NO_0NOKRS",
+      "kind": "port",
+      "municipality_id": "NO-4204",
+      "name": "Kristiansand S",
+      "country": "NO",
+      "x": 7.991515,
+      "y": 58.144486666666666,
+      "coordinate_source": "kristiansand-gps",
+      "source_entity": {
+        "path": "web/data/transport.json",
+        "id": "port:NO_0NOKRS"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "ferry:s04-hirtshals-ferries:0",
+      "from": "port:DK-HIRTSHALS",
+      "to": "port:NO_0NOLAR",
+      "connection_type": "ferry",
+      "bidirectional": true,
+      "baseline_cost_min": 225,
+      "source_flow_id": "SKIB32-CORRIDORS:10290:8005:2024",
+      "source_table": "SKIB32-CORRIDORS",
+      "source_period": "2024",
+      "cost_source": "duration-0",
+      "geometry_kind": "schematic_endpoint_link"
+    },
+    {
+      "id": "ferry:s04-hirtshals-ferries:1",
+      "from": "port:DK-HIRTSHALS",
+      "to": "port:NO_0NOKRS",
+      "connection_type": "ferry",
+      "bidirectional": true,
+      "baseline_cost_min": 195,
+      "source_flow_id": "SKIB32-CORRIDORS:10285:8005:2024",
+      "source_table": "SKIB32-CORRIDORS",
+      "source_period": "2024",
+      "cost_source": "duration-1",
+      "geometry_kind": "schematic_endpoint_link"
+    }
+  ],
+  "event": {
+    "id": "event:s04-hirtshals-ferries",
+    "hypothetical": true,
+    "edge_id": "ferry:s04-hirtshals-ferries:0",
+    "type": "bidirectional_closure",
+    "duration": "until player selects a restoration action; no simulated clock",
+    "limited_service_extra_min": 60
+  },
+  "metrics": {
+    "thresholds_min": [
+      210,
+      300
+    ],
+    "denominator": "2 selected destination port(s); origin excluded",
+    "cost_unit": "minutes",
+    "cost_meaning": "typical sailing duration plus hypothetical limited-service penalty; not end-to-end journey time"
+  },
+  "initial_phase": "baseline",
+  "transitions": {
+    "baseline": {
+      "close": "closed",
+      "restart": "baseline"
+    },
+    "closed": {
+      "hold": "closed",
+      "limited_service": "limited",
+      "restore": "restored",
+      "restart": "baseline"
+    },
+    "limited": {
+      "hold": "limited",
+      "close": "closed",
+      "restore": "restored",
+      "restart": "baseline"
+    },
+    "restored": {
+      "close": "closed",
+      "restart": "baseline"
+    }
+  },
+  "actions": {
+    "close": "Apply temporary closure",
+    "hold": "Keep closure or limited service as it is",
+    "limited_service": "Assume limited service resumes, with 60 extra minutes",
+    "restore": "Assume normal service resumes",
+    "restart": "Restart scenario"
+  },
+  "provenance": {
+    "transport": {
+      "path": "web/data/transport.json",
+      "git_blob_sha": "1b34519c40eaf668b23b4d60a77f77e9302fd736",
+      "revision": "b10344281dda4867f71112c01d091bc1e969d0c9",
+      "publisher": "Statistics Denmark",
+      "tables": [
+        {
+          "id": "SKIB32-CORRIDORS",
+          "publisher": "Statistics Denmark",
+          "title": "International transport by ferry (SKIB32)",
+          "url": "https://www.statbank.dk/SKIB32",
+          "period": "2024",
+          "unit_scale": 1000,
+          "direction": "combined",
+          "license": "CC BY 4.0",
+          "source_file": "skib32-corridors-2024.csv",
+          "note": "Selected additional services. Passenger movements and freight tonnes are separate. Multi-port figures describe the entire named service, not a pair of ports. Unavailable and ambiguous zero cells are omitted."
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "duration-0",
+        "publisher": "Color Line",
+        "url": "https://www.colorline.com/denmark-norway/ferry-hirtshals-larvik",
+        "accessed": "2026-11-29",
+        "description": "Published representative crossing duration: 225 minutes; not a specific departure or observed 2024 journey."
+      },
+      {
+        "id": "duration-1",
+        "publisher": "Color Line",
+        "url": "https://www.colorline.com/denmark-norway/ferry-hirtshals-kristiansand",
+        "accessed": "2026-11-29",
+        "description": "Published representative crossing duration: 195 minutes; not a specific departure or observed 2024 journey."
+      },
+      {
+        "id": "terminal-gps",
+        "publisher": "Color Line",
+        "url": "https://www.colorline.com/denmark-norway/facts",
+        "accessed": "2026-11-29",
+        "description": "Hirtshals and Larvik passenger terminal GPS, decimal-degree conversion of published degrees and minutes."
+      },
+      {
+        "id": "kristiansand-gps",
+        "publisher": "Color Line Cargo",
+        "url": "https://www.colorline-cargo.com/routes/hirtshals-kristiansand",
+        "accessed": "2026-11-29",
+        "description": "Kristiansand operator cargo terminal GPS; approximate service anchor, not a surveyed port boundary."
+      }
+    ]
+  },
+  "assumptions": [
+    "Selected ferry services only. No road, rail, aviation, other ferry operators or connections are included.",
+    "2024 published passenger movements identify the service; current representative crossing times are separate operator facts, not historical measured duration.",
+    "Bidirectional symmetry and 60-minute limited-service penalty are explicit assumptions.",
+    "No check-in, departure frequency, transfer, waiting, sailing geometry, real capacity or demand is modelled.",
+    "Unreachable means no path in this selected graph; alternative ports are not alternative routes to the same destination.",
+    "Port IDs retain the existing statistical identities; operator terminal GPS is a separate map anchor, not a replacement for the repository’s published port coordinates."
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "status": "bounded_staging_only",
+  "pilots": [
+    {
+      "id": "faroe-torshavn",
+      "entity_id": "territory:FO",
+      "bounds_map_km": [
+        -288.0,
+        1009.92,
+        -276.48,
+        1021.4399999999999
+      ],
+      "anchor": {
+        "name": "Tórshavn",
+        "place_id": "ne-place:1159146943"
+      },
+      "status": "unavailable",
+      "error": "HTTP Error 502: Bad Gateway"
+    },
+    {
+      "id": "faroe-klaksvik",
+      "entity_id": "territory:FO",
+      "bounds_map_km": [
+        -268.8,
+        994.56,
+        -257.28000000000003,
+        1006.0799999999999
+      ],
+      "anchor": {
+        "name": "Klaksvík",
+        "place_id": "ne-place:1159122417"
+      },
+      "status": "unavailable",
+      "error": "HTTP Error 502: Bad Gateway"
+    },
+    {
+      "id": "greenland-nuuk",
+      "entity_id": "territory:GL",
+      "bounds_map_km": [
+        -1808.6399999999999,
+        -587.52,
+        -1797.12,
+        -576.0
+      ],
+      "anchor": {
+        "name": "Nuuk",
+        "place_id": "ne-place:1159150939"
+      },
+      "status": "unavailable",
+      "error": "HTTP Error 502: Bad Gateway"
+    },
+    {
+      "id": "svalbard-longyearbyen",
+      "entity_id": "territory:NO-SV",
+      "bounds_map_km": [
+        844.8,
+        -599.04,
+        856.3199999999999,
+        -587.52
+      ],
+      "anchor": {
+        "name": "Longyearbyen",
+        "place_id": "ne-place:1159146433"
+      },
+      "status": "unavailable",
+      "error": "HTTP Error 502: Bad Gateway"
+    },
+    {
+      "id": "jan-mayen",
+      "entity_id": "territory:NO-JM",
+      "bounds_map_km": [
+        -27.079,
+        37.894,
+        25.887,
+        64.503
+      ],
+      "anchor": {
+        "method": "generalized territory extent"
+      },
+      "status": "prepared",
+      "validation": {
+        "features": 250,
+        "classes": {
+          "named-place": 13,
+          "coastline-line": 31,
+          "aeroway-line": 3,
+          "road-or-path": 46,
+          "waterway-line": 62,
+          "water-area": 21,
+          "building-area": 71,
+          "aeroway-area": 1,
+          "residential-area": 2
+        },
+        "repaired": {},
+        "rejected": {},
+        "output": {
+          "file": "features.geojson.gz",
+          "bytes": 80314,
+          "sha256": "86161e52c30c907312b1d919c2a134be2c37f7a28534a6b34a80314a651206de"
+        },
+        "source": {
+          "file": "source.json",
+          "bytes": 3400,
+          "sha256": "37dc03cc7e8ab289d18164a90025d8e5a742f18748cf4a768ac95028fcc91a4e"
+        },
+        "pyosmium": "4.3.2",
+        "status": "validated-selected-features",
+        "limitations": "No routing, no bridge deck heights, no coverage claim. Source IDs are OSM element IDs; part suffixes snapshot-specific."
+      }
+    }
+  ],
+  "coverage": "Two Faroe Islands settlements, Nuuk, Longyearbyen and the generalized Jan Mayen extent. OSM coverage varies by class and location; no complete inventory or ferry relation assembly."
+}

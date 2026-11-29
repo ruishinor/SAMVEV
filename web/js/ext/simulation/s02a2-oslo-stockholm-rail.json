@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "id": "s02a2-oslo-stockholm-rail",
+  "title": "Oslo–Stockholm: through service interrupted",
+  "model_kind": "bounded_simplified_connectivity",
+  "result_kind": "simulation",
+  "baseline_source_revision": "2eee055931cefbb5d435f59f46192f6b09648791",
+  "geography": {
+    "coordinate_system": "EPSG:4326 longitude/latitude in x/y (degrees), NOT NordicCiv map-frame km",
+    "bounds_xy": [
+      10,
+      59,
+      19,
+      60.2
+    ],
+    "geometry_kind": "schematic_endpoint_links",
+    "origin": "station:oslo-s",
+    "destinations": [
+      "station:stockholm-c",
+      "station:karlstad-c"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "station:oslo-s",
+      "name": "Oslo S",
+      "kind": "station",
+      "municipality_id": "NO-0301",
+      "country": "NO",
+      "x": 10.752,
+      "y": 59.911,
+      "coordinate_source": "coord-oslo",
+      "coordinate_accuracy": "approximate station anchor, rounded to 0.001 degrees",
+      "source_entity": {
+        "type": "station",
+        "id": "oslo-s",
+        "namespace": "s02a2-local-stable-id"
+      },
+      "municipality_reference_status": "official-code-format; not independently reconciled against complete cities.json"
+    },
+    {
+      "id": "station:karlstad-c",
+      "name": "Karlstad C",
+      "kind": "station",
+      "municipality_id": "SE-1780",
+      "country": "SE",
+      "x": 13.499,
+      "y": 59.378,
+      "coordinate_source": "coord-karlstad",
+      "coordinate_accuracy": "approximate station anchor, rounded to 0.001 degrees",
+      "source_entity": {
+        "type": "station",
+        "id": "karlstad-c",
+        "namespace": "s02a2-local-stable-id"
+      },
+      "municipality_reference_status": "official-code-format; not independently reconciled against complete cities.json"
+    },
+    {
+      "id": "station:stockholm-c",
+      "name": "Stockholm C",
+      "kind": "station",
+      "municipality_id": "SE-0180",
+      "country": "SE",
+      "x": 18.058,
+      "y": 59.33,
+      "coordinate_source": "coord-stockholm",
+      "coordinate_accuracy": "approximate station anchor, rounded to 0.001 degrees",
+      "source_entity": {
+        "type": "station",
+        "id": "stockholm-c",
+        "namespace": "s02a2-local-stable-id"
+      },
+      "municipality_reference_status": "official-code-format; not independently reconciled against complete cities.json"
+    }
+  ],
+  "edges": [
+    {
+      "id": "rail:oslo-karlstad",
+      "from": "station:oslo-s",
+      "to": "station:karlstad-c",
+      "connection_type": "rail",
+      "bidirectional": true,
+      "baseline_cost_min": 156,
+      "source_ids": [
+        "stockholm-route",
+        "sj626"
+      ],
+      "cost_basis": "05:56 to 08:32, example SJ 626 weekday timetable",
+      "geometry_kind": "schematic_service_link"
+    },
+    {
+      "id": "rail:karlstad-stockholm",
+      "from": "station:karlstad-c",
+      "to": "station:stockholm-c",
+      "connection_type": "rail",
+      "bidirectional": true,
+      "baseline_cost_min": 165,
+      "source_ids": [
+        "stockholm-route",
+        "sj626"
+      ],
+      "cost_basis": "08:32 to 11:17, same example timetable",
+      "geometry_kind": "schematic_service_link"
+    }
+  ],
+  "event": {
+    "id": "event:s02a2-oslo-stockholm-rail",
+    "hypothetical": true,
+    "type": "bidirectional_closure",
+    "edge_id": "rail:karlstad-stockholm",
+    "duration": "until a restoration action; no clock",
+    "limited_service_extra_min": 60,
+    "description": "Selected through-service section beyond Karlstad unavailable in both directions."
+  },
+  "metrics": {
+    "thresholds_min": [
+      180,
+      360
+    ],
+    "denominator": "two selected destinations; origin and transfer state excluded",
+    "cost_unit": "minutes",
+    "cost_meaning": "representative service travel minutes plus explicit modelled transfer or recovery penalty; not predicted end-to-end journey duration"
+  },
+  "initial_phase": "baseline",
+  "transitions": {
+    "baseline": {
+      "close": "closed",
+      "restart": "baseline"
+    },
+    "closed": {
+      "hold": "closed",
+      "limited_service": "limited",
+      "restore": "restored",
+      "restart": "baseline"
+    },
+    "limited": {
+      "hold": "limited",
+      "close": "closed",
+      "restore": "restored",
+      "restart": "baseline"
+    },
+    "restored": {
+      "close": "closed",
+      "restart": "baseline"
+    }
+  },
+  "actions": {
+    "close": "Apply hypothetical closure",
+    "hold": "Maintain current service condition",
+    "limited_service": "Assume limited service resumes with additional traversal time",
+    "restore": "Assume normal service resumes",
+    "restart": "Restart"
+  },
+  "provenance": {
+    "repository": {
+      "revision": "2eee055931cefbb5d435f59f46192f6b09648791",
+      "infrastructure_path": "web/data/infrastructure.json",
+      "infrastructure_blob_sha": "ba26a42a0b733b5abfa9c7777c42f17fbd2f5988",
+      "contract_path": "docs/DATA_CONTRACTS.md"
+    },
+    "sources": [
+      {
+        "id": "stockholm-route",
+        "publisher": "Vy",
+        "url": "https://www.vy.no/tog/stockholm",
+        "accessed": "2026-11-29",
+        "description": "Oslo–Stockholm service stops at Karlstad."
+      },
+      {
+        "id": "sj626",
+        "publisher": "Länstrafik (independent aggregator; GTFS Sweden 3, CC0 1.0 as stated on page)",
+        "url": "https://www.lanstrafik.se/en/route/sj-626/",
+        "accessed": "2026-11-29",
+        "description": "Data updated 2026-11-22; Tuesday 2026-12-08 example: Oslo 05:56, Karlstad 08:32, Stockholm 11:17 local time. Published future timetable, not observed performance."
+      },
+      {
+        "id": "sj-total",
+        "publisher": "SJ Norge",
+        "url": "https://www.sj.no/en/sweden/",
+        "accessed": "2026-11-29",
+        "description": "Oslo–Stockholm approximately five hours; Swedish SJ operates service."
+      },
+      {
+        "id": "coord-oslo",
+        "publisher": "Kartverket",
+        "url": "https://stadnamn.kartverket.no/fakta/369108",
+        "accessed": "2026-11-29",
+        "description": "Oslo sentralstasjon location 10.75247, 59.9109; rounded to 0.001 degrees for schematic display."
+      },
+      {
+        "id": "coord-karlstad",
+        "publisher": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q76290",
+        "accessed": "2026-11-29",
+        "description": "Karlstad station location 59°22′40.3″N, 13°29′58″E; structured facts CC0."
+      },
+      {
+        "id": "coord-stockholm",
+        "publisher": "Järnvägsdata",
+        "url": "https://xn--jrnvgshistoria-5hbd.se/index.php/Stockholms_centralstation",
+        "accessed": "2026-11-29",
+        "description": "Stockholm Central station location 59.33028, 18.05833; single rounded coordinate fact."
+      }
+    ]
+  },
+  "assumptions": [
+    "These are service sections containing intermediate stops, not track edges or an exact incident location.",
+    "Assume Oslo–Karlstad remains operational; no replacement bus, alternative rail route or flight modelled.",
+    "Example timetable is for 8 December 2026, published before the access date; symmetric costs and 60-minute limited-service penalty are assumptions. No exact departure is simulated.",
+    "Costs symmetric as model simplification; no live schedule, frequency, capacity, congestion or demand inference.",
+    "Closure and restoration states are hypothetical; no actual incident or operational advice.",
+    "Unreachable means no available path in this bounded model, not all real-world transport options.",
+    "Published traffic and commuting counts are not inputs or outputs."
+  ]
+}
