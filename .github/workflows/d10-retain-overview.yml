@@ -1,0 +1,32 @@
+name: Retain verified D10 overview acquisition
+on:
+  push:
+    branches: [staging/d10-environment-overview]
+    paths: [.github/workflows/d10-retain-overview.yml, tools/d10_verify_overview.py]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  retain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-terrain.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: d10-environment-overview
+          run-id: 46213008418
+          github-token: ${{ github.token }}
+          path: data/prepared/d10/environment-overview
+      - run: python -m tools.d10_verify_overview data/prepared/d10/environment-overview
+      - name: Commit verified source windows and staging rasters
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/prepared/d10/environment-overview/
+          git diff --cached --quiet || git commit -m "D10: retain verified North Atlantic overview observations and caches"
+          git push origin HEAD:refs/heads/staging/d10-environment-overview
