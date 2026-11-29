@@ -8,7 +8,6 @@ import hashlib
 import json
 from pathlib import Path
 import numpy as np
-import rasterio
 
 OUTSIDE=255
 WATER=1
@@ -36,6 +35,7 @@ def sha(path):
     with path.open("rb") as f: return hashlib.file_digest(f,"sha256").hexdigest()
 
 def process(root, out):
+    import rasterio
     from tools.d10_verify_overview import EXPECTED_MANIFEST
     if sha(root/"manifest.json")!=EXPECTED_MANIFEST:
         raise ValueError("Unrecognized acquisition manifest")
