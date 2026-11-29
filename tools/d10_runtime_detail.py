@@ -29,7 +29,7 @@ def write(out,name,doc):
     packed=gzip.compress(raw,compresslevel=6,mtime=0)
     if len(packed)>2*1024*1024: raise ValueError("Compressed packet cap")
     path=out/(name+".bin");path.write_bytes(packed)
-    if json.loads(gzip.decompress(path.read_bytes()))!=doc: raise ValueError("Packet readback differs")
+    if gzip.decompress(path.read_bytes())!=raw: raise ValueError("Packet readback differs")
     return {"file":path.name,"bytes":len(packed),"decoded_bytes":len(raw),"sha256":digest(packed)}
 def checked(path,rec):
     raw=path.read_bytes()
