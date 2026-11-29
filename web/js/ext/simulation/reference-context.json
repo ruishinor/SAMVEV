@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "kind": "published_context_not_calibration",
+  "source_path": "web/data/transport.json",
+  "source_revision": "75f1923e15d01eaf0c8d426004cba63dc6b3db6a",
+  "source_blob": "1b34519c40eaf668b23b4d60a77f77e9302fd736",
+  "observations": [
+    {
+      "passenger": {
+        "id": "SKIB32:10245:8005:2024",
+        "origin": "port:DK_0DKRNN",
+        "destination": "port:SE_1SEYST",
+        "value": 1780000,
+        "unit": "passenger movements",
+        "directed": false,
+        "category": "ferry",
+        "table": "SKIB32"
+      },
+      "freight": {
+        "id": "SKIB32:10245:8065:2024",
+        "origin": "port:DK_0DKRNN",
+        "destination": "port:SE_1SEYST",
+        "value": 82000,
+        "unit": "tonnes",
+        "directed": false,
+        "category": "freight",
+        "table": "SKIB32"
+      },
+      "source": {
+        "url": "https://www.statbank.dk/SKIB32",
+        "note": "Five selected international ferry routes. Annual passenger movements and freight tonnes, both directions combined.",
+        "updated": "2026-05-12T08:00:00",
+        "unit_scale": 1000,
+        "publisher": "Statistics Denmark",
+        "period": "2024",
+        "direction": "combined"
+      }
+    },
+    {
+      "passenger": {
+        "id": "SKIB31:10028:8005:2024",
+        "origin": "port:DK_0DKKOG",
+        "destination": "port:DK_0DKRNN",
+        "value": 75000,
+        "unit": "passenger movements",
+        "directed": false,
+        "category": "ferry",
+        "table": "SKIB31"
+      },
+      "freight": {
+        "id": "SKIB31:10028:8065:2024",
+        "origin": "port:DK_0DKKOG",
+        "destination": "port:DK_0DKRNN",
+        "value": 517000,
+        "unit": "tonnes",
+        "directed": false,
+        "category": "freight",
+        "table": "SKIB31"
+      },
+      "source": {
+        "url": "https://www.statbank.dk/SKIB31",
+        "note": "Three selected domestic ferry routes. Annual passenger movements and freight tonnes, both directions combined.",
+        "updated": "2026-05-12T08:00:00",
+        "unit_scale": 1000,
+        "publisher": "Statistics Denmark",
+        "period": "2024",
+        "direction": "combined"
+      }
+    },
+    {
+      "passenger": {
+        "id": "SKIB32-CORRIDORS:10290:8005:2024",
+        "origin": "port:DK-HIRTSHALS",
+        "destination": "port:NO_0NOLAR",
+        "value": 723000,
+        "unit": "passenger movements",
+        "directed": false,
+        "category": "ferry",
+        "table": "SKIB32-CORRIDORS"
+      },
+      "freight": {
+        "id": "SKIB32-CORRIDORS:10290:8065:2024",
+        "origin": "port:DK-HIRTSHALS",
+        "destination": "port:NO_0NOLAR",
+        "value": 729000,
+        "unit": "tonnes",
+        "directed": false,
+        "category": "freight",
+        "table": "SKIB32-CORRIDORS"
+      },
+      "source": {
+        "publisher": "Statistics Denmark",
+        "title": "International transport by ferry (SKIB32)",
+        "url": "https://www.statbank.dk/SKIB32",
+        "period": "2024",
+        "unit_scale": 1000,
+        "direction": "combined",
+        "license": "CC BY 4.0",
+        "source_file": "skib32-corridors-2024.csv",
+        "note": "Selected additional services. Passenger movements and freight tonnes are separate. Multi-port figures describe the entire named service, not a pair of ports. Unavailable and ambiguous zero cells are omitted."
+      }
+    },
+    {
+      "passenger": {
+        "id": "SKIB32-CORRIDORS:10285:8005:2024",
+        "origin": "port:DK-HIRTSHALS",
+        "destination": "port:NO_0NOKRS",
+        "value": 1289000,
+        "unit": "passenger movements",
+        "directed": false,
+        "category": "ferry",
+        "table": "SKIB32-CORRIDORS"
+      },
+      "freight": {
+        "id": "SKIB32-CORRIDORS:10285:8065:2024",
+        "origin": "port:DK-HIRTSHALS",
+        "destination": "port:NO_0NOKRS",
+        "value": 356000,
+        "unit": "tonnes",
+        "directed": false,
+        "category": "freight",
+        "table": "SKIB32-CORRIDORS"
+      },
+      "source": {
+        "publisher": "Statistics Denmark",
+        "title": "International transport by ferry (SKIB32)",
+        "url": "https://www.statbank.dk/SKIB32",
+        "period": "2024",
+        "unit_scale": 1000,
+        "direction": "combined",
+        "license": "CC BY 4.0",
+        "source_file": "skib32-corridors-2024.csv",
+        "note": "Selected additional services. Passenger movements and freight tonnes are separate. Multi-port figures describe the entire named service, not a pair of ports. Unavailable and ambiguous zero cells are omitted."
+      }
+    },
+    {
+      "passenger": {
+        "id": "SKIB32:10255:8005:2024",
+        "origin": "port:DK_0DKFDH",
+        "destination": "port:SE_2SEGOT",
+        "value": 909000,
+        "unit": "passenger movements",
+        "directed": false,
+        "category": "ferry",
+        "table": "SKIB32"
+      },
+      "freight": {
+        "id": "SKIB32:10255:8065:2024",
+        "origin": "port:DK_0DKFDH",
+        "destination": "port:SE_2SEGOT",
+        "value": 1772000,
+        "unit": "tonnes",
+        "directed": false,
+        "category": "freight",
+        "table": "SKIB32"
+      },
+      "source": {
+        "url": "https://www.statbank.dk/SKIB32",
+        "note": "Five selected international ferry routes. Annual passenger movements and freight tonnes, both directions combined.",
+        "updated": "2026-05-12T08:00:00",
+        "unit_scale": 1000,
+        "publisher": "Statistics Denmark",
+        "period": "2024",
+        "direction": "combined"
+      }
+    },
+    {
+      "passenger": {
+        "id": "SKIB32:10240:8005:2024",
+        "origin": "port:DK_0DKHLS",
+        "destination": "port:SE_1SEHEL",
+        "value": 6419000,
+        "unit": "passenger movements",
+        "directed": false,
+        "category": "ferry",
+        "table": "SKIB32"
+      },
+      "freight": {
+        "id": "SKIB32:10240:8065:2024",
+        "origin": "port:DK_0DKHLS",
+        "destination": "port:SE_1SEHEL",
+        "value": 4890000,
+        "unit": "tonnes",
+        "directed": false,
+        "category": "freight",
+        "table": "SKIB32"
+      },
+      "source": {
+        "url": "https://www.statbank.dk/SKIB32",
+        "note": "Five selected international ferry routes. Annual passenger movements and freight tonnes, both directions combined.",
+        "updated": "2026-05-12T08:00:00",
+        "unit_scale": 1000,
+        "publisher": "Statistics Denmark",
+        "period": "2024",
+        "direction": "combined"
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "scenario": "s02a2-oslo-bergen-rail",
+      "destination": "station:bergen",
+      "lower_min": 390,
+      "upper_min": 450,
+      "kind": "operator published approximate range; not observed performance",
+      "source_id": "f4-total",
+      "source_url": "https://www.vy.no/en/train/routes/the-bergen-line"
+    },
+    {
+      "scenario": "s02a2-oslo-stockholm-rail",
+      "destination": "station:stockholm-c",
+      "lower_min": 321,
+      "upper_min": 321,
+      "kind": "same example timetable as input; consistency only, not independent validation",
+      "source_id": "sj626",
+      "source_url": "https://www.lanstrafik.se/en/route/sj-626/"
+    }
+  ]
+}
