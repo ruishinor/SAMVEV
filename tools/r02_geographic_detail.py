@@ -53,7 +53,24 @@ def parts(g, allowed):
 def metadata(path):
     return {"file":path.name, "bytes":path.stat().st_size, "sha256":digest(path)}
 
-def osm_role(t, area=False):
+EXTENDED_TAGS = {"natural", "water", "waterway", "route", "aeroway", "place", "public_transport", "name"}
+PLACE_CLASSES = {"city", "town", "village", "hamlet", "isolated_dwelling", "locality", "suburb"}
+
+
+def osm_node_role(tags, extended=False):
+    if tags.get("highway") == "crossing" or tags.get("railway") in ("crossing", "level_crossing"):
+        return "crossing-point"
+    if extended:
+        if tags.get("place") in PLACE_CLASSES:
+            return "named-place"
+        if tags.get("railway") == "station" or tags.get("public_transport") == "station":
+            return "station-point"
+        if tags.get("aeroway") == "aerodrome":
+            return "aerodrome-point"
+    return None
+
+
+def osm_role(t, area=False, extended=False):
     if area:
         if t.get("building") not in (None,"no"):
             return "building-area"
@@ -61,6 +78,10 @@ def osm_role(t, area=False):
             return t["landuse"]+"-area"
         if t.get("man_made") in ("pier","quay","bridge") and t.get("area")=="yes":
             return t["man_made"]+"-area"
+        if extended and (t.get("natural") == "water" or t.get("waterway") == "riverbank"):
+            return "water-area"
+        if extended and t.get("aeroway") in ("aerodrome", "apron"):
+            return "aeroway-area"
         return None
     if t.get("area")=="yes":
         return None
@@ -70,13 +91,21 @@ def osm_role(t, area=False):
         return "rail"
     if t.get("man_made") in ("pier","quay","bridge"):
         return t["man_made"]
+    if extended:
+        if t.get("natural") == "coastline": return "coastline-line"
+        if t.get("waterway") in ("river", "stream", "canal"): return "waterway-line"
+        if t.get("route") == "ferry": return "ferry-way"
+        if t.get("aeroway") in ("runway", "taxiway"): return "aeroway-line"
     return None
 
-def osm_stage(offline=False, pilot="herning"):
+def osm_stage(offline=False, pilot="herning", region=None, output_root=None, extended=False,
+              feature_group=None, endpoint=OSM_URL):
     import osmium
-    out = OUT/"osm"/pilot
+    region = REGIONS[pilot] if region is None else region
+    allowed_tags = OSM_TAGS | EXTENDED_TAGS if extended else OSM_TAGS
+    out = (OUT if output_root is None else output_root)/"osm"/pilot
     out.mkdir(parents=True, exist_ok=True)
-    extent = box(*bounds(REGIONS[pilot]))
+    extent = box(*bounds(region))
     w,s,e,n = transform_bounds(CRS,"EPSG:4326",*extent.buffer(250).bounds,densify_pts=41)
     bb = ",".join(f"{v:.7f}" for v in (s,w,n,e))
     selectors = ["way[highway]", "way[railway]", "way[building]",
@@ -86,8 +115,22 @@ def osm_stage(offline=False, pilot="herning"):
         'way[man_made~"^(pier|quay|bridge)$"]',
         'relation[man_made~"^(pier|quay|bridge)$"][type=multipolygon]',
         'node[highway=crossing]', 'node[railway~"^(crossing|level_crossing)$"]']
-    if pilot != "herning":
+    if extended:
+        selectors += ['way[natural=coastline]', 'way[natural=water]',
+            'relation[natural=water][type=multipolygon]', 'way[waterway=riverbank]',
+            'relation[waterway=riverbank][type=multipolygon]',
+            'way[waterway~"^(river|stream|canal)$"]', 'way[route=ferry]',
+            'way[aeroway~"^(runway|taxiway|aerodrome|apron)$"]',
+            'node[aeroway=aerodrome]', 'node[railway=station]', 'node[public_transport=station]',
+            'node[place~"^(city|town|village|hamlet|isolated_dwelling|locality|suburb)$"]']
+    elif pilot != "herning":
         selectors = ["way[building]", "relation[building][type=multipolygon]"]
+    if feature_group == "water":
+        selectors = [s for s in selectors if "[natural=" in s or "[waterway" in s]
+    elif feature_group == "settlement":
+        selectors = [s for s in selectors if "[natural=" not in s and "[waterway" not in s]
+    elif feature_group is not None:
+        raise ValueError("Unknown acquisition feature group")
     query = "[out:xml][timeout:120];("+"".join(f"{x}({bb});" for x in selectors)+");(._;>>;);out body;"
     src = out/"source.osm.gz"
     manifest = out/"source.json"
@@ -99,7 +142,7 @@ def osm_stage(offline=False, pilot="herning"):
     else:
         if src.exists() or manifest.exists():
             raise ValueError("Source already exists; use --offline")
-        req = Request(OSM_URL, data=urlencode({"data":query}).encode(),
+        req = Request(endpoint, data=urlencode({"data":query}).encode(),
                       headers={"User-Agent":"NordicCiv-R02 bounded geographic staging (github.com/ruishinor/nordicciv)"})
         with urlopen(req,timeout=180) as response:
             raw = response.read(MAX_RESPONSE+1)
@@ -119,17 +162,19 @@ def osm_stage(offline=False, pilot="herning"):
                 for k in list(el.attrib):
                     if k not in {"id","lat","lon"}:
                         del el.attrib[k]
+                node_tags = {tag.get("k"): tag.get("v") for tag in el.findall("tag")}
+                retain_name = extended and el.tag == "node" and osm_node_role(node_tags, True) in ("named-place", "station-point", "aerodrome-point")
                 for tag in list(el.findall("tag")):
-                    if tag.get("k") not in OSM_TAGS:
+                    if tag.get("k") not in allowed_tags or (tag.get("k") == "name" and not retain_name):
                         el.remove(tag)
         raw = ET.tostring(root, encoding="utf-8", xml_declaration=True)
         write_gzip(src,raw)
         m = {"source":"OpenStreetMap contributors","licence":"ODbL 1.0","licenceUrl":OSM_LICENCE,
              "attribution":"© OpenStreetMap contributors","attributionUrl":"https://www.openstreetmap.org/copyright",
-             "endpoint":OSM_URL,"query":query,"snapshot":stamp,"queryBboxSWNE":[s,w,n,e],
-             "boundsMapKm":REGIONS[pilot]["bounds"],"boundsProjectedM":list(extent.bounds),"projection":CRS,
+             "endpoint":endpoint,"query":query,"snapshot":stamp,"queryBboxSWNE":[s,w,n,e],
+             "boundsMapKm":region["bounds"],"boundsProjectedM":list(extent.bounds),"projection":CRS,
              "originalResponseSha256":original_hash,"originalResponseBytes":original_size,
-             "retainedSource":metadata(src),"retainedTags":sorted(OSM_TAGS),
+             "retainedSource":metadata(src),"retainedTags":sorted(allowed_tags),
              "coverage":"OSM bbox selection and 250 m projected buffer; objects enclosing the bbox without selected members may be missed; not complete coverage."}
         save_json(manifest,m)
     xml = out/"source.osm"
@@ -138,21 +183,21 @@ def osm_stage(offline=False, pilot="herning"):
     rows=[]; seen=set(); counts=collections.Counter(); rejects=collections.Counter(); repaired=collections.Counter()
     try:
         for obj in osmium.FileProcessor(str(xml)).with_locations().with_areas():
-            tags={t.k:t.v for t in obj.tags if t.k in OSM_TAGS}
+            tags={t.k:t.v for t in obj.tags if t.k in allowed_tags}
             if obj.is_area():
-                role=osm_role(tags,True)
+                role=osm_role(tags,True,extended)
                 if not role: continue
                 oid=f"osm:{'way' if obj.from_way() else 'relation'}:{obj.orig_id()}"
                 make=lambda:factory.create_multipolygon(obj)
                 allowed={"Polygon"}
             elif obj.is_way():
-                role=osm_role(tags)
+                role=osm_role(tags,False,extended)
                 if not role: continue
                 oid=f"osm:way:{obj.id}"
                 make=lambda:factory.create_linestring(obj)
                 allowed={"LineString"}
-            elif obj.is_node() and (tags.get("highway")=="crossing" or tags.get("railway") in ("crossing","level_crossing")):
-                role="crossing-point"
+            elif obj.is_node() and osm_node_role(tags,extended):
+                role=osm_node_role(tags,extended)
                 oid=f"osm:node:{obj.id}"
                 make=lambda:factory.create_point(obj)
                 allowed={"Point"}

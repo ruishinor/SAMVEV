@@ -2,6 +2,7 @@
 // No new grid, mainland IDs, inferred observations or competing renderer.
 import { esc } from "../format.js";
 import { showPanel } from "../ui/infoPanel.js";
+import { installTerritoryDetail } from "./territory-detail.js";
 
 const intersects=(b,v)=>b[0]<=v.x1&&b[2]>=v.x0&&b[1]<=v.y1&&b[3]>=v.y0;
 const validBox=b=>Array.isArray(b)&&b.length===4&&b.every(Number.isFinite)&&b[0]<b[2]&&b[1]<b[3];
@@ -48,7 +49,8 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
   // Four bounded packets; no dense ocean cells. Failed requests retry only on explicit selection.
   const packets=new Map(), pending=new Map(), failed=new Set();
   const hitCtx=document.createElement("canvas").getContext("2d");
-  let selection=null,generation=0,revision=0;
+  let selection=null,generation=0,revision=0,detailZoomBase=null;
+  const detail=installTerritoryDetail(app,()=>{revision++;app.invalidate();},manifest.projection);
 
   function load(id,{retry=false}={}) {
     if(!entities.has(id)) return Promise.resolve(null);
@@ -79,6 +81,7 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
   }
 
   function clear() {
+    if(detailZoomBase!==null){app.cam.maxScale=detailZoomBase;detailZoomBase=null;app.cam.scale=app.cam.clampScale(app.cam.scale);}
     generation++;
     selection=null;
     app.state.selectedTerritory=null;
@@ -94,9 +97,11 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
       app.hash.update();
       return false;
     }
-    // Preserve the previous successful profile while loading or on failure.
+    await detail.ready;
+    if(token!==generation)return false;
     app.clearSelection();
     const entity=entities.get(id),p=part.data,place=p.places.find(r=>r.id===placeId)||null;
+    const pilot=detail.pilot(id,place);
     selection={id,placeId:place?.id||null};
     const name=displayName(entity);
     const population=p.population.filter(r=>r.geography==="territory_total").sort((a,b)=>b.reference_date.localeCompare(a.reference_date))[0];
@@ -104,17 +109,19 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
     const populationRows=p.population.slice().sort((a,b)=>b.reference_date.localeCompare(a.reference_date)||a.geography.localeCompare(b.geography))
       .map(r=>"<tr><td>"+esc(r.reporting_area_name||"Territory total")+"</td><td>"+esc(r.reference_date)+"</td><td>"+r.value.toLocaleString("en-GB")+"</td></tr>").join("");
     const affiliation=entity.affiliation==="DK"?"Self-governing territory within the Kingdom of Denmark.":"Norwegian territory.";
-    app.state.selectedTerritory={id,name,placeId:place?.id||null};
+    app.state.selectedTerritory={id,name,placeId:place?.id||null,placeName:place?.name||null};
     showPanel({kind:"territory",id:place?.id||id,stripe:"#547d88",title:place?.name||name,sub:esc(place?name:affiliation),
       sections:[
-        {title:"Geography",html:"<p>"+esc(affiliation)+" "+safeLink(entity.legal_source,"Legal status")+"</p><p>"+(place?esc(place.lat.toFixed(4)+"°, "+place.lon.toFixed(4)+"° (source coordinates)"):"Generalized Natural Earth coastlines and mapped glaciated areas.")+"</p>"},
+        {title:"Geography",html:"<p>"+esc(affiliation)+" "+safeLink(entity.legal_source,"Legal status")+"</p><p>"+(place?esc(place.lat.toFixed(4)+"°, "+place.lon.toFixed(4)+"° (approximate place coordinates from Natural Earth)"):(p.land[0].source_publisher==="Norsk Polarinstitutt"?"Jan Mayen coastline from the Norwegian Polar Institute’s J50 map data (1:50,000).":"Generalized Natural Earth coastlines and mapped glaciated areas."))+"</p>"},
         {title:"Population",html:population?"<p><strong>"+population.value.toLocaleString("en-GB")+"</strong> people · "+esc(population.reference_date)+"</p><p>"+safeLink(source?.url,source?.publisher||"Population source")+"</p><p>Reporting scope: "+esc(entity.statistical_domain||"Separate territory")+". Not included in mainland totals.</p>":"<p>No published population figure in this dataset.</p>"},
         populationRows?{title:"Published figures",html:'<details><summary>Show population observations</summary><table><thead><tr><th scope="col">Area</th><th scope="col">Date</th><th scope="col">People</th></tr></thead><tbody>'+populationRows+'</tbody></table></details>'}:null,
         {title:"Named locations",html:p.places.length?p.places.map(r=>'<button type="button" class="link" data-territory-place="'+esc(r.id)+'">'+esc(r.name)+'</button>').join(" · "):"<p>No named locations in this source subset.</p>"},
-        {title:"Coverage",html:"<p>Territorial overview only. Mainland statistical lenses, terrain elevation, hex simulation and detailed infrastructure are not available here yet. Missing observations are not zero.</p>"}],
-      foot:safeLink("https://www.naturalearthdata.com/about/terms-of-use/","Natural Earth · public domain"),
+        {title:"Coverage",html:"<p>The overview shows shaded relief. Local detail covers selected areas. Mainland statistics and simulation cover Norway, Sweden and Denmark separately from these territories.</p>"+(pilot?.id==="nuuk"?"<p>At 2 km, shading shows the shape of the land. Roads, buildings and water come from OpenStreetMap.</p>":pilot?.id==="torshavn"?"<p>The close view shows selected ponds and streams west of the town centre.</p>":"")+(pilot?'<button type="button" class="link" data-territory-detail="true">Explore detailed 2 km view</button>':"") }],
+      foot:(p.land[0].source_publisher==="Norsk Polarinstitutt"?safeLink(p.land[0].source_url,"Norwegian Polar Institute · CC BY 4.0")+" · <a href='data/territories/J50-license.txt' target='_blank' rel='noopener noreferrer'>Source license</a> · ":"")+safeLink("https://www.naturalearthdata.com/about/terms-of-use/","Natural Earth · public domain")+" · "+safeLink("https://www.openstreetmap.org/copyright","© OpenStreetMap contributors")+" · "+safeLink("https://www.ncei.noaa.gov/products/etopo-global-relief-model","NOAA ETOPO")+" · "+safeLink("https://cds.climate.copernicus.eu/datasets/satellite-land-cover","ESA CCI/C3S land cover")+" · "+safeLink("https://esa-worldcover.org/en/data-access","ESA WorldCover")+" · "+safeLink("https://copernicus-dem-30m.s3.amazonaws.com/readme.html","Copernicus DEM"),
       onClose:()=>app.clearSelection(),
-      wire(panel){panel.querySelectorAll("[data-territory-place]").forEach(b=>b.onclick=()=>select(id,b.dataset.territoryPlace));}
+      wire(panel){panel.querySelectorAll("[data-territory-place]").forEach(b=>b.onclick=()=>select(id,b.dataset.territoryPlace));
+        const button=panel.querySelector("[data-territory-detail]");if(button&&pilot)button.onclick=()=>openDetail(pilot);}
+
     });
     if(fly) {
       if(place) app.flyTo(...place.xy,Math.min(app.cam.maxScale,Math.max(1.5,app.cam.scale)));
@@ -126,11 +133,22 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
     return true;
   }
 
+  function openDetail(pilot) {
+    if(!pilot)return false;
+    if(detailZoomBase===null)detailZoomBase=app.cam.maxScale;
+    app.cam.maxScale=Math.max(detailZoomBase,app.cam.w/2);
+    app.flyTo(...(pilot.focus?.xy||center(pilot.bounds)),app.cam.w/2);
+    return true;
+  }
+
   function hit(x,y,Rpx) {
     const tolerance=7*app.w.grid.R/Math.max(Rpx,0.001);
     for(const [id,part] of packets) {
-      if(app.cam.scale>=0.35) for(const p of part.data.places)
+      if(app.cam.scale>=0.35&&app.cam.w/app.cam.scale>12) for(const p of part.data.places)
         if(Math.hypot(x-p.xy[0],y-p.xy[1])<=tolerance) return {id,place:p};
+      const localHit=detail.coastalHit(id,x,y,hitCtx);
+      if(localHit===true)return {id,place:null};
+      if(localHit===false)continue;
       if(x>=boxes[id][0]&&x<=boxes[id][2]&&y>=boxes[id][1]&&y<=boxes[id][3]&&hitCtx.isPointInPath(part.land,x,y,"evenodd"))
         return {id,place:null};
     }
@@ -145,19 +163,21 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
         ctx.fillStyle=app.state.lens?"#55534d":"#789078";
         ctx.fill(part.land,"evenodd");
         if(!app.state.lens) {
+          detail.drawOverview(ctx,vp,id,part.land);
           ctx.fillStyle="#d8e1e5";
           for(const e of part.environment) if(e.layer==="ice") ctx.fill(e.path,"evenodd");
         }
         ctx.strokeStyle="#374b54";
         ctx.lineWidth=0.9/vp.s;
         ctx.stroke(part.land);
+        if(!app.state.lens)detail.drawLocal(ctx,vp,id,o);
         o.screen();
         const [sx,sy]=o.toScreen(...center(boxes[id]));
         ctx.font="600 12px sans-serif";ctx.textAlign="center";ctx.textBaseline="bottom";
         ctx.strokeStyle="#203542";ctx.lineWidth=3;ctx.fillStyle="#f5f2e8";
         const label=displayName(entities.get(id));
         ctx.strokeText(label,sx,sy);ctx.fillText(label,sx,sy);
-        if(vp.s>=0.35) for(const p of part.data.places) {
+        if(vp.s>=0.35&&(vp.widthKm??vp.cssW/vp.s)>12) for(const p of part.data.places) {
           const [px,py]=o.toScreen(...p.xy);
           if(px<-50||py<-30||px>vp.cssW+50||py>vp.cssH+30) continue;
           ctx.beginPath();ctx.arc(px,py,3.5,0,Math.PI*2);ctx.fillStyle="#f4d79a";ctx.fill();
@@ -181,7 +201,7 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
       void select(id,place,{fly:!new URLSearchParams(location.hash.slice(1)).has("at")});
     }
   });
-  return {select,clear,loaded:()=>[...packets.keys()],failed:()=>[...failed],bounds:index.bounds,
+  return {select,clear,openDetail:id=>openDetail(detail.byId(id)),detailStats:()=>detail.stats(),loaded:()=>[...packets.keys()],failed:()=>[...failed],bounds:index.bounds,
     drawOverview(ctx){for(const part of packets.values()){ctx.fillStyle="#789078";ctx.fill(part.land,"evenodd");}}
   };
 }

@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 STEPS_ORDER = ["Opening Scandinavia…", "Loading resources and regions…", "Loading population and economy…",
                "Loading cities and settlements…", "Loading the landscape…", "Preparing the map…", "Ready to explore."]
-READY = "window.__opening && (__opening.phase === 'ready' || __opening.phase === 'failed')"
+READY = "() => window.__opening && (__opening.phase === 'ready' || __opening.phase === 'failed')"
 
 
 def _q(url):
@@ -58,7 +58,7 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
     # 33–34. cold start, slow network (≈ 4 Mbit/s, 150 ms) and 4× slower CPU
     ctx, pg, reqs = await _open(b, URL, errors, net={"latency": 150, "downloadThroughput": 500 * 1024, "uploadThroughput": 200 * 1024}, cpu=4)
     # the first paint: the browser shows nothing until the stylesheet has arrived
-    await pg.wait_for_function("(() => { const o = document.getElementById('opening'); return o && getComputedStyle(o).position === 'fixed'; })()", timeout=30000)
+    await pg.wait_for_function("() => { const o = document.getElementById('opening'); return o && getComputedStyle(o).position === 'fixed'; }", timeout=30000)
     samples, inert_seen, tab_escaped = [], [], False
     first = await pg.evaluate("""(() => { const o = document.getElementById('opening'), r = o.getBoundingClientRect();
         return { covers: r.width >= innerWidth && r.height >= innerHeight, title: o.querySelector('.op-title').innerText, sub: o.querySelector('.op-sub').innerText,
@@ -142,7 +142,7 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
         await pg_hold.wait_for_timeout(5000)
         await route.continue_()
     ctx, pg_hold, _ = await _open(b, URL, errors, reduced=True, routes=[("**/data/world.json", hold)])
-    await pg_hold.wait_for_function("document.querySelector('#opening .op-needle')", timeout=20000)
+    await pg_hold.wait_for_function("() => document.querySelector('#opening .op-needle')", timeout=20000)
     await pg_hold.locator("#opening").screenshot(path=str(out / "opening-desktop.png"), animations="disabled")
     rm = await pg_hold.evaluate("""(() => { const g = (sel, p) => getComputedStyle(document.querySelector('#opening ' + sel))[p];
         return { compass: !!document.querySelector("#opening .op-bezel") && !document.querySelector("#opening .op-cross"), needle: g('.op-needle', 'animationName'),
@@ -221,7 +221,7 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
         await pm_.wait_for_timeout(5000)
         await route.continue_()
     ctx, pm_, _ = await _open(b, URL, errors, viewport={"width": 390, "height": 844}, mobile=True, routes=[("**/data/world.json", hold_m)])
-    await pm_.wait_for_function("document.querySelector('#opening .op-version')?.textContent", timeout=20000)
+    await pm_.wait_for_function("() => document.querySelector('#opening .op-version')?.textContent", timeout=20000)
     await pm_.locator("#opening").screenshot(path=str(out / "opening-phone.png"), animations="disabled")
     ph = await pm_.evaluate("""(() => { const r = (s) => document.querySelector('#opening ' + s).getBoundingClientRect(); const inV = (x) => x.left >= 0 && x.right <= innerWidth && x.top >= 0 && x.bottom <= innerHeight;
         return { emblem: inV(r('.op-emblem')), title: inV(r('.op-title')), bar: inV(r('.op-progress')), status: inV(r('.op-status')), version: inV(r('.op-version')),
@@ -243,8 +243,8 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
     pm.on("request", lambda r: reqs.append(r.url))
     pm.on("pageerror", lambda e: errors.append("maps: " + str(e)))
     await pm.goto(URL, wait_until="networkidle")
-    await pm.wait_for_function("window.__app && __app.uplinks && __app.uplinks.data && __app.data.infrastructure && __app.data.wonders", timeout=60000)
-    await pm.wait_for_function("import('./js/render/art/relief.js').then(m => m.munisReady())", timeout=30000)
+    await pm.wait_for_function("() => window.__app && __app.uplinks && __app.uplinks.data && __app.data.infrastructure && __app.data.wonders", timeout=60000)
+    await pm.wait_for_function("() => import('./js/render/art/relief.js').then(m => m.munisReady())", timeout=30000)
     links = await pm.evaluate("""(async () => { const a = __app, out = {}; const rel = await import('./js/render/art/relief.js');
         const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         const grab = (sel) => [...document.querySelectorAll(sel)].map((l) => ({ text: l.textContent.trim(), label: l.getAttribute('aria-label'), title: l.title, icon: !!l.querySelector('svg[aria-hidden=true]'), href: l.href, target: l.target, rel: l.rel,
@@ -371,7 +371,7 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
     mq = await ctx.new_page()
     mq.on("pageerror", lambda e: errors.append("maps mobile: " + str(e)))
     await mq.goto(URL, wait_until="networkidle")
-    await mq.wait_for_function("window.__app && __app.uplinks && __app.uplinks.data", timeout=30000)
+    await mq.wait_for_function("() => window.__app && __app.uplinks && __app.uplinks.data", timeout=30000)
     await mq.evaluate("__app.selectCity('NO-1525', {fly: true})")
     await mq.wait_for_timeout(1400)
     mob = await mq.evaluate("""(async () => { const l = document.querySelector('#city-panel a[data-maps-out=municipality]'); l?.scrollIntoView({ block: 'center' });

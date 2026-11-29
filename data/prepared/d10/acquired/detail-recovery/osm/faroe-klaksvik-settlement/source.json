@@ -1,0 +1,61 @@
+{
+  "source": "OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors",
+  "attributionUrl": "https://www.openstreetmap.org/copyright",
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "query": "[out:xml][timeout:120];(way[highway](62.2044935,-6.6072506,62.2539338,-6.5007434);way[railway](62.2044935,-6.6072506,62.2539338,-6.5007434);way[building](62.2044935,-6.6072506,62.2539338,-6.5007434);relation[building][type=multipolygon](62.2044935,-6.6072506,62.2539338,-6.5007434);way[landuse~\"^(industrial|residential|commercial)$\"](62.2044935,-6.6072506,62.2539338,-6.5007434);relation[landuse~\"^(industrial|residential|commercial)$\"][type=multipolygon](62.2044935,-6.6072506,62.2539338,-6.5007434);way[man_made~\"^(pier|quay|bridge)$\"](62.2044935,-6.6072506,62.2539338,-6.5007434);relation[man_made~\"^(pier|quay|bridge)$\"][type=multipolygon](62.2044935,-6.6072506,62.2539338,-6.5007434);node[highway=crossing](62.2044935,-6.6072506,62.2539338,-6.5007434);node[railway~\"^(crossing|level_crossing)$\"](62.2044935,-6.6072506,62.2539338,-6.5007434);way[route=ferry](62.2044935,-6.6072506,62.2539338,-6.5007434);way[aeroway~\"^(runway|taxiway|aerodrome|apron)$\"](62.2044935,-6.6072506,62.2539338,-6.5007434);node[aeroway=aerodrome](62.2044935,-6.6072506,62.2539338,-6.5007434);node[railway=station](62.2044935,-6.6072506,62.2539338,-6.5007434);node[public_transport=station](62.2044935,-6.6072506,62.2539338,-6.5007434);node[place~\"^(city|town|village|hamlet|isolated_dwelling|locality|suburb)$\"](62.2044935,-6.6072506,62.2539338,-6.5007434););(._;>>;);out body;",
+  "snapshot": "2026-11-29T02:01:20Z",
+  "queryBboxSWNE": [
+    62.204493501984864,
+    -6.60725064444252,
+    62.25393375510812,
+    -6.500743431797728
+  ],
+  "boundsMapKm": [
+    -264.96,
+    998.4,
+    -261.12,
+    1002.24
+  ],
+  "boundsProjectedM": [
+    -1100676.323899421,
+    97938.15805871919,
+    -1096836.3238994207,
+    101778.15805871921
+  ],
+  "projection": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+  "originalResponseSha256": "a4b4757cbf94306adc67ef0415594415146fc3480a9b9255da4b0e687d1f953d",
+  "originalResponseBytes": 1938760,
+  "retainedSource": {
+    "file": "source.osm.gz",
+    "bytes": 280932,
+    "sha256": "252c7272907f41b2d2ebab494938e75cb33ccc1444e29ab8f047d8ccd9d038f6"
+  },
+  "retainedTags": [
+    "aeroway",
+    "area",
+    "bridge",
+    "building",
+    "covered",
+    "crossing",
+    "highway",
+    "landuse",
+    "layer",
+    "man_made",
+    "name",
+    "natural",
+    "place",
+    "public_transport",
+    "railway",
+    "route",
+    "service",
+    "surface",
+    "tunnel",
+    "type",
+    "water",
+    "waterway"
+  ],
+  "coverage": "OSM bbox selection and 250 m projected buffer; objects enclosing the bbox without selected members may be missed; not complete coverage."
+}

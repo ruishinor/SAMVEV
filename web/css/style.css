@@ -448,7 +448,7 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 }
 
 /* ---------- minimap ---------- */
-#minimap-wrap { position: fixed; left: calc(12px + var(--dock-left, 0px)); bottom: 12px; z-index: 11; padding: 5px; }
+#minimap-wrap { position: fixed; left: calc(12px + var(--dock-left, 0px)); bottom: 58px; z-index: 11; padding: 5px; }
 #minimap { display: block; cursor: pointer; border-radius: 3px; touch-action: none; }
 .minimap-toggle { display: none; }
 
@@ -912,9 +912,10 @@ a.maps-open svg { flex-shrink: 0; }
 .standout li > div:first-child { display:grid; gap:2px; }
 .cp-collapse { position:absolute; top:10px; right:42px; }
 .inspector-restore { position:fixed; right:12px; top:64px; z-index:26; max-width:180px; padding:9px 12px; cursor:pointer; color:var(--gold-bright); font:600 12px var(--sans); }
+body:has(#btn-inspector:not([hidden])) .terrain-status { top:calc(var(--topbar-h) + 66px); }
 .minimap-toggle { display:grid; place-items:center; position:fixed; bottom:18px; left:calc(18px + var(--dock-left, 0px)); z-index:12; width:34px; height:34px; cursor:pointer; color:var(--gold-bright); padding:0; }
 body.minimap-collapsed #minimap-wrap { display:none; }
-body.minimap-collapsed #lens-area { left:calc(64px + var(--dock-left, 0px)); }
+body.minimap-collapsed #lens-area { left:calc(104px + var(--dock-left, 0px)); }
 .maplayers-mobile { display:none; }
 @media (min-width:701px) and (max-width:1000px) {
   body.panel-open .minimap-toggle { display:none; }
@@ -981,4 +982,32 @@ body.minimap-collapsed #lens-area { left:calc(64px + var(--dock-left, 0px)); }
 @media (pointer: coarse) {
   :is(.intro, .discovery, #city-panel) button.chip,
   .cp-save-star, .yield-info summary, .metric-source summary, .yield-explanation summary { min-height: 32px; }
+}
+
+/* D10: camera reset beside the compact minimap toggle; never covers the thumbnail centre. */
+.minimap-reset { left:calc(58px + var(--dock-left, 0px)); }
+.minimap-reset:focus-visible { outline:2px solid var(--gold-bright); outline-offset:2px; }
+@media(max-width:700px){
+  /* Reserve one row above the persistent mobile navigation for all map controls. */
+  #btn-minimap, #btn-reset-view {
+    top:auto; bottom:calc(64px + env(safe-area-inset-bottom)) !important;
+  }
+  #btn-reset-view { left:54px; }
+  .maplayers-mobile { left:100px; }
+  #minimap-wrap { bottom:calc(112px + env(safe-area-inset-bottom)); }
+  .scalebar { left:auto; right:10px; }
+  .intro { bottom:calc(112px + env(safe-area-inset-bottom)); }
+  body.minimap-on .intro { visibility:hidden; }
+}
+
+/* The desktop national statistics row yields space before primary navigation.
+   Phones retain the established horizontal bar behavior. */
+@media (min-width: 701px) {
+  #topbar .yields { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  #topbar .yields::-webkit-scrollbar { display: none; }
+  #topbar .yields.clipped { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); }
+}
+@media (min-width: 701px) and (max-width: 1500px) {
+  #topbar .brand-text { display: none; }
+  #topbar .btn .lbl { display: none; }
 }

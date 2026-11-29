@@ -1,0 +1,87 @@
+{
+  "status": "bounded_staging_only",
+  "coverage": "Smaller independent 1.92 km source requests; not complete territory coverage.",
+  "pilots": [
+    {
+      "id": "torshavn-water",
+      "entity_id": "territory:FO",
+      "group": "water",
+      "bounds_map_km": [
+        -284.15999999999997,
+        1015.68,
+        -282.23999999999995,
+        1017.5999999999999
+      ],
+      "status": "prepared",
+      "validation": {
+        "features": 23,
+        "classes": {
+          "waterway-line": 13,
+          "water-area": 10
+        },
+        "repaired": {},
+        "rejected": {},
+        "output": {
+          "file": "features.geojson.gz",
+          "bytes": 5795,
+          "sha256": "c400b4ad834f21e048fa3968aba13b9b96f7df36fd2ff83006aa36acf0d94004"
+        },
+        "source": {
+          "file": "source.json",
+          "bytes": 2108,
+          "sha256": "0cdf8816e72ef9592bd27a856f63a5384d4fdf6c2e49b8a2e09b269a38eee606"
+        },
+        "pyosmium": "4.3.2",
+        "status": "validated-selected-features",
+        "limitations": "No routing, no bridge deck heights, no coverage claim. Source IDs are OSM element IDs; part suffixes snapshot-specific."
+      }
+    },
+    {
+      "id": "klaksvik-water",
+      "entity_id": "territory:FO",
+      "group": "water",
+      "bounds_map_km": [
+        -263.03999999999996,
+        998.4,
+        -261.11999999999995,
+        1000.3199999999999
+      ],
+      "status": "prepared",
+      "validation": {
+        "features": 14,
+        "classes": {
+          "coastline-line": 2,
+          "waterway-line": 12
+        },
+        "repaired": {},
+        "rejected": {},
+        "output": {
+          "file": "features.geojson.gz",
+          "bytes": 9660,
+          "sha256": "531369c9f78864f7dac6b0b7c0d1c7e8ded9f656f1bc861c7948f1d33098af12"
+        },
+        "source": {
+          "file": "source.json",
+          "bytes": 2109,
+          "sha256": "6cf5e9412cbceb1913c0de3dcb0c583cd9ab475a0146428a9c39353ee97ec160"
+        },
+        "pyosmium": "4.3.2",
+        "status": "validated-selected-features",
+        "limitations": "No routing, no bridge deck heights, no coverage claim. Source IDs are OSM element IDs; part suffixes snapshot-specific."
+      }
+    },
+    {
+      "id": "longyearbyen-settlement",
+      "entity_id": "territory:NO-SV",
+      "group": "settlement",
+      "bounds_map_km": [
+        848.64,
+        -593.28,
+        850.56,
+        -591.36
+      ],
+      "status": "unavailable",
+      "error": "HTTP Error 502: Bad Gateway"
+    }
+  ]
+}
