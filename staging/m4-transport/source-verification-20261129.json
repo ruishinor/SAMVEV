@@ -24,7 +24,7 @@
         "matches": 11,
         "method": "Original PDF page 29 independently extracted in run 46207003393: all 11 rows and footnote 14 match. Footnote 15 wording is not used as a passenger definition.",
         "publication_url": "https://om.avinor.no/siteassets/om-avinor/avinor_luftfartens-samfunnsnytte.pdf",
-        "terms": "Not established",
+        "terms": "Not established for this report. Avinor Flydata API NLOD 2.0 terms do not establish reuse permission for this publication. Retain numerical verification and citation in staging, not runtime; prefer separately licensed primary statistics for additional Norwegian aviation.",
         "raw_bytes": {
           "sha256": "292ab0ed2c81eb902064cb3429bb2f1b1743b44c697e1d3e83ed43e896fb275d",
           "bytes": 25028415,
@@ -117,10 +117,10 @@
       ],
       "note": "Passengers and goods tonnes in thousands, separately. Suppression metadata uses 0; six unavailable or ambiguous cells. Multi-port service labels must be retained intact."
     },
-    "runtime_gate": "PR #31 old revision and staging checkpoint 1554292 CI passed. Reconciled PR head 7375613 is undergoing validation; maintain Danish checks and independent source verification. Avinor reuse unresolved."
+    "runtime_gate": "Candidate 866da53717b7c7a370a45892c984715ade0f8765, PR #31: six original receipts and 58 supplemental observations reconciled in successful run 46207880641; unit/built checks passed; browser gate pending at checkpoint. 98 runtime candidate observations; 11 Avinor observations excluded."
   },
   "rail": {
-    "status": "staging-only",
+    "status": "runtime-candidate",
     "retrieved": "2026-11-29",
     "source": {
       "publisher": "Statistics Norway",
@@ -136,7 +136,7 @@
       "unit": "interregional travels (passengers)",
       "unit_scale": 1,
       "direction": "directed",
-      "note": "The published article explains that totals differ from boarding statistics because a journey can comprise several boardings. Counts are not distinct individuals. Source transcription, not raw API bytes."
+      "note": "Counts are journeys, not distinct individuals. All 36 cells and 13 margins verified against original primary API response."
     },
     "regions": [
       "Oslo og Viken",
@@ -268,7 +268,43 @@
       "classification_url": "https://dataportal.ssb.no/classifications/106/versions/1213/codes",
       "correspondence_url": "https://dataportal.ssb.no/classifications/106/versions/1213/correspondences",
       "matches": 36,
-      "margins_match": true
+      "margins_match": true,
+      "county_correspondence": {
+        "source": "SSB KLASS 106 Region 2020, correspondence to classification 104, date 2024-12-31",
+        "url": "https://data.ssb.no/api/klass/v1/classifications/106/correspondsAt?targetClassificationId=104&date=2024-12-31",
+        "sha256": "0e389f816c88a5ce6fc97ec31ecf800dca52742432025cb261b752efa26ad64b",
+        "bytes": 2655,
+        "run": 46207335616,
+        "county_codes": [
+          [
+            "03",
+            "31",
+            "32",
+            "33"
+          ],
+          [
+            "34"
+          ],
+          [
+            "39",
+            "40",
+            "42"
+          ],
+          [
+            "11",
+            "15",
+            "46"
+          ],
+          [
+            "50"
+          ],
+          [
+            "18",
+            "55",
+            "56"
+          ]
+        ]
+      }
     }
   }
 }
