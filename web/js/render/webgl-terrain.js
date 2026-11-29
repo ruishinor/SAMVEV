@@ -523,7 +523,7 @@ export class WebGLTerrainRenderer {
     this.worldCoverWater = false;
     // These WorldCover pilots are away from the national water tiles. When national
     // hydrography is present, it supplies the water classification for the viewport.
-    if (this.landCoverAtlas && !this.waterAtlas) {
+    if (useRelief && !this.waterAtlas) {
       this.waterAtlas = this.landCoverTiles.permanentWaterAtlas();
       this.worldCoverWater = Boolean(this.waterAtlas);
     }

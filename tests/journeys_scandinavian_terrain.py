@@ -13,7 +13,7 @@ async def run(browser, url, ok, errors, out):
     try:
         await page.goto(url.split("?")[0])
         await page.wait_for_function("window.__app && !document.getElementById('opening')")
-        await page.evaluate(POSITION, {"lon": 18.13, "lat": 59.32, "scale": 5})
+        await page.evaluate("__app.flyTo(1013.9504, 1505.8907, 5, 0)")
         await page.evaluate("__app.hash.flush()")
         original = parse_qs(urlparse(page.url).fragment)
         entry = page.get_by_role("link", name="Try 3D terrain")
@@ -24,13 +24,16 @@ async def run(browser, url, ok, errors, out):
         assert parse_qs(urlparse(page.url).query)["renderer"] == ["webgl"]
         await page.locator("#terrain-options summary").click()
         places = [
-            ("stockholm-nacka", [18.087, 59.3266], [18.10, 59.323], 50),
-            ("bergen", [5.315, 60.399], [5.3221, 60.393], 50),
-            ("mons-klint", [12.557, 54.967], [12.5346, 54.9667], 10),
+            ("stockholm-nacka", [1013.9504, 1505.8907], [18.087, 59.3266], [18.10, 59.323], 50),
+            ("bergen", [304.0979, 1350.8741], [5.315, 60.399], [5.3221, 60.393], 50),
+            ("mons-klint", [677.4852, 1991.3890], [12.557, 54.967], [12.5346, 54.9667], 10),
         ]
-        for place, wet, dry, code in places:
+        for place, center, wet, dry, code in places:
             await page.locator("#terrain-place").select_option(place)
-            await page.wait_for_function("Math.abs(__app.cam.w / __app.cam.scale - 8) < 0.01")
+            await page.wait_for_function("""([x,y]) => {
+                const c = __app.cam, point=c.toWorld(c.w/2,c.h/2);
+                return !c.flight && Math.abs(c.w/c.scale-8)<.01 && Math.hypot(point[0]-x,point[1]-y)<.04;
+            }""", arg=center)
             await settle(page)
             await page.wait_for_function("window.__app.terrain.stats().worldCoverWaterBytes > 0")
             samples = await page.evaluate("""async points => {
@@ -63,8 +66,8 @@ async def run(browser, url, ok, errors, out):
         await page.wait_for_function("window.__app && !document.getElementById('opening') && __app.cam.pitch === 0")
         assert parse_qs(urlparse(page.url).query)["renderer"] == ["canvas"]
         assert "pitch" not in parse_qs(urlparse(page.url).fragment)
-        ok("78 Scandinavian terrain is reachable from Canvas and keeps source classes, fallback and renderer links", True)
+        ok("85 Scandinavian terrain is reachable from Canvas and keeps source classes, fallback and renderer links", True)
     except Exception as error:
-        ok("78 Scandinavian terrain is reachable from Canvas and keeps source classes, fallback and renderer links", False, repr(error))
+        ok("85 Scandinavian terrain is reachable from Canvas and keeps source classes, fallback and renderer links", False, repr(error))
     finally:
         await context.close()
