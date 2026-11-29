@@ -1,0 +1,542 @@
+{
+  "period": "2024",
+  "tables": {
+    "TRAFIKANALYS-2025-6-T3.1": {
+      "publisher": "Trafikanalys",
+      "title": "Svensk luftfarts konkurrenssituation 2025 · Table 3.1",
+      "url": "https://www.trafa.se/globalassets/rapporter/2025/rapport-2025-6-svensk-luftfarts-konkurrenssituation.pdf",
+      "period": "2024",
+      "unit_scale": 1,
+      "direction": "unspecified",
+      "license": "Published statistics reusable with source attribution",
+      "license_url": "https://prod.trafa.se/om-oss/om-webbplatsen/",
+      "source_file": "trafa.pdf",
+      "note": "Ten largest Swedish domestic routes. Source: Transport Analysis; underlying Transportstyrelsen (2025c). Reported route totals; no directional split specified."
+    },
+    "TRAFIKANALYS-2025-6-T3.3": {
+      "publisher": "Trafikanalys",
+      "title": "Svensk luftfarts konkurrenssituation 2025 · Table 3.3",
+      "url": "https://www.trafa.se/globalassets/rapporter/2025/rapport-2025-6-svensk-luftfarts-konkurrenssituation.pdf",
+      "period": "2024",
+      "unit_scale": 1,
+      "direction": "unspecified",
+      "license": "Published statistics reusable with source attribution",
+      "license_url": "https://prod.trafa.se/om-oss/om-webbplatsen/",
+      "source_file": "trafa.pdf",
+      "note": "Two Scandinavian routes selected from the international top ten. Source: Transport Analysis; underlying Transportstyrelsen (2025c). No directional split specified; may overlap Danish airport-to-country totals."
+    },
+    "SSB-13300": {
+      "publisher": "Statistics Norway",
+      "title": "Passenger transport by rail, by region for embarking and disembarking (13300)",
+      "url": "https://www.ssb.no/en/statbank1/table/13300/",
+      "period": "2024",
+      "unit_scale": 1,
+      "direction": "directed",
+      "license": "CC BY 4.0",
+      "source_file": "ssb13300-2024.json",
+      "classification": "KLASS 106 Region 2020",
+      "classification_url": "https://dataportal.ssb.no/classifications/106/versions/1213/correspondences",
+      "note": "Passenger journeys between or within whole statistical regions. County links open constituent counties; counts are not county or municipality totals. Reported zeros are included. No map lines for these figures."
+    },
+    "SKIB32-CORRIDORS": {
+      "publisher": "Statistics Denmark",
+      "title": "International transport by ferry (SKIB32)",
+      "url": "https://www.statbank.dk/SKIB32",
+      "period": "2024",
+      "unit_scale": 1000,
+      "direction": "combined",
+      "license": "CC BY 4.0",
+      "source_file": "skib32-corridors-2024.csv",
+      "note": "Selected additional services. Passenger movements and freight tonnes are separate. Multi-port figures describe the entire named service, not a pair of ports. Unavailable and ambiguous zero cells are omitted."
+    }
+  },
+  "receipts": [
+    {
+      "file": "trafa.pdf",
+      "url": "https://www.trafa.se/globalassets/rapporter/2025/rapport-2025-6-svensk-luftfarts-konkurrenssituation.pdf",
+      "sha256": "82b6c52e222fe888b6ca23666c9a5b81ed78e97767d9cee97de56b092f7d1b0c",
+      "bytes": 1676342,
+      "run": 46206932903
+    },
+    {
+      "file": "ssb13300-meta.json",
+      "url": "https://data.ssb.no/api/v0/en/table/13300",
+      "sha256": "a57baf49c58820a2ba49e00e7d537a2a4d4a65c05e04c8d0bebb183cd02c2aae",
+      "bytes": 931,
+      "run": 46206932903
+    },
+    {
+      "file": "ssb13300-2024.json",
+      "url": "https://data.ssb.no/api/v0/en/table/13300",
+      "sha256": "fb7d4bac139c0254ec18a0551b48589bfedf6a5b931713879639ddaf277cbbb5",
+      "bytes": 2752,
+      "run": 46207003393,
+      "request": {
+        "query": [
+          {
+            "code": "Region1",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "F0",
+                "FL1",
+                "FL2",
+                "FL3",
+                "FL4",
+                "FL5",
+                "FL6"
+              ]
+            }
+          },
+          {
+            "code": "Region2",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "T0",
+                "TL1",
+                "TL2",
+                "TL3",
+                "TL4",
+                "TL5",
+                "TL6"
+              ]
+            }
+          },
+          {
+            "code": "ContentsCode",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "Interreise"
+              ]
+            }
+          },
+          {
+            "code": "Tid",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "2024"
+              ]
+            }
+          }
+        ],
+        "response": {
+          "format": "json-stat2"
+        }
+      }
+    },
+    {
+      "file": "skib32-meta.json",
+      "url": "https://api.statbank.dk/v1/tableinfo/SKIB32?lang=en&format=JSON",
+      "sha256": "4f3942c76ba3304c8e90bf1fbf0e0464695375f65cbaef0dad397872f231fea7",
+      "bytes": 5857,
+      "run": 46206932903
+    },
+    {
+      "file": "skib32-corridors-2024.csv",
+      "url": "https://api.statbank.dk/v1/data/SKIB32/CSV?lang=en&delimiter=Semicolon&valuePresentation=Code&F%C3%86RGE=10290%2C10285%2C10298%2C10261%2C10286%2C10296%2C10295%2C10297&ENHED=8005%2C8065&Tid=2024",
+      "sha256": "ecbd6b5fe2e6da075dc1a0a092d55298f1469c115587cdfb17a14923c01e26d4",
+      "bytes": 356,
+      "run": 46207003393
+    },
+    {
+      "file": "klass106-county2024.json",
+      "url": "https://data.ssb.no/api/klass/v1/classifications/106/correspondsAt?targetClassificationId=104&date=2024-12-31",
+      "sha256": "0e389f816c88a5ce6fc97ec31ecf800dca52742432025cb261b752efa26ad64b",
+      "bytes": 2655,
+      "run": 46207335616
+    }
+  ],
+  "aviation": [
+    [
+      "TRAFIKANALYS-2025-6-T3.1",
+      "Arlanda – Luleå",
+      "ESSA",
+      "ESPA",
+      902338
+    ],
+    [
+      "TRAFIKANALYS-2025-6-T3.1",
+      "Arlanda – Umeå",
+      "ESSA",
+      "ESNU",
+      551992
+    ],
+    [
+      "TRAFIKANALYS-2025-6-T3.1",
+      "Arlanda – Göteborg",
+      "ESSA",
+      "ESGG",
+      395847
+    ],
+    [
+      "TRAFIKANALYS-2025-6-T3.1",
+      "Arlanda – Skellefteå",
+      "ESSA",
+      "ESNS",
+      282505
+    ],
+    [
+      "TRAFIKANALYS-2025-6-T3.1",
+      "Bromma – Malmö",
+      "ESSB",
+      "ESMS",
+      242620
+    ],
+    [
+      "TRAFIKANALYS-2025-6-T3.1",
+      "Arlanda – Malmö",
+      "ESSA",
+      "ESMS",
+      224686
+    ],
+    [
+      "TRAFIKANALYS-2025-6-T3.1",
+      "Arlanda – Kiruna",
+      "ESSA",
+      "ESNQ",
+      215543
+    ],
+    [
+      "TRAFIKANALYS-2025-6-T3.1",
+      "Arlanda – Östersund",
+      "ESSA",
+      "ESNZ",
+      199916
+    ],
+    [
+      "TRAFIKANALYS-2025-6-T3.1",
+      "Bromma – Visby",
+      "ESSB",
+      "ESSV",
+      172794
+    ],
+    [
+      "TRAFIKANALYS-2025-6-T3.1",
+      "Bromma – Ängelholm",
+      "ESSB",
+      "ESTA",
+      115351
+    ],
+    [
+      "TRAFIKANALYS-2025-6-T3.3",
+      "Arlanda – Köpenhamn",
+      "ESSA",
+      "EKCH",
+      1299382
+    ],
+    [
+      "TRAFIKANALYS-2025-6-T3.3",
+      "Arlanda – Oslo",
+      "ESSA",
+      "ENGM",
+      1107867
+    ]
+  ],
+  "rail": {
+    "matrix": [
+      [
+        58937112,
+        1348293,
+        1523893,
+        516285,
+        289570,
+        0
+      ],
+      [
+        1250530,
+        515448,
+        506,
+        38129,
+        123784,
+        0
+      ],
+      [
+        1482043,
+        618,
+        1115751,
+        95874,
+        0,
+        0
+      ],
+      [
+        458015,
+        40095,
+        97478,
+        8838488,
+        0,
+        0
+      ],
+      [
+        281329,
+        130606,
+        0,
+        0,
+        2048801,
+        143170
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        138155,
+        228324
+      ]
+    ],
+    "values": [
+      79642297,
+      62409029,
+      2035060,
+      2737628,
+      9488776,
+      2600310,
+      371494,
+      62615153,
+      58937112,
+      1348293,
+      1523893,
+      516285,
+      289570,
+      0,
+      1928397,
+      1250530,
+      515448,
+      506,
+      38129,
+      123784,
+      0,
+      2694286,
+      1482043,
+      618,
+      1115751,
+      95874,
+      0,
+      0,
+      9434076,
+      458015,
+      40095,
+      97478,
+      8838488,
+      0,
+      0,
+      2603906,
+      281329,
+      130606,
+      0,
+      0,
+      2048801,
+      143170,
+      366479,
+      0,
+      0,
+      0,
+      0,
+      138155,
+      228324
+    ],
+    "members": [
+      {
+        "region": "1",
+        "name": "Oslo og Viken",
+        "state": "NO-03",
+        "county": "Oslo"
+      },
+      {
+        "region": "1",
+        "name": "Oslo og Viken",
+        "state": "NO-31",
+        "county": "Østfold"
+      },
+      {
+        "region": "1",
+        "name": "Oslo og Viken",
+        "state": "NO-32",
+        "county": "Akershus"
+      },
+      {
+        "region": "1",
+        "name": "Oslo og Viken",
+        "state": "NO-33",
+        "county": "Buskerud"
+      },
+      {
+        "region": "2",
+        "name": "Innlandet",
+        "state": "NO-34",
+        "county": "Innlandet"
+      },
+      {
+        "region": "3",
+        "name": "Agder og Sør-Østlandet",
+        "state": "NO-39",
+        "county": "Vestfold"
+      },
+      {
+        "region": "3",
+        "name": "Agder og Sør-Østlandet",
+        "state": "NO-40",
+        "county": "Telemark"
+      },
+      {
+        "region": "3",
+        "name": "Agder og Sør-Østlandet",
+        "state": "NO-42",
+        "county": "Agder"
+      },
+      {
+        "region": "4",
+        "name": "Vestlandet",
+        "state": "NO-11",
+        "county": "Rogaland"
+      },
+      {
+        "region": "4",
+        "name": "Vestlandet",
+        "state": "NO-15",
+        "county": "Møre og Romsdal"
+      },
+      {
+        "region": "4",
+        "name": "Vestlandet",
+        "state": "NO-46",
+        "county": "Vestland"
+      },
+      {
+        "region": "5",
+        "name": "Trøndelag",
+        "state": "NO-50",
+        "county": "Trøndelag - Trööndelage"
+      },
+      {
+        "region": "6",
+        "name": "Nord-Norge",
+        "state": "NO-18",
+        "county": "Nordland - Nordlánnda"
+      },
+      {
+        "region": "6",
+        "name": "Nord-Norge",
+        "state": "NO-55",
+        "county": "Troms - Romsa - Tromssa"
+      },
+      {
+        "region": "6",
+        "name": "Nord-Norge",
+        "state": "NO-56",
+        "county": "Finnmark - Finnmárku - Finmarkku"
+      }
+    ]
+  },
+  "ferry": {
+    "rows": [
+      [
+        "10290",
+        "Hirtshals-Larvik",
+        "723",
+        "729"
+      ],
+      [
+        "10285",
+        "Hirtshals-Kristiansand",
+        "1289",
+        "356"
+      ],
+      [
+        "10298",
+        "Hirtshals-Stavanger-Bergen",
+        "204",
+        "202"
+      ],
+      [
+        "10261",
+        "Grenå-Halmstad",
+        "100",
+        "488"
+      ],
+      [
+        "10286",
+        "Hirtshals-Kristiansand-Stavanger-Bergen",
+        "57",
+        "96"
+      ],
+      [
+        "10296",
+        "Hirtshals-Langesund",
+        "..",
+        ".."
+      ],
+      [
+        "10295",
+        "Hirtshals-Oslo",
+        "..",
+        ".."
+      ],
+      [
+        "10297",
+        "Hirtshals-Moss",
+        "0",
+        "0"
+      ]
+    ],
+    "ports": {
+      "Hirtshals": {
+        "id": "port:DK-HIRTSHALS",
+        "city": "DK-860",
+        "country": "DK"
+      },
+      "Grenå": {
+        "id": "port:DK-GRENAA",
+        "city": "DK-707",
+        "country": "DK"
+      },
+      "Larvik": {
+        "id": "port:NO_0NOLAR"
+      },
+      "Kristiansand": {
+        "id": "port:NO_0NOKRS"
+      },
+      "Stavanger": {
+        "id": "port:NO_0NOSVG"
+      },
+      "Bergen": {
+        "id": "port:NO_0NOBGO"
+      },
+      "Halmstad": {
+        "id": "port:SE_2SEHAD"
+      }
+    },
+    "location_sources": [
+      "https://www.dst.dk/da/Statistik/dokumentation/Times/Moduldata-for-Sociale-forhold--sundhedsvaesen--retsvaesen/udsatte-boern-og-unge/tilkomnummer1",
+      "https://norddjurs.dk/kontakt",
+      "https://dma.mst.dk/vis-myndighed/knr/860"
+    ],
+    "routes": {
+      "10261": [
+        "Grenå",
+        "Halmstad"
+      ],
+      "10285": [
+        "Hirtshals",
+        "Kristiansand"
+      ],
+      "10286": [
+        "Hirtshals",
+        "Kristiansand",
+        "Stavanger",
+        "Bergen"
+      ],
+      "10290": [
+        "Hirtshals",
+        "Larvik"
+      ],
+      "10298": [
+        "Hirtshals",
+        "Stavanger",
+        "Bergen"
+      ]
+    }
+  }
+}

@@ -1,6 +1,7 @@
 """Build only the observed transport selection."""
 import argparse
 from ..sources.transport import Transport
+from ..sources.transport_expansion import extend
 from ..core.paths import WEB_DATA
 from ..core.store import write_json
 from .catalog import update_source
@@ -8,7 +9,7 @@ from .catalog import update_source
 
 def build(write=True):
     source = Transport()
-    packet = source.process()
+    packet = extend(source.process())
     if write:
         write_json(WEB_DATA / "transport.json", packet)
         update_source(source)
