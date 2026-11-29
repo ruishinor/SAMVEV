@@ -482,6 +482,9 @@ export function hexPath(ctx, grid, i, f = 1, surfaceY = null) {
 
 export const RESOURCE_MIN_RPX = 11; // below this only each state's headline sites show (overview mode)
 const RESOURCE_OVERVIEW_MIN_RPX = 2.5; // nothing at all below this
+// At the existing three-slot zoom band, geographic separation is useful enough to
+// anchor the same medallions to the exported site points instead of invented hex slots.
+export const RESOURCE_GEOGRAPHIC_MIN_RPX = 42;
 const RESOURCE_OVERVIEW_PER_STATE = 2;
 // Slots inside a hex (in R units) for 1, 2 and 3 icons; city cells push them off the skyline.
 const RES_SLOTS = {
@@ -558,7 +561,8 @@ function drawResources(ctx, vp, w, r0, r1, c0, c1, Rpx, filterSpec = null) {
   const R = grid.R;
   const { typeById, byCell, norm } = w.resources;
   const perCell = overview ? 1 : Rpx < 26 ? 1 : Rpx < 42 ? 2 : 3;
-  const badges = !overview && Rpx >= 24;
+  const geographic = Rpx >= RESOURCE_GEOGRAPHIC_MIN_RPX;
+  const badges = !overview && !geographic && Rpx >= 24;
   const toS = (x, y) => [(x - vp.x0) * vp.s, ((vp.surfaceY ? vp.surfaceY(x, y) : y) - vp.y0) * (vp.yScale ?? vp.s)];
 
   // Visible cells, best first (the first item of each list is that cell's best), so the most important
@@ -586,13 +590,19 @@ function drawResources(ctx, vp, w, r0, r1, c0, c1, Rpx, filterSpec = null) {
   const free = (x, y, r) => placed.every(([px, py, pr]) => (px - x) ** 2 + (py - y) ** 2 > (pr + r) ** 2 * gap);
   const draws = [], extras = [];
   for (const [i, list] of cells) {
-    const n = Math.min(perCell, list.length);
-    const slots = overview ? [[0, 0]] : RES_SLOTS[w.cityByCell.has(i) ? "city" : "free"][n - 1];
+    const slotCount = Math.min(perCell, list.length);
+    const n = geographic ? list.length : slotCount;
+    const slots = overview ? [[0, 0]] : RES_SLOTS[w.cityByCell.has(i) ? "city" : "free"][slotCount - 1];
     let shown = 0, last = null;
     for (let k = 0; k < n; k++) {
       const it = list[k];
       const size = resourceIconSize(Rpx, norm?.get(it) ?? 0);
-      const wx = grid.cx(i) + slots[k][0] * R, wy = grid.cy(i) + slots[k][1] * R;
+      // Coordinates are source-derived representative points, not site footprints.
+      // Oil/gas rows, for example, locate fields rather than offshore platforms.
+      const anchored = geographic && Number.isFinite(it.x) && Number.isFinite(it.y);
+      if (!anchored && k >= slots.length) continue;
+      const wx = anchored ? it.x : grid.cx(i) + slots[k][0] * R;
+      const wy = anchored ? it.y : grid.cy(i) + slots[k][1] * R;
       const [sx, sy] = toS(wx, wy);
       if (!free(sx, sy, size / 2)) continue;
       placed.push([sx, sy, size / 2]);
