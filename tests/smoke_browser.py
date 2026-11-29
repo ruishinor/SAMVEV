@@ -41,7 +41,7 @@ URL = _pos[0] if _pos else "http://127.0.0.1:8765/"
 CANDIDATE = Path(_arg("--candidate", str(ROOT))).resolve()
 OUT = Path(_arg("--out", str(ROOT / "tests" / "results"))).resolve()
 # every journey must run and pass for a release (journey ids are the leading numbers of the names below)
-MANDATORY = [str(i) for i in range(0, 78)]  # Includes the detailed geography pilots.
+MANDATORY = [str(i) for i in range(0, 79)]  # Includes the detailed geography pilots.
 AXE = ROOT / "tests" / ".node" / "node_modules" / "axe-core" / "axe.min.js"
 AXE_ALT = Path(os.environ.get("NORDICCIV_AXE", "/nonexistent"))
 
@@ -753,6 +753,8 @@ async def main():
         await run_sites(b, URL, ok, errors, OUT)
         from journeys_transport_detail import run as run_transport_detail
         await run_transport_detail(b, URL, ok, errors, OUT)
+        from journeys_overture import run as run_overture
+        await run_overture(b, URL, ok, errors, OUT)
 
         from journeys_atlas_ui import run as run_atlas_ui
         await run_atlas_ui(b, URL, ok, errors, OUT)

@@ -31,7 +31,9 @@ svg.icon { display: inline-block; flex: none; }
 .terrain-status summary { cursor: pointer; min-height: 24px; display: list-item; }
 .terrain-status label, .terrain-status a { display: block; margin-top: 8px; }
 .terrain-status > a { display: flex; align-items: center; min-height: 28px; margin-top: 0; }
+.terrain-status a { color: var(--gold-bright); }
 .terrain-status select, .terrain-status input { display: block; width: 100%; min-height: 32px; }
+.terrain-status input[type="checkbox"] { display: inline-block; width: auto; min-height: 0; margin: 0 4px 0 0; }
 .terrain-status p { max-width: 280px; margin: 8px 0; }
 
 .panel {

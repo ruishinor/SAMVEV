@@ -63,8 +63,8 @@ async def run(browser, url, ok, errors, out):
         await page.wait_for_function("window.__app && !document.getElementById('opening') && __app.cam.pitch === 0")
         assert parse_qs(urlparse(page.url).query)["renderer"] == ["canvas"]
         assert "pitch" not in parse_qs(urlparse(page.url).fragment)
-        ok("77 Scandinavian terrain is reachable from Canvas and keeps source classes, fallback and renderer links", True)
+        ok("78 Scandinavian terrain is reachable from Canvas and keeps source classes, fallback and renderer links", True)
     except Exception as error:
-        ok("77 Scandinavian terrain is reachable from Canvas and keeps source classes, fallback and renderer links", False, repr(error))
+        ok("78 Scandinavian terrain is reachable from Canvas and keeps source classes, fallback and renderer links", False, repr(error))
     finally:
         await context.close()

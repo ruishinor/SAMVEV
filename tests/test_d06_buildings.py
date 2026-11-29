@@ -1,4 +1,4 @@
-"""D06 verifies original W04 asset bytes and source geometry categories."""
+"""D06 verifies W04 runtime checksums and source geometry categories."""
 import gzip
 import hashlib
 import json
@@ -14,12 +14,15 @@ class BuildingAssets(unittest.TestCase):
         result = subprocess.run(["node", "--test", str(Path(__file__).with_name("building_tiles.mjs"))], capture_output=True, encoding="utf-8", timeout=60)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_preserved_w04_tiles(self):
+    def test_building_only_w04_tiles(self):
         idx = json.loads((DATA / "index.json").read_text(encoding="utf-8"))
         self.assertEqual(len(idx["tiles"]), 48)
         counts = {}
         for t in idx["tiles"]:
             raw = (DATA / t["path"]).read_bytes()
+            original = ROOT / "data/prepared/w04/n50/oslo-lillestrom/tiles" / f"{t['key']}-{t['sourceTileSha256'][:12]}.json.gz"
+            source_bytes = original.read_bytes()
+            self.assertEqual(hashlib.sha256(source_bytes).hexdigest(), t["sourceTileSha256"])
             self.assertEqual(len(raw), t["bytes"])
             self.assertEqual(hashlib.sha256(raw).hexdigest(), t["sha256"])
             with gzip.open(DATA / t["path"], "rb") as f:
@@ -28,6 +31,8 @@ class BuildingAssets(unittest.TestCase):
             tile = json.loads(payload)
             self.assertEqual(tile["key"], t["key"])
             self.assertEqual(len(tile["features"]), t["features"])
+            roles = {"building-area", "building-point", "roof-edge"}
+            self.assertEqual(tile["features"], [f for f in json.loads(gzip.decompress(source_bytes))["features"] if f["kind"] in roles])
             for feature in tile["features"]:
                 kind = feature["kind"]
                 if kind in ("building-area", "building-point", "roof-edge"):
