@@ -47,10 +47,16 @@ const stockholm=referenceChecks(read("s02a2-oslo-stockholm-rail.json"),receipt);
 console.log("P3–P6: 7 networks, deterministic timed dispatch, conservation, schedules, dependency and 9-case sensitivity checks passed.");
 
 // Explicitly synthetic graph with a directional connection and unrelated alternative.
-const synthetic=structuredClone(h);
-synthetic.id="synthetic:typed-overlap";
-const [a,b]=synthetic.edges.map(e=>e.id);
-synthetic.edges[0].baseline_cost_min=60;synthetic.edges[1].baseline_cost_min=60;
+const a="synthetic:edge-a",b="synthetic:edge-b";
+const synthetic={
+ schema_version:1,model_kind:"bounded_simplified_connectivity",result_kind:"simulation",id:"synthetic:typed-overlap",
+ geography:{origin:"origin",destinations:["alpha","beta"],bounds_xy:[0,0,10,10]},
+ nodes:[{id:"origin",name:"Origin",kind:"synthetic",municipality_id:"synthetic",x:1,y:1},{id:"alpha",name:"Alpha",kind:"synthetic",municipality_id:"synthetic",x:2,y:2},{id:"beta",name:"Beta",kind:"synthetic",municipality_id:"synthetic",x:3,y:3}],
+ edges:[{id:a,from:"origin",to:"alpha",connection_type:"synthetic",bidirectional:true,baseline_cost_min:60},{id:b,from:"origin",to:"beta",connection_type:"synthetic",bidirectional:true,baseline_cost_min:60}],
+ event:{edge_id:a,limited_service_extra_min:60},
+ metrics:{thresholds_min:[60,120]},initial_phase:"baseline",
+ transitions:{baseline:{},closed:{},limited:{},restored:{}},actions:{}
+};
 synthetic.restriction_memberships=[
  {kind:"service",id:"synthetic-service",label:"Exercise service",edge_ids:[a]},
  {kind:"station-terminal",id:"synthetic-terminal",label:"Exercise terminal",edge_ids:[a]},
