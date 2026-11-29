@@ -63,17 +63,53 @@ function runTimed(s,config,freight){
    for(const d of c.destinations){
     const route=paths[d.id],eligible=route.cost_min!==null&&route.cost_min<=c.threshold_min,path=route.path_edge_ids??[];
     const directed=typed&&!baseline;
-    let at=s.geography.origin;
-    const legs=directed?path.map(id=>{const e=byId.get(id),direction=e.from===at?"forward":"reverse";at=direction==="forward"?e.to:e.from;return {id,direction};}):[];
+    function routeLegs(ids){
+      let at=s.geography.origin;
+      return ids.map(id=>{const e=byId.get(id),direction=e.from===at?"forward":"reverse";at=direction==="forward"?e.to:e.from;return {id,direction};});
+    }
     const waiting_start=waitingDispatch.get(d.id),requested=freight?waiting_start+d.request:d.request;
-    const amount=eligible?Math.min(requested,remaining,...path.map(id=>caps.get(id)),...legs.map(l=>directionCaps.get(l.id)[l.direction])):0;
-    if(freight)waitingDispatch.set(d.id,requested-amount);
-    remaining-=amount;if(amount>0){for(const id of path)caps.set(id,caps.get(id)-amount);for(const l of legs)directionCaps.get(l.id)[l.direction]-=amount;}
-    const arrival_period=amount>0?period+Math.ceil(route.cost_min/c.period_minutes):null;
-    if(amount>0)queue.push({id:d.id,dispatch_period:period,arrival_period,amount,path_edge_ids:[...path]});
+    let amount=0,arrival_period=null;
+    const dispatches=[];
+    function dispatch(chosen,quantity){
+      if(quantity<=0)return;
+      const ids=chosen.path_edge_ids,legs=directed?routeLegs(ids):[];
+      remaining-=quantity;
+      for(const id of ids)caps.set(id,caps.get(id)-quantity);
+      for(const l of legs)directionCaps.get(l.id)[l.direction]-=quantity;
+      const arrival=period+Math.ceil(chosen.cost_min/c.period_minutes);
+      const shipment={id:d.id,dispatch_period:period,arrival_period:arrival,amount:quantity,path_edge_ids:[...ids]};
+      queue.push(shipment);amount+=quantity;
+      if(freight)dispatches.push({...shipment,cost_min:chosen.cost_min});
+      else arrival_period=arrival;
+    }
+    if(!freight){
+      const legs=directed?routeLegs(path):[];
+      const q=eligible?Math.min(requested,remaining,...path.map(id=>caps.get(id)),...legs.map(l=>directionCaps.get(l.id)[l.direction])):0;
+      dispatch(route,q);
+    }else{
+      // Existing directional shortest-path solver, but only over residual capacity.
+      // Each positive iteration clears the request/budget or saturates a shared or
+      // directional edge, bounding work. Destination order remains explicit.
+      for(let attempt=0;attempt<2*s.edges.length+1&&amount<requested&&remaining>0;attempt++){
+        const residual=new Map();
+        for(const e of s.edges){
+          const shared=caps.get(e.id),cst=costs.get(e.id),dir=directionCaps.get(e.id);
+          const f=directed?cst?.forward:cst,rev=directed?cst?.reverse:e.bidirectional?cst:null;
+          residual.set(e.id,{forward:shared>0&&(!directed||dir.forward>0)?f??null:null,reverse:e.bidirectional&&shared>0&&(!directed||dir.reverse>0)?rev??null:null});
+        }
+        const chosen=shortestPathsWithDirectionalCosts(s,residual)[d.id];
+        if(chosen.cost_min===null||chosen.cost_min>c.threshold_min)break;
+        const ids=chosen.path_edge_ids,legs=directed?routeLegs(ids):[];
+        const q=Math.min(requested-amount,remaining,...ids.map(id=>caps.get(id)),...legs.map(l=>directionCaps.get(l.id)[l.direction]));
+        if(q<=0)break;
+        dispatch(chosen,q);
+      }
+      waitingDispatch.set(d.id,requested-amount);
+      if(dispatches.length&&dispatches.every(x=>x.arrival_period===dispatches[0].arrival_period))arrival_period=dispatches[0].arrival_period;
+    }
     const start_stock=stock.get(d.id),arrived=arrivals.get(d.id),served=Math.min(start_stock+arrived,d.demand),unmet=d.demand-served,end_stock=start_stock+arrived-served;
     stock.set(d.id,end_stock);const t=totals.get(d.id);t.dispatched+=amount;t.arrived+=arrived;t.served+=served;t.unmet+=unmet;
-    destinations.push({id:d.id,cost_min:route.cost_min,path_edge_ids:route.path_edge_ids,dispatched:amount,arrival_period,arrived,start_stock,served,unmet,end_stock,...(freight?{offered:d.request,waiting_start,waiting_dispatch:waitingDispatch.get(d.id)}:{})});
+    destinations.push({id:d.id,cost_min:route.cost_min,path_edge_ids:route.path_edge_ids,dispatched:amount,arrival_period,arrived,start_stock,served,unmet,end_stock,...(freight?{offered:d.request,waiting_start,waiting_dispatch:waitingDispatch.get(d.id),dispatches}:{})});
    }
    rows.push({period,source_budget:c.source_budget,unused_budget:remaining,dependency_blocked:dependencyBlocked,destinations,edges:states.map(e=>({...e,used:e.limit-caps.get(e.id),...(typed&&!baseline?{forward:{...e.forward,used:e.forward.cap-directionCaps.get(e.id).forward},reverse:{...e.reverse,used:e.reverse.cap-directionCaps.get(e.id).reverse}}:{})}))});
   }

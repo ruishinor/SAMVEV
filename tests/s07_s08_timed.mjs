@@ -117,3 +117,18 @@ for(const result of [freight,partial,zeroFreight])for(const run of [result.basel
  for(const row of run.rows)for(const x of row.destinations){assert.equal(x.waiting_start+x.offered-x.dispatched,x.waiting_dispatch);assert.equal(x.start_stock+x.arrived-x.served,x.end_stock);assert.ok(x.waiting_dispatch>=0);}
 }
 console.log("Freight backlog: reopening, limited restoration, zero capacity, conservation and unchanged timed behavior passed.");
+
+// Independent fictional parallel paths: capacity exhaustion must not strand
+// freight when another explicitly represented route is eligible.
+const fg={...synthetic,id:"synthetic:freight-alternatives",geography:{...synthetic.geography,destinations:["alpha"]},edges:[{id:"fast",from:"origin",to:"alpha",connection_type:"rail",bidirectional:false,baseline_cost_min:60},{id:"alternate",from:"origin",to:"alpha",connection_type:"road",bidirectional:false,baseline_cost_min:120}],event:{edge_id:"fast",limited_service_extra_min:0},restriction_memberships:[]};
+const altConfig={schema_version:2,periods:3,period_minutes:60,threshold_min:120,source_budget:10,destinations:[{id:"alpha",demand:10,initial_stock:0,request:10}],edge_caps:[{id:"fast",cap:4},{id:"alternate",cap:8}],disruptions:[{id:"r1",target:{kind:"connection",id:"fast"},direction:"forward",start:2,end:3,restore:null,mode:"closed",extra_min:0,cap:0}],dependency:null};
+const ar=freightRun(fg,altConfig);
+assert.deepEqual(ar.baseline.rows[0].destinations[0].dispatches.map(q=>[q.amount,q.arrival_period,q.path_edge_ids]),[[4,2,["fast"]],[6,3,["alternate"]]]);
+assert.equal(ar.baseline.rows[0].destinations[0].arrival_period,null);
+assert.equal(ar.intervention.rows[1].destinations[0].dispatched,8);
+assert.equal(ar.intervention.rows[1].destinations[0].waiting_dispatch,2);
+assert.deepEqual(ar.intervention.rows[1].destinations[0].dispatches.map(q=>q.path_edge_ids),[["alternate"]]);
+assert.equal(ar.intervention.offered,ar.intervention.waiting_dispatch+ar.intervention.arrived+ar.intervention.in_transit);
+for(const run of [ar.baseline,ar.intervention])for(const row of run.rows)for(const edge of row.edges)assert.equal(edge.used,row.destinations.flatMap(d=>d.dispatches).filter(q=>q.path_edge_ids.includes(edge.id)).reduce((n,q)=>n+q.amount,0));
+assert.equal(timedRun(fg,altConfig).baseline.rows[0].destinations[0].dispatched,4);
+assert.deepEqual(freightRun(fg,altConfig),ar);
