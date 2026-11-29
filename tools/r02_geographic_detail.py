@@ -10,7 +10,6 @@ import mmap
 import subprocess
 import time
 from pathlib import Path
-from datetime import datetime, timezone
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 from xml.etree import ElementTree as ET
@@ -28,7 +27,6 @@ W04 = ROOT / "data/prepared/w04/n50/oslo-lillestrom"
 TO_WGS = Transformer.from_crs(CRS, "EPSG:4326", always_xy=True).transform
 TO_LAEA = Transformer.from_crs("EPSG:4326", CRS, always_xy=True).transform
 OSM_URL = "https://overpass-api.de/api/interpreter"
-OSM_MAP_URL = "https://api.openstreetmap.org/api/0.6/map"
 OSM_LICENCE = "https://opendatacommons.org/licenses/odbl/1-0/"
 OSM_TAGS = {"highway","railway","building","landuse","man_made","bridge",
             "tunnel","layer","covered","crossing","area","type","service","surface"}
@@ -101,14 +99,10 @@ def osm_role(t, area=False, extended=False):
     return None
 
 def osm_stage(offline=False, pilot="herning", region=None, output_root=None, extended=False,
-              feature_group=None, endpoint=OSM_URL, map_api=False):
+              feature_group=None, endpoint=OSM_URL):
     import osmium
     region = REGIONS[pilot] if region is None else region
     allowed_tags = OSM_TAGS | EXTENDED_TAGS if extended else OSM_TAGS
-    if map_api:
-        if endpoint != OSM_MAP_URL or feature_group != "settlement":
-            raise ValueError("Map API is restricted to bounded settlement recovery")
-        allowed_tags = {"building", "highway", "type", "area", "bridge", "tunnel", "layer"}
     out = (OUT if output_root is None else output_root)/"osm"/pilot
     out.mkdir(parents=True, exist_ok=True)
     extent = box(*bounds(region))
@@ -138,10 +132,6 @@ def osm_stage(offline=False, pilot="herning", region=None, output_root=None, ext
     elif feature_group is not None:
         raise ValueError("Unknown acquisition feature group")
     query = "[out:xml][timeout:120];("+"".join(f"{x}({bb});" for x in selectors)+");(._;>>;);out body;"
-    if map_api:
-        if (e-w)*(n-s) > .025:
-            raise ValueError("Map API recovery window exceeds .025 square degrees")
-        query = urlencode({"bbox": ",".join(f"{v:.7f}" for v in (w,s,e,n))})
     src = out/"source.osm.gz"
     manifest = out/"source.json"
     if offline:
@@ -152,25 +142,18 @@ def osm_stage(offline=False, pilot="herning", region=None, output_root=None, ext
     else:
         if src.exists() or manifest.exists():
             raise ValueError("Source already exists; use --offline")
-        headers={"User-Agent":"NordicCiv-R02 bounded geographic staging (github.com/ruishinor/nordicciv)"}
-        req = (Request(endpoint+"?"+query, headers=headers) if map_api else
-               Request(endpoint, data=urlencode({"data":query}).encode(), headers=headers))
+        req = Request(endpoint, data=urlencode({"data":query}).encode(),
+                      headers={"User-Agent":"NordicCiv-R02 bounded geographic staging (github.com/ruishinor/nordicciv)"})
         with urlopen(req,timeout=180) as response:
             raw = response.read(MAX_RESPONSE+1)
         if len(raw)>MAX_RESPONSE:
             raise ValueError("Overpass response exceeds cap")
         root = ET.fromstring(raw)
-        if root.tag!="osm" or root.find("remark") is not None:
-            raise ValueError("Incomplete or unexpected OSM response")
-        if map_api:
-            if root.find("bounds") is None or not root.findall("way"):
-                raise ValueError("Map API returned no bounded ways")
-            stamp = datetime.now(timezone.utc).isoformat()
-        else:
-            meta = root.find("meta")
-            stamp = meta.get("osm_base") if meta is not None else None
-            if not stamp:
-                raise ValueError("Missing OSM snapshot date")
+        if root.tag!="osm" or root.find("remark") is not None or root.find("meta") is None:
+            raise ValueError("Incomplete or unexpected Overpass response")
+        stamp = root.find("meta").get("osm_base")
+        if not stamp:
+            raise ValueError("Missing OSM snapshot date")
         original_hash = hashlib.sha256(raw).hexdigest()
         original_size = len(raw)
         # Keep geometry, IDs, relation topology and only relevant tags. No user metadata.
@@ -193,9 +176,6 @@ def osm_stage(offline=False, pilot="herning", region=None, output_root=None, ext
              "originalResponseSha256":original_hash,"originalResponseBytes":original_size,
              "retainedSource":metadata(src),"retainedTags":sorted(allowed_tags),
              "coverage":"OSM bbox selection and 250 m projected buffer; objects enclosing the bbox without selected members may be missed; not complete coverage."}
-        if map_api:
-            m["snapshotBasis"]="UTC retrieval time; map API has no global database timestamp"
-            m["queryMethod"]="GET map API bbox; incomplete relation geometry may be omitted"
         save_json(manifest,m)
     xml = out/"source.osm"
     xml.write_bytes(raw)
@@ -222,10 +202,6 @@ def osm_stage(offline=False, pilot="herning", region=None, output_root=None, ext
                 make=lambda:factory.create_point(obj)
                 allowed={"Point"}
             else:
-                continue
-            if map_api and role not in {"building-area", "road-or-path"}:
-                continue
-            if map_api and (tags.get("building") in {"construction","proposed","ruins"} or tags.get("bridge") not in (None,"no") or tags.get("tunnel") not in (None,"no") or tags.get("layer") not in (None,"0")):
                 continue
             try:
                 g=transform(TO_LAEA,from_wkb(make()))

@@ -136,7 +136,7 @@ def source_features(folder,frame,dry=None,*,focus_name=None):
     return result,source,focus
 
 
-def build(out=OUT, *, longyearbyen_source=None):
+def build(out=OUT):
     check_water()
     check_acquired();check_detail()
     out.mkdir(parents=True,exist_ok=True)
@@ -190,19 +190,6 @@ def build(out=OUT, *, longyearbyen_source=None):
             dry=masks["coastal-land"].difference(masks["mapped-inland-water"])
         else:
             dry=jm_land if key=="jan-mayen" else None
-        if key=="longyearbyen" and longyearbyen_source is not None:
-            folders.append(Path(longyearbyen_source))
-            candidate=read(folders[-1]/"source.json")
-            validation=read(folders[-1]/"validation.json")
-            raw=folders[-1]/"source.osm.gz"
-            if candidate["retainedSource"]["sha256"]!=sha(raw) or candidate["retainedSource"]["bytes"]!=raw.stat().st_size:
-                raise ValueError("Settlement source hash differs")
-            if candidate["source"]!="OpenStreetMap contributors" or candidate["licence"]!="ODbL 1.0":
-                raise ValueError("Settlement source contract differs")
-            if validation["source"]["sha256"]!=sha(folders[-1]/"source.json"):
-                raise ValueError("Settlement manifest hash differs")
-            if not {"building-area","road-or-path"} <= set(validation["classes"]):
-                raise ValueError("Missing settlement feature classes")
         features=[];sources=[];focus=None
         for folder in folders:
             rows,source,focus=source_features(folder,frame,dry,focus_name="Olonkinbyen" if key=="jan-mayen" else None)

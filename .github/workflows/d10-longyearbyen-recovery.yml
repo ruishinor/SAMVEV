@@ -1,26 +1,32 @@
-name: Longyearbyen bounded settlement recovery
+name: Retain inspected Longyearbyen settlement artifact
 on:
   push:
     branches: [staging/d10-detail-recovery-remaining]
-    paths:
-      - 'tools/d10_longyearbyen_recovery.py'
-      - '.github/workflows/d10-longyearbyen-recovery.yml'
-  workflow_dispatch:
+    paths: ['.github/workflows/d10-longyearbyen-recovery.yml']
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
-  recover:
+  retain:
+    if: github.ref == 'refs/heads/staging/d10-detail-recovery-remaining'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with: {ref: '${{ github.sha }}'}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install -r requirements.txt rasterio osmium
-      - run: python -m tools.d10_longyearbyen_recovery --out tests/results/longyearbyen-recovery
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: longyearbyen-settlement-candidate
-          path: tests/results/longyearbyen-recovery/
-          if-no-files-found: warn
+      - run: pip install -r requirements-terrain.txt
+      - name: Download exact inspected artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/ruishinor/nordicciv/actions/artifacts/15332955028/zip > "$RUNNER_TEMP/longyearbyen.zip"
+      - run: python -m tools.d10_longyearbyen_recovery --archive "$RUNNER_TEMP/longyearbyen.zip"
+      - name: Retain only settlement source and existing packet extension
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f data/prepared/d10/acquired/longyearbyen-settlement web/data/territory-detail/longyearbyen.json web/data/territory-detail/index.json
+          git diff --cached --stat
+          git commit -m 'Retain verified Longyearbyen settlement source and bounded detail'
+          git push origin HEAD:refs/heads/staging/d10-detail-recovery-remaining
