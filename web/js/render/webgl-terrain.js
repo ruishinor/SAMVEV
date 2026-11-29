@@ -1,11 +1,11 @@
 // Optional WebGL surface: Existing hex elevations plus bounded Copernicus elevation tiles.
 import { ElevationTiles } from "./elevation-tiles.js";
 import { LAND_COVER, LAND_COVER_NODATA, SurfaceTiles, atlasValueAt, waterType } from "./surface-tiles.js";
-import { LAND_COVER_MATERIAL } from "./landcover-material.js";
+import { COVER_SEASON_TINTS, LAND_COVER_MATERIAL } from "./landcover-material.js";
 import { buildSurfaceMesh, sampleMesh, surfaceHeight, surfaceNormal, intersectSurface } from "./terrain-surface.js";
 import { canPlaceLegacySettlement, createSurfaceContract, physicalLodForWidth, surfaceSample, SURFACE_KIND } from "./surface-contract.js";
 import { reliefDryAt, reliefTerrainMaterial } from "./art/relief.js";
-import { illustratedCoverAt } from "./art/illustrate.js";
+import { illustratedCoverAt, illustrationSeason } from "./art/illustrate.js";
 export const TERRAIN_LAYER_TYPES = Object.freeze([
   "elevation", "vegetation", "buildings", "agriculture", "infrastructure",
 ]);
@@ -13,9 +13,9 @@ export const VERTICAL_EXAGGERATION = 1;
 export const BASE_SURFACE_OPACITY = 0.30;
 
 const VERTEX_SHADER = `#version 300 es
-in vec3 a_position;
-in vec3 a_color;
-in float a_shade;
+layout(location = 0) in vec3 a_position;
+layout(location = 1) in vec3 a_color;
+layout(location = 2) in float a_shade;
 uniform vec2 u_origin;
 uniform vec4 u_view; // x0, y0, css width, css height
 uniform vec3 u_camera; // horizontal scale, vertical scale, vertical exaggeration
@@ -36,8 +36,7 @@ void main() {
   v_world = p;
 }`;
 
-const FRAGMENT_SHADER = `#version 300 es
-precision highp float;
+const FRAGMENT_SHADER = `precision highp float;
 precision highp int;
 in vec3 v_color;
 in float v_shade;
@@ -49,10 +48,13 @@ uniform sampler2D u_water;
 uniform ivec2 u_waterOrigin;
 uniform bool u_hasWater;
 uniform bool u_worldCoverWater;
+#if USE_LAND_COVER
 uniform sampler2D u_landCover;
 uniform ivec2 u_landCoverOrigin;
-uniform bool u_hasLandCover;
 uniform float u_coverDetail;
+uniform vec3 u_woodTint;
+uniform vec3 u_cropTint;
+#endif
 uniform bool u_hasMaterial;
 out vec4 out_color;
 
@@ -62,7 +64,9 @@ int tileCode(sampler2D atlas, ivec2 origin) {
   return int(round(texelFetch(atlas, at, 0).r * 255.0));
 }
 
+#if USE_LAND_COVER
 ${LAND_COVER_MATERIAL}
+#endif
 
 void main() {
   if (u_hasMaterial) {
@@ -73,15 +77,21 @@ void main() {
     // class-80 tile over open water makes the tile bounds visible at sea.
     if (baseWater && (water == 0 || (u_worldCoverWater && water == 6))) discard;
     if (water >= 2) {
-      vec3 sea = vec3(0.15, 0.35, 0.46);
-      vec3 fresh = vec3(0.22, 0.48, 0.61);
+      vec3 sea = vec3(0.14, 0.32, 0.41);
+      vec3 fresh = vec3(0.19, 0.42, 0.51);
       out_color = vec4(water == 2 ? sea : fresh, 1.0);
       return;
     }
     vec4 relief = texture(u_reliefColor, uv);
     vec3 ground = mix(v_color, relief.rgb, relief.a);
-    if (u_hasLandCover) ground = coverMaterial(tileCode(u_landCover, u_landCoverOrigin), ground, u_coverDetail);
-    out_color = vec4(ground * v_shade, 1.0);
+    float shade = v_shade;
+#if USE_LAND_COVER
+    int cover = tileCode(u_landCover, u_landCoverOrigin);
+    ground = coverMaterial(cover, ground, u_coverDetail);
+    // Subdue height variation in built-up areas so building outlines stand out.
+    if (cover == 50) shade = mix(1.0, v_shade, 0.55);
+#endif
+    out_color = vec4(ground * shade, 1.0);
   } else {
     out_color = vec4(v_color * v_shade, ${BASE_SURFACE_OPACITY.toFixed(2)});
   }
@@ -100,22 +110,50 @@ function compileShader(gl, type, source) {
   return shader;
 }
 
-function createProgram(gl) {
+function createProgram(gl, useLandCover = false) {
+  const source = `#version 300 es\n#define USE_LAND_COVER ${useLandCover ? 1 : 0}\n${FRAGMENT_SHADER}`;
   const vertex = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
-  const fragment = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-  const program = gl.createProgram();
-  if (!program) throw new Error("could not create a WebGL terrain program");
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.linkProgram(program);
-  gl.deleteShader(vertex);
-  gl.deleteShader(fragment);
+  let fragment;
+  let program;
+  try {
+    fragment = compileShader(gl, gl.FRAGMENT_SHADER, source);
+    program = gl.createProgram();
+    if (!program) throw new Error("could not create a WebGL terrain program");
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragment);
+    gl.linkProgram(program);
+  } finally {
+    gl.deleteShader(vertex);
+    if (fragment) gl.deleteShader(fragment);
+  }
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     const message = gl.getProgramInfoLog(program) || "unknown program error";
     gl.deleteProgram(program);
     throw new Error(`could not link WebGL terrain program: ${message}`);
   }
-  return program;
+  const locations = {
+    position: gl.getAttribLocation(program, "a_position"),
+    color: gl.getAttribLocation(program, "a_color"),
+    shade: gl.getAttribLocation(program, "a_shade"),
+    view: gl.getUniformLocation(program, "u_view"),
+    camera: gl.getUniformLocation(program, "u_camera"),
+    pitch: gl.getUniformLocation(program, "u_pitch"),
+    origin: gl.getUniformLocation(program, "u_origin"),
+    hasMaterial: gl.getUniformLocation(program, "u_hasMaterial"),
+    materialBounds: gl.getUniformLocation(program, "u_materialBounds"),
+    reliefColor: gl.getUniformLocation(program, "u_reliefColor"),
+    dryMask: gl.getUniformLocation(program, "u_dryMask"),
+    water: gl.getUniformLocation(program, "u_water"),
+    waterOrigin: gl.getUniformLocation(program, "u_waterOrigin"),
+    hasWater: gl.getUniformLocation(program, "u_hasWater"),
+    worldCoverWater: gl.getUniformLocation(program, "u_worldCoverWater"),
+    landCover: gl.getUniformLocation(program, "u_landCover"),
+    landCoverOrigin: gl.getUniformLocation(program, "u_landCoverOrigin"),
+    coverDetail: gl.getUniformLocation(program, "u_coverDetail"),
+    woodTint: gl.getUniformLocation(program, "u_woodTint"),
+    cropTint: gl.getUniformLocation(program, "u_cropTint"),
+  };
+  return { program, locations };
 }
 
 function landHeight(world, cell) {
@@ -294,7 +332,7 @@ export class WebGLTerrainRenderer {
     try {
       this.timerQueryExtension = gl.getExtension("EXT_disjoint_timer_query_webgl2");
       this.mesh = buildTerrainMesh(world);
-      this.program = createProgram(gl);
+      this.baseProgram = createProgram(gl);
       this.positionBuffer = gl.createBuffer();
       this.colorBuffer = gl.createBuffer();
       this.shadeBuffer = gl.createBuffer();
@@ -310,27 +348,6 @@ export class WebGLTerrainRenderer {
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.mesh.indices, gl.STATIC_DRAW);
       this.uploadMs = performance.now() - t0;
-      this.locations = {
-        position: gl.getAttribLocation(this.program, "a_position"),
-        color: gl.getAttribLocation(this.program, "a_color"),
-        shade: gl.getAttribLocation(this.program, "a_shade"),
-        view: gl.getUniformLocation(this.program, "u_view"),
-        camera: gl.getUniformLocation(this.program, "u_camera"),
-        pitch: gl.getUniformLocation(this.program, "u_pitch"),
-        origin: gl.getUniformLocation(this.program, "u_origin"),
-        hasMaterial: gl.getUniformLocation(this.program, "u_hasMaterial"),
-        materialBounds: gl.getUniformLocation(this.program, "u_materialBounds"),
-        reliefColor: gl.getUniformLocation(this.program, "u_reliefColor"),
-        dryMask: gl.getUniformLocation(this.program, "u_dryMask"),
-        water: gl.getUniformLocation(this.program, "u_water"),
-        waterOrigin: gl.getUniformLocation(this.program, "u_waterOrigin"),
-        hasWater: gl.getUniformLocation(this.program, "u_hasWater"),
-        worldCoverWater: gl.getUniformLocation(this.program, "u_worldCoverWater"),
-        landCover: gl.getUniformLocation(this.program, "u_landCover"),
-        landCoverOrigin: gl.getUniformLocation(this.program, "u_landCoverOrigin"),
-        hasLandCover: gl.getUniformLocation(this.program, "u_hasLandCover"),
-        coverDetail: gl.getUniformLocation(this.program, "u_coverDetail"),
-      };
       this.detailBuffers = Object.fromEntries(["position", "color", "shade", "index"].map(k => [k, gl.createBuffer()]));
       if (Object.values(this.detailBuffers).some(b => !b)) throw new Error("Could not create terrain detail buffers");
       this.textures = [gl.createTexture(), gl.createTexture()];
@@ -364,7 +381,8 @@ export class WebGLTerrainRenderer {
       for (const buffer of [this.positionBuffer, this.colorBuffer, this.shadeBuffer, this.indexBuffer, ...Object.values(this.detailBuffers || {})]) {
         if (buffer) this.gl.deleteBuffer(buffer);
       }
-      if (this.program) this.gl.deleteProgram(this.program);
+      if (this.baseProgram) this.gl.deleteProgram(this.baseProgram.program);
+      if (this.coverProgram) this.gl.deleteProgram(this.coverProgram.program);
       for (const texture of this.textures || []) if (texture) this.gl.deleteTexture(texture);
       for (const entry of this.surfaceTextures || []) if (entry.texture) this.gl.deleteTexture(entry.texture);
       if (this.pendingGpuQuery) this.gl.deleteQuery(this.pendingGpuQuery);
@@ -495,13 +513,12 @@ export class WebGLTerrainRenderer {
     }
   }
 
-  bindSurfaceTextures(detail) {
+  bindSurfaceTextures(detail, locations) {
     const gl = this.gl;
     for (const entry of this.surfaceTextures) {
       const { name, unit, texture } = entry;
       const atlas = detail ? this[`${name}Atlas`] : null;
-      gl.uniform1i(this.locations[name], unit);
-      gl.uniform1i(this.locations[name === "water" ? "hasWater" : "hasLandCover"], atlas ? 1 : 0);
+      gl.uniform1i(locations[name], unit);
       if (!atlas && !entry.uploaded) continue;
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -513,7 +530,7 @@ export class WebGLTerrainRenderer {
         gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
         entry.uploaded = atlas;
       }
-      if (atlas) gl.uniform2i(this.locations[`${name}Origin`], atlas.col0, atlas.row0);
+      if (atlas) gl.uniform2i(locations[`${name}Origin`], atlas.col0, atlas.row0);
     }
     gl.activeTexture(gl.TEXTURE0);
   }
@@ -596,44 +613,55 @@ export class WebGLTerrainRenderer {
         this.uploadMaterial(this.material);
         this.uploadedMaterial = this.material;
       }
+      const detail = this.detailMesh;
+      const useLandCover = Boolean(detail && this.landCoverAtlas);
+      // Keep the land-cover material work out of the shader used beyond the cover tiles.
+      const { program, locations } = useLandCover
+        ? (this.coverProgram ??= createProgram(gl, true))
+        : this.baseProgram;
       this.collectGpuTiming();
       const gpuQuery = this.timerQueryExtension && !this.pendingGpuQuery ? gl.createQuery() : null;
       const t0 = performance.now();
       gl.viewport(0, 0, width, height);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.useProgram(this.program);
-      const detail = this.detailMesh;
+      gl.useProgram(program);
       gl.bindBuffer(gl.ARRAY_BUFFER, detail ? this.detailBuffers.position : this.positionBuffer);
-      gl.enableVertexAttribArray(this.locations.position);
-      gl.vertexAttribPointer(this.locations.position, 3, gl.FLOAT, false, 0, 0);
+      gl.enableVertexAttribArray(locations.position);
+      gl.vertexAttribPointer(locations.position, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, detail ? this.detailBuffers.color : this.colorBuffer);
-      gl.enableVertexAttribArray(this.locations.color);
-      gl.vertexAttribPointer(this.locations.color, 3, gl.UNSIGNED_BYTE, true, 0, 0);
+      gl.enableVertexAttribArray(locations.color);
+      gl.vertexAttribPointer(locations.color, 3, gl.UNSIGNED_BYTE, true, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, detail ? this.detailBuffers.shade : this.shadeBuffer);
-      gl.enableVertexAttribArray(this.locations.shade);
-      gl.vertexAttribPointer(this.locations.shade, 1, gl.FLOAT, false, 0, 0);
+      gl.enableVertexAttribArray(locations.shade);
+      gl.vertexAttribPointer(locations.shade, 1, gl.FLOAT, false, 0, 0);
       if (detail) {
         const { x0, y0, width, height } = this.material;
-        gl.uniform4f(this.locations.materialBounds, x0, y0, width, height);
+        gl.uniform4f(locations.materialBounds, x0, y0, width, height);
         for (const [i, texture] of this.textures.entries()) {
           gl.activeTexture(gl.TEXTURE0 + i);
           gl.bindTexture(gl.TEXTURE_2D, texture);
         }
         gl.activeTexture(gl.TEXTURE0);
-        gl.uniform1i(this.locations.reliefColor, 0);
-        gl.uniform1i(this.locations.dryMask, 1);
+        gl.uniform1i(locations.reliefColor, 0);
+        gl.uniform1i(locations.dryMask, 1);
       }
-      this.bindSurfaceTextures(detail);
-      gl.uniform1i(this.locations.worldCoverWater, this.worldCoverWater ? 1 : 0);
-      gl.uniform1f(this.locations.coverDetail, Math.max(0, Math.min(1, (8 - (vp.widthKm ?? vp.cssW / vp.s)) / 6)));
+      this.bindSurfaceTextures(detail, locations);
+      gl.uniform1i(locations.hasWater, detail && this.waterAtlas ? 1 : 0);
+      gl.uniform1i(locations.worldCoverWater, this.worldCoverWater ? 1 : 0);
+      if (useLandCover) {
+        gl.uniform1f(locations.coverDetail, Math.max(0, Math.min(1, (8 - (vp.widthKm ?? vp.cssW / vp.s)) / 6)));
+        const { wood, crop } = COVER_SEASON_TINTS[illustrationSeason()];
+        gl.uniform3fv(locations.woodTint, wood);
+        gl.uniform3fv(locations.cropTint, crop);
+      }
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, detail ? this.detailBuffers.index : this.indexBuffer);
-      gl.uniform2f(this.locations.origin, detail?.x0 ?? 0, detail?.y0 ?? 0);
-      gl.uniform1i(this.locations.hasMaterial, detail ? 1 : 0);
+      gl.uniform2f(locations.origin, detail?.x0 ?? 0, detail?.y0 ?? 0);
+      gl.uniform1i(locations.hasMaterial, detail ? 1 : 0);
       const radians = (pitch * Math.PI) / 180;
-      gl.uniform4f(this.locations.view, vp.x0, vp.y0, vp.cssW, vp.cssH);
-      gl.uniform3f(this.locations.camera, vp.s, vp.yScale ?? vp.s, VERTICAL_EXAGGERATION);
-      gl.uniform2f(this.locations.pitch, Math.cos(radians), Math.sin(radians));
+      gl.uniform4f(locations.view, vp.x0, vp.y0, vp.cssW, vp.cssH);
+      gl.uniform3f(locations.camera, vp.s, vp.yScale ?? vp.s, VERTICAL_EXAGGERATION);
+      gl.uniform2f(locations.pitch, Math.cos(radians), Math.sin(radians));
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LEQUAL);
       if (gpuQuery) gl.beginQuery(this.timerQueryExtension.TIME_ELAPSED_EXT, gpuQuery);

@@ -200,7 +200,7 @@ export class SurfaceTiles extends TerrainTiles {
         }
       }
     }
-    ctx.strokeStyle = "#458caf";
+    ctx.strokeStyle = "#548899";
     ctx.lineWidth = 1.15 / vp.s;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
