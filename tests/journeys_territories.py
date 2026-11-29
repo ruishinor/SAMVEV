@@ -60,13 +60,26 @@ async def run(browser,url,ok,errors,out):
                     await expect(title).to_have_text("Tórshavn")
                     await settle()
                 await page.screenshot(path=str(Path(out)/("territories-main-phone.png" if mobile else "territories-main-desktop.png")))
-                # Capture actual full coverage; home returns the camera to its established default without discarding selection data.
+                # Collapse details without clearing the selected territory; use real pointer activation.
+                selected_title=await title.inner_text()
+                await panel.locator(".cp-collapse").click()
+                toggle=page.locator("#btn-minimap")
+                if await toggle.get_attribute("aria-expanded")=="false":
+                    await toggle.click()
                 await page.evaluate("()=>{const a=__app,b=a.cam.bounds;a.fitBounds(b.x0,b.y0,b.x1,b.y1)}")
                 await settle()
                 await page.screenshot(path=str(Path(out)/("territories-full-phone.png" if mobile else "territories-full-desktop.png")))
-                await page.locator("#btn-reset-view").evaluate("el=>el.click()")
+                await toggle.click()
+                await expect(toggle).to_have_attribute("aria-expanded","false")
+                reset=page.locator("#btn-reset-view")
+                await expect(reset).to_be_visible()
+                if not mobile:
+                    assert await reset.evaluate("""el=>{const a=el.getBoundingClientRect(),b=document.getElementById('lens-area').getBoundingClientRect();return a.right<=b.left}""")
+                await reset.click()
                 await settle()
                 assert await page.evaluate("()=>__app.cam.x>=0 && __app.cam.y>=0 && __app.cam.pitch===0")
+                await page.locator("#btn-inspector").click()
+                await expect(title).to_have_text(selected_title)
                 assert await page.evaluate("()=>document.documentElement.scrollWidth<=innerWidth")
                 costs.append({"viewport":"phone" if mobile else "desktop","requests":requests,"resources":await page.evaluate("""()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/data/territories/')||e.name.endsWith('/data/north-atlantic.json')).map(e=>({name:e.name,decodedBodySize:e.decodedBodySize,encodedBodySize:e.encodedBodySize,transferSize:e.transferSize,durationMs:e.duration}))""")})
                 observations.append("phone" if mobile else "desktop")
