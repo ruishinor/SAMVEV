@@ -81,12 +81,14 @@ export function mountTimed(host,s,identity,state){
   if(s.id==="s02a2-oslo-bergen-rail"){
    const freightBox=el("details",null,root);freightBox.className="simulation-freight";el("summary","General freight waiting and delivery",freightBox);
    el("p","A hypothetical general-freight experiment on the selected rail network. Use applied timed settings as assumed tonnes: request is newly offered freight per period, demand is consumption, stock is initial inventory, and capacity and dispatch budget are tonnes per period. The rail travel times are passenger-service model costs, not measured freight times. No verified road or maritime alternative is included.",freightBox);
+   const refs=el("p","Published freight context (not inputs): ",freightBox);for(const [label,url] of [["CargoNet regional service information","https://www.cargonet.no/en/services"],["SSB rail freight statistics","https://www.ssb.no/transport-og-reiseliv/landtransport/statistikk/jernbanetransport/"]]){const a=el("a",label,refs);a.href=url;a.target="_blank";a.rel="noopener noreferrer";el("span"," · ",refs);}el("span","Checked 29 November 2026. Neither source supplies available places, timed dispatch capacity or the model travel time.",refs);
    btn(freightBox,"Run freight backlog comparison",()=>{try{
     const next=state.timedConfig;if(!next)throw Error("Apply timed assumptions first.");
     const result=freightRun(s,next),b=result.baseline,i=result.intervention;
     freightOut.replaceChildren();el("h4","Applied freight assumptions",freightOut);
     el("p",next.periods+" periods of "+next.period_minutes+" minutes. Offered: "+i.offered+" assumed tonnes. Awaiting dispatch at horizon: "+b.waiting_dispatch+" → "+i.waiting_dispatch+" tonnes. In transit: "+b.in_transit+" → "+i.in_transit+". Arrived: "+b.arrived+" → "+i.arrived+". Unserved consumption: "+b.unmet+" → "+i.unmet+".",freightOut);
     table(freightOut,["Period","Offered","Waiting at origin","Dispatched","Arrived","Unmet consumption","Waiting baseline"],i.rows.map((row,k)=>{const sum=(r,key)=>r.destinations.reduce((n,d)=>n+d[key],0);return [row.period,sum(row,"offered"),sum(row,"waiting_dispatch"),sum(row,"dispatched"),sum(row,"arrived"),sum(row,"unmet"),sum(b.rows[k],"waiting_dispatch")];}));
+    el("p","Conservation: "+i.offered+" offered = "+i.waiting_dispatch+" waiting + "+i.in_transit+" in transit + "+i.arrived+" arrived (assumed tonnes).",freightOut);
     el("p","Undispatched freight stays queued at origin. Reopening does not remove the queue; backlog falls only when available dispatch exceeds newly offered freight. In-transit freight is separate. Consumption shortfall is not backordered. Uses the existing shortest eligible model path and does not seek another path when capacity is exhausted.",freightOut);
    }catch(e){freightOut.textContent=e.message;}});
    freightOut=el("div",null,freightBox);freightOut.dataset.freightOutput="";freightOut.setAttribute("role","status");
