@@ -100,6 +100,9 @@ async def run(browser, url, ok, errors, out):
         assert 0<wide["buildings"]["entries"]<=16 and wide["buildings"]["bytes"]<=64*1024*1024, wide
         await page.evaluate(POSITION, {**LILLESTROM, "scale": 130})
         await page.wait_for_function("""() => __app.terrain.overtureBuildingStats().oslo.active === 0 &&
+            document.getElementById('terrain-overture-attribution').hidden""")
+        await page.evaluate(POSITION, {**OSLO, "scale": 480})
+        await page.wait_for_function("""() => __app.terrain.overtureBuildingStats().oslo.active === 0 &&
             __app.terrain.buildingStats().drawn > 0 &&
             document.getElementById('terrain-overture-attribution').hidden""")
         await set_oslo_source(page, False)
