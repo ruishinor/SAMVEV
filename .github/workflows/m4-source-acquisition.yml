@@ -30,3 +30,43 @@ jobs:
           assert extend(danish_only(p)) == p
           print('Original source bytes and 58 supplemental observations reconciled; original Danish 40 retained')
           PY
+      - name: Probe separately reusable Norwegian aviation data (Eurostat)
+        run: |
+          python - <<'PY'
+          import json, urllib.request, hashlib
+          url='https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_par_no?lang=EN&freq=A&time=2024'
+          with urllib.request.urlopen(url,timeout=60) as f:
+              raw=f.read(2000001)
+          assert len(raw)<=2000000
+          data=json.loads(raw)
+          print('EUROSTAT_RECEIPT',len(raw),hashlib.sha256(raw).hexdigest(),url)
+          print('DIMENSIONS',data.get('id'),data.get('size'))
+          for name in data.get('id',[]):
+              dim=data['dimension'][name]['category']
+              if name != 'airp_pr': print(name,dim.get('label'))
+              else: print('ROUTE_COUNT',len(dim.get('index',{})))
+          ids=data['id']; sizes=data['size']; dims=data['dimension']
+          values=data.get('value',{}); statuses=data.get('status',{})
+          if isinstance(values,list): values={str(i):v for i,v in enumerate(values) if v is not None}
+          if isinstance(statuses,list): statuses={str(i):v for i,v in enumerate(statuses) if v}
+          def decode(pos):
+              coords={}
+              for name,size in reversed(list(zip(ids,sizes))):
+                  ix=pos%size; pos//=size
+                  cat=dims[name]['category']['index']
+                  coords[name]=next(k for k,v in cat.items() if v==ix) if isinstance(cat,dict) else cat[ix]
+              return coords
+          rows=[]
+          for k,v in values.items():
+              c=decode(int(k))
+              route=c.get('airp_pr','')
+              if route.startswith('NO_') and '_NO_' in route and c.get('tra_meas')=='PAS_CRD' and c.get('unit')=='PAS':
+                  rows.append([route,v,statuses.get(k)])
+          print('DOMESTIC_OFOD',len(rows),json.dumps(rows[:60],ensure_ascii=False))
+          open('eurostat-avia-par-no-2024.json','wb').write(raw)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eurostat-aviation-probe
+          path: eurostat-avia-par-no-2024.json
+          retention-days: 7
