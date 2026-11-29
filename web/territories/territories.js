@@ -61,7 +61,9 @@ async function choose(id,placeId=null,writeURL=true){
   renderTerritory(id,placeId,writeURL);
  }catch(error){
   if(token!==sequence||error.name==="AbortError")return;
-  if(entity)$("territory").value=entity.id;$("fit").disabled=false;$("place-search").disabled=false;
+  if(entity)$("territory").value=entity.id;
+  $("fit").disabled=!entity;$("place-search").disabled=!entity;
+  if(!entity){$("zoom-in").disabled=true;$("zoom-out").disabled=true;}
   $("status").textContent="Could not load "+manifest.entities.find(e=>e.id===id).name+". "+(entity?"The previous map is still available.":"No map loaded.");
   retry=()=>choose(id,placeId,writeURL);
   $("retry").hidden=false;
@@ -78,7 +80,8 @@ function renderTerritory(id,placeId,writeURL){
   const dot=svg("circle",{cx:p.xy[0],cy:p.xy[1],class:"map-place"}),label=svg("text",{class:"map-label",visibility:"hidden"});
   label.textContent=p.name;dot.append(svg("title",{}));dot.firstChild.textContent=p.name;dot.addEventListener("click",()=>showPlace(p,true));map.append(dot,label);markers.push({dot,label,place:p});
  }
- selected=null;$("place-search").value="";renderPlaces();showPopulation();update();
+ selected=null;$("fit").disabled=false;$("place-search").disabled=false;
+ $("place-search").value="";renderPlaces();showPopulation();update();
  const place=markers.find(m=>m.place.id===placeId)?.place||null;showPlace(place,!!place,false);
  $("status").textContent=entity.name+": generalized map and "+markers.length+" named locations. "+(data.environment.some(r=>r.entity_id===entity.id&&r.layer==="ice")?"Mapped glaciated areas shown.":"No glaciated polygons in this subset.");
  if(writeURL)write();

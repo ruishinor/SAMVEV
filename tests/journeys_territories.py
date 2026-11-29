@@ -16,19 +16,25 @@ async def run(browser,url,ok,errors,out):
                 await expect(page.locator("#name")).to_have_text("Svalbard")
                 await expect(page.locator("#population")).to_contain_text("2,904")
                 await expect(page.locator(".map-land")).to_have_count(1)
+                await expect(page.locator("#fit")).to_be_enabled()
+                await expect(page.locator("#place-search")).to_be_enabled()
                 assert len(requests)==1 and requests[0].endswith("/NO-SV.json"),requests
+                costs.append({"viewport":"phone" if mobile else "desktop","phase":"first-territory","navigationMs":await page.evaluate("()=>performance.now()"),"resources":await page.evaluate("""()=>performance.getEntriesByType(\'resource\').filter(e=>e.name.includes(\'/data/territories/\')||e.name.endsWith(\'/data/north-atlantic.json\')).map(e=>({name:e.name,decodedBodySize:e.decodedBodySize,encodedBodySize:e.encodedBodySize,transferSize:e.transferSize,durationMs:e.duration}))""")})
                 initial=await page.locator("#territory-map").get_attribute("viewBox")
                 await page.locator("#zoom-in").click()
                 assert await page.locator("#territory-map").get_attribute("viewBox")!=initial
                 await page.locator("#fit").click()
                 await expect(page.locator("#territory-map")).to_have_attribute("viewBox",initial)
+                start=await page.evaluate("()=>performance.now()")
                 await page.select_option("#territory","territory:GL")
                 await expect(page.locator("#population")).to_contain_text("56,740")
+                await page.evaluate("()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+                elapsed=await page.evaluate("()=>performance.now()")-start
                 await page.locator("#place-search").fill("Nuuk")
                 await page.locator("#places").get_by_role("button",name="Nuuk",exact=True).click()
                 await expect(page.locator("#place-detail")).to_contain_text("Nuuk")
                 assert "place=" in page.url
-                costs.append({"viewport":"phone" if mobile else "desktop","phase":"initial","resources":await page.evaluate("""()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/data/territories/')||e.name.endsWith('/data/north-atlantic.json')).map(e=>({name:e.name,decodedBodySize:e.decodedBodySize,encodedBodySize:e.encodedBodySize,transferSize:e.transferSize,durationMs:e.duration}))""")})
+                costs.append({"viewport":"phone" if mobile else "desktop","phase":"greenland-switch","selectionAndPaintMs":elapsed,"resources":await page.evaluate("""()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/data/territories/')||e.name.endsWith('/data/north-atlantic.json')).map(e=>({name:e.name,decodedBodySize:e.decodedBodySize,encodedBodySize:e.encodedBodySize,transferSize:e.transferSize,durationMs:e.duration}))""")})
                 await page.reload()
                 await expect(page.locator("#place-detail")).to_contain_text("Nuuk")
                 await page.route("**/data/territories/NO-JM.json",lambda route:route.fulfill(status=503,body="unavailable"))
