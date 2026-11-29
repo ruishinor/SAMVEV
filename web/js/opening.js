@@ -43,6 +43,8 @@ let shown = 0; // the bar never moves backwards (weights firm up as headers arri
 let lastMove = performance.now();
 let stallTimer = 0;
 const log = [{ t: 0, step: "Opening Scandinavia…" }];
+let finishFade;
+const dismissed = new Promise((resolve) => { finishFade = resolve; });
 
 const state = { get phase() { return phase; }, log, t0, readyMs: null, files };
 window.__opening = state; // for tests and profiling
@@ -165,10 +167,21 @@ export function ready() {
   const quick = state.readyMs < 700;
   root.style.setProperty("--op-fade", quick ? "180ms" : "420ms");
   root.classList.add("op-done");
-  const remove = () => root.remove();
-  root.addEventListener("transitionend", (e) => { if (e.target === root) remove(); }, { once: false });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    root.remove();
+    finishFade();
+    return;
+  }
+  const remove = () => {
+    clearTimeout(cleanup);
+    root.removeEventListener("transitionend", onFadeEnd);
+    root.remove();
+    finishFade();
+  };
+  const onFadeEnd = (e) => { if (e.target === root && e.propertyName === "opacity") remove(); };
+  root.addEventListener("transitionend", onFadeEnd);
   // Keep the cleanup fallback inside the intended sub-700 ms fade window, including when a transition event is delayed.
-  setTimeout(remove, quick ? 300 : 600); // transitions may not run with reduced motion or in background tabs
+  const cleanup = setTimeout(remove, quick ? 300 : 600);
 }
 
 function explain(err) {
@@ -230,4 +243,7 @@ fetch("data/version.json").then((r) => (r.ok ? r.json() : null)).then((v) => {
   if (el && v && typeof v.version === "string" && /^\d+\.\d+\.\d+([-.][\w.]+)?$/.test(v.version)) el.textContent = `v${v.version}`;
 }).catch(() => { /* no version shown */ });
 
-export const opening = { begin, read, settle, preparing, ready, fail, state };
+export const opening = {
+  begin, read, settle, preparing, ready, fail, state, dismissed,
+  get fading() { return phase === "ready" && root.isConnected; },
+};

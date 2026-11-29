@@ -62,7 +62,13 @@ async def run(browser,url,ok,errors,out):
             await expect(panel.locator('[data-cptab="Society"]')).to_have_attribute("aria-selected","true")
             await panel.locator('[data-cptab="Overview"]').click()
             await page.screenshot(path=str(out / f"atlas-{'phone' if mobile else 'desktop'}-expanded.png"))
-            assert await page.locator('link[rel="icon"]').get_attribute("href")=="logo.svg"
+            emblem = page.locator("img.brand-emblem")
+            await expect(emblem).to_be_visible()
+            assert await emblem.evaluate("""img => {
+                const favicon = document.querySelector('link[rel="icon"]');
+                return img.complete && img.naturalWidth > 0 &&
+                    new URL(img.currentSrc).pathname.endsWith('/logo.svg') && img.currentSrc === favicon?.href;
+            }"""), "The compass image did not load or does not match the favicon"
             ok(label,True,"minimap, retained selection/tab, Resources and Wonders toggles, sentence case, badge and logo")
         except Exception as error:
             ok(label,False,str(error))

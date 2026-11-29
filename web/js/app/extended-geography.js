@@ -158,7 +158,7 @@ export function installExtendedGeography(app){
     }});
     app.minimap.geography=geography;
     app.minimap.rebuild();
-    app.invalidate();
+    app.invalidate({passive:true});
     return geography;
   }).catch(err=>{console.warn("Extended geography unavailable",err);return null});
 }
