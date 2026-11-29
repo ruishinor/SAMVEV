@@ -1,0 +1,31 @@
+name: Preserve D10 detailed recovery
+on:
+  push:
+    branches: [staging/d10-territorial-infrastructure]
+    paths: [.github/workflows/d10-preserve-detail.yml]
+permissions:
+  contents: read
+jobs:
+  preserve:
+    if: github.repository == 'ruishinor/nordicciv' && github.ref == 'refs/heads/staging/d10-territorial-infrastructure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import exact inspected archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          archive="$(mktemp)"
+          curl --fail --silent --show-error --location --max-time 60 --max-filesize 5000000 \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/ruishinor/nordicciv/actions/artifacts/15290893078/zip" -o "$archive"
+          python tools/d10_preserve_detail.py --archive "$archive"
+          git add data/prepared/d10/acquired/detail-recovery
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'D10: retain verified detailed recovery source packets'
+          git push origin HEAD:refs/heads/staging/d10-territorial-infrastructure
