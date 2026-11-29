@@ -1049,7 +1049,7 @@ async function main() {
       xy ??= cam.toWorld(mx, my);
       let item = null;
       try {
-        item = l.hit(xy[0], xy[1], Rpx);
+        item = l.hit(xy[0], xy[1], Rpx, mx, my);
       } catch (err) {
         layerError(l, "hit", err);
       }
