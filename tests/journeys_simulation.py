@@ -72,6 +72,40 @@ async def run(browser, url, ok, errors, out):
                 await page.mouse.click(*pos)
                 await page.wait_for_function("() => __app.simulation.selection?.id === 'station:oslo-s'")
             await page.screenshot(path=str(out / ("simulation-mobile.png" if mobile else "simulation-desktop.png")))
+            for ident, baseline, limited in [
+                ("s04-hirtshals-ferries", "225 min", "285 min"),
+                ("s04-frederikshavn-gothenburg", "210 min", "270 min"),
+                ("s04-oresund-ferry", "20 min", "80 min"),
+            ]:
+                await dock.locator("select").first.select_option(ident)
+                await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ident)
+                await expect(dock).to_contain_text(baseline+" → "+baseline)
+                await dock.locator('[data-sim-action="close"]').click()
+                await expect(dock).to_contain_text(baseline+" → No path in model")
+                await dock.locator('[data-sim-action="limited_service"]').click()
+                await expect(dock).to_contain_text(baseline+" → "+limited)
+            await dock.locator("select").first.select_option("s04-hirtshals-ferries")
+            await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
+            network = dock.locator(".simulation-network").first
+            await network.locator("summary").first.click()
+            await network.locator('[data-network-field="threshold"]').fill("210")
+            await network.get_by_role("button", name="Calculate network comparison").click()
+            assert await page.evaluate("__app.simulation.networkAnalysis.failures.length") == 2
+            await expect(network.locator("[data-network-output]")).to_contain_text("Threshold sensitivity")
+            allocation = dock.locator(".simulation-network").nth(1)
+            await allocation.locator("summary").first.click()
+            await allocation.locator('[data-network-field="threshold_min"]').fill("1440")
+            await allocation.get_by_role("button", name="Run allocation").click()
+            assert await page.evaluate("__app.simulation.allocation.baseline.rows[0].allocations.map(d=>d.delivered)") == [10,5]
+            assert await page.evaluate("__app.simulation.allocation.intervention.rows[1].allocations.map(d=>d.delivered)") == [0,10]
+            await allocation.locator("[data-allocation-period]").select_option("2")
+            await expect(allocation.locator("[data-allocation-output]")).to_contain_text("Shared budget: 10/15 used.")
+            await allocation.get_by_role("button", name="Save allocation").click()
+            await expect(allocation.locator("[data-allocation-status]")).to_contain_text("saved")
+            await allocation.locator('[data-network-field="source_budget"]').fill("0")
+            await allocation.get_by_role("button", name="Load allocation").click()
+            await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("15")
+            await page.screenshot(path=str(out / ("allocation-mobile.png" if mobile else "allocation-desktop.png")))
             await dock.get_by_role("button", name="Return to Explore").click()
             await expect(dock).not_to_be_visible()
             assert await page.evaluate("!__app.simulation.active")
@@ -81,7 +115,7 @@ async def run(browser, url, ok, errors, out):
                 await page.locator("#council").click()
                 assert await page.evaluate("!__app.simulation.active")
                 await expect(page.get_by_role("region", name="Council")).to_be_visible()
-            ok(label, True, {"scenario_load_ms":times,"scenarios":4})
+            ok(label, True, {"scenario_load_ms":times,"scenarios":7})
         except Exception as exc:
             await page.screenshot(path=str(out / ("simulation-mobile-failure.png" if mobile else "simulation-desktop-failure.png")))
             ok(label, False, str(exc))

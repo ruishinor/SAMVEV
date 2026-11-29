@@ -42,13 +42,14 @@ export function experiment(s,c){
  return {comparison:phases,baseline:run(true),intervention:run(false)};
 }
 export function sourceRecord(s,n){
+ if(n.kind==="port"&&n.coordinate_source){const src=s.provenance.sources.find(x=>x.id===n.coordinate_source);return {kind:"statistical-port / operator terminal anchor",id:n.id,path:n.source_entity.path,url:src?.url??null,municipality:n.municipality_id};}
  if(n.kind==="port")return {kind:"repository-port",id:n.id.slice(5),path:"web/data/infrastructure.json",municipality:n.municipality_id};
  if(n.kind==="airport"||n.kind==="airport_transfer_state")return {kind:n.physical_node_id?"logical-transfer":"repository-airport",id:n.source_entity.id,path:n.source_entity.path,municipality:n.municipality_id};
  if(n.kind==="station"){const src=s.provenance.sources.find(x=>x.id===n.coordinate_source);return {kind:"approximate-station-anchor",id:n.source_entity.id,url:src?.url??null,municipality:n.municipality_id};}
  throw Error("Unsupported source node");
 }
 export function edgeSources(s,e){
- if(e.source_flow_id)return [{kind:"published-observation-reference",id:e.source_flow_id,path:"web/data/transport.json"}];
+ if(e.source_flow_id){const refs=[{kind:"published-observation-reference",id:e.source_flow_id,path:"web/data/transport.json"}];const src=s.provenance.sources?.find(x=>x.id===e.cost_source)||s.provenance.operator;if(src)refs.push({kind:"representative crossing duration",id:src.id,url:src.url,publisher:src.publisher});return refs;}
  if(e.connection_type==="transfer")return [{kind:"experimental-transfer-assumption"}];
  return (e.source_ids||[]).map(id=>{const src=s.provenance.sources.find(x=>x.id===id);return {kind:"documented-service-reference",id,url:src?.url??null,publisher:src?.publisher??null};});
 }
