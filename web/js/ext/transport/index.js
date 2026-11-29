@@ -10,7 +10,7 @@ export const mapped = (packet, category="all") => packet.flows.filter(f =>
 export const relatedFlows = (packet, place, kind="city") => packet?.flows.filter(f =>
   [f.origin,f.destination].some(id=>{
     const n=packet.nodes[id];
-    return kind==="region" ? n?.kind==="region" && n.state===place : n?.kind!=="region" && n?.city===place;
+    return kind==="region" ? n?.kind==="region" && (n.state===place || n.members?.some(m=>m.state===place)) : n?.kind!=="region" && (n?.city===place || n?.cities?.some(m=>m.city===place));
   })) || [];
 export function describeFlow(packet,f) {
   const table=packet.tables[f.table] || {};
@@ -35,6 +35,8 @@ export function install(app) {
   let packet=null, on=false, category="all";
   function nodeLabel(id,place,kind) {
     const n=packet.nodes[id];
+    if(n.kind==="region" && n.members) return esc(n.name)+' (statistical region) <span class="muted small">Counties: '+n.members.map(m=>m.state===place?esc(m.name):'<button type="button" class="chip" data-transport-state="'+esc(m.state)+'">'+esc(m.name)+'</button>').join(" ")+'</span>';
+    if(n.kind==="port_group") return esc(n.name)+' <span class="muted small">Ports: '+n.cities.map(m=>m.city===place?esc(m.name):'<button type="button" class="chip" data-transport-city="'+esc(m.city)+'">'+esc(m.name)+'</button>').join(" ")+'</span>';
     if(n.kind==="region" && n.state && !(kind==="region" && n.state===place))
       return '<button type="button" class="chip" data-transport-state="'+esc(n.state)+'">'+esc(n.name)+'</button>';
     return n.kind!=="region" && n.city && !(kind==="city" && n.city===place) && app.cityById.has(n.city)
@@ -48,7 +50,7 @@ export function install(app) {
     const rows=flows.map(f=>{
       const d=describeFlow(packet,f);
       return '<li data-transport-category="'+esc(f.category)+'"'+(category!=="all"&&f.category!==category?' hidden':'')+'>'+
-        '<div>'+nodeLabel(f.origin,place,kind)+d.separator+nodeLabel(f.destination,place,kind)+'</div>'+
+        '<div>'+nodeLabel(f.origin,place,kind)+(f.scope==='service'?' – ':d.separator)+nodeLabel(f.destination,place,kind)+(f.scope==='service'?' · whole service':'')+'</div>'+
         '<div><b>'+fmt.format(f.value)+'</b> '+esc(f.unit)+' · '+esc(LABELS[f.category] || f.category)+' · '+esc(d.period)+
         (d.directionLabel?' · '+esc(d.directionLabel):'')+(d.precision?' · '+esc(d.precision):'')+'</div>'+
         '<div class="muted small">'+(!coords(packet.nodes[f.origin])||!coords(packet.nodes[f.destination])?'Listed only; no map line. ':'')+

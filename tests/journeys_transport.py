@@ -13,8 +13,22 @@ async def run(browser, url, ok, errors):
         try:
             await page.goto(url.split("#")[0], wait_until="domcontentloaded")
             await expect(page.locator("#opening")).to_have_count(0, timeout=15000)
-            await page.wait_for_function("() => window.__app?.transport?.packet?.flows.length === 40")
+            await page.wait_for_function("() => window.__app?.transport?.packet?.flows.length === 98")
             assert not await page.evaluate("__app.transport.on")
+            assert await page.evaluate("""() => {
+              const p=__app.transport.packet;
+              const rail=p.flows.filter(f=>f.table==='SSB-13300');
+              const groups=p.flows.filter(f=>f.scope==='service');
+              return rail.length===36 && rail.filter(f=>f.value===0).length===12 &&
+                rail.reduce((n,f)=>n+f.value,0)===79642297 &&
+                groups.length===4 && __app.transport.mapped().every(f=>f.category!=='rail' && f.scope!=='service');
+            }""")
+            await page.evaluate("() => __app.selectState('NO-32')")
+            await expect(page.locator(".transport-section").filter(has_text="Oslo og Viken").first).to_contain_text("statistical region")
+            await expect(page.locator(".transport-section").filter(has_text="Oslo og Viken").first).to_contain_text("58,937,112")
+            await page.evaluate("() => __app.selectCity('DK-860',{fly:false})")
+            await expect(page.locator("#city-panel .transport-section")).to_contain_text("723,000")
+            await expect(page.locator("#city-panel .transport-section")).to_contain_text("whole service")
             await page.evaluate("() => __app.selectCity('DK-185',{fly:false})")
             section = page.locator("#city-panel .transport-section")
             await expect(section).to_contain_text("1,146,000")
