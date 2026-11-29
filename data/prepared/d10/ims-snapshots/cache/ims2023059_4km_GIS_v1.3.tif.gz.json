@@ -1,0 +1,12 @@
+{
+  "url": "https://noaadata.apps.nsidc.org/NOAA/G02156/GIS/4km/2023/ims2023059_4km_GIS_v1.3.tif.gz",
+  "file": "ims2023059_4km_GIS_v1.3.tif.gz",
+  "sha256": "7e24c55cb4a0c20c175089d9ec3d0c31e4d633ba8f0c5e4136ebf3970f1ca9a7",
+  "bytes": 443939,
+  "headers": {
+    "ETag": "\"63ff5cd4-6c623\"",
+    "Last-Modified": "Wed, 01 Mar 2023 14:10:28 GMT",
+    "Content-Type": "application/octet-stream"
+  },
+  "valid_utc": "2023-03-01T00:00:00Z"
+}

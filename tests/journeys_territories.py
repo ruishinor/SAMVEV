@@ -76,6 +76,6 @@ async def run(browser,url,ok,errors,out):
             finally:
                 await ctx.close()
         (Path(out)/"territorial-load-costs.json").write_text(json.dumps(costs,indent=2))
-        ok("82 North Atlantic navigation, independent population domains and shareable location",len(observations)==2,observations)
+        ok("86 North Atlantic navigation, independent population domains and shareable location",len(observations)==2,observations)
     except Exception as e:
-        ok("82 North Atlantic navigation, independent population domains and shareable location",False,{"completed":observations,"error":str(e)})
+        ok("86 North Atlantic navigation, independent population domains and shareable location",False,{"completed":observations,"error":str(e)})

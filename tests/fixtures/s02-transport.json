@@ -1,0 +1,834 @@
+[
+  {
+    "schema_version": 1,
+    "scenario_id": "s02a-bornholm-ferry-closure",
+    "cases": [
+      {
+        "actions": [],
+        "phase": "baseline",
+        "costs": [
+          80,
+          330
+        ],
+        "paths": [
+          [
+            "ferry:ronne-ystad"
+          ],
+          [
+            "ferry:ronne-koge"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 80,
+        "within": [
+          1,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close"
+        ],
+        "phase": "closed",
+        "costs": [
+          null,
+          330
+        ],
+        "paths": [
+          null,
+          [
+            "ferry:ronne-koge"
+          ]
+        ],
+        "reachable": 1,
+        "nearest": 330,
+        "within": [
+          0,
+          1
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "hold"
+        ],
+        "phase": "closed",
+        "costs": [
+          null,
+          330
+        ],
+        "paths": [
+          null,
+          [
+            "ferry:ronne-koge"
+          ]
+        ],
+        "reachable": 1,
+        "nearest": 330,
+        "within": [
+          0,
+          1
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "limited_service"
+        ],
+        "phase": "limited",
+        "costs": [
+          140,
+          330
+        ],
+        "paths": [
+          [
+            "ferry:ronne-ystad"
+          ],
+          [
+            "ferry:ronne-koge"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 140,
+        "within": [
+          0,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "limited_service",
+          "restore"
+        ],
+        "phase": "restored",
+        "costs": [
+          80,
+          330
+        ],
+        "paths": [
+          [
+            "ferry:ronne-ystad"
+          ],
+          [
+            "ferry:ronne-koge"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 80,
+        "within": [
+          1,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "restart"
+        ],
+        "phase": "baseline",
+        "costs": [
+          80,
+          330
+        ],
+        "paths": [
+          [
+            "ferry:ronne-ystad"
+          ],
+          [
+            "ferry:ronne-koge"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 80,
+        "within": [
+          1,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "limited_service",
+          "close"
+        ],
+        "phase": "closed",
+        "costs": [
+          null,
+          330
+        ],
+        "paths": [
+          null,
+          [
+            "ferry:ronne-koge"
+          ]
+        ],
+        "reachable": 1,
+        "nearest": 330,
+        "within": [
+          0,
+          1
+        ]
+      }
+    ],
+    "reverse_cases": [
+      {
+        "phase": "baseline",
+        "origin": "port:SE_1SEYST",
+        "destination": "port:DK_0DKRNN",
+        "cost": 80
+      },
+      {
+        "phase": "closed",
+        "origin": "port:SE_1SEYST",
+        "destination": "port:DK_0DKRNN",
+        "cost": null
+      },
+      {
+        "phase": "closed",
+        "origin": "port:DK_0DKKOG",
+        "destination": "port:DK_0DKRNN",
+        "cost": 330
+      }
+    ],
+    "illegal_actions": [
+      {
+        "phase": "baseline",
+        "action": "restore"
+      },
+      {
+        "phase": "closed",
+        "action": "unknown"
+      }
+    ]
+  },
+  {
+    "schema_version": 1,
+    "scenario_id": "s02a2-oslo-tromso-flight",
+    "cases": [
+      {
+        "actions": [],
+        "phase": "baseline",
+        "costs": [
+          120,
+          70
+        ],
+        "paths": [
+          [
+            "flight:osl-tos"
+          ],
+          [
+            "flight:osl-trd"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 70,
+        "within": [
+          2,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close"
+        ],
+        "phase": "closed",
+        "costs": [
+          235,
+          70
+        ],
+        "paths": [
+          [
+            "flight:osl-trd",
+            "transfer:trd",
+            "flight:trd-tos"
+          ],
+          [
+            "flight:osl-trd"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 70,
+        "within": [
+          1,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "hold"
+        ],
+        "phase": "closed",
+        "costs": [
+          235,
+          70
+        ],
+        "paths": [
+          [
+            "flight:osl-trd",
+            "transfer:trd",
+            "flight:trd-tos"
+          ],
+          [
+            "flight:osl-trd"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 70,
+        "within": [
+          1,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "limited_service"
+        ],
+        "phase": "limited",
+        "costs": [
+          150,
+          70
+        ],
+        "paths": [
+          [
+            "flight:osl-tos"
+          ],
+          [
+            "flight:osl-trd"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 70,
+        "within": [
+          1,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "limited_service",
+          "restore"
+        ],
+        "phase": "restored",
+        "costs": [
+          120,
+          70
+        ],
+        "paths": [
+          [
+            "flight:osl-tos"
+          ],
+          [
+            "flight:osl-trd"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 70,
+        "within": [
+          2,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "restart"
+        ],
+        "phase": "baseline",
+        "costs": [
+          120,
+          70
+        ],
+        "paths": [
+          [
+            "flight:osl-tos"
+          ],
+          [
+            "flight:osl-trd"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 70,
+        "within": [
+          2,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "limited_service",
+          "close"
+        ],
+        "phase": "closed",
+        "costs": [
+          235,
+          70
+        ],
+        "paths": [
+          [
+            "flight:osl-trd",
+            "transfer:trd",
+            "flight:trd-tos"
+          ],
+          [
+            "flight:osl-trd"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 70,
+        "within": [
+          1,
+          2
+        ]
+      }
+    ],
+    "reverse_cases": [
+      {
+        "phase": "baseline",
+        "origin": "airport:ENTC",
+        "destination": "airport:ENGM",
+        "cost": 120
+      },
+      {
+        "phase": "closed",
+        "origin": "airport:ENTC",
+        "destination": "airport:ENGM",
+        "cost": 235
+      },
+      {
+        "phase": "closed",
+        "origin": "airport:ENVA",
+        "destination": "airport:ENGM",
+        "cost": 70
+      }
+    ],
+    "illegal_actions": [
+      {
+        "phase": "baseline",
+        "action": "restore"
+      },
+      {
+        "phase": "closed",
+        "action": "unknown"
+      }
+    ]
+  },
+  {
+    "schema_version": 1,
+    "scenario_id": "s02a2-oslo-bergen-rail",
+    "cases": [
+      {
+        "actions": [],
+        "phase": "baseline",
+        "costs": [
+          390,
+          210
+        ],
+        "paths": [
+          [
+            "rail:oslo-geilo",
+            "rail:geilo-bergen"
+          ],
+          [
+            "rail:oslo-geilo"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 210,
+        "within": [
+          1,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close"
+        ],
+        "phase": "closed",
+        "costs": [
+          null,
+          210
+        ],
+        "paths": [
+          null,
+          [
+            "rail:oslo-geilo"
+          ]
+        ],
+        "reachable": 1,
+        "nearest": 210,
+        "within": [
+          1,
+          1
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "hold"
+        ],
+        "phase": "closed",
+        "costs": [
+          null,
+          210
+        ],
+        "paths": [
+          null,
+          [
+            "rail:oslo-geilo"
+          ]
+        ],
+        "reachable": 1,
+        "nearest": 210,
+        "within": [
+          1,
+          1
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "limited_service"
+        ],
+        "phase": "limited",
+        "costs": [
+          450,
+          210
+        ],
+        "paths": [
+          [
+            "rail:oslo-geilo",
+            "rail:geilo-bergen"
+          ],
+          [
+            "rail:oslo-geilo"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 210,
+        "within": [
+          1,
+          1
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "limited_service",
+          "restore"
+        ],
+        "phase": "restored",
+        "costs": [
+          390,
+          210
+        ],
+        "paths": [
+          [
+            "rail:oslo-geilo",
+            "rail:geilo-bergen"
+          ],
+          [
+            "rail:oslo-geilo"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 210,
+        "within": [
+          1,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "restart"
+        ],
+        "phase": "baseline",
+        "costs": [
+          390,
+          210
+        ],
+        "paths": [
+          [
+            "rail:oslo-geilo",
+            "rail:geilo-bergen"
+          ],
+          [
+            "rail:oslo-geilo"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 210,
+        "within": [
+          1,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "limited_service",
+          "close"
+        ],
+        "phase": "closed",
+        "costs": [
+          null,
+          210
+        ],
+        "paths": [
+          null,
+          [
+            "rail:oslo-geilo"
+          ]
+        ],
+        "reachable": 1,
+        "nearest": 210,
+        "within": [
+          1,
+          1
+        ]
+      }
+    ],
+    "reverse_cases": [
+      {
+        "phase": "baseline",
+        "origin": "station:bergen",
+        "destination": "station:oslo-s",
+        "cost": 390
+      },
+      {
+        "phase": "closed",
+        "origin": "station:bergen",
+        "destination": "station:oslo-s",
+        "cost": null
+      },
+      {
+        "phase": "closed",
+        "origin": "station:geilo",
+        "destination": "station:oslo-s",
+        "cost": 210
+      }
+    ],
+    "illegal_actions": [
+      {
+        "phase": "baseline",
+        "action": "restore"
+      },
+      {
+        "phase": "closed",
+        "action": "unknown"
+      }
+    ]
+  },
+  {
+    "schema_version": 1,
+    "scenario_id": "s02a2-oslo-stockholm-rail",
+    "cases": [
+      {
+        "actions": [],
+        "phase": "baseline",
+        "costs": [
+          321,
+          156
+        ],
+        "paths": [
+          [
+            "rail:oslo-karlstad",
+            "rail:karlstad-stockholm"
+          ],
+          [
+            "rail:oslo-karlstad"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 156,
+        "within": [
+          1,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close"
+        ],
+        "phase": "closed",
+        "costs": [
+          null,
+          156
+        ],
+        "paths": [
+          null,
+          [
+            "rail:oslo-karlstad"
+          ]
+        ],
+        "reachable": 1,
+        "nearest": 156,
+        "within": [
+          1,
+          1
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "hold"
+        ],
+        "phase": "closed",
+        "costs": [
+          null,
+          156
+        ],
+        "paths": [
+          null,
+          [
+            "rail:oslo-karlstad"
+          ]
+        ],
+        "reachable": 1,
+        "nearest": 156,
+        "within": [
+          1,
+          1
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "limited_service"
+        ],
+        "phase": "limited",
+        "costs": [
+          381,
+          156
+        ],
+        "paths": [
+          [
+            "rail:oslo-karlstad",
+            "rail:karlstad-stockholm"
+          ],
+          [
+            "rail:oslo-karlstad"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 156,
+        "within": [
+          1,
+          1
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "limited_service",
+          "restore"
+        ],
+        "phase": "restored",
+        "costs": [
+          321,
+          156
+        ],
+        "paths": [
+          [
+            "rail:oslo-karlstad",
+            "rail:karlstad-stockholm"
+          ],
+          [
+            "rail:oslo-karlstad"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 156,
+        "within": [
+          1,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "restart"
+        ],
+        "phase": "baseline",
+        "costs": [
+          321,
+          156
+        ],
+        "paths": [
+          [
+            "rail:oslo-karlstad",
+            "rail:karlstad-stockholm"
+          ],
+          [
+            "rail:oslo-karlstad"
+          ]
+        ],
+        "reachable": 2,
+        "nearest": 156,
+        "within": [
+          1,
+          2
+        ]
+      },
+      {
+        "actions": [
+          "close",
+          "limited_service",
+          "close"
+        ],
+        "phase": "closed",
+        "costs": [
+          null,
+          156
+        ],
+        "paths": [
+          null,
+          [
+            "rail:oslo-karlstad"
+          ]
+        ],
+        "reachable": 1,
+        "nearest": 156,
+        "within": [
+          1,
+          1
+        ]
+      }
+    ],
+    "reverse_cases": [
+      {
+        "phase": "baseline",
+        "origin": "station:stockholm-c",
+        "destination": "station:oslo-s",
+        "cost": 321
+      },
+      {
+        "phase": "closed",
+        "origin": "station:stockholm-c",
+        "destination": "station:oslo-s",
+        "cost": null
+      },
+      {
+        "phase": "closed",
+        "origin": "station:karlstad-c",
+        "destination": "station:oslo-s",
+        "cost": 156
+      }
+    ],
+    "illegal_actions": [
+      {
+        "phase": "baseline",
+        "action": "restore"
+      },
+      {
+        "phase": "closed",
+        "action": "unknown"
+      }
+    ]
+  }
+]

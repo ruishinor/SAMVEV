@@ -1,0 +1,180 @@
+"""Interactive simulation mode, exact fixture results, persistence and map selection."""
+from playwright.async_api import expect
+import time
+
+
+async def run(browser, url, ok, errors, out):
+    ids = [
+        ("s02a-bornholm-ferry-closure", "80 min", "No path in model", "140 min"),
+        ("s02a2-oslo-tromso-flight", "120 min", "235 min", "150 min"),
+        ("s02a2-oslo-bergen-rail", "390 min", "No path in model", "450 min"),
+        ("s02a2-oslo-stockholm-rail", "321 min", "No path in model", "381 min"),
+    ]
+    for mobile in (False, True):
+        label = f"{84 if mobile else 83} Simulation Lab " + ("phone" if mobile else "desktop")
+        ctx = await browser.new_context(viewport={"width":390 if mobile else 1440, "height":844 if mobile else 900},
+                                        is_mobile=mobile, has_touch=mobile, reduced_motion="reduce")
+        await ctx.add_init_script("localStorage.setItem('nc-intro','1')")
+        page = await ctx.new_page()
+        page.on("pageerror", lambda e: errors.append("simulation: "+str(e)))
+        times = []
+        try:
+            await page.goto(url.split("#")[0], wait_until="domcontentloaded")
+            await expect(page.locator("#opening")).to_have_count(0, timeout=30000)
+            await page.wait_for_function("() => !!window.__app?.simulation")
+            assert await page.evaluate("!__app.simulation.active")
+            opener = page.locator("#mobile-nav").get_by_role("button", name="Open Simulation Lab") if mobile else page.locator("#btn-simulation")
+            await opener.click()
+            dock = page.get_by_role("region", name="Simulation Lab")
+            await expect(dock).to_be_visible()
+            for ident, baseline, closed, limited in ids:
+                t = time.perf_counter()
+                await dock.locator("select").first.select_option(ident)
+                await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ident)
+                times.append(round((time.perf_counter()-t)*1000, 1))
+                await expect(dock).to_contain_text(baseline+" → "+baseline)
+                await dock.locator('[data-sim-action="close"]').click()
+                await expect(dock).to_contain_text(baseline+" → "+closed)
+                assert await page.evaluate("__app.simulation.state.phase") == "closed"
+                await dock.locator('[data-sim-action="limited_service"]').click()
+                await expect(dock).to_contain_text(baseline+" → "+limited)
+                await dock.get_by_role("button", name="Save locally").click()
+                await expect(dock.get_by_role("status").first).to_contain_text("saved")
+                await dock.locator('[data-sim-action="restore"]').click()
+                await expect(dock).to_contain_text(baseline+" → "+baseline)
+                await dock.get_by_role("button", name="Load saved").click()
+                await expect(dock).to_contain_text(baseline+" → "+limited)
+                await dock.get_by_role("button", name="Replay", exact=True).click()
+                assert await page.evaluate("__app.simulation.state.phase") == "limited"
+                assert await page.evaluate("__app.simulation.replay.phase") == "baseline"
+                await expect(dock).to_contain_text(baseline+" → "+baseline)
+                await dock.get_by_role("button", name="Step", exact=True).press("Enter")
+                assert await page.evaluate("__app.simulation.replay.phase") == "closed"
+                await expect(dock).to_contain_text(baseline+" → "+closed)
+                await dock.get_by_role("button", name="Play", exact=True).click()
+                await page.wait_for_function("() => __app.simulation.replay?.phase === 'limited'")
+                await expect(dock).to_contain_text(baseline+" → "+limited)
+                await dock.get_by_role("button", name="Replay from start").click()
+                await dock.get_by_role("button", name="Play", exact=True).click()
+                await dock.get_by_role("button", name="Pause", exact=True).click()
+                assert await page.evaluate("!__app.simulation.replay.playing")
+                await dock.get_by_role("button", name="Return to current scenario").click()
+                assert await page.evaluate("__app.simulation.replay") is None
+                assert await page.evaluate("__app.simulation.state.phase") == "limited"
+                await dock.locator('[data-sim-action="restart"]').click()
+                await expect(dock).to_contain_text(baseline+" → "+baseline)
+                assert await page.evaluate("__app.simulation.state.step") == 0
+            exp = dock.locator(".simulation-experiment")
+            await exp.locator("summary").click()
+            await exp.locator('[data-experiment-field="threshold_min"]').fill("1440")
+            await exp.get_by_role("button", name="Run experiment").click()
+            await expect(exp.locator("[data-experiment-output]")).to_contain_text("Unmet units: 0 baseline → 20 intervention")
+            await exp.get_by_role("button", name="Save experiment").click()
+            await expect(exp.locator("[data-experiment-status]")).to_contain_text("saved")
+            await exp.locator('[data-experiment-field="demand"]').fill("0")
+            await exp.get_by_role("button", name="Load experiment").click()
+            await expect(exp.locator('[data-experiment-field="demand"]')).to_have_value("10")
+            await exp.locator("[data-experiment-preview]").select_option("3")
+            assert await page.evaluate("__app.simulation.experimentPreview.phase") == "closed"
+            assert await page.evaluate("__app.simulation.state.phase") == "baseline"
+            await exp.locator("[data-experiment-preview]").select_option("")
+            assert await page.evaluate("__app.simulation.experimentPreview") is None
+            await exp.locator("summary").click()
+            await dock.get_by_role("button", name="Frame map").click()
+            await page.wait_for_function("() => !__app.cam.moving")
+            if not mobile:
+                pos = await page.evaluate("() => {const p=__app.simulation.positions['station:oslo-s']; return __app.cam.toScreenSurface(p.x,p.y)}")
+                await page.mouse.click(*pos)
+                await page.wait_for_function("() => __app.simulation.selection?.id === 'station:oslo-s'")
+            await page.screenshot(path=str(out / ("simulation-mobile.png" if mobile else "simulation-desktop.png")))
+            for ident, baseline, limited in [
+                ("s04-hirtshals-ferries", "225 min", "285 min"),
+                ("s04-frederikshavn-gothenburg", "210 min", "270 min"),
+                ("s04-oresund-ferry", "20 min", "80 min"),
+            ]:
+                await dock.locator("select").first.select_option(ident)
+                await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ident)
+                await expect(dock).to_contain_text(baseline+" → "+baseline)
+                await dock.locator('[data-sim-action="close"]').click()
+                await expect(dock).to_contain_text(baseline+" → No path in model")
+                await dock.locator('[data-sim-action="limited_service"]').click()
+                await expect(dock).to_contain_text(baseline+" → "+limited)
+            await dock.locator("select").first.select_option("s04-hirtshals-ferries")
+            await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
+            assert await page.evaluate("__app.simulation.state.phase") == "limited"
+            network = dock.locator(".simulation-network").first
+            await network.locator("summary").first.click()
+            await network.locator('[data-network-field="threshold"]').fill("210")
+            await network.get_by_role("button", name="Calculate network comparison").click()
+            assert await page.evaluate("__app.simulation.networkAnalysis.failures.length") == 2
+            await expect(network.locator("[data-network-output]")).to_contain_text("Threshold sensitivity")
+            allocation = dock.locator(".simulation-network").nth(1)
+            await allocation.locator("summary").first.click()
+            await allocation.locator('[data-network-field="threshold_min"]').fill("1440")
+            await allocation.get_by_role("button", name="Run allocation").click()
+            assert await page.evaluate("__app.simulation.allocation.baseline.rows[0].allocations.map(d=>d.delivered)") == [10,5]
+            assert await page.evaluate("__app.simulation.allocation.intervention.rows[1].allocations.map(d=>d.delivered)") == [0,10]
+            await allocation.locator("[data-allocation-period]").select_option("2")
+            await expect(allocation.locator("[data-allocation-output]")).to_contain_text("Shared budget: 10/15 used.")
+            await allocation.get_by_role("button", name="Save allocation").click()
+            await expect(allocation.locator("[data-allocation-status]")).to_contain_text("saved")
+            await allocation.locator('[data-network-field="source_budget"]').fill("0")
+            await allocation.get_by_role("button", name="Load allocation").click()
+            await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("15")
+            # Keep unapplied values, including blank inputs, and calculated outcomes separate.
+            await allocation.locator('[data-network-field="source_budget"]').fill("12")
+            await network.locator('[data-network-field="threshold"]').fill("199")
+            before = await page.evaluate("__app.simulation.allocation")
+            edge = dock.locator('[data-sim-focus^="edge:"]').first
+            await edge.click()
+            await expect(edge).to_be_focused()
+            await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("12")
+            assert await page.evaluate("__app.simulation.allocation") == before
+            await dock.locator('[data-sim-action="restore"]').click()
+            await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("12")
+            await expect(network.locator('[data-network-field="threshold"]')).to_have_value("199")
+            assert await page.evaluate("__app.simulation.allocation") == before
+            chooser = dock.locator("header select")
+            await chooser.select_option(ids[0][0])
+            await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ids[0][0])
+            assert await page.evaluate("__app.simulation.state.phase") == "baseline"
+            first_exp = dock.locator(".simulation-experiment")
+            await first_exp.locator("summary").click()
+            await first_exp.locator('[data-experiment-field="demand"]').fill("")
+            await chooser.select_option("s04-hirtshals-ferries")
+            await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
+            assert await page.evaluate("__app.simulation.state.phase") == "restored"
+            await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("12")
+            await dock.get_by_role("button", name="Return to Explore").click()
+            await expect(dock).not_to_be_visible()
+            await opener.click()
+            await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
+            await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("12")
+            await chooser.select_option(ids[0][0])
+            await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ids[0][0])
+            await expect(first_exp.locator('[data-experiment-field="demand"]')).to_have_value("")
+            await chooser.select_option("s04-hirtshals-ferries")
+            await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
+            await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("12")
+            await page.screenshot(path=str(out / ("allocation-mobile.png" if mobile else "allocation-desktop.png")))
+            page.once("dialog", lambda dialog: dialog.accept())
+            await dock.get_by_role("button", name="Discard exercise draft").click()
+            await page.wait_for_function("() => __app.simulation.state?.phase === 'baseline'")
+            await allocation.locator("summary").first.click()
+            await allocation.get_by_role("button", name="Load allocation").click()
+            await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("15")
+            await dock.get_by_role("button", name="Return to Explore").click()
+            await expect(dock).not_to_be_visible()
+            assert await page.evaluate("!__app.simulation.active")
+            await page.goto(url.split("#")[0]+"#simulation="+ids[0][0])
+            await page.wait_for_function("() => __app.simulation?.state?.scenario_id === 's02a-bornholm-ferry-closure'")
+            if not mobile:
+                await page.locator("#council").click()
+                assert await page.evaluate("!__app.simulation.active")
+                await expect(page.get_by_role("region", name="Council")).to_be_visible()
+            ok(label, True, {"scenario_load_ms":times,"scenarios":7})
+        except Exception as exc:
+            await page.screenshot(path=str(out / ("simulation-mobile-failure.png" if mobile else "simulation-desktop-failure.png")))
+            ok(label, False, str(exc))
+        finally:
+            await ctx.close()

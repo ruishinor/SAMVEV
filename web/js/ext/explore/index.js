@@ -221,6 +221,23 @@ export async function install(app) {
     });
   });
 
+  app.addStateSections(state => {
+    const c = app.data.cross_border?.estimated_se_no;
+    if (!c || !["NO","SE"].includes(state.country)) return [];
+    const fmt = n => n.toLocaleString("en-GB");
+    const list = (names, values) => '<ul>'+names.map((n,i)=>'<li>'+esc(n)+': <b>'+fmt(values[i])+'</b></li>').join("")+'</ul>';
+    const ri = c.residence_links[state.fips], wi = c.work_links[state.fips];
+    const local = ri !== undefined
+      ? '<p>Workplace regions for residents of '+esc(c.residence[ri])+' (2023 source grouping):</p>'+list(c.work,c.matrix.map(row=>row[ri]))
+      : wi !== undefined
+      ? '<p>Swedish residence regions for workers in '+esc(c.work[wi])+' (2023 source grouping):</p>'+list(c.residence,c.matrix[wi])
+      : '<p>The source does not report a separate estimate for this current county.</p>';
+    return [{tab:"Overview",title:"Sweden–Norway cross-border employment · "+esc(c.period),
+      html:'<div class="cross-border-regional"><p><b>'+fmt(c.total)+'</b> '+esc(c.unit)+' across the published groups.</p><p>'+esc(c.note)+'</p>'+local+
+      '<details><summary>All 48 regional relationships</summary>'+c.work.map((name,i)=>'<p><b>Workplace: '+esc(name)+'</b></p>'+list(c.residence,c.matrix[i])).join("")+'</details>'+
+      '<p class="muted small"><a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.publisher+' · '+c.title)+' ↗</a></p></div>'}];
+  });
+
   const showers = new Map(); // key → (d) => void, for discoveries contributed by other extensions
   function show(d) {
     const c = app.cityById.get(d.city);

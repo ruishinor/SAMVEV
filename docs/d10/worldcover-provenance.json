@@ -1,0 +1,191 @@
+{
+  "stockholm-nacka": {
+    "boundsMapKm": [
+      1006.0799999999999,
+      1497.6,
+      1021.4399999999999,
+      1512.96
+    ],
+    "gridSpacingM": 10,
+    "shape": [
+      1536,
+      1536
+    ],
+    "codeCounts": {
+      "10": 1166079,
+      "30": 158368,
+      "40": 1500,
+      "50": 552276,
+      "60": 5599,
+      "80": 473021,
+      "90": 2453
+    },
+    "unknownInputCodes": {},
+    "bytes": 194571,
+    "sha256": "586850e4629f8def8a0528df4023006b34e6561760f7bedc84a98c4b8b9e7bca",
+    "inputs": [
+      {
+        "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N57E015_Map.tif",
+        "boundsMapKm": [
+          1006.0799999999999,
+          1497.6,
+          1021.4399999999999,
+          1512.96
+        ],
+        "sourceResolutionDegrees": [
+          8.333333333333333e-05,
+          8.333333333333333e-05
+        ],
+        "window": [
+          35835,
+          7226,
+          165,
+          1736
+        ],
+        "sourceCRS": "EPSG:4326",
+        "sourceHeaders": {
+          "ETag": "\"51070c8140759d9fd228491fec231b76-7\"",
+          "Last-Modified": "Wed, 26 Oct 2022 12:58:44 GMT",
+          "Content-Range": "bytes 0-15/55959247"
+        },
+        "acquisition": "HTTP range window",
+        "sha256": "81283ef7ded24eef738082849a258495a872530f6624d504b8eb2ac9b37b3887"
+      },
+      {
+        "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N57E018_Map.tif",
+        "boundsMapKm": [
+          1006.0799999999999,
+          1497.6,
+          1021.4399999999999,
+          1512.96
+        ],
+        "sourceResolutionDegrees": [
+          8.333333333333333e-05,
+          8.333333333333333e-05
+        ],
+        "window": [
+          0,
+          7226,
+          3224,
+          1736
+        ],
+        "sourceCRS": "EPSG:4326",
+        "sourceHeaders": {
+          "ETag": "\"a854e8e9345b5e5a67248e13991934e3-2\"",
+          "Last-Modified": "Wed, 26 Oct 2022 12:53:41 GMT",
+          "Content-Range": "bytes 0-15/14177835"
+        },
+        "acquisition": "HTTP range window",
+        "sha256": "7abe78476a271f24c4d75f09b514b6649ee574a7237bb4bfb4918301872f8265"
+      }
+    ]
+  },
+  "bergen": {
+    "boundsMapKm": [
+      295.68,
+      1340.1599999999999,
+      311.03999999999996,
+      1355.52
+    ],
+    "gridSpacingM": 10,
+    "shape": [
+      1536,
+      1536
+    ],
+    "codeCounts": {
+      "10": 1255644,
+      "30": 340744,
+      "40": 399,
+      "50": 239907,
+      "60": 4001,
+      "80": 518558,
+      "90": 43
+    },
+    "unknownInputCodes": {},
+    "bytes": 169890,
+    "sha256": "ebd68ac5c6924b90081b684f838abe1acd35d029c9a2b3434cb8371a7c3dfe68",
+    "inputs": [
+      {
+        "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N60E003_Map.tif",
+        "boundsMapKm": [
+          295.68,
+          1340.1599999999999,
+          311.03999999999996,
+          1355.52
+        ],
+        "sourceResolutionDegrees": [
+          8.333333333333333e-05,
+          8.333333333333333e-05
+        ],
+        "window": [
+          25702,
+          30031,
+          3807,
+          1885
+        ],
+        "sourceCRS": "EPSG:4326",
+        "sourceHeaders": {
+          "ETag": "\"4aac3e9a8df03213cf802739f68bb88f-3\"",
+          "Last-Modified": "Wed, 26 Oct 2022 12:55:54 GMT",
+          "Content-Range": "bytes 0-15/20486360"
+        },
+        "acquisition": "HTTP range window",
+        "sha256": "14ee75d994c133f8510781bc375bdbf3d7bc870e976d8f0314897fd919cd9333"
+      }
+    ]
+  },
+  "mons-klint": {
+    "boundsMapKm": [
+      668.16,
+      1981.4399999999998,
+      683.52,
+      1996.8
+    ],
+    "gridSpacingM": 10,
+    "shape": [
+      1536,
+      1536
+    ],
+    "codeCounts": {
+      "10": 164843,
+      "30": 121799,
+      "40": 407230,
+      "50": 6660,
+      "60": 955,
+      "80": 1651413,
+      "90": 6396
+    },
+    "unknownInputCodes": {},
+    "bytes": 47334,
+    "sha256": "ca64775addfe83f1669d1653fc28ed9c7f322b4718a520e60e1acb8ea7a39c31",
+    "inputs": [
+      {
+        "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N54E012_Map.tif",
+        "boundsMapKm": [
+          668.16,
+          1981.4399999999998,
+          683.52,
+          1996.8
+        ],
+        "sourceResolutionDegrees": [
+          8.333333333333333e-05,
+          8.333333333333333e-05
+        ],
+        "window": [
+          4600,
+          23300,
+          2979,
+          1724
+        ],
+        "sourceCRS": "EPSG:4326",
+        "sourceHeaders": {
+          "ETag": "\"9038a3d1d9e95515451c7ca0039792d2-5\"",
+          "Last-Modified": "Wed, 26 Oct 2022 12:56:34 GMT",
+          "Content-Range": "bytes 0-15/41942876"
+        },
+        "acquisition": "HTTP range window",
+        "sha256": "6039efe9a8c2472601b9bc4722b60fd43eb81eca7ff44f8caa9954fe470d6bd4"
+      }
+    ]
+  }
+}

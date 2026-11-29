@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from urllib.request import Request, urlopen
 from ..core.paths import ROOT, RAW, WEB_DATA
+from .transport_p6 import extend_p6, verify_p6, fetch_p6
 
 MANIFEST = ROOT / "data/prepared/m4/transport-expansion.json"
 CACHE = RAW / "m4-transport"
@@ -107,7 +108,8 @@ def extend(base, cities=None, manifest=None, infrastructure=None, states=None):
     p["audit"].update({t:{"published":n} for t,n in count.items()})
     p["audit"]["SSB-13300"]={"published":36,"reported_zero":sum(v==0 for row in mat for v in row),"total":vals[0]}
     p["audit"]["SKIB32-CORRIDORS"]={"requested":16,"published":published,"unavailable_or_zero":unavailable}
-    p["source_receipts"]=m["receipts"]
+    p["source_receipts"]=copy.deepcopy(m["receipts"])
+    extend_p6(p,city_country,ports)
     require(len({f["id"] for f in p["flows"]})==len(p["flows"]), "duplicate observation IDs")
     require({f[k] for f in p["flows"] for k in ("origin","destination")}==set(p["nodes"]), "orphan endpoint")
     return p
@@ -134,7 +136,7 @@ def verify_originals(cache=CACHE):
     require(meta["suppressedDataValue"]=="0" and all(variables["FÆRGE"][c]==label for c,label,_,_ in m["ferry"]["rows"]), "raw ferry metadata mismatch")
     # The two exact Trafikanalys PDF tables were independently extracted on Actions
     # run 46207003393; the pinned PDF hash guarantees those same publication bytes.
-    return True
+    return verify_p6(cache)
 
 def fetch_originals(cache=CACHE):
     cache=Path(cache); cache.mkdir(parents=True,exist_ok=True)
@@ -149,8 +151,9 @@ def fetch_originals(cache=CACHE):
             raw=response.read(r["bytes"]+1)
         require(len(raw)==r["bytes"] and hashlib.sha256(raw).hexdigest()==r["sha256"],"source changed: "+r["file"])
         target.write_bytes(raw)
+    fetch_p6(cache)
     return verify_originals(cache)
 
 if __name__=="__main__":
     fetch_originals()
-    print("Verified six M4 original-source receipts")
+    print("Verified M4 and P6 original-source receipts")

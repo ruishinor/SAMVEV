@@ -32,3 +32,5 @@ jobs:
           git push origin HEAD:refs/heads/feat/d10-territorial-detail
 
 # Recompile after upstream navigation reconciliation.
+
+# Retry the cancelled offline compilation after current parent reconciliation.
