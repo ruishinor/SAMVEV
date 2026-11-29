@@ -29,6 +29,9 @@ async def run(browser,url,ok,errors,out):
                 await page.wait_for_function("()=>__app.extendedGeography?.waterShape?.[0]>0",timeout=30000)
                 assert await page.evaluate("()=>__app.staticLayers().some(l=>l.id==='north-atlantic-water') && __app.staticLayers().some(l=>l.id==='world-context')")
                 assert await page.locator(".brand-emblem").evaluate("el=>el.tagName.toLowerCase()==='svg' && el.getBoundingClientRect().width>0")
+                if not mobile:
+                    assert await page.locator(".tb-buttons").evaluate("el=>el.getBoundingClientRect().right<=innerWidth"), "Desktop action buttons clipped"
+                assert await page.evaluate("""async()=>{const {legacySeaOpacity}=await import('./js/app/extended-geography.js');const b=[0,0,1800,2100];return legacySeaOpacity({x0:-100,y0:0,x1:1800,y1:2100},b)===0&&legacySeaOpacity({x0:0,y0:300,x1:100,y1:400},b)===0&&legacySeaOpacity({x0:300,y0:300,x1:400,y1:400},b)===1}""")
                 assert "/territories/" not in page.url
                 assert await page.evaluate("""()=>{const a=window.__app;return a.w.grid.size===173*236 && a.cam.bounds.x0<0 && a.staticLayers().some(l=>l.id==='north-atlantic-territories')}""")
                 await expect(panel).to_contain_text("54,981")

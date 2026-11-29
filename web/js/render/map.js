@@ -184,7 +184,9 @@ export function drawStatic(ctx, vp, w, opts) {
   // 1. Water tiles, then the water art (texture, per-cell decoration, coast foam).
   if (relief && seaReady()) {
     // one continuous sea image (depth bands from Natural Earth bathymetry): no hex steps in the water
-    drawSea(ctx);
+    const extendedWater=layers.find(l=>l.id==="north-atlantic-water");
+    const opacity=extendedWater?.legacySeaOpacity?.(vp)??1;
+    if(opacity>0)drawSea(ctx,opacity);
     worldT();
   } else if (relief) {
     for (const i of cells) {

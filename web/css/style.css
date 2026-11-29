@@ -987,3 +987,15 @@ body.minimap-collapsed #lens-area { left:calc(104px + var(--dock-left, 0px)); }
 .minimap-reset { left:calc(58px + var(--dock-left, 0px)); }
 .minimap-reset:focus-visible { outline:2px solid var(--gold-bright); outline-offset:2px; }
 @media(max-width:700px){ .minimap-reset{left:54px;} }
+
+/* The desktop national statistics row yields space before primary navigation.
+   Phones retain the established horizontal bar behavior. */
+@media (min-width: 701px) {
+  #topbar .yields { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  #topbar .yields::-webkit-scrollbar { display: none; }
+  #topbar .yields.clipped { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); }
+}
+@media (min-width: 701px) and (max-width: 1500px) {
+  #topbar .brand-text { display: none; }
+  #topbar .btn .lbl { display: none; }
+}

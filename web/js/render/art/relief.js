@@ -52,12 +52,13 @@ export const reliefReady = () => !!(state && state.ready && state.L0?._ok);
 export const seaReady = () => !!(state?.sea?._ok);
 
 /** The continuous sea (Natural Earth depth bands), in world units; replaces the hex water tiles under the relief. */
-export function drawSea(ctx) {
+export function drawSea(ctx, opacity = 1) {
   if (!seaReady()) return false;
   const m = state.index.sea;
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
+  ctx.globalAlpha *= opacity;
   ctx.drawImage(state.sea, 0, 0, m.size[0] * m.km_per_px, m.size[1] * m.km_per_px);
   ctx.restore();
   return true;

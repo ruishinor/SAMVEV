@@ -23,6 +23,15 @@ function paths(records,maxVertices){
     return {path,bounds,shade:r.shade===1?1:0,id:r.id};
   });
 }
+// At regional/overview scales use one bathymetric image. The legacy texture
+// contributes only in a local view safely inside its footprint; never draw
+// its rectangular edge across the expanded ocean.
+export function legacySeaOpacity(v,legacy){
+  const extent=Math.max(v.x1-v.x0,v.y1-v.y0);
+  const margin=Math.min(v.x0-legacy[0],v.y0-legacy[1],legacy[2]-v.x1,legacy[3]-v.y1);
+  const clamp01=n=>Math.max(0,Math.min(1,n));
+  return clamp01((500-extent)/380)*clamp01(margin/120);
+}
 export function prepareExtendedGeography(packet,world){
   if(packet?.schema_version!==1||!["proj4","x0_km","y1_km"].every(k=>packet.projection?.[k]===world.projection?.[k]))throw Error("Extended geography projection mismatch");
   const legacy=packet.legacy_bounds;
@@ -63,7 +72,7 @@ export function prepareExtendedGeography(packet,world){
     const a=[Math.max(v.x0,legacy[0]),Math.max(v.y0,legacy[1]),Math.min(v.x1,legacy[2]),Math.min(v.y1,legacy[3])];
     if(a[2]>a[0]&&a[3]>a[1])clip.rect(a[0],a[1],a[2]-a[0],a[3]-a[1]);
     ctx.save();ctx.clip(clip,"evenodd");
-    for(const r of context)if(overlaps(r.bounds,v)){ctx.fillStyle=r.shade?"#626b71":"#515c65";ctx.fill(r.path,"evenodd")}
+    for(const r of context)if(overlaps(r.bounds,v)){ctx.fillStyle=r.shade?"#46525b":"#39454d";ctx.fill(r.path,"evenodd")}
     ctx.restore();
   }
   function drawOutline(ctx,v){
@@ -76,7 +85,7 @@ export function installExtendedGeography(app){
   return app.loadData("extended-geography").then(packet=>{
     if(!packet)return null;
     const geography=prepareExtendedGeography(packet,app.data.world);
-    app.registerStaticLayer({id:"north-atlantic-water",z:5,draw:(ctx,v)=>geography.drawSea(ctx,v)});
+    app.registerStaticLayer({id:"north-atlantic-water",z:5,legacySeaOpacity:v=>legacySeaOpacity(v,[0,0,app.data.world.width,app.data.world.height]),draw:(ctx,v)=>geography.drawSea(ctx,v)});
     app.registerStaticLayer({id:"world-context",z:15,draw:(ctx,v)=>geography.drawContext(ctx,v)});
     app.minimap.geography=geography;
     app.minimap.rebuild();
