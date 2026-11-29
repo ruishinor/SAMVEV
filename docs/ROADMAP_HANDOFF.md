@@ -1,5 +1,15 @@
 # NordicCiv roadmap handoff — 28 November 2026
 
+## Protected site geography merge and portable passenger checkpoint — 29 November 2026
+
+- #66 verified merged to main at [c138e8b1ea5d04d6425837f3085d18a5ba24a6c3](https://github.com/ruishinor/nordicciv/commit/c138e8b1ea5d04d6425837f3085d18a5ba24a6c3). Bounded critical-function contract/UI, not actual interdependencies or cross-sector simulation.
+- #44 protected auto-merge completed at [d98c921b29e45f60a2bddad09abc52fa08136b31](https://github.com/ruishinor/nordicciv/commit/d98c921b29e45f60a2bddad09abc52fa08136b31). Exact head beb635e08e919e597a7c15d14667b1d3261dc781, [46311139056](https://github.com/ruishinor/nordicciv/actions/runs/46311139056), job 141497553119 checked out 65a57c9, 128 unit, 163 built (9 notes, one skip), 88 browser, zero failures. Browser artifact 15329934976. Source-linked site geography/discovery delivered; no new vulnerability ranking or dependency. #47/#48 remain draft with superseded runtime paths; no repeated acquisition.
+- #67 prior head 22deb5d127cf20f7135c19c8031cd1aed94d6502 passed [46311105812](https://github.com/ruishinor/nordicciv/actions/runs/46311105812), job 141497453212 checkout e0c3804, 127 unit, 163 built, 88 browser; artifact 15330546712. Reconciled non-force with #44 and added portable applied passenger definitions at [08aefe01b7eb81f5b2c44a74f5dadcf7fa02d2a2](https://github.com/ruishinor/nordicciv/commit/08aefe01b7eb81f5b2c44a74f5dadcf7fa02d2a2). Exact comparison nine intended paths, zero behind. Hash-bound separate JSON model, 32 KiB import, stale import guards, no timed/guided-state changes, unit and desktop/mobile export/import/rejection assertions. Fresh [46312485494](https://github.com/ruishinor/nordicciv/actions/runs/46312485494) running at checkpoint. Still draft; dated terminal/service crosswalk and map-linked outcomes remain incomplete.
+- #60 earlier head 84762bbb0e663bddbcdc464a5553a9727ffb5e56 passed [46310946245](https://github.com/ruishinor/nordicciv/actions/runs/46310946245): 125 unit, 163 built, 88 browser, artifact 15330222803, stale base d512d43. This update preserves historical receipts; fresh integrated checks required.
+
+No local Windows checkout, manual deployment, force push, protection modification, or new representative visual/device performance certification. Assignment 07/08 remain outstanding; next independent extension should reuse timed stock/service contracts. Source-mode/release acceptance and live production smoke remain separate gates.
+
+
 ## Passenger allocation and protected merge checkpoint — 29 November 2026
 
 GitHub is the sole repository authority for this ChatGPT workflow. The Windows repository belongs to Desktop Codex only; it is not an execution prerequisite or a blocker.
