@@ -37,6 +37,12 @@ async def run(browser, url, ok, errors, out):
                 await dock.locator('[data-sim-action="close"]').click()
                 await expect(dock).to_contain_text(baseline+" → "+closed)
                 assert await page.evaluate("__app.simulation.state.phase") == "closed"
+                await expect(dock.locator("[data-simulation-consequence]")).to_contain_text("selected destinations reachable")
+                await expect(dock.locator("[data-simulation-legend]")).to_contain_text("new path segment")
+                if ident == "s02a2-oslo-tromso-flight":
+                    await expect(dock.locator("[data-simulation-path-outcome]").filter(has_text="Different path")).to_contain_text("+115 min")
+                else:
+                    await expect(dock.locator("[data-simulation-path-outcome]").filter(has_text="No path in selected network")).to_have_count(1)
                 await dock.locator('[data-sim-action="limited_service"]').click()
                 await expect(dock).to_contain_text(baseline+" → "+limited)
                 await dock.get_by_role("button", name="Save locally").click()
@@ -77,9 +83,11 @@ async def run(browser, url, ok, errors, out):
             await expect(exp.locator('[data-experiment-field="demand"]')).to_have_value("10")
             await exp.locator("[data-experiment-preview]").select_option("3")
             assert await page.evaluate("__app.simulation.experimentPreview.phase") == "closed"
+            await expect(dock.locator("[data-simulation-preview-notice]")).to_contain_text("Map only: experiment period 3")
             assert await page.evaluate("__app.simulation.state.phase") == "baseline"
             await exp.locator("[data-experiment-preview]").select_option("")
             assert await page.evaluate("__app.simulation.experimentPreview") is None
+            await expect(dock.locator("[data-simulation-preview-notice]")).to_have_count(0)
             await exp.locator("summary").click()
             await dock.get_by_role("button", name="Frame map").click()
             await page.wait_for_function("() => !__app.cam.moving")
@@ -164,6 +172,14 @@ async def run(browser, url, ok, errors, out):
             await timed.get_by_role("button", name="Run timed experiment").click()
             assert await page.evaluate("__app.simulation.timedExperiment.intervention.rows[1].destinations.map(d=>d.arrived)") == [10,5]
             assert await page.evaluate("__app.simulation.timedExperiment.intervention.rows[1].destinations.map(d=>d.dispatched)") == [0,10]
+            period = timed.locator('[data-timed-field="period"]')
+            applied = await page.evaluate("__app.simulation.timedExperiment")
+            await period.select_option("2")
+            await expect(timed.locator("[data-timed-period-summary]")).to_contain_text("2/2 baseline → 1/2 intervention")
+            await expect(timed.locator("[data-timed-recovery]")).to_contain_text("1 active restrictions")
+            await period.select_option("6")
+            await expect(timed.locator("[data-timed-recovery]")).to_contain_text("Scheduled restrictions have ended")
+            assert await page.evaluate("__app.simulation.timedExperiment") == applied
             await timed.get_by_role("button", name="Run sensitivity grid").click()
             assert await page.evaluate("__app.simulation.timedSensitivity.cases.length") == 9
             await timed.get_by_role("button", name="Save timed experiment").click()
