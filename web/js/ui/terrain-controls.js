@@ -41,7 +41,7 @@ export function installTerrainControls(app, renderer, host, buildingLayers, tran
     <label for="terrain-pitch">Camera tilt</label><input id="terrain-pitch" type="range" min="0" max="45" step="1">
     <p>Heights include vegetation and buildings. Landscape colours follow height and slope.</p>
     <label><input id="terrain-overture-oslo" type="checkbox"> Show Overture footprints in Oslo–Lillestrøm</label>
-    <p>At map widths up to 2.1 km, tiles with Overture footprints use those outlines. Other tiles show N50.</p>
+    <p>Outlines appear at widths up to 2.1 km across Oslo–Lillestrøm and up to 10 km around Lillestrøm. Kartverket buildings fill gaps.</p>
     <button id="terrain-retry" type="button" hidden>Retry terrain data</button>
     <a href="terrain/sources.html" target="_blank" rel="noopener">Terrain sources and coverage</a>
     <a href="?renderer=canvas">Standard map</a></details>
