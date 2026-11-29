@@ -1,0 +1,22 @@
+name: SL03 bounded static pattern query
+on:
+  push:
+    branches: [staging/sl03-rail-pattern]
+    paths:
+      - tools/sl03_static_pattern.py
+      - .github/workflows/sl03-static-pattern.yml
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/sl03_static_pattern.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sl03-rail-api-receipt
+          path: sl03-rail-api-receipt.json
+          if-no-files-found: error
+          retention-days: 7
