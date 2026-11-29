@@ -15,10 +15,10 @@
     <div class="toolbar"><label for="territory">Territory</label><select id="territory" disabled></select><button id="fit" disabled>Fit map</button><button id="zoom-in" aria-label="Zoom in" disabled>+</button><button id="zoom-out" aria-label="Zoom out" disabled>−</button></div>
     <div class="map-frame"><svg id="territory-map" tabindex="0" role="img" aria-label="Territory map. Arrow keys pan, plus and minus zoom, Home fits the map. Select named locations in the list."></svg></div>
     <div class="legend"><span class="key land">Land</span><span class="key ice">Mapped glaciers and ice</span><span class="key location">Named location</span><span id="scale" aria-live="off"></span></div>
-    <p id="status" role="status">Loading territory maps…</p>
+    <p id="status" role="status">Loading territory map…</p><button id="retry" hidden>Retry map</button>
   </div>
   <aside>
-    <h2 id="name">Territory overview</h2><p id="affiliation"></p>
+    <h2 id="name">Territory overview</h2><p id="affiliation"></p><p id="reporting-scope" class="muted"></p>
     <section><h3>Population</h3><p id="population"></p><p id="population-source" class="muted"></p><details id="population-detail" hidden><summary>Published population figures</summary><table><thead><tr><th>Area</th><th>Reference date</th><th>People</th></tr></thead><tbody id="population-rows"></tbody></table></details></section>
     <section><h3>Named locations</h3><label for="place-search">Filter locations</label><input type="search" id="place-search" disabled><div id="places"></div><p id="place-detail" aria-live="polite"></p></section>
     <section><h3>Map sources</h3><p>Generalized Natural Earth map units and selected named locations. Glaciated areas are mapped source polygons, not live snow, sea ice or ice thickness. This overview does not yet have detailed inland water, elevation or a territorial hex grid.</p><ul id="geometry-sources"></ul></section>

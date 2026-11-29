@@ -1,17 +1,22 @@
 from pathlib import Path
+import json
 from playwright.async_api import expect
 async def run(browser,url,ok,errors,out):
     observations=[]
+    costs=[]
     try:
         for mobile in (False,True):
             ctx=await browser.new_context(viewport={"width":390 if mobile else 1440,"height":844 if mobile else 900},is_mobile=mobile,has_touch=mobile)
             page=await ctx.new_page()
+            requests=[]
+            page.on("request",lambda r:requests.append(r.url) if "/data/territories/" in r.url else None)
             page.on("pageerror",lambda e:errors.append("Territory map: "+str(e)))
             try:
                 await page.goto(url.split("?")[0].split("#")[0].rstrip("/")+"/territories/")
                 await expect(page.locator("#name")).to_have_text("Svalbard")
                 await expect(page.locator("#population")).to_contain_text("2,904")
                 await expect(page.locator(".map-land")).to_have_count(1)
+                assert len(requests)==1 and requests[0].endswith("/NO-SV.json"),requests
                 initial=await page.locator("#territory-map").get_attribute("viewBox")
                 await page.locator("#zoom-in").click()
                 assert await page.locator("#territory-map").get_attribute("viewBox")!=initial
@@ -23,18 +28,27 @@ async def run(browser,url,ok,errors,out):
                 await page.locator("#places").get_by_role("button",name="Nuuk",exact=True).click()
                 await expect(page.locator("#place-detail")).to_contain_text("Nuuk")
                 assert "place=" in page.url
+                costs.append({"viewport":"phone" if mobile else "desktop","phase":"initial","resources":await page.evaluate("""()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/data/territories/')||e.name.endsWith('/data/north-atlantic.json')).map(e=>({name:e.name,decodedBodySize:e.decodedBodySize,encodedBodySize:e.encodedBodySize,transferSize:e.transferSize,durationMs:e.duration}))""")})
                 await page.reload()
                 await expect(page.locator("#place-detail")).to_contain_text("Nuuk")
+                await page.route("**/data/territories/NO-JM.json",lambda route:route.fulfill(status=503,body="unavailable"))
                 await page.select_option("#territory","territory:NO-JM")
+                await expect(page.locator("#retry")).to_be_visible()
+                await expect(page.locator("#place-detail")).to_contain_text("Nuuk")
+                await page.unroute("**/data/territories/NO-JM.json")
+                await page.locator("#retry").click()
                 await expect(page.locator("#population")).to_contain_text("No published population")
                 await page.go_back()
                 await expect(page.locator("#place-detail")).to_contain_text("Nuuk")
                 await page.select_option("#territory","territory:FO")
                 await expect(page.locator("#population")).to_contain_text("54,981")
                 assert await page.evaluate("()=>document.documentElement.scrollWidth<=innerWidth")
+                await expect(page.locator("#reporting-scope")).to_contain_text("Faroe Islands")
+                costs.append({"viewport":"phone" if mobile else "desktop","phase":"navigation","requests":requests,"resources":await page.evaluate("""()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/data/territories/')||e.name.endsWith('/data/north-atlantic.json')).map(e=>({name:e.name,decodedBodySize:e.decodedBodySize,encodedBodySize:e.encodedBodySize,transferSize:e.transferSize,durationMs:e.duration}))""")})
                 await page.screenshot(path=str(Path(out)/("territories-phone.png" if mobile else "territories-desktop.png")),full_page=True)
                 observations.append("phone" if mobile else "desktop")
             finally: await ctx.close()
+        (Path(out)/"territorial-load-costs.json").write_text(json.dumps(costs,indent=2))
         ok("82 North Atlantic navigation, independent population domains and shareable location",len(observations)==2,observations)
     except Exception as e:
         ok("82 North Atlantic navigation, independent population domains and shareable location",False,{"completed":observations,"error":str(e)})

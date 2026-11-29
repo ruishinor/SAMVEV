@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), map=$("territory-map"), ns="http://www.w3.org/2000/svg";
-let data,entity,selected=null,home,view,drag=null,markers=[];
+let manifest,data,entity,selected=null,home,view,drag=null,markers=[],pending=null,sequence=0,retry=null;
 const number=new Intl.NumberFormat("en-GB");
 function node(tag,content){const e=document.createElement(tag);if(content!=null)e.textContent=content;return e}
 function svg(tag,attrs){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e}
@@ -39,10 +39,36 @@ function showPopulation(){
  s.replaceChildren();body.replaceChildren();
  if(latest){const source=data.population_sources.find(x=>x.id===latest.source_id);s.append(node("span","Reference date: "+latest.reference_date+" · "),link(source.publisher+" — "+source.title,source.url));}
  $("population-detail").hidden=!rows.length;
+ $("reporting-scope").textContent=entity.statistical_domain?"Reporting scope: "+entity.statistical_domain+". Not part of mainland totals.":"No separate statistical reporting domain in this dataset.";
  for(const r of rows){const tr=node("tr"),source=data.population_sources.find(x=>x.id===r.source_id),cell=node("td");cell.append(link(r.reporting_area_name||"Territory total",source.url));tr.append(cell,node("td",r.reference_date),node("td",number.format(r.value)));body.append(tr)}
 }
-function choose(id,placeId=null,writeURL=true){
- const land=data.land.find(r=>r.entity_id===id)||data.land[0];entity=data.entities.find(e=>e.id===land.entity_id);
+async function choose(id,placeId=null,writeURL=true){
+ id=manifest.coverage.includes(id)?id:manifest.coverage[0];
+ const token=++sequence;
+ pending?.abort();pending=new AbortController();
+ $("retry").hidden=true;
+ $("status").textContent="Loading "+manifest.entities.find(e=>e.id===id).name+"…";
+ try{
+  if(entity?.id!==id){
+   const response=await fetch("../data/territories/"+id.split(":")[1]+".json",{signal:pending.signal});
+   if(!response.ok)throw Error("Map data unavailable");
+   const part=await response.json();
+   if(token!==sequence)return;
+   if(part.schema_version!==1||part.entity_id!==id||part.land?.length!==1||part.land[0].entity_id!==id)throw Error("Unexpected territory data");
+   data={...manifest,...part};
+  }
+  if(token!==sequence)return;
+  renderTerritory(id,placeId,writeURL);
+ }catch(error){
+  if(token!==sequence||error.name==="AbortError")return;
+  if(entity)$("territory").value=entity.id;$("fit").disabled=false;$("place-search").disabled=false;
+  $("status").textContent="Could not load "+manifest.entities.find(e=>e.id===id).name+". "+(entity?"The previous map is still available.":"No map loaded.");
+  retry=()=>choose(id,placeId,writeURL);
+  $("retry").hidden=false;
+ }
+}
+function renderTerritory(id,placeId,writeURL){
+ const land=data.land[0];entity=data.entities.find(e=>e.id===id);
  $("territory").value=entity.id;$("name").textContent=entity.name+(entity.aliases.length?" ("+entity.aliases[0]+")":"");
  $("affiliation").replaceChildren(node("span",entity.kind==="self_governing_territory"?"Self-governing territory within the Kingdom of Denmark. ":"Norwegian territory. "),link("Legal status",entity.legal_source));
  map.replaceChildren();markers=[];home=boxFor(land.bbox);view=[...home];
@@ -57,19 +83,19 @@ function choose(id,placeId=null,writeURL=true){
  $("status").textContent=entity.name+": generalized map and "+markers.length+" named locations. "+(data.environment.some(r=>r.entity_id===entity.id&&r.layer==="ice")?"Mapped glaciated areas shown.":"No glaciated polygons in this subset.");
  if(writeURL)write();
 }
-function restore(){const p=new URLSearchParams(location.search);choose(p.get("entity")||"territory:NO-SV",p.get("place"),false)}
+function restore(){const p=new URLSearchParams(location.search);return choose(p.get("entity")||"territory:NO-SV",p.get("place"),false)}
 map.addEventListener("keydown",e=>{if(!view)return;const keys={"ArrowLeft":()=>pan(-view[2]*.12,0),"ArrowRight":()=>pan(view[2]*.12,0),"ArrowUp":()=>pan(0,-view[3]*.12),"ArrowDown":()=>pan(0,view[3]*.12),"+":()=>zoom(.7),"=":()=>zoom(.7),"-":()=>zoom(1/.7),"Home":fit};if(keys[e.key]){e.preventDefault();keys[e.key]()}})
 map.addEventListener("pointerdown",e=>{if(!view||e.button!==0||e.target.classList.contains("map-place"))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};map.setPointerCapture(e.pointerId);map.classList.add("dragging")});
 map.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const r=map.getBoundingClientRect(),u=Math.max(view[2]/r.width,view[3]/r.height);pan((drag.x-e.clientX)*u,(drag.y-e.clientY)*u);drag.x=e.clientX;drag.y=e.clientY});
 for(const event of ["pointerup","pointercancel","lostpointercapture"])map.addEventListener(event,()=>{drag=null;map.classList.remove("dragging")});
-$("fit").onclick=fit;$("zoom-in").onclick=()=>zoom(.7);$("zoom-out").onclick=()=>zoom(1/.7);
+$("retry").onclick=()=>retry?.();$("fit").onclick=fit;$("zoom-in").onclick=()=>zoom(.7);$("zoom-out").onclick=()=>zoom(1/.7);
 $("territory").onchange=e=>choose(e.target.value);$("place-search").oninput=renderPlaces;
-addEventListener("popstate",()=>{if(data)restore()});addEventListener("resize",()=>{if(view)update()});
+addEventListener("popstate",()=>{if(manifest)restore()});addEventListener("resize",()=>{if(view)update()});
 try{
  const response=await fetch("../data/north-atlantic.json");if(!response.ok)throw Error("Map data unavailable");
- data=await response.json();if(data.schema_version!==1||data.land.length!==4)throw Error("Unexpected map data");
- for(const l of data.land){const e=data.entities.find(e=>e.id===l.entity_id);const o=node("option",e.name+(e.aliases.length?" ("+e.aliases[0]+")":""));o.value=e.id;$("territory").append(o)}
- for(const s of data.geometry_sources){const li=node("li");li.append(link(s.publisher+" · "+(s.layer||s.path?.split("/").pop()||"Map data")+" · "+s.scale,s.url));$("geometry-sources").append(li)}
- for(const e of data.entities.filter(e=>!data.land.some(l=>l.entity_id===e.id))){const li=node("li");li.append(link(e.name,e.legal_source));$("dependencies").append(li)}
- for(const id of ["territory","fit","place-search"])$(id).disabled=false;restore();
+ manifest=await response.json();if(manifest.schema_version!==1||manifest.coverage.length!==4)throw Error("Unexpected map data");
+ for(const id of manifest.coverage){const e=manifest.entities.find(e=>e.id===id);const o=node("option",e.name+(e.aliases.length?" ("+e.aliases[0]+")":""));o.value=e.id;$("territory").append(o)}
+ for(const s of manifest.geometry_sources){const li=node("li");li.append(link(s.publisher+" · "+(s.layer||s.path?.split("/").pop()||"Map data")+" · "+s.scale,s.url));$("geometry-sources").append(li)}
+ for(const e of manifest.entities.filter(e=>!manifest.coverage.includes(e.id))){const li=node("li");li.append(link(e.name+(e.aliases.length?" ("+e.aliases[0]+")":""),e.legal_source),node("p",e.antarctic_treaty_applies?"Norwegian Antarctic claim and dependency; Antarctic Treaty provisions apply. Not mapped here and no population observations are included.":"Norwegian dependency in the South Atlantic. Not mapped here and no population observations are included."));$("dependencies").append(li)}
+ $("territory").disabled=false;await restore();
 }catch(error){$("status").textContent="Could not load the North Atlantic map. Return to the Scandinavia map or reload this page.";console.error(error)}

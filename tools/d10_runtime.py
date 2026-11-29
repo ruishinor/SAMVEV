@@ -50,16 +50,30 @@ def build():
                        "Population is a manually transcribed publication snapshot with distinct statistical domains.",
                        "No territorial elevation, hex grid, municipal polygons or simulation."]}
 
+def split_packets(packet):
+    keys=("land","places","environment","population","unavailable")
+    ids=[r["entity_id"] for r in packet["land"]]
+    manifest={k:v for k,v in packet.items() if k not in keys}
+    manifest["coverage"]=ids
+    files={OUT:manifest}
+    for entity_id in ids:
+        files[OUT.parent/"territories"/(entity_id.split(":")[1]+".json")]={
+            "schema_version":1,"entity_id":entity_id,
+            **{key:[r for r in packet[key] if r["entity_id"]==entity_id] for key in keys}}
+    return files
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--check",action="store_true")
     args=p.parse_args()
-    data=(json.dumps(build(),ensure_ascii=False,allow_nan=False,separators=(",",":"),sort_keys=True)+"\n").encode("utf-8")
-    if args.check:
-        assert OUT.read_bytes()==data, "North Atlantic runtime packet differs from staged sources"
-    else:
-        OUT.write_bytes(data)
-    print("North Atlantic packet:",len(data),"bytes",hashlib.sha256(data).hexdigest())
+    for path,packet in split_packets(build()).items():
+        if args.check:
+            assert read(path)==packet, f"{path} differs from staged sources"
+        else:
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_text(json.dumps(packet,ensure_ascii=False,allow_nan=False,separators=(",",":"),sort_keys=True)+"\n",encoding="utf-8")
+        data=path.read_bytes()
+        print(path.relative_to(ROOT),len(data),"bytes",hashlib.sha256(data).hexdigest())
 
 if __name__=="__main__":
     main()
