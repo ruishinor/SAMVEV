@@ -53,10 +53,10 @@ export function installTerrainControls(app, renderer, host, buildingLayers, tran
     const s = renderer.stats(), t = s.tiles, water = s.waterTiles, cover = s.landCoverTiles, building = buildings?.stats(), osm = herning?.stats();
     if (!s.available) return;
     host.querySelector("#terrain-retry").hidden = !tileSources.some(tiles => tiles.error || tiles.failed.size);
-    host.querySelector("#terrain-overture-attribution").hidden = app.state.lens ||
-      !overture.some(tiles => tiles.eligible && tiles.stats().active > 0);
     host.querySelector("#terrain-osm-attribution").hidden = !(!app.state.lens && ((osm?.active > 0 && app.cam.w / app.cam.scale <= 3) || (transport?.osm.stats().active > 0 && app.cam.w / app.cam.scale <= 30)));
     host.querySelector("#terrain-nvdb-attribution").hidden = !(!app.state.lens && app.cam.w/app.cam.scale<=10 && (transport?.nvdbOslo.stats().active>0 || transport?.nvdbAurland.stats().active>0));
+    host.querySelector("#terrain-overture-attribution").hidden = app.state.lens ||
+      !overture.some(tiles => tiles.eligible && tiles.stats().active > 0);
     pitch.value = app.cam.pitch;
     const text = t?.error || water?.error || cover?.error || (t?.failed ? "Some elevation tiles could not load. Coarser terrain is shown." :
       t?.pending ? "Loading elevation. Coarser terrain is shown while tiles arrive." :
@@ -70,11 +70,11 @@ export function installTerrainControls(app, renderer, host, buildingLayers, tran
         osm?.error ? osm.error :
         osm?.failed ? "Some Herning building tiles could not load." :
         osm?.pending ? "Loading mapped buildings in Herning." :
+        transport?.sources.some(t=>t.error||t.failed.size) ? "Some detailed transport could not load. Existing connections remain." :
+        transport?.sources.some(t=>t.stats().pending) ? "Loading mapped transport." :
         overture.some(tiles => tiles.eligible && (tiles.error || [...tiles.wanted].some(key => tiles.failed.has(key)))) ?
           "Some Overture footprints could not load. The existing map is shown there." :
         overture.some(tiles => tiles.eligible && tiles.stats().pending) ? "Loading Overture footprints." :
-        transport?.sources.some(t=>t.error||t.failed.size) ? "Some detailed transport could not load. Existing connections remain." :
-        transport?.sources.some(t=>t.stats().pending) ? "Loading mapped transport." :
         s.detailVertices ? `Elevation grid: ${s.detailSpacingM} m. Vertical scale: 1×.` :
           "Outside the close-up coverage. Showing the existing hex elevations.");
     if (description.textContent !== text) description.textContent = text;
