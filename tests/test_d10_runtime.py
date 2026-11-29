@@ -3,13 +3,18 @@ import json
 import unittest
 from pathlib import Path
 from shapely.geometry import shape
+from shapely import prepare
 ROOT=Path(__file__).resolve().parents[1]
 class TerritorialRuntime(unittest.TestCase):
     def test_runtime_packet(self):
         from tools.d10_runtime import build,split_packets
         expected=split_packets(build())
         for path,content in expected.items():
-            self.assertEqual(json.loads(path.read_text(encoding="utf-8")),content)
+            # Shapely mapping returns coordinate tuples; JSON packets contain lists.
+            # Compare JSON-domain values without constructing a huge unittest diff.
+            actual=json.loads(path.read_text(encoding="utf-8"))
+            expected_json=json.loads(json.dumps(content,allow_nan=False))
+            self.assertTrue(actual==expected_json,f"Generated runtime packet differs: {path}")
         p=json.loads((ROOT/"web/data/north-atlantic.json").read_text(encoding="utf-8"))
         bounds=p["bounds"]
         place_index=p["place_index"]
@@ -33,9 +38,11 @@ class TerritorialRuntime(unittest.TestCase):
         self.assertEqual(len(p["places"]),25)
         self.assertEqual(len(p["population"]),26)
         self.assertEqual(len(p["environment"]),66)
+        for mask in land.values(): prepare(mask)
         for r in p["environment"]:
             g=shape(r["geometry"])
-            self.assertTrue(g.is_valid and g.difference(land[r["entity_id"]]).area<1e-7)
+            mask=land[r["entity_id"]]
+            self.assertTrue(g.is_valid and (mask.covers(g) or g.difference(mask).area<1e-7))
         src=json.loads((ROOT/"data/prepared/d10/north-atlantic-population.json").read_text())
         self.assertCountEqual([json.dumps(r,sort_keys=True) for r in p["population"]],[json.dumps(r,sort_keys=True) for r in src["observations"]])
         self.assertEqual(p["population_sources"],src["sources"])
