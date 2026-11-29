@@ -1,6 +1,7 @@
 """Interactive simulation mode, exact fixture results, persistence and map selection."""
 from playwright.async_api import expect
 import time
+import json
 
 
 async def run(browser, url, ok, errors, out):
@@ -170,6 +171,46 @@ async def run(browser, url, ok, errors, out):
             await timed.locator('[data-timed-field="source_budget"]').fill("0")
             await timed.get_by_role("button", name="Load timed experiment").click()
             await expect(timed.locator('[data-timed-field="source_budget"]')).to_have_value("15")
+            # The scoped schedule editor keeps draft and calculated output separate.
+            saved = await page.evaluate("JSON.parse(localStorage.getItem('nordicciv.timed.v2:s04-hirtshals-ferries'))")
+            assert saved["version"] == 2
+            schedule = timed.get_by_text("Configure connection schedules and limits", exact=True)
+            await schedule.click()
+            await timed.get_by_role("button", name="Add restriction").click()
+            row = timed.locator('[data-restriction-id="r2"]')
+            await row.locator('[data-timed-field="restriction_mode"]').select_option("limited")
+            await row.locator('[data-timed-field="restriction_end"]').fill("3")
+            await row.locator('[data-timed-field="restriction_restore"]').fill("2")
+            await row.locator('[data-timed-field="restriction_extra"]').fill("30")
+            await row.locator('[data-timed-field="restriction_cap"]').fill("3")
+            before_timed = await page.evaluate("__app.simulation.timedExperiment")
+            await expect(timed).to_contain_text("Service area: unavailable")
+            assert await page.evaluate("__app.simulation.timedExperiment") == before_timed
+            await timed.get_by_role("button", name="Run timed experiment").click()
+            assert await page.evaluate("__app.simulation.timedExperiment.intervention.rows[0].destinations[0].dispatched") == 3
+            assert await page.evaluate("__app.simulation.timedExperiment.intervention.rows[1].destinations[0].dispatched") == 0
+            await timed.get_by_role("button", name="Load timed experiment").click()
+            await expect(row).to_have_count(0)
+            # Portable v1 input maps transparently; rejected imports leave the applied model intact.
+            legacy = json.loads(json.dumps(saved))
+            legacy["version"] = 1
+            legacy["model"] = "bounded-timed-dispatch/v1"
+            legacy["config"].pop("schema_version")
+            legacy["config"]["disruptions"] = [
+                {"id": r["target"]["id"], **{k:r[k] for k in ("start","end","mode","extra_min","cap")}}
+                for r in saved["config"]["disruptions"]
+            ]
+            upload = timed.locator('input[type="file"]')
+            await upload.set_input_files({"name":"legacy.json","mimeType":"application/json","buffer":json.dumps(legacy).encode()})
+            await expect(timed.locator("[data-timed-status]")).to_contain_text("legacy windows migrated")
+            assert await page.evaluate("__app.simulation.timedExperiment") == before_timed
+            await upload.set_input_files({"name":"oversized.json","mimeType":"application/json","buffer":b"x"*32769})
+            await expect(timed.locator("[data-timed-status]")).to_contain_text("oversized")
+            assert await page.evaluate("__app.simulation.timedExperiment") == before_timed
+            await upload.set_input_files({"name":"invalid.json","mimeType":"application/json","buffer":b'{"version":2}'})
+            await expect(timed.locator("[data-timed-status]")).to_contain_text("Incompatible")
+            assert await page.evaluate("__app.simulation.timedExperiment") == before_timed
+            await schedule.click()
             await timed.get_by_text("Published reference context and calibration limits", exact=True).click()
             await expect(timed).to_contain_text("729,000 tonnes")
             await page.screenshot(path=str(out / ("timed-mobile.png" if mobile else "timed-desktop.png")))
