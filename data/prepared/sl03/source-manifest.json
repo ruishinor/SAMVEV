@@ -154,7 +154,7 @@
       },
       "source_length_m": 483546.3,
       "compiler": "tools/sl03_rail_geometry.py",
-      "packet": "web/js/ext/simulation/s02a2-oslo-bergen-rail-geometry.json",
+      "packet": "web/js/ext/simulation/geometry-oslo-bergen-rail.json",
       "receipt": "data/prepared/sl03/rail-api-receipt.json.gz",
       "limitations": "One scheduled east-to-west service sample; no reverse service or observed movement claim. No eligible coach alternative from date query; no graph changes."
     }

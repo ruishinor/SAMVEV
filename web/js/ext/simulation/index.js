@@ -75,7 +75,7 @@ export function install(app) {
       }
       let routeGeometry=null;
       if(id==="s02a2-oslo-bergen-rail")try{
-        const res=await fetch(new URL(id+"-geometry.json",import.meta.url),{signal:controller.signal});
+        const res=await fetch(new URL("geometry-oslo-bergen-rail.json",import.meta.url),{signal:controller.signal});
         if(res.ok&&Number(res.headers.get("Content-Length")||0)<=65536){const raw=await res.text();if(raw.length<=65536)routeGeometry=projectRouteGeometry(JSON.parse(raw),s,coords,p=>lonLatToMap(projection,p[0],p[1]),app.data.world);}
       }catch{ /* Geometry is optional; preserve the original scenario and schematic fallback. */ }
       if(!isCurrent(token))return;

@@ -107,7 +107,7 @@ def main():
     packet=compile_packet(raw,scenario)
     payload=json.dumps(packet,ensure_ascii=False,sort_keys=True,separators=(",",":"))+"\n"
     if len(payload.encode())>65536:raise ValueError("packet byte bound")
-    out=ROOT/"web/js/ext/simulation"/(ID+"-geometry.json")
+    out=ROOT/"web/js/ext/simulation"/"geometry-oslo-bergen-rail.json"
     out.write_text(payload,encoding="utf-8")
     print("PACKET",hashlib.sha256(payload.encode()).hexdigest(),len(payload.encode()),json.dumps(packet["validation"],sort_keys=True))
 if __name__=="__main__":main()
