@@ -3,7 +3,7 @@
 <title>NordicCiv terrain sources</title>
 <style>body{max-width:760px;margin:40px auto;padding:0 24px;font:17px/1.55 system-ui;color:#24352c;background:#f4f3ec}a{color:#245e72}table{border-collapse:collapse}td,th{padding:8px;border:1px solid #b4bcb5;text-align:left}</style>
 <h1>Terrain in the pilot areas</h1>
-<p>The close-up view covers Oslo–Lillestrøm, the mountains around Aurland and the low-relief landscape around Herning.
+<p>Open <strong>Try 3D terrain</strong> on the map to visit Oslo–Lillestrøm, Aurland, Herning, Stockholm–Nacka, Bergen or Møns Klint.
 The rest of the map uses the existing hex elevations. All municipal figures and boundaries keep their existing sources.</p>
 <p>Heights come from <a href="https://copernicus-dem-30m.s3.amazonaws.com/readme.html">Copernicus GLO-30 Public</a>,
 the 2021 distribution of cloud-optimised GeoTIFFs. This is a surface model: Vegetation and buildings can affect the heights.
@@ -19,15 +19,16 @@ put these measurements into NordicCiv’s existing map projection. The output do
 <a href="https://kartkatalog.geonorge.no/metadata/uuid/ea192681-d039-42ec-b1bc-f3ce04c189ac">Kartverket N50 Kartdata</a>
 for sea, lakes, reservoirs, rivers and streams. The polygons were cropped, reprojected and sampled on a 10 m grid.
 Stream lines use the cropped source geometry. Inland water follows the Copernicus elevation grid.
-Herning, wider views and places with missing N50 samples use the existing map.</p>
+At the same scale, Stockholm–Nacka, Bergen and Møns Klint use the permanent-water class from ESA WorldCover 2021.
+This shows mapped permanent water without distinguishing sea, lakes or rivers. Herning, wider views and places
+without detailed water samples use the existing map.</p>
 <p>Kartverket, N50 Kartdata, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
 <a href="water/index.json">Water tile index and coverage</a>.</p>
 <h2>Land cover</h2>
-<p>Oslo–Lillestrøm, Aurland and Herning use
+<p>All six pilot areas use
 <a href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover 2021 v200</a> for terrain colours at widths of
 10 km or less. The class grid uses 10 m cells. The closer view illustrates tree cover and cultivated ground on
-their mapped classes. The source class for permanent water is kept with the land cover data. The water sources
-above draw the shorelines.</p>
+their mapped classes. The grid keeps the original WorldCover classes, including permanent water.</p>
 <p>© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover
 consortium, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Cropped, reprojected and
 encoded on the NordicCiv grid. <a href="landcover/index.json">Land cover tile index and coverage</a>.</p>
