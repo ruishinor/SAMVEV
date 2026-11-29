@@ -15,10 +15,10 @@ export function install(app) {
   let dock,scenario,identity,live,positions,selected,model,math,experiments,experimentUI,experimentState,request=0,active=false,currentId=CATALOG[0].id,frameOnLoad=true;
   const storage="nordicciv.simulation.v1";
   const projection=projectionFrom(app.data.world);
-  let status,body,chooser,replay=null,replayTimer=null;
-  function clearReplay(){clearTimeout(replayTimer);replayTimer=null;replay=null;}
-  function displayed(){return replay?model.session(scenario,live.commands.slice(0,replay.index)):live;}
-  function refreshReplay(){render();app.requestDraw();}
+  let status,body,chooser,replay=null,replayTimer=null,replayView=null;
+  function clearReplay(){clearTimeout(replayTimer);replayTimer=null;replay=null;replayView=null;}
+  function displayed(){return replayView||live;}
+  function refreshReplay(){replayView=replay?model.session(scenario,live.commands.slice(0,replay.index)):null;report(replay?"Watching recorded actions":"What-if scenario · "+names[live.state.phase]);render();app.requestDraw();}
   function advanceReplay(){if(!replay)return;replay.index=Math.min(live.commands.length,replay.index+1);if(replay.index===live.commands.length)replay.playing=false;refreshReplay();}
   function scheduleReplay(){clearTimeout(replayTimer);replayTimer=null;if(!replay?.playing)return;replayTimer=setTimeout(()=>{advanceReplay();scheduleReplay();},1000);}
   function beginReplay(){if(!live?.commands.length)return;clearReplay();if(experimentState)experimentState.preview=null;replay={index:0,playing:false};refreshReplay();body.querySelector('[data-sim-focus="replay-step"]')?.focus();}
@@ -48,10 +48,10 @@ export function install(app) {
         coords.set(n.id,p);
       }
       if(!isCurrent(token))return;
-      scenario=s;identity=hash;positions=coords;live=model.session(s);experimentState={open:false,config:null,result:null};report("Hypothetical exercise · "+names[live.state.phase]);render();if(frameMap)frame();app.hash.soon();
+      scenario=s;identity=hash;positions=coords;live=model.session(s);experimentState={open:false,config:null,result:null};report("What-if scenario · "+names[live.state.phase]);render();if(frameMap)frame();app.hash.soon();
     }catch(e){if(isCurrent(token)){report(e.message);btn(body,"Retry",()=>choose(id));}}
   }
-  function update(commands){if(!scenario)return;clearReplay();try{live=model.session(scenario,commands);if(experimentState)experimentState.preview=null;report("Hypothetical exercise · "+names[live.state.phase]);render();app.requestDraw();}catch(e){report(e.message);}}
+  function update(commands){if(!scenario)return;clearReplay();try{live=model.session(scenario,commands);if(experimentState)experimentState.preview=null;report("What-if scenario · "+names[live.state.phase]);render();app.requestDraw();}catch(e){report(e.message);}}
   function select(kind,id){selected={kind,id};render();app.requestDraw();}
   function render(){
     if(!active||!scenario||!live)return;
