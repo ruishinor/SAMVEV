@@ -73,6 +73,39 @@ class TransportReferenceTests(unittest.TestCase):
                 for source in e.get("source_ids", []):
                     self.assertIn(source, sources)
 
+    def test_additional_service_networks(self):
+        result = subprocess.run(["node", str(Path(__file__).with_name("s04_network_expansion.mjs"))], capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        cities = {c["id"] for c in json.loads((ROOT / "web/data/cities.json").read_text(encoding="utf-8"))}
+        data = json.loads((ROOT / "web/data/transport.json").read_text(encoding="utf-8"))
+        flows = {f["id"]: f for f in data["flows"]}
+        ports = {p["id"]: p for p in json.loads((ROOT / "web/data/infrastructure.json").read_text(encoding="utf-8"))["ports"]}
+        paths = sorted(ASSETS.glob("s04-*.json"))
+        self.assertEqual(len(paths), 3)
+        for path in paths:
+            raw = path.read_bytes()
+            s = json.loads(raw)
+            for n in s["nodes"]:
+                self.assertIn(n["municipality_id"], cities)
+                self.assertEqual(data["nodes"][n["id"]]["city"], n["municipality_id"])
+                if "coordinate_source" not in n:
+                    p = ports[n["id"].split(":", 1)[1]]
+                    self.assertEqual((p["x"], p["y"]), (n["x"], n["y"]))
+                else:
+                    self.assertTrue(s["geography"]["coordinate_system"].startswith("EPSG:4326"))
+                    self.assertIn(n["coordinate_source"], {x["id"] for x in s["provenance"]["sources"]})
+            for e in s["edges"]:
+                f = flows[e["source_flow_id"]]
+                self.assertEqual({f["origin"], f["destination"]}, {e["from"], e["to"]})
+                self.assertEqual(f["table"], e["source_table"])
+                self.assertEqual(f["category"], "ferry")
+            commands = [{"type":"close"}, {"type":"limited_service"}, {"type":"restore"}]
+            self.assertEqual(transport.load(raw, canonical_bytes(transport.save(raw, commands))), transport.replay(raw, commands))
+
+    def test_network_and_shared_capacity(self):
+        result = subprocess.run(["node", str(Path(__file__).with_name("s05_s06_network.mjs"))], capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_simulation_extension_module_syntax(self):
         for path in sorted(ASSETS.glob("*.js")) + sorted(ASSETS.glob("*.mjs")):
             result = subprocess.run(["node", "--input-type=module", "--check"], input=path.read_text(encoding="utf-8"), capture_output=True, text=True, timeout=30)
