@@ -1,20 +1,22 @@
 name: Compile D10 retained runtime assets
 on:
   workflow_dispatch:
-  push:
-    branches: [feat/d10-territorial-detail]
+  pull_request:
+    branches: [feat/d10-territorial-overview]
     paths: [.github/workflows/d10-compile-detail-once.yml, tools/d10_detail_runtime.py, tools/d10_runtime.py]
 permissions:
   contents: read
 jobs:
   compile:
-    if: github.repository == 'ruishinor/nordicciv' && github.ref == 'refs/heads/feat/d10-territorial-detail'
+    if: github.repository == 'ruishinor/nordicciv' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/d10-territorial-detail') || github.ref == 'refs/heads/feat/d10-territorial-detail')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
