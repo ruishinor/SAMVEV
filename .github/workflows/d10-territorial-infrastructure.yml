@@ -23,7 +23,7 @@ jobs:
         run: |
           PYTHONPATH=tools python -c "from r02_geographic_detail import osm_role, osm_node_role; assert osm_role({'building':'yes'}, True)=='building-area'; assert osm_role({'natural':'water'}, True) is None; assert osm_role({'natural':'water'},True,True)=='water-area'; assert osm_role({'natural':'coastline'},False,True)=='coastline-line'; assert osm_node_role({'place':'town'},True)=='named-place'"
       - name: Prepare selected geographical features
-        run: python tools/d10_territorial_infrastructure.py --out tests/results/d10-infrastructure
+        run: python tools/d10_territorial_infrastructure.py --out tests/results/d10-infrastructure --narrow
       - uses: actions/upload-artifact@v4
         if: always()
         with:

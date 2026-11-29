@@ -98,7 +98,8 @@ def osm_role(t, area=False, extended=False):
         if t.get("aeroway") in ("runway", "taxiway"): return "aeroway-line"
     return None
 
-def osm_stage(offline=False, pilot="herning", region=None, output_root=None, extended=False):
+def osm_stage(offline=False, pilot="herning", region=None, output_root=None, extended=False,
+              feature_group=None, endpoint=OSM_URL):
     import osmium
     region = REGIONS[pilot] if region is None else region
     allowed_tags = OSM_TAGS | EXTENDED_TAGS if extended else OSM_TAGS
@@ -124,6 +125,12 @@ def osm_stage(offline=False, pilot="herning", region=None, output_root=None, ext
             'node[place~"^(city|town|village|hamlet|isolated_dwelling|locality|suburb)$"]']
     elif pilot != "herning":
         selectors = ["way[building]", "relation[building][type=multipolygon]"]
+    if feature_group == "water":
+        selectors = [s for s in selectors if "[natural=" in s or "[waterway" in s]
+    elif feature_group == "settlement":
+        selectors = [s for s in selectors if "[natural=" not in s and "[waterway" not in s]
+    elif feature_group is not None:
+        raise ValueError("Unknown acquisition feature group")
     query = "[out:xml][timeout:120];("+"".join(f"{x}({bb});" for x in selectors)+");(._;>>;);out body;"
     src = out/"source.osm.gz"
     manifest = out/"source.json"
@@ -135,7 +142,7 @@ def osm_stage(offline=False, pilot="herning", region=None, output_root=None, ext
     else:
         if src.exists() or manifest.exists():
             raise ValueError("Source already exists; use --offline")
-        req = Request(OSM_URL, data=urlencode({"data":query}).encode(),
+        req = Request(endpoint, data=urlencode({"data":query}).encode(),
                       headers={"User-Agent":"NordicCiv-R02 bounded geographic staging (github.com/ruishinor/nordicciv)"})
         with urlopen(req,timeout=180) as response:
             raw = response.read(MAX_RESPONSE+1)
@@ -164,7 +171,7 @@ def osm_stage(offline=False, pilot="herning", region=None, output_root=None, ext
         write_gzip(src,raw)
         m = {"source":"OpenStreetMap contributors","licence":"ODbL 1.0","licenceUrl":OSM_LICENCE,
              "attribution":"© OpenStreetMap contributors","attributionUrl":"https://www.openstreetmap.org/copyright",
-             "endpoint":OSM_URL,"query":query,"snapshot":stamp,"queryBboxSWNE":[s,w,n,e],
+             "endpoint":endpoint,"query":query,"snapshot":stamp,"queryBboxSWNE":[s,w,n,e],
              "boundsMapKm":region["bounds"],"boundsProjectedM":list(extent.bounds),"projection":CRS,
              "originalResponseSha256":original_hash,"originalResponseBytes":original_size,
              "retainedSource":metadata(src),"retainedTags":sorted(allowed_tags),
