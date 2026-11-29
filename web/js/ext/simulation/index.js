@@ -14,7 +14,7 @@ export function install(app) {
   const button=app.ui.addTopButton({id:"btn-simulation",icon:"Σ",label:"Simulate",title:"Open Simulation Lab",onClick:()=>app.setMode(app.mode==="simulation"?null:"simulation")});
   const mobileNav=document.getElementById("mobile-nav");
   const mobileButton=mobileNav?make("button",null,mobileNav):null;
-  if(mobileButton){mobileButton.type="button";mobileButton.setAttribute("aria-label","Open Simulation Lab");const glyph=make("span","Σ",mobileButton);glyph.setAttribute("aria-hidden","true");mobileButton.append("Simulate");mobileButton.onclick=()=>app.setMode(app.mode==="simulation"?null:"simulation");}
+  if(mobileButton){mobileNav.classList.add("simulation-nav");mobileButton.type="button";mobileButton.setAttribute("aria-label","Open Simulation Lab");const glyph=make("span","Σ",mobileButton);glyph.setAttribute("aria-hidden","true");mobileButton.append("Simulate");mobileButton.onclick=()=>app.setMode(app.mode==="simulation"?null:"simulation");}
   const report=t=>{if(status)status.textContent=t;};
   const isCurrent=(token)=>active&&request===token;
   function frame(){if(!positions?.size)return;const p=[...positions.values()];app.fitBounds(Math.min(...p.map(n=>n.x))-15,Math.min(...p.map(n=>n.y))-15,Math.max(...p.map(n=>n.x))+15,Math.max(...p.map(n=>n.y))+15,{maxScale:6});}
@@ -38,7 +38,7 @@ export function install(app) {
       scenario=s;identity=hash;positions=coords;live=model.session(s);experimentState={open:false,config:null,result:null};report("Hypothetical exercise · "+names[live.state.phase]);render();if(frameMap)frame();app.hash.soon();
     }catch(e){if(isCurrent(token)){report(e.message);btn(body,"Retry",()=>choose(id));}}
   }
-  function update(commands){if(!scenario)return;try{live=model.session(scenario,commands);report("Hypothetical exercise · "+names[live.state.phase]);render();app.requestDraw();}catch(e){report(e.message);}}
+  function update(commands){if(!scenario)return;try{live=model.session(scenario,commands);if(experimentState)experimentState.preview=null;report("Hypothetical exercise · "+names[live.state.phase]);render();app.requestDraw();}catch(e){report(e.message);}}
   function select(kind,id){selected={kind,id};render();app.requestDraw();}
   function render(){
     if(!active||!scenario||!live)return;
@@ -68,7 +68,7 @@ export function install(app) {
     const edgeLabel=e=>s.nodes.find(n=>n.id===e.from).name+" – "+s.nodes.find(n=>n.id===e.to).name;
     for(const e of s.edges)btn(edges,edgeLabel(e),()=>select("edge",e.id));
     for(const n of s.nodes.filter(n=>!n.physical_node_id))btn(edges,n.name,()=>select("node",n.id));
-    if(selected?.kind==="node"){const n=s.nodes.find(n=>n.id===selected.id);make("p",n.name+" · "+n.municipality_id+" · "+n.kind,body);const ref=experiments.sourceRecord(s,n);make("p","Source identity: "+ref.kind+" · "+ref.id,body);if(ref.path)make("p",ref.path,body);if(ref.url){const link=make("a","Coordinate source",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}
+    if(selected?.kind==="node"){const n=s.nodes.find(n=>n.id===selected.id);make("p",n.name+" · "+n.municipality_id+" · "+n.kind,body);const ref=experiments.sourceRecord(s,n);make("p","Source identity: "+ref.kind+" · "+ref.id,body);if(ref.path)make("p",ref.path,body);btn(body,"Explore municipality",()=>{const id=n.municipality_id;app.setMode(null);app.selectCity(id);});if(ref.url){const link=make("a","Coordinate source",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}
     if(selected?.kind==="edge"){const e=s.edges.find(e=>e.id===selected.id),a=math.activeEdges(s,live.state.phase).find(x=>x.id===e.id);make("p",edgeLabel(e)+" · "+cost(e.baseline_cost_min)+" → "+(a?cost(a.cost_min):"Closed"),body);make("p","Schematic service connection; not physical routing topology.",body);for(const ref of experiments.edgeSources(s,e)){make("p",ref.kind+(ref.id?" · "+ref.id:""),body);if(ref.url){const link=make("a",ref.publisher||"Service reference",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}}
     const history=make("details",null,body);make("summary","Event history ("+live.events.length+")",history);const log=make("ol",null,history);
     for(const e of live.events)make("li",e.sequence+" · "+(s.actions[e.type]||e.type)+" · "+names[e.phase],log);
@@ -83,7 +83,7 @@ export function install(app) {
     make("p","Source revision: "+s.baseline_source_revision,details);
     const seen=new Set();function sources(v){if(!v||typeof v!=="object")return;if(typeof v.url==="string"&&/^https:\/\//.test(v.url)&&!seen.has(v.url)){seen.add(v.url);const p=make("p",null,details),a=make("a",v.publisher||v.id||v.file||v.url,p);a.href=v.url;a.target="_blank";a.rel="noopener noreferrer";if(v.description||v.note)make("span"," — "+(v.description||v.note),p);}for(const x of Object.values(v))sources(x);}
     sources(s.provenance);
-    experimentUI.mountExperiment(body,s,identity,experimentState);
+    experimentUI.mountExperiment(body,s,identity,experimentState,()=>app.requestDraw());
     if(focus){const next=body.querySelector('[data-sim-focus="'+focus+'"]')||body.querySelector("[data-sim-action]:not(:disabled)")||status;next.focus({preventScroll:true});}
   }
   function enter(){
@@ -95,14 +95,14 @@ export function install(app) {
     status=make("p",null,dock);status.setAttribute("role","status");status.tabIndex=-1;body=make("section",null,dock);body.className="simulation-body";
     choose(currentId,frameOnLoad);frameOnLoad=true;
   }
-  function exit(){active=false;request++;scenario=null;live=null;positions=null;button?.setAttribute("aria-pressed","false");mobileButton?.setAttribute("aria-pressed","false");dock?.classList.remove("simulation-dock");app.ui.undock("left");app.requestDraw();}
+  function exit(){active=false;request++;scenario=null;live=null;positions=null;experimentState=null;button?.setAttribute("aria-pressed","false");mobileButton?.setAttribute("aria-pressed","false");dock?.classList.remove("simulation-dock");app.ui.undock("left");app.requestDraw();}
   app.registerMode("simulation",{enter,exit});
-  app.simulation={get active(){return active;},get state(){return live?structuredClone(live.state):null;},get result(){return live?structuredClone(live.result):null;},get selection(){return selected?{...selected}:null;},get experiment(){return experimentState?.result?structuredClone(experimentState.result):null;},get positions(){return positions?Object.fromEntries([...positions].map(([k,v])=>[k,{...v}])):null;}};
+  app.simulation={get active(){return active;},get state(){return live?structuredClone(live.state):null;},get result(){return live?structuredClone(live.result):null;},get selection(){return selected?{...selected}:null;},get experiment(){return experimentState?.result?structuredClone(experimentState.result):null;},get experimentPreview(){return experimentState?.preview?structuredClone(experimentState.preview):null;},get positions(){return positions?Object.fromEntries([...positions].map(([k,v])=>[k,{...v}])):null;}};
   app.hash.register("simulation",{get:()=>active?currentId:null,set(id){if(!id){if(active)app.setMode(null);return;}if(!CATALOG.some(c=>c.id===id))return;currentId=id;frameOnLoad=!app.hash.value("at");if(active)choose(id,frameOnLoad);else app.setMode("simulation");}});
   function screen(cam,n){const p=positions.get(n);return cam.toScreenSurface(p.x,p.y);}
   app.registerOverlay({id:"simulation",z:125,space:"screen",draw(ctx,cam){
     if(!active||!scenario||!positions||!live)return;
-    const s=scenario,phase=live.state.phase,paths=new Set(live.result.destinations.flatMap(d=>d.path_edge_ids||[]));
+    const s=scenario,preview=experimentState?.preview,phase=preview?.phase||live.state.phase,paths=new Set(preview?(preview.path||[]):live.result.destinations.flatMap(d=>d.path_edge_ids||[]));
     for(const e of s.edges){
       if(e.connection_type==="transfer")continue;
       const a=screen(cam,e.from),b=screen(cam,e.to),state=e.id===s.event.edge_id?phase:"baseline";
@@ -111,8 +111,10 @@ export function install(app) {
     }
     for(const n of s.nodes.filter(n=>!n.physical_node_id)){
       const [x,y]=screen(cam,n.id);ctx.beginPath();ctx.arc(x,y,selected?.id===n.id?9:6,0,Math.PI*2);ctx.fillStyle="#e8e8dc";ctx.fill();ctx.strokeStyle="#18292e";ctx.lineWidth=2;ctx.stroke();
+      if(preview?.destination===n.id){ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.strokeStyle="#ffd17a";ctx.lineWidth=3;ctx.stroke();}
       ctx.font="600 12px system-ui";ctx.lineWidth=4;ctx.strokeText(n.name,x+10,y-8);ctx.fillStyle="#f4f6ee";ctx.fillText(n.name,x+10,y-8);
     }
+    if(preview){const area=app.visibleArea(),label="Experiment preview · period "+preview.period+" · "+names[phase];ctx.font="600 13px system-ui";const width=ctx.measureText(label).width;const x=area.x0+12,y=area.y0+12;ctx.fillStyle="#18292e";ctx.fillRect(x,y,width+16,26);ctx.fillStyle="#f4f6ee";ctx.fillText(label,x+8,y+18);}
   }});
   app.on("mapclick",e=>{
     if(!active||!positions||!scenario)return;

@@ -4,7 +4,7 @@ const phaseName={baseline:"Normal",closed:"Closed",limited:"Limited",restored:"R
 const el=(tag,text,host)=>{const e=document.createElement(tag);if(text!==null)e.textContent=text;host.append(e);return e;};
 const button=(host,label,fn)=>{const b=el("button",label,host);b.type="button";b.className="chip";b.addEventListener("click",fn);return b;};
 const cost=v=>v===null?"No path":v+" min";
-export function mountExperiment(host,s,identity,state){
+export function mountExperiment(host,s,identity,state,redraw){
  const details=el("details",null,host);details.className="simulation-experiment";details.open=state.open;
  details.addEventListener("toggle",()=>{if(details.isConnected)state.open=details.open;});
  el("summary","Experiment: accessibility and supply",details);
@@ -26,8 +26,8 @@ export function mountExperiment(host,s,identity,state){
  const status=el("p","",details);status.setAttribute("role","status");status.dataset.experimentStatus="";
  const output=el("div",null,details);output.dataset.experimentOutput="";
  function table(head,rows){const t=el("table",null,output),h=el("tr",null,el("thead",null,t));for(const v of head)el("th",v,h).scope="col";const b=el("tbody",null,t);for(const row of rows){const tr=el("tr",null,b);for(const v of row)el("td",String(v),tr);}}
- function draw(c){
-  const result=experiment(s,c);output.replaceChildren();
+ function draw(c,clearPreview=true){
+  const result=experiment(s,c);output.replaceChildren();if(clearPreview){state.preview=null;redraw();}
   el("h4","Same-destination accessibility",output);
   el("p","Compare costs and selected destinations within "+c.threshold_min+" minutes. The original observations and exercise history remain unchanged.",output);
   table(["Service","Target cost","Within threshold","Destinations within"],Object.entries(result.comparison).map(([phase,x])=>[phaseName[phase],cost(x.cost_min),x.within_threshold?"Yes":"No",x.destinations_within+"/"+x.total]));
@@ -36,6 +36,11 @@ export function mountExperiment(host,s,identity,state){
   const b=result.baseline,i=result.intervention;
   el("p","Unmet units: "+b.unmet+" baseline → "+i.unmet+" intervention. End stock: "+b.end_stock+" → "+i.end_stock+". Delivered: "+b.delivered+" → "+i.delivered+".",output);
   table(["Period","Service","Delivered","Unmet","Stock"],i.rows.map(x=>[x.period,phaseName[x.phase],x.delivered,x.unmet,x.end_stock]));
+  const previewLabel=el("label","Preview period on map",output),preview=el("select",null,previewLabel);preview.dataset.experimentPreview="";
+  const normal=el("option","Show exercise state",preview);normal.value="";for(const row of i.rows){const o=el("option","Period "+row.period+" · "+phaseName[row.phase],preview);o.value=String(row.period);}
+  preview.value=state.preview?String(state.preview.period):"";
+  preview.addEventListener("change",()=>{const row=i.rows.find(x=>String(x.period)===preview.value);state.preview=row?{period:row.period,phase:row.phase,destination:c.destination,path:result.comparison[row.phase].path_edge_ids}:null;redraw();});
+  el("p","Map preview changes only the overlay; the exercise actions and history are unchanged.",output);
   state.config=c;state.result=result;
  }
  function read(){return validateConfig(s,Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.type==="number"?(i.value===""?NaN:Number(i.value)):i.value])));}
@@ -49,5 +54,6 @@ export function mountExperiment(host,s,identity,state){
  button(actions,"Export experiment",()=>{try{const c=read();draw(c);const url=URL.createObjectURL(new Blob([canonical(definition(s,identity,c))],{type:"application/json"}));const a=el("a",null,document.body);a.href=url;a.download=s.id+"-experiment.json";a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){status.textContent=e.message;}});
  const label=el("label","Import experiment",details),file=el("input",null,label);file.type="file";file.accept=".json,application/json";
  file.addEventListener("change",async()=>{try{const f=file.files[0];if(!f||f.size>16384)throw Error("Invalid or oversized experiment");const c=readDefinition(s,identity,JSON.parse(await f.text()));if(!details.isConnected)return;apply(c);status.textContent="Experiment imported.";}catch(e){if(details.isConnected)status.textContent=e.message;}});
- draw(config);
+ for(const input of Object.values(inputs))input.addEventListener("input",()=>{status.textContent="Settings changed. Run experiment to update results.";});
+ draw(config,false);
 }

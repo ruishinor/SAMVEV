@@ -59,6 +59,11 @@ async def run(browser, url, ok, errors, out):
             await exp.locator('[data-experiment-field="demand"]').fill("0")
             await exp.get_by_role("button", name="Load experiment").click()
             await expect(exp.locator('[data-experiment-field="demand"]')).to_have_value("10")
+            await exp.locator("[data-experiment-preview]").select_option("3")
+            assert await page.evaluate("__app.simulation.experimentPreview.phase") == "closed"
+            assert await page.evaluate("__app.simulation.state.phase") == "baseline"
+            await exp.locator("[data-experiment-preview]").select_option("")
+            assert await page.evaluate("__app.simulation.experimentPreview") is None
             await exp.locator("summary").click()
             await dock.get_by_role("button", name="Frame map").click()
             await page.wait_for_function("() => !__app.cam.moving")
