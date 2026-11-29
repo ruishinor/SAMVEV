@@ -52,9 +52,10 @@ Layers can still use `frame.project`, view, pitch and world.
 
 `sample(x, y)` returns:
 
-- `kind` is `land`, `water`, `unknown` or `outside`. `classificationSource` names N50, the relief mask or the hex map.
-  `classificationCoverage` is 1 where an N50 sample is loaded and 0 for the fallback. `waterType` identifies the
-  N50 sea, lake, reservoir or river class.
+- `kind` is `land`, `water`, `unknown` or `outside`. `classificationSource` names N50, WorldCover, the relief mask
+  or the hex map. `classificationCoverage` is 1 where N50 or WorldCover supplies the sample and 0 for the relief
+  or hex fallback. `waterType` identifies the source water class when available. N50 takes precedence at each
+  classified cell. Unknown N50 cells use WorldCover where it supplies a sample.
 - `elevationM` is the sampled source surface and `renderElevationM` is the height used to draw and pick the surface.
   Legacy water uses a rendered height of 0 m, but its geographic elevation is unavailable (`null`).
   `normal` and `slopeDegrees` describe the rendered mesh triangle. The normal points up in map x, y, height axes.
