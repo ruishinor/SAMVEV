@@ -1,0 +1,10 @@
+{
+  "url": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.nc?z%5B(61.194110):1:(62.598912)%5D%5B(352.155846):1:(353.924213)%5D",
+  "sha256": "32f3ad0da86d898d24f0e14064140fda14b39fe5454e4e2e38f09234a34d23ef",
+  "bytes": 44072,
+  "headers": {
+    "ETag": null,
+    "Last-Modified": "Sun, 29 Nov 2026 01:50:51 GMT",
+    "Content-Type": "application/x-netcdf"
+  }
+}
