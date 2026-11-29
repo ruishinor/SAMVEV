@@ -1,6 +1,7 @@
 // Bounded timetable-free dispatch/arrival experiment. Inputs are assumptions.
-import {shortestPathsWithCosts,validate} from "./reference.mjs";
+import {shortestPathsWithCosts,shortestPathsWithDirectionalCosts,validate} from "./reference.mjs";
 import {allocationDefaults} from "./network-analysis.mjs";
+import {validateRestrictions,upgradeRestrictions,compileRestrictions,effectiveEdge} from "./restrictions.mjs";
 const exact=(v,keys)=>v!==null&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 const int=(v,lo,hi)=>Number.isSafeInteger(v)&&v>=lo&&v<=hi;
 const sorted=(a,b)=>a.id<b.id?-1:a.id>b.id?1:0;
@@ -11,16 +12,18 @@ export function timedDefaults(s){
 }
 export function validateTimed(s,c){
  validate(s);const ds=s.geography.destinations,es=s.edges.map(e=>e.id);
- if(!exact(c,fields)||!int(c.periods,1,48)||!int(c.period_minutes,15,1440)||!int(c.threshold_min,1,2880)||!int(c.source_budget,0,10000))throw Error("Invalid experiment horizon, time step, threshold or dispatch budget.");
+ const typed=c?.schema_version===2;
+ if(!exact(c,typed?[...fields,"schema_version"]:fields)||!int(c.periods,1,48)||!int(c.period_minutes,15,1440)||!int(c.threshold_min,1,2880)||!int(c.source_budget,0,10000))throw Error("Invalid experiment horizon, time step, threshold or dispatch budget.");
  if(!Array.isArray(c.destinations)||c.destinations.length!==ds.length||new Set(c.destinations.map(d=>d?.id)).size!==ds.length||c.destinations.some(d=>!exact(d,["id","demand","initial_stock","request"])||!ds.includes(d.id)||!["demand","initial_stock","request"].every(k=>int(d[k],0,10000))))throw Error("Invalid destination inputs.");
  if(!Array.isArray(c.edge_caps)||c.edge_caps.length!==es.length||new Set(c.edge_caps.map(e=>e?.id)).size!==es.length||c.edge_caps.some(e=>!exact(e,["id","cap"])||!es.includes(e.id)||!int(e.cap,0,10000)))throw Error("Invalid connection caps.");
- if(!Array.isArray(c.disruptions)||c.disruptions.length>es.length||new Set(c.disruptions.map(e=>e?.id)).size!==c.disruptions.length||c.disruptions.some(e=>!exact(e,["id","start","end","mode","extra_min","cap"])||!es.includes(e.id)||!int(e.start,1,c.periods)||!int(e.end,e.start+1,c.periods+1)||!["closed","limited"].includes(e.mode)||!int(e.extra_min,0,720)||!int(e.cap,0,10000)||(e.mode==="closed"&&(e.cap!==0||e.extra_min!==0))))throw Error("Invalid disruption: one window per connection, end strictly after start.");
+ if(!typed&&(!Array.isArray(c.disruptions)||c.disruptions.length>es.length||new Set(c.disruptions.map(e=>e?.id)).size!==c.disruptions.length||c.disruptions.some(e=>!exact(e,["id","start","end","mode","extra_min","cap"])||!es.includes(e.id)||!int(e.start,1,c.periods)||!int(e.end,e.start+1,c.periods+1)||!["closed","limited"].includes(e.mode)||!int(e.extra_min,0,720)||!int(e.cap,0,10000)||(e.mode==="closed"&&(e.cap!==0||e.extra_min!==0)))))throw Error("Invalid disruption: one window per connection, end strictly after start.");
  if(c.dependency!==null&&(!exact(c.dependency,["edge_id","destination_id","minimum_stock"])||!es.includes(c.dependency.edge_id)||!ds.includes(c.dependency.destination_id)||!int(c.dependency.minimum_stock,0,10000)))throw Error("Invalid stock dependency.");
- return {...c,destinations:c.destinations.map(d=>({...d})),edge_caps:c.edge_caps.map(e=>({...e})).sort(sorted),disruptions:c.disruptions.map(e=>({...e})).sort(sorted),dependency:c.dependency?{...c.dependency}:null};
+ return {...c,destinations:c.destinations.map(d=>({...d})),edge_caps:c.edge_caps.map(e=>({...e})).sort(sorted),disruptions:typed?validateRestrictions(s,c.disruptions,c.periods):c.disruptions.map(e=>({...e})).sort(sorted),dependency:c.dependency?{...c.dependency}:null};
 }
-export function timedDefinition(s,identity,c){return {version:1,model:"bounded-timed-dispatch/v1",scenario:{id:s.id,sha256:identity},config:validateTimed(s,c)};}
+export function upgradeTimed(s,c){const v=validateTimed(s,c);return v.schema_version===2?v:validateTimed(s,{...v,schema_version:2,disruptions:upgradeRestrictions(v.disruptions)});}
+export function timedDefinition(s,identity,c){const config=validateTimed(s,c),version=config.schema_version===2?2:1;return {version,model:"bounded-timed-dispatch/v"+version,scenario:{id:s.id,sha256:identity},config};}
 export function readTimedDefinition(s,identity,d){
- if(!exact(d,["version","model","scenario","config"])||d.version!==1||d.model!=="bounded-timed-dispatch/v1"||!exact(d.scenario,["id","sha256"])||d.scenario.id!==s.id||d.scenario.sha256!==identity)throw Error("Incompatible timed experiment.");
+ if(!exact(d,["version","model","scenario","config"])||![1,2].includes(d.version)||d.model!=="bounded-timed-dispatch/v"+d.version||(d.config?.schema_version===2?2:1)!==d.version||!exact(d.scenario,["id","sha256"])||d.scenario.id!==s.id||d.scenario.sha256!==identity)throw Error("Incompatible timed experiment.");
  return validateTimed(s,d.config);
 }
 // Dispatch at the beginning of a period; arrival at start of period t+ceil(cost/step).
@@ -29,13 +32,19 @@ export function readTimedDefinition(s,identity,d){
 // Stock dependency uses previous end stock (initial stock in period 1), before arrivals.
 export function timedRun(s,config){
  const c=validateTimed(s,config),baseCaps=new Map(c.edge_caps.map(e=>[e.id,e.cap]));
+ const typed=c.schema_version===2,compiled=typed?compileRestrictions(s,c.disruptions):[];
+ const byId=new Map(s.edges.map(e=>[e.id,e]));
  function run(baseline){
   const stock=new Map(c.destinations.map(d=>[d.id,d.initial_stock])),queue=[],totals=new Map(c.destinations.map(d=>[d.id,{id:d.id,dispatched:0,arrived:0,served:0,unmet:0}]));
   const rows=[];
   for(let period=1;period<=c.periods;period++){
    const dependencyBlocked=c.dependency!==null&&stock.get(c.dependency.destination_id)<c.dependency.minimum_stock;
-   const costs=new Map(),caps=new Map(),states=[];
+   const costs=new Map(),caps=new Map(),states=[],directionCaps=new Map();
    for(const e of s.edges){
+    if(typed&&!baseline){
+     const state=effectiveEdge(e,baseCaps.get(e.id),compiled,period,dependencyBlocked&&c.dependency.edge_id===e.id);
+     costs.set(e.id,{forward:state.forward.cost_min,reverse:state.reverse.cost_min});caps.set(e.id,state.limit);directionCaps.set(e.id,{forward:state.forward.cap,reverse:state.reverse.cap});states.push(state);continue;
+    }
     const event=baseline?null:c.disruptions.find(x=>x.id===e.id&&period>=x.start&&period<x.end);
     const blocked=dependencyBlocked&&c.dependency.edge_id===e.id;
     const limit=blocked||event?.mode==="closed"?0:event?.mode==="limited"?Math.min(baseCaps.get(e.id),event.cap):baseCaps.get(e.id);
@@ -44,21 +53,24 @@ export function timedRun(s,config){
     caps.set(e.id,limit);
     states.push({id:e.id,limit,cost_min:limit>0?cost:null,reason:blocked?"dependency":event?.mode??(limit===0?"zero-cap":"normal")});
    }
-   const paths=shortestPathsWithCosts(s,costs),arrivals=new Map(c.destinations.map(d=>[d.id,0]));
+   const paths=typed&&!baseline?shortestPathsWithDirectionalCosts(s,costs):shortestPathsWithCosts(s,costs),arrivals=new Map(c.destinations.map(d=>[d.id,0]));
    for(const q of queue)if(q.arrival_period===period)arrivals.set(q.id,arrivals.get(q.id)+q.amount);
    let remaining=c.source_budget;
    const destinations=[];
    for(const d of c.destinations){
     const route=paths[d.id],eligible=route.cost_min!==null&&route.cost_min<=c.threshold_min,path=route.path_edge_ids??[];
-    const amount=eligible?Math.min(d.request,remaining,...path.map(id=>caps.get(id))):0;
-    remaining-=amount;if(amount>0)for(const id of path)caps.set(id,caps.get(id)-amount);
+    const directed=typed&&!baseline;
+    let at=s.geography.origin;
+    const legs=directed?path.map(id=>{const e=byId.get(id),direction=e.from===at?"forward":"reverse";at=direction==="forward"?e.to:e.from;return {id,direction};}):[];
+    const amount=eligible?Math.min(d.request,remaining,...path.map(id=>caps.get(id)),...legs.map(l=>directionCaps.get(l.id)[l.direction])):0;
+    remaining-=amount;if(amount>0){for(const id of path)caps.set(id,caps.get(id)-amount);for(const l of legs)directionCaps.get(l.id)[l.direction]-=amount;}
     const arrival_period=amount>0?period+Math.ceil(route.cost_min/c.period_minutes):null;
     if(amount>0)queue.push({id:d.id,dispatch_period:period,arrival_period,amount,path_edge_ids:[...path]});
     const start_stock=stock.get(d.id),arrived=arrivals.get(d.id),served=Math.min(start_stock+arrived,d.demand),unmet=d.demand-served,end_stock=start_stock+arrived-served;
     stock.set(d.id,end_stock);const t=totals.get(d.id);t.dispatched+=amount;t.arrived+=arrived;t.served+=served;t.unmet+=unmet;
     destinations.push({id:d.id,cost_min:route.cost_min,path_edge_ids:route.path_edge_ids,dispatched:amount,arrival_period,arrived,start_stock,served,unmet,end_stock});
    }
-   rows.push({period,source_budget:c.source_budget,unused_budget:remaining,dependency_blocked:dependencyBlocked,destinations,edges:states.map(e=>({...e,used:e.limit-caps.get(e.id)}))});
+   rows.push({period,source_budget:c.source_budget,unused_budget:remaining,dependency_blocked:dependencyBlocked,destinations,edges:states.map(e=>({...e,used:e.limit-caps.get(e.id),...(typed&&!baseline?{forward:{...e.forward,used:e.forward.cap-directionCaps.get(e.id).forward},reverse:{...e.reverse,used:e.reverse.cap-directionCaps.get(e.id).reverse}}:{})}))});
   }
   const pending=queue.filter(q=>q.arrival_period>c.periods),destinations=c.destinations.map(d=>({...totals.get(d.id),end_stock:stock.get(d.id),in_transit:pending.filter(q=>q.id===d.id).reduce((n,q)=>n+q.amount,0)}));
   const sum=key=>destinations.reduce((n,d)=>n+d[key],0);
