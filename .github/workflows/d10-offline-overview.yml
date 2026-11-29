@@ -1,0 +1,31 @@
+name: D10 offline environmental verification
+on:
+  pull_request:
+    paths:
+      - 'data/prepared/d10/environment-overview/**'
+      - 'tools/d04_coastal_flags.py'
+      - 'tools/d10_verify_overview.py'
+      - 'tests/test_d04_coastal_flags.py'
+      - '.github/workflows/d10-offline-overview.yml'
+  push:
+    branches: [staging/d10-environment-overview]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements-terrain.txt
+      - run: python -m unittest discover -s tests -p test_d04_coastal_flags.py
+      - run: python -m tools.d10_verify_overview data/prepared/d10/environment-overview
+      - run: git diff --exit-code -- data/prepared/d10/environment-overview
+      - run: python -m tools.d04_coastal_flags --input data/prepared/d10/environment-overview --output tests/results/d10-coastal-flags
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d10-coastal-flags
+          path: tests/results/d10-coastal-flags/
+          if-no-files-found: error
