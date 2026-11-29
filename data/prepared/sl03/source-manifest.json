@@ -83,7 +83,7 @@
     "receipt_sha256": "2e2314fb7a6ddb7f7ed8bfc2262ee12f61804d4c115bfe1de347b38b1efcaf32",
     "candidate_count": 8,
     "sample_count": 4,
-    "limitations": "All four sampled patterns are eastern-side patterns; original capped selection did not cover Bergen-side candidates. No direct trip containing both matching terminal names was found by this filter. Re-extract only from the identical raw feed hash once to correct the omission; raw feed was not retained. No service or graph claim.",
+    "limitations": "Initial cap retained four of eight matched trips; corrected extraction of identical source hash retained all eight. Neither sample established a Bergen-side service. No service or graph claim.",
     "local_checks": "Receipt checksum verified; WGS84 geodesic lengths 225.738,224.080,311.018,185.718 km; EPSG:3035 point-to-shape distances 0.0m at all retained stop coordinates, zero order reversals >100m, zero endpoint gaps. Internal consistency only; no independent control points or app rendering.",
     "corrected": {
       "head": "0694cc2b7062a16ec7f5beeffd22680ef12d40b9",
@@ -102,7 +102,7 @@
       "geometry_kind": "published_scheduled_service_pattern",
       "raw_coordinates": "EPSG:4326 longitude/latitude",
       "retention_path": "data/prepared/sl03/coach-receipt.json.gz",
-      "retention_status": "Verify branch commit and decompressed SHA before relying on this path",
+      "retention_status": "Retained and decompressed checksum verified",
       "local_validation": {
         "calendar_active": 8,
         "nondecreasing_stop_times": 8,
@@ -116,7 +116,11 @@
         "max_stop_to_shape_distance_m": 0,
         "order_reversals_over_100m": 0,
         "method": "Python pyproj WGS84 geodesic lengths and repository LAEA parameters, Shapely projected stop distances and along-line ordering. Internal source consistency, not independent alignment validation."
-      }
+      },
+      "retention_commit": "3b744c60acb5df73c4844929cd3191120df247cf",
+      "retention_run": 46300262633,
+      "compressed_bytes": 191906,
+      "compressed_sha256": "05bcc5577435f1fb0e6cefb1d4360b7bb40d33d327260793da6af01ea785c7f3"
     },
     "rail_attempt": {
       "run": 46300050138,
