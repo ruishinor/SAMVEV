@@ -1,50 +1,48 @@
-name: M4 bounded source acquisition
+name: M4 P6 source receipt verification
 on:
   push:
     branches: [staging/m4-transport-connectivity]
     paths: ['.github/workflows/m4-source-acquisition.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
-  acquire:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
-      - name: Retrieve exact P6 ferry cells and inspect commuting publication
+      - uses: actions/checkout@v4
+        with:
+          ref: 99f53a268b1403f0be29351422a1af3b6974aa23
+      - uses: actions/download-artifact@v4
+        with:
+          name: p6-source-cells
+          run-id: 46210276466
+          github-token: ${{ github.token }}
+          path: data/raw/m4-transport
+      - uses: actions/download-artifact@v4
+        with:
+          name: p6-source-metadata
+          run-id: 46210216520
+          github-token: ${{ github.token }}
+          path: /tmp/p6-meta
+      - name: Verify exact archived originals and deterministic rebuild
         run: |
-          mkdir -p /tmp/p6
+          cp /tmp/p6-meta/ssb04225 data/raw/m4-transport/ssb04225-meta.json
+          python -m pip install -r requirements.txt
           python - <<'PY'
-          import urllib.request as u, urllib.parse as p, json, hashlib, pathlib, re
-          def fetch(name,url,body=None):
-              req=u.Request(url,data=json.dumps(body).encode() if body else None,headers={'Content-Type':'application/json','User-Agent':'NordicCiv public statistical verification'})
-              with u.urlopen(req,timeout=40) as f: b=f.read(2000001)
-              assert len(b)<=2000000
-              pathlib.Path('/tmp/p6/'+name).write_bytes(b)
-              print('RECEIPT',name,len(b),hashlib.sha256(b).hexdigest(),flush=True)
-              return b
-          def attempt(name,fn):
-              try: fn()
-              except Exception as e: print('FAILED',name,str(e),flush=True)
-          def ssb():
-              q={'query':[{'code':k,'selection':{'filter':'item','values':v}} for k,v in [('Havn',['NOTRF','NOOSL','NOLAR','NOKRS','NOBGO','NOSVG']),('LastetypFerge',['83']),('Retning',['1','2']),('ForbindFerge',['SE02','SE01']),('ContentsCode',['Passasjerer']),('Tid',['2024K1','2024K2','2024K3','2024K4'])]],'response':{'format':'json-stat2'}}
-              b=fetch('ssb04225-2024.json','https://data.ssb.no/api/v0/en/table/04225',q)
-              print('SSB_DATA',b.decode())
-          def dk():
-              url='https://api.statbank.dk/v1/data/SKIB31/CSV?lang=en&delimiter=Semicolon&valuePresentation=Code&'+p.urlencode({'FÆRGE':'10015,10020,10030,10050,10085,10100,10150,10157,10160,10128,10130,10090','ENHED':'8005,8065','Tid':'2024'})
-              b=fetch('skib31-p6-2024.csv',url)
-              print('DK_DATA',b.decode('utf-8-sig'))
-          def commuting():
-              b=fetch('ssb-crossborder-article.html','https://www.ssb.no/arbeid-og-lonn/sysselsetting/artikler/flest-grensependlere-fra-stromstad')
-              s=b.decode()
-              for m in re.finditer(r'(?i)(?:highcharts|highchart|chartId|chart-id|datawrapper|\.csv|\.xlsx|\.json)',s):
-                  snippet=s[max(0,m.start()-80):m.end()+180]
-                  if not any(t in snippet for t in ['node_modules','/_next/','static/','chunk','webpack']): print('CHART',snippet[:260])
-          attempt('ssb',ssb)
-          attempt('dk',dk)
-          attempt('commuting',commuting)
+          import hashlib
+          from pathlib import Path
+          from pipeline.sources.transport_p6 import verify_p6, load
+          from pipeline.sources.transport_expansion import extend, danish_only, CACHE, WEB_DATA, load as load_packet
+          assert hashlib.sha256(Path('/tmp/p6-meta/skib31').read_bytes()).hexdigest()==load()['danish_metadata_sha256']
+          assert verify_p6(CACHE)
+          p=load_packet(WEB_DATA/'transport.json')
+          assert extend(danish_only(p))==p
+          print('PASS: original four P6 receipts, Danish metadata, 48 chart cells and deterministic 123-observation rebuild')
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: p6-source-cells
-          path: /tmp/p6/
-          retention-days: 7
+          name: p6-verified-originals
+          path: data/raw/m4-transport/
+          retention-days: 90
