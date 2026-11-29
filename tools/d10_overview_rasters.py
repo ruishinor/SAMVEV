@@ -18,6 +18,7 @@ from rasterio.enums import Resampling
 from rasterio.transform import from_origin
 from rasterio.windows import Window, from_bounds
 from scipy.ndimage import map_coordinates
+from pyproj import CRS
 from shapely import contains_xy, make_valid
 from shapely.geometry import shape
 
@@ -55,17 +56,30 @@ def window_for(src, lon, lat, padding=2):
     return Window(x0, y0, x1-x0, y1-y0)
 
 
-def verify_source(src):
-    if src.count != 1 or src.crs != rasterio.crs.CRS.from_epsg(4326):
-        raise ValueError("Unexpected geographic single-band source")
+def verify_source(src, allow_vertical=False):
+    if src.count != 1 or not src.crs:
+        raise ValueError(f"Unexpected source band count or CRS: {src.count}, {src.crs}")
+    crs = CRS.from_wkt(src.crs.to_wkt())
+    horizontal = crs
+    if crs.is_compound and allow_vertical:
+        components = crs.sub_crs_list
+        if len(components) != 2 or not components[1].is_vertical:
+            raise ValueError(f"Unexpected compound CRS: {crs.name}")
+        vertical = components[1]
+        if vertical.to_epsg() != 3855 and "EGM2008" not in vertical.name.upper():
+            raise ValueError(f"Unexpected vertical datum: {vertical.name}")
+        horizontal = components[0]
+    if not horizontal.equals(CRS.from_epsg(4326), ignore_axis_order=True):
+        raise ValueError(f"Unexpected horizontal CRS: {crs.name}, {crs.to_authority()}")
     if src.transform.b != 0 or src.transform.d != 0 or src.transform.a <= 0 or src.transform.e >= 0:
         raise ValueError("Unexpected source transform")
+    return crs.to_wkt()
 
 
 def elevation(lon, lat):
     meta = probe(ETOPO_URL)
     with rasterio.open(ETOPO_URL) as src:
-        verify_source(src)
+        source_crs = verify_source(src, allow_vertical=True)
         window = window_for(src, lon, lat)
         if window.width*window.height > MAX_DEM_WINDOW:
             raise ValueError("ETOPO window exceeds pixel cap")
@@ -76,7 +90,7 @@ def elevation(lon, lat):
         result = map_coordinates(a, [row, col], order=1, mode="nearest", prefilter=False)
         result[~np.isfinite(result)] = DEM_NODATA
         meta.update(window=list(window.flatten()), native_spacing_degrees=list(src.res),
-                    native_shape=[src.height, src.width], source_nodata=src.nodata)
+                    native_shape=[src.height, src.width], source_nodata=src.nodata, source_crs_wkt=source_crs)
     return result, meta
 
 
