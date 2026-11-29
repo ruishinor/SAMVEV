@@ -1,0 +1,73 @@
+"""Interactive simulation mode, exact fixture results, persistence and map selection."""
+from playwright.async_api import expect
+import time
+
+
+async def run(browser, url, ok, errors, out):
+    ids = [
+        ("s02a-bornholm-ferry-closure", "80 min", "No path in model", "140 min"),
+        ("s02a2-oslo-tromso-flight", "120 min", "235 min", "150 min"),
+        ("s02a2-oslo-bergen-rail", "390 min", "No path in model", "450 min"),
+        ("s02a2-oslo-stockholm-rail", "321 min", "No path in model", "381 min"),
+    ]
+    for mobile in (False, True):
+        label = f"{84 if mobile else 83} Simulation Lab " + ("phone" if mobile else "desktop")
+        ctx = await browser.new_context(viewport={"width":390 if mobile else 1440, "height":844 if mobile else 900},
+                                        is_mobile=mobile, has_touch=mobile, reduced_motion="reduce")
+        await ctx.add_init_script("localStorage.setItem('nc-intro','1')")
+        page = await ctx.new_page()
+        page.on("pageerror", lambda e: errors.append("simulation: "+str(e)))
+        times = []
+        try:
+            await page.goto(url.split("#")[0], wait_until="domcontentloaded")
+            await expect(page.locator("#opening")).to_have_count(0, timeout=30000)
+            await page.wait_for_function("() => !!window.__app?.simulation")
+            assert await page.evaluate("!__app.simulation.active")
+            opener = page.locator("#mobile-nav").get_by_role("button", name="Open Simulation Lab") if mobile else page.locator("#btn-simulation")
+            await opener.click()
+            dock = page.get_by_role("region", name="Simulation Lab")
+            await expect(dock).to_be_visible()
+            for ident, baseline, closed, limited in ids:
+                t = time.perf_counter()
+                await dock.get_by_role("combobox").select_option(ident)
+                await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ident)
+                times.append(round((time.perf_counter()-t)*1000, 1))
+                await expect(dock).to_contain_text(baseline+" → "+baseline)
+                await dock.locator('[data-sim-action="close"]').click()
+                await expect(dock).to_contain_text(baseline+" → "+closed)
+                assert await page.evaluate("__app.simulation.state.phase") == "closed"
+                await dock.locator('[data-sim-action="limited_service"]').click()
+                await expect(dock).to_contain_text(baseline+" → "+limited)
+                await dock.get_by_role("button", name="Save locally").click()
+                await expect(dock.get_by_role("status")).to_contain_text("saved")
+                await dock.locator('[data-sim-action="restore"]').click()
+                await expect(dock).to_contain_text(baseline+" → "+baseline)
+                await dock.get_by_role("button", name="Load saved").click()
+                await expect(dock).to_contain_text(baseline+" → "+limited)
+                await dock.get_by_role("button", name="Replay", exact=True).click()
+                assert await page.evaluate("__app.simulation.state.phase") == "limited"
+                await dock.locator('[data-sim-action="restart"]').click()
+                await expect(dock).to_contain_text(baseline+" → "+baseline)
+                assert await page.evaluate("__app.simulation.state.step") == 0
+            await dock.get_by_role("button", name="Frame map").click()
+            await page.wait_for_function("() => !__app.cam.moving")
+            if not mobile:
+                pos = await page.evaluate("() => {const p=__app.simulation.positions['station:oslo-s']; return __app.cam.toScreenSurface(p.x,p.y)}")
+                await page.mouse.click(*pos)
+                await page.wait_for_function("() => __app.simulation.selection?.id === 'station:oslo-s'")
+            await page.screenshot(path=str(out / ("simulation-mobile.png" if mobile else "simulation-desktop.png")))
+            await dock.get_by_role("button", name="Return to Explore").click()
+            await expect(dock).not_to_be_visible()
+            assert await page.evaluate("!__app.simulation.active")
+            await page.goto(url.split("#")[0]+"#simulation="+ids[0][0])
+            await page.wait_for_function("() => __app.simulation?.state?.scenario_id === 's02a-bornholm-ferry-closure'")
+            if not mobile:
+                await page.locator("#council").click()
+                assert await page.evaluate("!__app.simulation.active")
+                await expect(page.get_by_role("region", name="Council")).to_be_visible()
+            ok(label, True, {"scenario_load_ms":times,"scenarios":4})
+        except Exception as exc:
+            await page.screenshot(path=str(out / ("simulation-mobile-failure.png" if mobile else "simulation-desktop-failure.png")))
+            ok(label, False, str(exc))
+        finally:
+            await ctx.close()

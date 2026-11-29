@@ -1,6 +1,6 @@
-import {validate, applyAction, replay, evaluate} from "./reference.mjs";
+import {validate, applyAction, evaluate} from "./reference.mjs";
 export const MAX_ACTIONS = 256;
-const exact = (v, keys) => v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).sort().join(",") === keys.sort().join(",");
+const exact = (v, keys) => v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length===keys.length && keys.every(k=>Object.hasOwn(v,k));
 export function canonical(v) {
   if (Array.isArray(v)) return "["+v.map(canonical).join(",")+"]";
   if (v && typeof v === "object") return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canonical(v[k])).join(",")+"}";
