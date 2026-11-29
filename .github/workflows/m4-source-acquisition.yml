@@ -10,29 +10,41 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - name: Acquire bounded P6 metadata and source candidates
+      - name: Retrieve exact P6 ferry cells and inspect commuting publication
         run: |
           mkdir -p /tmp/p6
           python - <<'PY'
-          import urllib.request as u, json, hashlib, pathlib
-          urls={
-            'ssb04225':'https://data.ssb.no/api/v0/en/table/04225',
-            'skib31':'https://api.statbank.dk/v1/tableinfo/SKIB31?lang=en&format=JSON',
-            'oepen4kd':'https://api.statbank.dk/v1/tableinfo/OEPEN4KD?lang=en&format=JSON',
-            'oepen4ks':'https://api.statbank.dk/v1/tableinfo/OEPEN4KS?lang=en&format=JSON',
-            'ssb-crossborder-article':'https://www.ssb.no/arbeid-og-lonn/sysselsetting/artikler/flest-grensependlere-fra-stromstad'
-          }
-          for name,url in urls.items():
-              try:
-                  with u.urlopen(u.Request(url,headers={'User-Agent':'NordicCiv public statistical verification'}),timeout=25) as f: b=f.read(2000001)
-                  assert len(b)<=2000000
-                  pathlib.Path('/tmp/p6/'+name).write_bytes(b)
-                  print('RECEIPT',name,len(b),hashlib.sha256(b).hexdigest(),flush=True)
-                  if name!='ssb-crossborder-article': print(name,b.decode(),flush=True)
+          import urllib.request as u, urllib.parse as p, json, hashlib, pathlib, re
+          def fetch(name,url,body=None):
+              req=u.Request(url,data=json.dumps(body).encode() if body else None,headers={'Content-Type':'application/json','User-Agent':'NordicCiv public statistical verification'})
+              with u.urlopen(req,timeout=40) as f: b=f.read(2000001)
+              assert len(b)<=2000000
+              pathlib.Path('/tmp/p6/'+name).write_bytes(b)
+              print('RECEIPT',name,len(b),hashlib.sha256(b).hexdigest(),flush=True)
+              return b
+          def attempt(name,fn):
+              try: fn()
               except Exception as e: print('FAILED',name,str(e),flush=True)
+          def ssb():
+              q={'query':[{'code':k,'selection':{'filter':'item','values':v}} for k,v in [('Havn',['NOTRF','NOOSL','NOLAR','NOKRS','NOBGO','NOSVG']),('LastetypFerge',['83']),('Retning',['1','2']),('ForbindFerge',['SE02','SE01']),('ContentsCode',['Passasjerer']),('Tid',['2024K1','2024K2','2024K3','2024K4'])]],'response':{'format':'json-stat2'}}
+              b=fetch('ssb04225-2024.json','https://data.ssb.no/api/v0/en/table/04225',q)
+              print('SSB_DATA',b.decode())
+          def dk():
+              url='https://api.statbank.dk/v1/data/SKIB31/CSV?lang=en&delimiter=Semicolon&valuePresentation=Code&'+p.urlencode({'FÆRGE':'10015,10020,10030,10050,10085,10100,10150,10157,10160,10128,10130,10090','ENHED':'8005,8065','Tid':'2024'})
+              b=fetch('skib31-p6-2024.csv',url)
+              print('DK_DATA',b.decode('utf-8-sig'))
+          def commuting():
+              b=fetch('ssb-crossborder-article.html','https://www.ssb.no/arbeid-og-lonn/sysselsetting/artikler/flest-grensependlere-fra-stromstad')
+              s=b.decode()
+              for m in re.finditer(r'(?i)(?:highcharts|highchart|chartId|chart-id|datawrapper|\.csv|\.xlsx|\.json)',s):
+                  snippet=s[max(0,m.start()-80):m.end()+180]
+                  if not any(t in snippet for t in ['node_modules','/_next/','static/','chunk','webpack']): print('CHART',snippet[:260])
+          attempt('ssb',ssb)
+          attempt('dk',dk)
+          attempt('commuting',commuting)
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: p6-source-metadata
+          name: p6-source-cells
           path: /tmp/p6/
           retention-days: 7
