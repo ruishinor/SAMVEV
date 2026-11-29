@@ -1,0 +1,61 @@
+{
+  "source": "OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors",
+  "attributionUrl": "https://www.openstreetmap.org/copyright",
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "query": "[out:xml][timeout:120];(way[natural=coastline](78.2052802,15.5501994,78.2449124,15.7409893);way[natural=water](78.2052802,15.5501994,78.2449124,15.7409893);relation[natural=water][type=multipolygon](78.2052802,15.5501994,78.2449124,15.7409893);way[waterway=riverbank](78.2052802,15.5501994,78.2449124,15.7409893);relation[waterway=riverbank][type=multipolygon](78.2052802,15.5501994,78.2449124,15.7409893);way[waterway~\"^(river|stream|canal)$\"](78.2052802,15.5501994,78.2449124,15.7409893););(._;>>;);out body;",
+  "snapshot": "2026-11-29T02:03:21Z",
+  "queryBboxSWNE": [
+    78.20528022741308,
+    15.550199390573773,
+    78.24491237400875,
+    15.740989255778695
+  ],
+  "boundsMapKm": [
+    848.64,
+    -595.1999999999999,
+    852.48,
+    -591.3599999999999
+  ],
+  "boundsProjectedM": [
+    12923.6761005792,
+    1691538.158058719,
+    16763.676100579232,
+    1695378.1580587192
+  ],
+  "projection": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+  "originalResponseSha256": "5c894023015e5c77d658b178b9ad74cfc0931c21854f740f700bfb4d8f55ab82",
+  "originalResponseBytes": 258979,
+  "retainedSource": {
+    "file": "source.osm.gz",
+    "bytes": 47346,
+    "sha256": "cf9d4459e7db25fcdaa8f05a3620dee36c9a2cb0c2455813cf4f9e2603f62ee0"
+  },
+  "retainedTags": [
+    "aeroway",
+    "area",
+    "bridge",
+    "building",
+    "covered",
+    "crossing",
+    "highway",
+    "landuse",
+    "layer",
+    "man_made",
+    "name",
+    "natural",
+    "place",
+    "public_transport",
+    "railway",
+    "route",
+    "service",
+    "surface",
+    "tunnel",
+    "type",
+    "water",
+    "waterway"
+  ],
+  "coverage": "OSM bbox selection and 250 m projected buffer; objects enclosing the bbox without selected members may be missed; not complete coverage."
+}
