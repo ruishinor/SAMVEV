@@ -9,15 +9,19 @@ permissions:
   contents: read
 jobs:
   sample:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [coach, rail]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - name: Acquire and extract selected static timetable
-        run: python3 tools/sl03_timetable_sample.py
+        run: python3 tools/sl03_timetable_sample.py ${{ matrix.mode }}
       - uses: actions/upload-artifact@v4
         with:
-          name: sl03-timetable-receipt
-          path: sl03-receipt.json
+          name: sl03-${{ matrix.mode }}-receipt
+          path: sl03-${{ matrix.mode }}-receipt.json
           if-no-files-found: error
           retention-days: 7

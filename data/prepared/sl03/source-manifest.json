@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "source-acquisition-candidate",
+  "status": "partial-source-acquired; graph and runtime gated",
   "baseline_revision": "b4e0a5f2d6c0a526a22267425c272e1377f6c5ee",
   "exercise_id": "s02a2-oslo-bergen-rail",
   "existing_connection_ids": [
@@ -18,18 +18,19 @@
     "shape_id": null,
     "geometry": null,
     "graph_eligibility": false,
-    "reason": "Public operator service family verified; native trip, calendar, terminal mapping, stop order, shape and transfer semantics not yet verified."
+    "reason": "Native dated eastern VY450 trips and published shapes acquired; full Oslo–Bergen itinerary and transfer still not established; no graph eligibility."
   },
   "sources": [
     {
       "publisher": "Entur",
       "url": "https://developer.entur.no/open-data/timetable",
       "terms": "https://developer.entur.no/terms-of-service",
-      "licence": "NLOD",
+      "licence": "NLOD 2.0",
       "feed_candidate": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_vyx-aggregated-gtfs.zip",
       "attribution": "Contains data made available by Entur AS under NLOD; filtered to selected public scheduled service records.",
-      "snapshot_sha256": null,
-      "scope": "Vy express operator subset; no nationwide export"
+      "snapshot_sha256": "e0fdc14b07c865f1becf3df7b8fb69126db6d839f9cab8d010cfb636a5df95b5",
+      "scope": "Vy express operator subset; no nationwide export",
+      "licence_url": "https://data.norge.no/nlod/en/2.0"
     },
     {
       "publisher": "Vy",
@@ -72,5 +73,17 @@
     "No graph or cost change until SL-02 identity contract and explicit transfer semantics are available.",
     "Shape, if provided, is a scheduled service pattern, not recorded travel; missing shapes use existing schematic links.",
     "No runtime network access, live positions, actual capacity or new public dependency claims."
-  ]
+  ],
+  "acquisition": {
+    "head": "3c04362484f30bb53ba949fbbb2c6b72e60db678",
+    "run": 46299779097,
+    "artifact": 15325088591,
+    "source_bytes": 18580006,
+    "source_last_modified": "2026-11-29T16:20:33Z",
+    "receipt_sha256": "2e2314fb7a6ddb7f7ed8bfc2262ee12f61804d4c115bfe1de347b38b1efcaf32",
+    "candidate_count": 8,
+    "sample_count": 4,
+    "limitations": "All four sampled patterns are eastern-side patterns; original capped selection did not cover Bergen-side candidates. No direct trip containing both matching terminal names was found by this filter. Re-extract only from the identical raw feed hash once to correct the omission; raw feed was not retained. No service or graph claim.",
+    "local_checks": "Receipt checksum verified; WGS84 geodesic lengths 225.738,224.080,311.018,185.718 km; EPSG:3035 point-to-shape distances 0.0m at all retained stop coordinates, zero order reversals >100m, zero endpoint gaps. Internal consistency only; no independent control points or app rendering."
+  }
 }
