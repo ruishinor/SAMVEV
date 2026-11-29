@@ -1,18 +1,21 @@
 name: D10 J50 coastline source audit
 on:
-  push:
-    branches: [fix/d10-geographical-continuity]
+  pull_request:
+    branches: [feat/d10-territorial-overview]
     paths: [.github/workflows/d10-j50-coast-audit.yml]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   audit:
-    if: github.repository == 'ruishinor/nordicciv' && github.ref == 'refs/heads/fix/d10-geographical-continuity'
+    if: github.repository == 'ruishinor/nordicciv' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'fix/d10-geographical-continuity') || github.ref == 'refs/heads/fix/d10-geographical-continuity')
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install 'shapely>=2,<3' 'pyproj>=3.6,<4'
