@@ -12,7 +12,7 @@ const introductions={
   "s02a2-oslo-stockholm-rail":"Explore how an interruption on the railway between Oslo and Stockholm changes the available connections."
 };
 export function install(app) {
-  let dock,scenario,identity,live,positions,selected,model,math,experiments,experimentUI,networkUI,experimentState,advanced,loader,request=0,active=false,currentId=CATALOG[0].id,frameOnLoad=true;
+  let dock,scenario,identity,live,positions,selected,model,math,experiments,experimentUI,networkUI,timedUI,experimentState,advanced,loader,request=0,active=false,currentId=CATALOG[0].id,frameOnLoad=true;
   const storage="nordicciv.simulation.v1";
   const projection=projectionFrom(app.data.world);
   let status,body,chooser,replay=null,replayTimer=null,replayView=null;
@@ -26,7 +26,7 @@ export function install(app) {
   function cancelLoad(){loader?.abort();loader=null;}
   function resetPreview(){if(experimentState)experimentState.preview=null;const input=advanced?.querySelector('[data-experiment-preview]');if(input)input.value='';}
   function attachAdvanced(){
-    if(!advanced){advanced=make('section',null);advanced.className='simulation-advanced';experimentUI.mountExperiment(advanced,scenario,identity,experimentState,()=>app.requestDraw());networkUI.mountNetwork(advanced,scenario,identity,experimentState);}
+    if(!advanced){advanced=make('section',null);advanced.className='simulation-advanced';experimentUI.mountExperiment(advanced,scenario,identity,experimentState,()=>app.requestDraw());networkUI.mountNetwork(advanced,scenario,identity,experimentState);timedUI.mountTimed(advanced,scenario,identity,experimentState);}
     if(advanced.parentNode!==dock)dock.append(advanced);
     advanced.hidden=!!replay;
   }
@@ -58,7 +58,7 @@ export function install(app) {
     if(draft){({scenario,identity,live,positions,selected,experimentState,advanced}=draft);drafts.delete(id);showDraft(frameMap,true);return;}
     const controller=new AbortController();loader=controller;
     try{
-      [model,math,experiments,experimentUI,networkUI]=await Promise.all([import("./session.mjs"),import("./reference.mjs"),import("./experiments.mjs"),import("./experiment-ui.mjs"),import("./network-ui.mjs")]);
+      [model,math,experiments,experimentUI,networkUI,timedUI]=await Promise.all([import("./session.mjs"),import("./reference.mjs"),import("./experiments.mjs"),import("./experiment-ui.mjs"),import("./network-ui.mjs"),import("./timed-ui.mjs")]);
       const response=await fetch(new URL(id+".json",import.meta.url),{signal:controller.signal});if(!response.ok)throw Error("Scenario data unavailable");
       const raw=await response.text(),s=JSON.parse(raw),hash=await model.digest(raw);
       math.validate(s);if(s.id!==id)throw Error("Scenario identity mismatch");
@@ -148,7 +148,7 @@ export function install(app) {
   }
   function exit(){clearReplay();park();cancelLoad();active=false;request++;scenario=null;live=null;positions=null;selected=null;experimentState=null;advanced=null;button?.setAttribute("aria-pressed","false");mobileButton?.setAttribute("aria-pressed","false");dock?.classList.remove("simulation-dock");app.ui.undock("left");app.requestDraw();}
   app.registerMode("simulation",{enter,exit});
-  app.simulation={get active(){return active;},get state(){return live?structuredClone(live.state):null;},get replay(){return replay?{...replay,phase:displayed().state.phase}:null;},get result(){return live?structuredClone(live.result):null;},get selection(){return selected?{...selected}:null;},get experiment(){return experimentState?.result?structuredClone(experimentState.result):null;},get networkAnalysis(){return experimentState?.networkResult?structuredClone(experimentState.networkResult):null;},get allocation(){return experimentState?.allocationResult?structuredClone(experimentState.allocationResult):null;},get experimentPreview(){return experimentState?.preview?structuredClone(experimentState.preview):null;},get positions(){return positions?Object.fromEntries([...positions].map(([k,v])=>[k,{...v}])):null;}};
+  app.simulation={get active(){return active;},get state(){return live?structuredClone(live.state):null;},get replay(){return replay?{...replay,phase:displayed().state.phase}:null;},get result(){return live?structuredClone(live.result):null;},get selection(){return selected?{...selected}:null;},get experiment(){return experimentState?.result?structuredClone(experimentState.result):null;},get networkAnalysis(){return experimentState?.networkResult?structuredClone(experimentState.networkResult):null;},get allocation(){return experimentState?.allocationResult?structuredClone(experimentState.allocationResult):null;},get timedExperiment(){return experimentState?.timedResult?structuredClone(experimentState.timedResult):null;},get timedSensitivity(){return experimentState?.timedSensitivity?structuredClone(experimentState.timedSensitivity):null;},get experimentPreview(){return experimentState?.preview?structuredClone(experimentState.preview):null;},get positions(){return positions?Object.fromEntries([...positions].map(([k,v])=>[k,{...v}])):null;}};
   app.hash.register("simulation",{get:()=>active?currentId:null,set(id){if(!id){if(active)app.setMode(null);return;}if(!CATALOG.some(c=>c.id===id))return;frameOnLoad=!app.hash.value("at");if(active)choose(id,frameOnLoad);else {currentId=id;app.setMode("simulation");}}});
   function screen(cam,n){const p=positions.get(n);return cam.toScreenSurface(p.x,p.y);}
   app.registerOverlay({id:"simulation",z:125,space:"screen",draw(ctx,cam){

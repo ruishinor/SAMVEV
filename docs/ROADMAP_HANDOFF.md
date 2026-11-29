@@ -2,6 +2,8 @@
 
 ## Repository reconciliation checkpoint — 29 November 2026
 
+**Subsequent reconciliation receipt:** #55 passed [exact-head CI 46280289883](https://github.com/ruishinor/nordicciv/actions/runs/46280289883), was marked ready and merged with history into main `f979081d42b5a90cd3d75c0bcac30be257bd22ed` (head `74836c1c95ec7b60d3705d94c5cb070a651d8991`). #42 has since been reconciled against this new main, head `f097e37365d4a2c9bad77b4b919d06726407d0b8`, [validate 46281078094](https://github.com/ruishinor/nordicciv/actions/runs/46281078094) pending. #48 acquisition and offline detail compile passed (46280357852 and 46280357841). #54 full validation 46280748205 failed; one-off offline compiler 46280744496 was still running. Other earlier staged heads may now be behind main and need fresh reconciliation, not repeated stale merges. This is a partial checkpoint, not final closure of the roadmap.
+
 This checkpoint supersedes the **current-state** claims in the historical 28 November handoff below; retain its source evidence and decisions. It is a status receipt, not a competing roadmap or a release declaration. Canonical main observed before this documentation change: `1ec58fd07a630a21b60bfa15a98e168e43024f07`. Local Windows checkout was not changed. Protected PR and exact-head built validation remain mandatory.
 
 - #59 already merged at the initial main `000998ef1e28ff1567e6a335dc76eed3e70dff61`; [main validation 46277073773](https://github.com/ruishinor/nordicciv/actions/runs/46277073773) passed. #56 was closed unmerged as superseded by verified replay/session integrity and regression coverage in #59; retained history.
