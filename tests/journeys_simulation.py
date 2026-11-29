@@ -156,6 +156,21 @@ async def run(browser, url, ok, errors, out):
             await dock.locator("select").first.select_option("s04-hirtshals-ferries")
             await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
             assert await page.evaluate("__app.simulation.state.phase") == "limited"
+            service = dock.locator(".simulation-service-function")
+            await service.locator("summary").first.click()
+            snapshot = await page.evaluate("__app.simulation.state")
+            await expect(service.locator("[data-function-output]")).to_contain_text("Provision: 40 · threshold not met.")
+            await service.locator('[data-function-field="disruption"]').fill("0")
+            await service.get_by_role("button", name="Apply service assumptions").click()
+            await expect(service.locator("[data-function-output]")).to_contain_text("Provision: 0 · threshold not met.")
+            await service.locator('[data-function-field="demand"]').fill("")
+            await service.get_by_role("button", name="Apply service assumptions").click()
+            await expect(service.locator("[data-function-output]")).to_contain_text("Unserved demand: Unknown")
+            await service.get_by_text("Published transport context (not model inputs)", exact=True).click()
+            await expect(service).to_contain_text("723,000 passenger movements")
+            assert await page.evaluate("__app.simulation.state") == snapshot
+            await page.screenshot(path=str(out / ("service-function-mobile.png" if mobile else "service-function-desktop.png")))
+            await service.locator("summary").first.click()
             network = dock.locator(".simulation-network").first
             await network.locator("summary").first.click()
             await network.locator('[data-network-field="threshold"]').fill("210")
