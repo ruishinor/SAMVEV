@@ -34,6 +34,40 @@ async def run(browser, url, ok, errors, out):
                 await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ident)
                 times.append(round((time.perf_counter()-t)*1000, 1))
                 await expect(dock).to_contain_text(baseline+" → "+baseline)
+                if ident == "s02a2-oslo-bergen-rail":
+                    await expect(dock).to_contain_text("published scheduled service pattern")
+                    before = await page.evaluate("__app.simulation.result")
+                    assert await page.evaluate("Object.keys(__app.simulation.routeGeometry.edges).length") == 2
+                    toggle = dock.get_by_role("button", name="Schematic view")
+                    await toggle.click()
+                    await expect(toggle).to_have_attribute("aria-pressed", "true")
+                    assert await page.evaluate("__app.simulation.routeGeometry") is None
+                    await toggle.click()
+                    await expect(toggle).to_have_attribute("aria-pressed", "false")
+                    assert await page.evaluate("__app.simulation.result") == before
+                    await dock.get_by_role("button", name="Frame map").click()
+                    await page.wait_for_function("() => !__app.cam.moving")
+                    pos = await page.evaluate("""() => {
+                        const g=__app.simulation.routeGeometry, cam=__app.cam, area=__app.visibleArea();
+                        const screen=p=>cam.toScreenSurface(p.x,p.y);
+                        const nodes=Object.values(g.anchors).map(screen);
+                        const pts=g.edges['rail:oslo-geilo'].map(screen);
+                        const chord=[pts[0],pts.at(-1)], [a,b]=chord, dx=b[0]-a[0],dy=b[1]-a[1];
+                        const distance=p=>{const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);};
+                        const candidates=pts.filter(p=>p[0]>area.x0+18&&p[0]<area.x1-18&&p[1]>area.y0+18&&p[1]<area.y1-18&&nodes.every(n=>Math.hypot(n[0]-p[0],n[1]-p[1])>22));
+                        candidates.sort((a,b)=>distance(b)-distance(a));
+                        return candidates[0]||null;
+                    }""")
+                    assert pos, "No visible rail shape point"
+                    if mobile:
+                        await page.touchscreen.tap(*pos)
+                    else:
+                        await page.mouse.click(*pos)
+                    await page.wait_for_function("() => __app.simulation.selection?.id === 'rail:oslo-geilo'")
+                    await expect(dock).to_contain_text("Published scheduled service pattern; visual only")
+                    await page.screenshot(path=str(out / ("rail-route-mobile.png" if mobile else "rail-route-desktop.png")))
+                else:
+                    assert await page.evaluate("__app.simulation.routeGeometry") is None
                 await dock.locator('[data-sim-action="close"]').click()
                 await expect(dock).to_contain_text(baseline+" → "+closed)
                 assert await page.evaluate("__app.simulation.state.phase") == "closed"
@@ -111,6 +145,21 @@ async def run(browser, url, ok, errors, out):
             await dock.locator("select").first.select_option("s04-hirtshals-ferries")
             await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
             assert await page.evaluate("__app.simulation.state.phase") == "limited"
+            service = dock.locator(".simulation-service-function")
+            await service.locator("summary").first.click()
+            snapshot = await page.evaluate("__app.simulation.state")
+            await expect(service.locator("[data-function-output]")).to_contain_text("Provision: 40 · threshold not met.")
+            await service.locator('[data-function-field="disruption"]').fill("0")
+            await service.get_by_role("button", name="Apply service assumptions").click()
+            await expect(service.locator("[data-function-output]")).to_contain_text("Provision: 0 · threshold not met.")
+            await service.locator('[data-function-field="demand"]').fill("")
+            await service.get_by_role("button", name="Apply service assumptions").click()
+            await expect(service.locator("[data-function-output]")).to_contain_text("Unserved demand: Unknown")
+            await service.get_by_text("Published transport context (not model inputs)", exact=True).click()
+            await expect(service).to_contain_text("723,000 passenger movements")
+            assert await page.evaluate("__app.simulation.state") == snapshot
+            await page.screenshot(path=str(out / ("service-function-mobile.png" if mobile else "service-function-desktop.png")))
+            await service.locator("summary").first.click()
             network = dock.locator(".simulation-network").first
             await network.locator("summary").first.click()
             await network.locator('[data-network-field="threshold"]').fill("210")
