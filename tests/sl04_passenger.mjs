@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {passengerRun,validatePassenger,passengerSensitivity} from "../web/js/ext/simulation/passenger-model.mjs";
+import {passengerRun,validatePassenger,passengerSensitivity,passengerDefinition,readPassengerDefinition} from "../web/js/ext/simulation/passenger-model.mjs";
 const synthetic={schema_version:1,model_kind:"bounded_simplified_connectivity",result_kind:"simulation",id:"synthetic:passenger-pilot",geography:{origin:"o",destinations:["d"],bounds_xy:[0,0,10,10]},nodes:["o","x","d"].map((id,i)=>({id,name:id,municipality_id:"synthetic",x:i+1,y:i+1})),edges:[{id:"air",from:"o",to:"d",connection_type:"flight",bidirectional:true,baseline_cost_min:60},{id:"rail-a",from:"o",to:"x",connection_type:"rail",bidirectional:true,baseline_cost_min:60},{id:"rail-b",from:"x",to:"d",connection_type:"rail",bidirectional:true,baseline_cost_min:60}],event:{edge_id:"air",limited_service_extra_min:60},metrics:{thresholds_min:[60,120]},initial_phase:"baseline",transitions:{baseline:{},closed:{},limited:{},restored:{}},actions:{}};
 const cfg={version:1,destination:"d",periods:4,period_minutes:60,threshold_min:120,demand:10,alternative_pct:50,max_wait_periods:2,edge_caps:[{id:"air",cap:10,occupied_forward:0,occupied_reverse:0},{id:"rail-a",cap:6,occupied_forward:1,occupied_reverse:1},{id:"rail-b",cap:4,occupied_forward:0,occupied_reverse:0}],disruptions:[{id:"r1",target:{kind:"connection",id:"air"},direction:"forward",start:1,end:3,restore:null,mode:"closed",extra_min:0,cap:0}]};
 const before=JSON.stringify([synthetic,cfg]),r=passengerRun(synthetic,cfg);
@@ -34,3 +34,9 @@ const rail=passengerRun(actual,realCfg);assert.equal(rail.intervention.alternati
 console.log("Passenger model: competing capacity, directional disruption, transfer-free journey accounting, waiting, cancellation and conservation passed.");
 const cases=passengerSensitivity(synthetic,cfg);assert.equal(cases.length,9);const center=cases.find(x=>x.demand_pct===100&&x.capacity_pct===100);assert.equal(center.baseline_completed,r.baseline.completed);assert.equal(center.intervention_completed,r.intervention.completed);assert.equal(center.waiting,r.intervention.waiting);assert.deepEqual(passengerSensitivity(synthetic,cfg),cases);assert.equal(JSON.stringify([synthetic,cfg]),before);
 for(const c of cases)assert.equal(c.demand*cfg.periods,c.intervention_completed+c.waiting+c.cancelled+c.in_transit);
+
+const identity="a".repeat(64),definition=passengerDefinition(synthetic,identity,cfg);
+assert.deepEqual(readPassengerDefinition(synthetic,identity,JSON.parse(JSON.stringify(definition))),validatePassenger(synthetic,cfg));
+assert.deepEqual(passengerRun(synthetic,readPassengerDefinition(synthetic,identity,definition)),r);
+for(const invalid of [{...definition,version:2},{...definition,model:"bounded-timed-dispatch/v2"},{...definition,scenario:{...definition.scenario,sha256:"b".repeat(64)}},{...definition,scenario:{...definition.scenario,id:"wrong"}},{...definition,config:{...cfg,demand:-1}},{...definition,extra:1}])assert.throws(()=>readPassengerDefinition(synthetic,identity,invalid));
+assert.throws(()=>passengerDefinition(synthetic,["a".repeat(64)],cfg));

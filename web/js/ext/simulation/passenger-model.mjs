@@ -90,3 +90,13 @@ export function passengerSensitivity(s,input){
  }
  return cases;
 }
+
+/** Portable assumptions are bound to the exact scenario packet, not to session commands. */
+export function passengerDefinition(s,identity,c){
+ if(typeof identity!=="string"||!(/^[a-f0-9]{64}$/).test(identity))fail("invalid scenario identity");
+ return {version:1,model:"bounded-passenger/v1",scenario:{id:s.id,sha256:identity},config:validatePassenger(s,c)};
+}
+export function readPassengerDefinition(s,identity,d){
+ if(!exact(d,["version","model","scenario","config"])||d.version!==1||d.model!=="bounded-passenger/v1"||!exact(d.scenario,["id","sha256"])||d.scenario.id!==s.id||d.scenario.sha256!==identity)fail("incompatible passenger definition");
+ return passengerDefinition(s,identity,d.config).config;
+}

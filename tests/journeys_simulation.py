@@ -115,6 +115,20 @@ async def run(browser, url, ok, errors, out):
                     await passenger.get_by_role("button", name="Apply passenger assumptions").click()
                     await expect(passenger.locator("[data-passenger-output]")).to_contain_text("New passengers: 0")
                     assert await page.evaluate("__app.simulation.state") == snapshot
+                    async with page.expect_download() as downloaded:
+                        await passenger.get_by_role("button", name="Export passenger assumptions").click()
+                    download = await downloaded.value
+                    saved = await download.path()
+                    await passenger.locator('[data-passenger-field="demand"]').fill("3")
+                    await passenger.get_by_role("button", name="Apply passenger assumptions").click()
+                    await passenger.locator("[data-passenger-import]").set_input_files(str(saved))
+                    await expect(passenger.locator("[data-passenger-status]")).to_contain_text("Passenger assumptions imported")
+                    await expect(passenger.locator('[data-passenger-field="demand"]')).to_have_value("0")
+                    await expect(passenger.locator("[data-passenger-output]")).to_contain_text("imported passenger schedule")
+                    await passenger.locator("[data-passenger-import]").set_input_files({"name":"invalid.json","mimeType":"application/json","buffer":b"{}"})
+                    await expect(passenger.locator("[data-passenger-status]")).to_contain_text("incompatible passenger definition")
+                    await expect(passenger.locator("[data-passenger-output]")).to_contain_text("New passengers: 0")
+                    assert await page.evaluate("__app.simulation.state") == snapshot
                     await passenger.locator("summary").first.click()
             exp = dock.locator(".simulation-experiment")
             await exp.locator("summary").click()
