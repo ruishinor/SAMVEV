@@ -1,0 +1,35 @@
+name: D05 W06 offline landscape tiles
+on:
+  push:
+    branches: ['staging/d05-w06-landscape-tiles']
+    paths: ['tools/w06_landscape_tiles.py', '.github/workflows/w06-landscape-tiles.yml']
+permissions:
+  contents: write
+concurrency:
+  group: d05-w06-landscape-tiles
+  cancel-in-progress: false
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy>=1.26,<3' 'pyproj>=3.6,<4' 'rasterio>=1.4,<2' 'shapely>=2,<3'
+      - name: Compile and validate preserved geometry offline
+        run: python tools/w06_landscape_tiles.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: landscape-tiles
+          path: web/terrain/landscape/
+      - name: Preserve compiled assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f web/terrain/landscape/
+          if ! git diff --cached --quiet; then
+            git commit -m "W06: preserve compiled and validated landscape boundary tiles"
+            git push origin HEAD:staging/d05-w06-landscape-tiles
+          fi
