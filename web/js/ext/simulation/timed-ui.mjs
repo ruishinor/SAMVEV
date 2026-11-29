@@ -7,14 +7,15 @@ const num=(host,label,v,min,max,key)=>{const l=el("label",label,host),i=el("inpu
 const value=i=>i.value===""?NaN:Number(i.value);
 function choose(host,label,options,current,key){const l=el("label",label,host),i=el("select",null,l);for(const [v,t] of options){const o=el("option",t,i);o.value=v;}i.value=current;if(key)i.dataset.timedField=key;return i;}
 function table(host,heads,rows){const wrap=el("div",null,host);wrap.className="simulation-table-wrap";const t=el("table",null,wrap),h=el("tr",null,el("thead",null,t));for(const v of heads)el("th",v,h).scope="col";const b=el("tbody",null,t);for(const row of rows){const tr=el("tr",null,b);for(const v of row)el("td",String(v),tr);}}
+import {mountServiceFunction} from "./service-function-ui.mjs";
 let receiptPromise;
+function loadReferenceContext(){receiptPromise??=fetch(new URL("reference-context.json",import.meta.url)).then(r=>{if(!r.ok)throw Error("Reference data unavailable");return r.json();}).catch(e=>{receiptPromise=null;throw e;});return receiptPromise;}
 async function context(host,s){
  const box=el("details",null,host);el("summary","Published reference context and calibration limits",box);let loaded=false;
  box.addEventListener("toggle",async()=>{
   if(!box.open||loaded)return;loaded=true;const content=el("div","Loading reference records…",box);
   try{
-   receiptPromise??=fetch(new URL("reference-context.json",import.meta.url)).then(r=>{if(!r.ok)throw Error("Reference data unavailable");return r.json();}).catch(e=>{receiptPromise=null;throw e;});
-   const receipt=await receiptPromise;content.replaceChildren();
+   const receipt=await loadReferenceContext();content.replaceChildren();
    el("p","Published annual flows are historical movements, not capacity, spare capacity, demand per period or a measure of the hypothetical commodity. No conversion to experimental units is made.",content);
    for(const e of s.edges){const row=receipt.observations.find(o=>o.passenger.id===e.source_flow_id);if(!row)continue;
     const p=el("p",row.passenger.value.toLocaleString("en")+" passenger movements · "+row.freight.value.toLocaleString("en")+" tonnes · "+row.source.period+" · "+row.source.direction,content);
@@ -81,11 +82,36 @@ export function mountTimed(host,s,identity,state){
   function draw(next){
    const result=timedRun(s,next);state.timedConfig=next;state.timedResult=result;state.timedSensitivity=null;out.replaceChildren();sensitivityOut.replaceChildren();
    const b=result.baseline,i=result.intervention;
-   el("h4","Applied assumptions · dispatch, arrivals and unmet demand",out);el("p","Unmet units: "+b.unmet+" baseline → "+i.unmet+" intervention. In transit at horizon: "+b.in_transit+" → "+i.in_transit+".",out);
+   el("h4","Applied assumptions · dispatch, arrivals and unmet demand",out);
+   el("p",next.periods+" periods of "+next.period_minutes+" minutes · from "+name(s.geography.origin)+" to "+next.destinations.length+" selected destinations · threshold "+next.threshold_min+" min. All quantities are assumed units, not observed freight or passenger demand.",out);
+   el("p","Unmet units: "+b.unmet+" baseline → "+i.unmet+" intervention. In transit at horizon: "+b.in_transit+" → "+i.in_transit+".",out);
    table(out,["Destination","Baseline unmet","Intervention unmet","Arrived","In transit","Stock"],i.destinations.map(d=>[name(d.id),b.destinations.find(x=>x.id===d.id).unmet,d.unmet,d.arrived,d.in_transit,d.end_stock]));
    const pick=choose(out,"Inspect intervention period",i.rows.map(r=>[String(r.period),"Period "+r.period]),"1","period");const periodOut=el("div",null,out);
-   function drawPeriod(){const r=i.rows.find(x=>String(x.period)===pick.value);periodOut.replaceChildren();el("p","Dependency blocked: "+(r.dependency_blocked?"Yes":"No")+". Dispatch budget used: "+(r.source_budget-r.unused_budget)+"/"+r.source_budget+".",periodOut);table(periodOut,["Destination","Dispatched","Arrival period","Arrived","Unmet","Stock"],r.destinations.map(d=>[name(d.id),d.dispatched,d.arrival_period??"–",d.arrived,d.unmet,d.end_stock]));table(periodOut,["Connection","State","Used","Shared limit","Forward / reverse cap","Active restrictions"],r.edges.map(e=>[edgeName(e.id),e.reason,e.used,e.limit,e.forward?e.forward.cap+" / "+e.reverse.cap:"–",e.restriction_ids?.join(", ")||"–"]));}
-   pick.addEventListener("change",drawPeriod);drawPeriod();
+   function drawPeriod(){
+    const r=i.rows.find(x=>String(x.period)===pick.value),normal=b.rows.find(x=>x.period===r.period);periodOut.replaceChildren();
+    const active=next.disruptions.filter(x=>r.period>=x.start&&r.period<Math.min(x.end,x.restore??x.end));
+    const ended=next.disruptions.filter(x=>r.period>=Math.min(x.end,x.restore??x.end));
+    const reach=row=>row.destinations.filter(d=>d.cost_min!==null).length;
+    const sum=(row,k)=>row.destinations.reduce((total,d)=>total+d[k],0);
+    const overview=el("p","Period "+r.period+" of "+next.periods+" · "+next.period_minutes+" min each. Paths available: "+reach(normal)+"/"+normal.destinations.length+" baseline → "+reach(r)+"/"+r.destinations.length+" intervention. Unmet units this period: "+sum(normal,"unmet")+" → "+sum(r,"unmet")+".",periodOut);
+    overview.dataset.timedPeriodSummary="";overview.setAttribute("role","status");
+    const recovery=el("p",active.length+" active restrictions; "+ended.length+" ended by this period. "+(active.length?"Some restrictions remain active.":ended.length?"Scheduled restrictions have ended; stock and deliveries may not have recovered.":"No scheduled restriction active yet.")+" The map continues to show the guided exercise or its separate preview.",periodOut);
+    recovery.dataset.timedRecovery="";
+    for(const x of active){
+     const t=targets.find(t=>t.kind===x.target.kind&&t.id===x.target.id);
+     el("p",x.id+": "+(t.kind==="connection"?edgeName(t.id):t.label)+" · "+x.direction+" · "+(x.mode==="closed"?"closure":x.extra_min+" extra min, cap "+x.cap)+" · ends before period "+Math.min(x.end,x.restore??x.end),periodOut);
+    }
+    el("p","Dependency blocked: "+(r.dependency_blocked?"Yes":"No")+". Dispatch budget used: "+(r.source_budget-r.unused_budget)+"/"+r.source_budget+" assumed units. Paths above "+next.threshold_min+" min are not eligible for dispatch; a path may still exist even with no dispatch.",periodOut);
+    for(const d of r.destinations){
+     const n=normal.destinations.find(x=>x.id===d.id),cost=x=>x.cost_min===null?"No path in selected network":x.cost_min+" min";
+     const outcome=d.cost_min===null?"No path in selected network":d.cost_min>next.threshold_min?"Above cost limit":n.cost_min===null?"Path now available":JSON.stringify(n.path_edge_ids)!==JSON.stringify(d.path_edge_ids)?"Different path":"Same path";
+     el("p",name(d.id)+": "+cost(n)+" → "+cost(d)+" · "+outcome+".",periodOut);
+    }
+    table(periodOut,["Destination","Dispatched","Arrival period","Arrived","Unmet","Stock"],r.destinations.map(d=>[name(d.id),d.dispatched,d.arrival_period??"–",d.arrived,d.unmet,d.end_stock]));
+    table(periodOut,["Connection","State","Used","Shared limit","Forward / reverse cap","Active restrictions"],r.edges.map(e=>[edgeName(e.id),e.reason,e.used,e.limit,e.forward?e.forward.cap+" / "+e.reverse.cap:"–",e.restriction_ids?.join(", ")||"–"]));
+   }
+   pick.value=String(Math.min(next.periods,state.timedPeriod||1));
+   pick.addEventListener("change",()=>{state.timedPeriod=Number(pick.value);drawPeriod();});drawPeriod();
   }
   function run(){try{draw(read());status.textContent="Timed experiment calculated.";}catch(e){status.textContent=e.message;}}
   btn(actions,"Run timed experiment",run);btn(actions,"Reset timed assumptions",()=>{apply(timedDefaults(s));status.textContent="Timed assumptions reset.";});
@@ -98,4 +124,5 @@ export function mountTimed(host,s,identity,state){
   draw(c);context(root,s);
  }
  root.addEventListener("toggle",()=>{if(root.isConnected){state.timedOpen=root.open;if(root.open)mount();}});if(root.open)mount();
+ mountServiceFunction(host,s,loadReferenceContext);
 }
