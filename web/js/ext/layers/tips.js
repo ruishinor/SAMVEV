@@ -29,12 +29,13 @@ export const tips = {
       muted("Eurostat maritime statistics (main ports, gross weight of goods). The port symbol uses an approximate town or port reference, not a harbour layout."),
     ].join("<br>");
   },
-  airport(a) {
+  airport(a, _model, mapped = false) {
     const HUB = { L: "Large airport (10 M+ passengers)", M: "Medium (2–10 M)", S: "Small (0.3–2 M)", N: "Regional (under 0.3 M)" };
     const lines = [`<b>${esc(a.iata || a.id)} · ${esc(a.name)}</b> ${muted(esc([a.city, a.country].filter(Boolean).join(", ")))}`];
     if (a.hub) lines.push(esc(HUB[a.hub] || a.hub));
     if (a.passengers != null) lines.push(`<b>${num(a.passengers)}</b> passengers carried in ${esc(a.year)} (arrivals + departures)`);
-    lines.push(muted("Eurostat avia_paoa; airport reference points from OurAirports. The runway artwork is a symbol, not the actual airport layout."));
+    lines.push(muted(mapped ? "Eurostat avia_paoa. Runway lines and airport reference point from OurAirports."
+      : "Eurostat avia_paoa. Airport reference point from OurAirports. The runway artwork is illustrative."));
     return lines.join("<br>");
   },
   fort(f, m) {

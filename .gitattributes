@@ -1,3 +1,8 @@
 # These source manifests are distributed with checksums of their original bytes.
 web/terrain/buildings/osm/herning/source/source.json text eol=lf
 web/terrain/buildings/overture/*/source.json text eol=lf
+
+# D10 checks the original byte counts and hashes of these packets.
+data/prepared/d10/**/*.json text eol=lf
+web/data/extended-geography.json text eol=lf
+web/data/territory-detail/*.json text eol=lf

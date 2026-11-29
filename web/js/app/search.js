@@ -1,4 +1,4 @@
-// Top-bar search over cities and states: prefix matches first, then word-prefix, then substring; ties by population.
+// Top-bar search: prefix matches first, then word-prefix, then substring. Places with a population break ties first.
 import { esc, popShort } from "../format.js";
 import { icon } from "../ui/icon.js";
 
@@ -30,6 +30,8 @@ export function initSearch(opts) {
     entries.push({ kind: "state", index, name: s.name, n: norm(s.name), full: norm(s.abbr), abbr: (s.abbr || "").toLowerCase(),
       pop: s.population || 0, sub: `${({ NO: "County", SE: "County (län)", DK: "Region" })[s.country] || "Region"}`, label: s.name });
   });
+
+  for (const entry of opts.territories || []) entries.push({kind:"territory",entry,name:entry.name,n:norm(entry.name),full:norm((entry.aliases||[]).join(" ")),pop:0,sub:entry.sub||"North Atlantic territory",label:entry.name});
 
   let results = [];
   let sel = -1;
@@ -66,7 +68,7 @@ export function initSearch(opts) {
 
   function render() {
     if (!results.length) {
-      box.innerHTML = input.value.trim() ? `<div class="sr-empty">No municipality, town or region matches “${esc(input.value.trim())}”</div>` : "";
+      box.innerHTML = input.value.trim() ? `<div class="sr-empty">No place or region matches “${esc(input.value.trim())}”</div>` : "";
       box.hidden = !input.value.trim();
       input.setAttribute("aria-expanded", String(!box.hidden));
       input.removeAttribute("aria-activedescendant");
@@ -75,7 +77,7 @@ export function initSearch(opts) {
     }
     box.innerHTML = results
       .map((e, i) => `<div class="sr-item ${i === sel ? "sel" : ""}" role="option" id="sr-${i}" aria-selected="${i === sel}" data-i="${i}">
-        <span class="sr-ic">${e.kind === "state" ? icon("terrain", "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
+        <span class="sr-ic">${e.kind === "site" ? icon(e.icon, "📍", { size: 16 }) : e.kind === "state" ? icon("terrain", "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
         <span class="sr-main"><b>${esc(e.label)}</b><span class="sr-sub">${esc(e.sub)}</span></span>
         <span class="sr-pop">${e.pop ? popShort(e.pop) : ""}</span></div>`)
       .join("");
@@ -92,7 +94,8 @@ export function initSearch(opts) {
     close();
     input.value = "";
     input.blur();
-    opts.onPick(e.kind === "city" ? { kind: "city", city: e.city } : { kind: "state", index: e.index });
+    if (e.kind === "site") e.pick();
+    else opts.onPick(e.kind === "territory" ? {kind:"territory",entry:e.entry} : e.kind === "city" ? { kind: "city", city: e.city } : { kind: "state", index: e.index });
   }
 
   function close() {
@@ -160,6 +163,13 @@ export function initSearch(opts) {
     close() {
       close();
       input.blur();
+    },
+    addSites(sites, onPick) {
+      for (const site of sites) {
+        entries.push({ kind: "site", n: norm(site.name), full: norm(site.alias), abbr: norm(site.code), pop: 0,
+          label: site.name, sub: site.where, icon: site.icon, pick: () => onPick(site) });
+      }
+      if (document.activeElement === input && input.value.trim()) input.dispatchEvent(new Event("input"));
     },
     query,
     get isOpen() { return document.activeElement === input || !box.hidden; },

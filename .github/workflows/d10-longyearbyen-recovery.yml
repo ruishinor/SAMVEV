@@ -1,0 +1,26 @@
+name: Longyearbyen bounded settlement recovery
+on:
+  push:
+    branches: [staging/d10-detail-recovery-remaining]
+    paths:
+      - 'tools/d10_longyearbyen_recovery.py'
+      - '.github/workflows/d10-longyearbyen-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements.txt rasterio osmium
+      - run: python -m tools.d10_longyearbyen_recovery --out tests/results/longyearbyen-recovery
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: longyearbyen-settlement-candidate
+          path: tests/results/longyearbyen-recovery/
+          if-no-files-found: warn

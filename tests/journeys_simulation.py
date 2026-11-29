@@ -1,6 +1,7 @@
 """Interactive simulation mode, exact fixture results, persistence and map selection."""
 from playwright.async_api import expect
 import time
+import json
 
 
 async def run(browser, url, ok, errors, out):
@@ -33,9 +34,49 @@ async def run(browser, url, ok, errors, out):
                 await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ident)
                 times.append(round((time.perf_counter()-t)*1000, 1))
                 await expect(dock).to_contain_text(baseline+" → "+baseline)
+                if ident == "s02a2-oslo-bergen-rail":
+                    await expect(dock).to_contain_text("published scheduled service pattern")
+                    before = await page.evaluate("__app.simulation.result")
+                    assert await page.evaluate("Object.keys(__app.simulation.routeGeometry.edges).length") == 2
+                    toggle = dock.get_by_role("button", name="Schematic view")
+                    await toggle.click()
+                    await expect(toggle).to_have_attribute("aria-pressed", "true")
+                    assert await page.evaluate("__app.simulation.routeGeometry") is None
+                    await toggle.click()
+                    await expect(toggle).to_have_attribute("aria-pressed", "false")
+                    assert await page.evaluate("__app.simulation.result") == before
+                    await dock.get_by_role("button", name="Frame map").click()
+                    await page.wait_for_function("() => !__app.cam.moving")
+                    pos = await page.evaluate("""() => {
+                        const g=__app.simulation.routeGeometry, cam=__app.cam, area=__app.visibleArea();
+                        const screen=p=>cam.toScreenSurface(p.x,p.y);
+                        const nodes=Object.values(g.anchors).map(screen);
+                        const pts=g.edges['rail:oslo-geilo'].map(screen);
+                        const chord=[pts[0],pts.at(-1)], [a,b]=chord, dx=b[0]-a[0],dy=b[1]-a[1];
+                        const distance=p=>{const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);};
+                        const candidates=pts.filter(p=>p[0]>area.x0+18&&p[0]<area.x1-18&&p[1]>area.y0+18&&p[1]<area.y1-18&&nodes.every(n=>Math.hypot(n[0]-p[0],n[1]-p[1])>22));
+                        candidates.sort((a,b)=>distance(b)-distance(a));
+                        return candidates[0]||null;
+                    }""")
+                    assert pos, "No visible rail shape point"
+                    if mobile:
+                        await page.touchscreen.tap(*pos)
+                    else:
+                        await page.mouse.click(*pos)
+                    await page.wait_for_function("() => __app.simulation.selection?.id === 'rail:oslo-geilo'")
+                    await expect(dock).to_contain_text("Published scheduled service pattern; visual only")
+                    await page.screenshot(path=str(out / ("rail-route-mobile.png" if mobile else "rail-route-desktop.png")))
+                else:
+                    assert await page.evaluate("__app.simulation.routeGeometry") is None
                 await dock.locator('[data-sim-action="close"]').click()
                 await expect(dock).to_contain_text(baseline+" → "+closed)
                 assert await page.evaluate("__app.simulation.state.phase") == "closed"
+                await expect(dock.locator("[data-simulation-consequence]")).to_contain_text("selected destinations reachable")
+                await expect(dock.locator("[data-simulation-legend]")).to_contain_text("new path segment")
+                if ident == "s02a2-oslo-tromso-flight":
+                    await expect(dock.locator("[data-simulation-path-outcome]").filter(has_text="Different path")).to_contain_text("+115 min")
+                else:
+                    await expect(dock.locator("[data-simulation-path-outcome]").filter(has_text="No path in selected network")).to_have_count(1)
                 await dock.locator('[data-sim-action="limited_service"]').click()
                 await expect(dock).to_contain_text(baseline+" → "+limited)
                 await dock.get_by_role("button", name="Save locally").click()
@@ -64,6 +105,41 @@ async def run(browser, url, ok, errors, out):
                 await dock.locator('[data-sim-action="restart"]').click()
                 await expect(dock).to_contain_text(baseline+" → "+baseline)
                 assert await page.evaluate("__app.simulation.state.step") == 0
+                if ident == "s02a2-oslo-stockholm-rail":
+                    passenger = dock.locator(".simulation-passenger")
+                    await passenger.locator("summary").first.click()
+                    await expect(passenger).to_contain_text("No verified aviation alternative")
+                    await expect(passenger.locator("[data-passenger-output]")).to_contain_text("Alternative-path dispatches: 0 → 0")
+                    snapshot = await page.evaluate("__app.simulation.state")
+                    await passenger.locator('[data-passenger-field="demand"]').fill("0")
+                    await passenger.get_by_role("button", name="Apply passenger assumptions").click()
+                    await expect(passenger.locator("[data-passenger-output]")).to_contain_text("New passengers: 0")
+                    assert await page.evaluate("__app.simulation.state") == snapshot
+                    async with page.expect_download() as downloaded:
+                        await passenger.get_by_role("button", name="Export passenger assumptions").click()
+                    download = await downloaded.value
+                    saved = await download.path()
+                    await passenger.locator('[data-passenger-field="demand"]').fill("3")
+                    await passenger.get_by_role("button", name="Apply passenger assumptions").click()
+                    await passenger.locator("[data-passenger-import]").set_input_files(str(saved))
+                    await expect(passenger.locator("[data-passenger-status]")).to_contain_text("Passenger assumptions imported")
+                    await expect(passenger.locator('[data-passenger-field="demand"]')).to_have_value("0")
+                    await expect(passenger.locator("[data-passenger-output]")).to_contain_text("imported passenger schedule")
+                    await passenger.locator("[data-passenger-import]").set_input_files({"name":"invalid.json","mimeType":"application/json","buffer":b"{}"})
+                    await expect(passenger.locator("[data-passenger-status]")).to_contain_text("incompatible passenger definition")
+                    await expect(passenger.locator("[data-passenger-output]")).to_contain_text("New passengers: 0")
+                    assert await page.evaluate("__app.simulation.state") == snapshot
+                    await passenger.locator("summary").first.click()
+                    multi = dock.locator(".simulation-passenger-multimodal")
+                    await multi.locator("summary").first.click()
+                    await expect(multi.locator("[data-passenger-output]")).to_contain_text("Normal path: 217 min")
+                    await multi.get_by_text("Inspect shared capacity and competing occupancy", exact=True).click()
+                    await multi.get_by_role("button", name="Show selected period on map").click()
+                    assert (await page.evaluate("__app.simulation.passengerPreview")).get("period") == 1
+                    assert await page.evaluate("__app.simulation.state") == snapshot
+                    await multi.get_by_role("button", name="Return to guided map").click()
+                    assert await page.evaluate("__app.simulation.passengerPreview") is None
+                    await multi.locator("summary").first.click()
             exp = dock.locator(".simulation-experiment")
             await exp.locator("summary").click()
             await exp.locator('[data-experiment-field="threshold_min"]').fill("1440")
@@ -76,9 +152,11 @@ async def run(browser, url, ok, errors, out):
             await expect(exp.locator('[data-experiment-field="demand"]')).to_have_value("10")
             await exp.locator("[data-experiment-preview]").select_option("3")
             assert await page.evaluate("__app.simulation.experimentPreview.phase") == "closed"
+            await expect(dock.locator("[data-simulation-preview-notice]")).to_contain_text("Map only: experiment period 3")
             assert await page.evaluate("__app.simulation.state.phase") == "baseline"
             await exp.locator("[data-experiment-preview]").select_option("")
             assert await page.evaluate("__app.simulation.experimentPreview") is None
+            await expect(dock.locator("[data-simulation-preview-notice]")).to_have_count(0)
             await exp.locator("summary").click()
             await dock.get_by_role("button", name="Frame map").click()
             await page.wait_for_function("() => !__app.cam.moving")
@@ -102,6 +180,21 @@ async def run(browser, url, ok, errors, out):
             await dock.locator("select").first.select_option("s04-hirtshals-ferries")
             await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
             assert await page.evaluate("__app.simulation.state.phase") == "limited"
+            service = dock.locator(".simulation-service-function")
+            await service.locator("summary").first.click()
+            snapshot = await page.evaluate("__app.simulation.state")
+            await expect(service.locator("[data-function-output]")).to_contain_text("Provision: 40 · threshold not met.")
+            await service.locator('[data-function-field="disruption"]').fill("0")
+            await service.get_by_role("button", name="Apply service assumptions").click()
+            await expect(service.locator("[data-function-output]")).to_contain_text("Provision: 0 · threshold not met.")
+            await service.locator('[data-function-field="demand"]').fill("")
+            await service.get_by_role("button", name="Apply service assumptions").click()
+            await expect(service.locator("[data-function-output]")).to_contain_text("Unserved demand: Unknown")
+            await service.get_by_text("Published transport context (not model inputs)", exact=True).click()
+            await expect(service).to_contain_text("723,000 passenger movements")
+            assert await page.evaluate("__app.simulation.state") == snapshot
+            await page.screenshot(path=str(out / ("service-function-mobile.png" if mobile else "service-function-desktop.png")))
+            await service.locator("summary").first.click()
             network = dock.locator(".simulation-network").first
             await network.locator("summary").first.click()
             await network.locator('[data-network-field="threshold"]').fill("210")
@@ -157,6 +250,76 @@ async def run(browser, url, ok, errors, out):
             await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
             await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("12")
             await page.screenshot(path=str(out / ("allocation-mobile.png" if mobile else "allocation-desktop.png")))
+            timed = dock.locator(".simulation-timed")
+            await timed.locator("summary").first.click()
+            await timed.locator('[data-timed-field="period_minutes"]').fill("240")
+            await timed.get_by_role("button", name="Run timed experiment").click()
+            assert await page.evaluate("__app.simulation.timedExperiment.intervention.rows[1].destinations.map(d=>d.arrived)") == [10,5]
+            assert await page.evaluate("__app.simulation.timedExperiment.intervention.rows[1].destinations.map(d=>d.dispatched)") == [0,10]
+            period = timed.locator('[data-timed-field="period"]')
+            applied = await page.evaluate("__app.simulation.timedExperiment")
+            await period.select_option("2")
+            await expect(timed.locator("[data-timed-period-summary]")).to_contain_text("2/2 baseline → 1/2 intervention")
+            await expect(timed.locator("[data-timed-recovery]")).to_contain_text("1 active restrictions")
+            await period.select_option("6")
+            await expect(timed.locator("[data-timed-recovery]")).to_contain_text("Scheduled restrictions have ended")
+            assert await page.evaluate("__app.simulation.timedExperiment") == applied
+            await timed.get_by_role("button", name="Run sensitivity grid").click()
+            assert await page.evaluate("__app.simulation.timedSensitivity.cases.length") == 9
+            await timed.get_by_role("button", name="Save timed experiment").click()
+            await expect(timed.locator("[data-timed-status]")).to_contain_text("saved")
+            await timed.locator('[data-timed-field="source_budget"]').fill("0")
+            await timed.get_by_role("button", name="Load timed experiment").click()
+            await expect(timed.locator('[data-timed-field="source_budget"]')).to_have_value("15")
+            # The scoped schedule editor keeps draft and calculated output separate.
+            saved = await page.evaluate("JSON.parse(localStorage.getItem('nordicciv.timed.v2:s04-hirtshals-ferries'))")
+            assert saved["version"] == 2
+            schedule = timed.get_by_text("Configure connection schedules and limits", exact=True)
+            await schedule.click()
+            await timed.get_by_role("button", name="Add restriction").click()
+            row = timed.locator('[data-restriction-id="r2"]')
+            await row.locator('[data-timed-field="restriction_mode"]').select_option("limited")
+            await row.locator('[data-timed-field="restriction_end"]').fill("3")
+            await row.locator('[data-timed-field="restriction_restore"]').fill("2")
+            await row.locator('[data-timed-field="restriction_extra"]').fill("30")
+            await row.locator('[data-timed-field="restriction_cap"]').fill("3")
+            before_timed = await page.evaluate("__app.simulation.timedExperiment")
+            await expect(timed).to_contain_text("Service area: unavailable")
+            assert await page.evaluate("__app.simulation.timedExperiment") == before_timed
+            await timed.get_by_role("button", name="Run timed experiment").click()
+            assert await page.evaluate("__app.simulation.timedExperiment.intervention.rows[0].destinations[0].dispatched") == 3
+            assert await page.evaluate("__app.simulation.timedExperiment.intervention.rows[1].destinations[0].dispatched") == 0
+            await timed.get_by_role("button", name="Load timed experiment").click()
+            await expect(row).to_have_count(0)
+            # Portable v1 input maps transparently; rejected imports leave the applied model intact.
+            legacy = json.loads(json.dumps(saved))
+            legacy["version"] = 1
+            legacy["model"] = "bounded-timed-dispatch/v1"
+            legacy["config"].pop("schema_version")
+            legacy["config"]["disruptions"] = [
+                {"id": r["target"]["id"], **{k:r[k] for k in ("start","end","mode","extra_min","cap")}}
+                for r in saved["config"]["disruptions"]
+            ]
+            upload = timed.locator('input[type="file"]')
+            await upload.set_input_files({"name":"legacy.json","mimeType":"application/json","buffer":json.dumps(legacy).encode()})
+            await expect(timed.locator("[data-timed-status]")).to_contain_text("legacy windows migrated")
+            assert await page.evaluate("__app.simulation.timedExperiment") == before_timed
+            await upload.set_input_files({"name":"oversized.json","mimeType":"application/json","buffer":b"x"*32769})
+            await expect(timed.locator("[data-timed-status]")).to_contain_text("oversized")
+            assert await page.evaluate("__app.simulation.timedExperiment") == before_timed
+            await upload.set_input_files({"name":"invalid.json","mimeType":"application/json","buffer":b'{"version":2}'})
+            await expect(timed.locator("[data-timed-status]")).to_contain_text("Incompatible")
+            assert await page.evaluate("__app.simulation.timedExperiment") == before_timed
+            await schedule.click()
+            await timed.get_by_text("Published reference context and calibration limits", exact=True).click()
+            await expect(timed).to_contain_text("729,000 tonnes")
+            await page.screenshot(path=str(out / ("timed-mobile.png" if mobile else "timed-desktop.png")))
+            await timed.locator('[data-timed-field="source_budget"]').fill("13")
+            await chooser.select_option(ids[0][0])
+            await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ids[0][0])
+            await chooser.select_option("s04-hirtshals-ferries")
+            await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
+            await expect(timed.locator('[data-timed-field="source_budget"]')).to_have_value("13")
             page.once("dialog", lambda dialog: dialog.accept())
             await dock.get_by_role("button", name="Discard exercise draft").click()
             await page.wait_for_function("() => __app.simulation.state?.phase === 'baseline'")

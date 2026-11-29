@@ -184,7 +184,9 @@ export function drawStatic(ctx, vp, w, opts) {
   // 1. Water tiles, then the water art (texture, per-cell decoration, coast foam).
   if (relief && seaReady()) {
     // one continuous sea image (depth bands from Natural Earth bathymetry): no hex steps in the water
-    drawSea(ctx);
+    const extendedWater=layers.find(l=>l.id==="north-atlantic-water");
+    const opacity=extendedWater?.legacySeaOpacity?.(vp)??1;
+    if(opacity>0)drawSea(ctx,opacity);
     worldT();
   } else if (relief) {
     for (const i of cells) {
@@ -201,15 +203,17 @@ export function drawStatic(ctx, vp, w, opts) {
   // 2. Land: the relief image (Explore), lens colours clipped to the land and shaded by the relief (Analyze), or tiles.
   upTo(Z.LAND);
   const useTerrain = !opts.lens && opts.terrainRenderer?.available;
+  const extendedGeography=opts.app?.extendedGeography;
+  const coveredByContext=i=>w.raw.owner[i]<0&&extendedGeography?.isMappedReliefGap(i,grid.cx(i),grid.cy(i));
   const drawCanvasLand = () => {
     if (relief) drawReliefTextured(ctx, vp);
-    for (const i of cells) if (!w.water[i] && (!relief || fallback.has(i))) tile(i);
+    for (const i of cells) if (!w.water[i] && (!relief || fallback.has(i)) && !coveredByContext(i)) tile(i);
   };
   const terrainGround = useTerrain && opts.terrainRenderer.draw(ctx, vp, w, opts.pitch ?? 0, {
     useRelief: relief, drawFallback: drawCanvasLand,
   });
   if (!terrainGround && relief && opts.lens) {
-    drawAnalyzeLand(ctx, vp, w, cells, opts, tile, worldT);
+    drawAnalyzeLand(ctx, vp, w, cells, opts, tile, worldT,coveredByContext);
   } else if (!terrainGround) {
     drawCanvasLand();
   }
@@ -401,7 +405,7 @@ function drawEdgeFog(ctx, vp, W, H) {
 // Analyze mode over the relief: lens colours (municipal polygons for municipal and regional lenses, hexes for hex
 // lenses) are painted on an offscreen layer, clipped to the land mask and multiplied by the gray hillshade, so the
 // statistic stays the dominant signal and the terrain only orients.
-function drawAnalyzeLand(ctx, vp, w, cells, opts, tile, worldT) {
+function drawAnalyzeLand(ctx, vp, w, cells, opts, tile, worldT,coveredByContext) {
   const cv = ctx.canvas;
   if (!landLayer || landLayer.width !== cv.width || landLayer.height !== cv.height) {
     landLayer = document.createElement("canvas");
@@ -433,7 +437,7 @@ function drawAnalyzeLand(ctx, vp, w, cells, opts, tile, worldT) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(landLayer, 0, 0);
   worldT();
-  for (const i of cells) if (!w.water[i] && fallbackHexes()?.has(i)) tile(i);
+  for (const i of cells) if (!w.water[i] && fallbackHexes()?.has(i) && !coveredByContext(i)) tile(i);
 }
 
 // Borders from the administrative polygons (coastline removed): municipal lines at municipal zoom, region lines,

@@ -10,6 +10,7 @@ export class Camera {
   constructor(worldW, worldH) {
     this.worldW = worldW;
     this.worldH = worldH;
+    this.bounds = {x0:0,y0:0,x1:worldW,y1:worldH};
     this.x = worldW / 2;
     this.y = worldH / 2;
     this.scale = 1; // screen px per km
@@ -197,9 +198,15 @@ export class Camera {
     return this.moving;
   }
 
+  setBounds({x0,y0,x1,y1}) {
+    if (![x0,y0,x1,y1].every(Number.isFinite)||x0>=x1||y0>=y1) throw new TypeError("invalid camera bounds");
+    this.bounds={x0,y0,x1,y1}; this.clamp();
+  }
+
   clamp() {
-    this.x = Math.min(this.worldW, Math.max(0, this.x));
-    this.y = Math.min(this.worldH, Math.max(0, this.y));
+    const {x0,y0,x1,y1}=this.bounds;
+    this.x=Math.min(x1,Math.max(x0,this.x));
+    this.y=Math.min(y1,Math.max(y0,this.y));
   }
 
   view() {

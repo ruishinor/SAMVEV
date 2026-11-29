@@ -1,4 +1,4 @@
-"""Compile a bounded Nuuk land/sea mask from directed OSM coastline geometry.
+"""Compile a bounded land/sea mask from directed OSM coastline geometry.
 
 OSM coastline direction places land on the left, sea on the right. The source
 lines are clipped by R02 to the exact pilot extent. Polygonize with that extent
@@ -29,11 +29,11 @@ BOUNDARY_TOLERANCE_M=.01
 SOURCE=OUT/"osm/greenland-nuuk-water"
 
 
-def compile_coast():
+def compile_coast(source_dir=SOURCE, *, entity_id="territory:GL", pilot="greenland-nuuk"):
     check()
-    source=json.loads((SOURCE/"source.json").read_text(encoding="utf-8"))
-    validation=json.loads((SOURCE/"validation.json").read_text(encoding="utf-8"))
-    raw=(SOURCE/"features.geojson.gz").read_bytes()
+    source=json.loads((source_dir/"source.json").read_text(encoding="utf-8"))
+    validation=json.loads((source_dir/"validation.json").read_text(encoding="utf-8"))
+    raw=(source_dir/"features.geojson.gz").read_bytes()
     if hashlib.sha256(raw).hexdigest()!=validation["output"]["sha256"]:
         raise ValueError("Source feature digest mismatch")
     features=json.loads(gzip.decompress(raw))["features"]
@@ -88,7 +88,7 @@ def compile_coast():
         if not wgs.is_valid:
             raise ValueError("Output geographic geometry invalid")
         out["features"].append({"type":"Feature","properties":{"kind":kind},"geometry":mapping(wgs)})
-    manifest={"schema_version":1,"entity_id":"territory:GL","pilot":"greenland-nuuk","status":"bounded_staging_only",
+    manifest={"schema_version":1,"entity_id":entity_id,"pilot":pilot,"status":"bounded_staging_only",
               "projection":p,"bounds_map_km":source["boundsMapKm"],"source":source,
               "source_feature_ids":[f["id"] for f in coastline+water_features],"source_sha256":validation["output"]["sha256"],
               "validation":stats,"method":"Directed coastline polygonization in Nordic LAEA metres; 1 mm precision; 1 cm boundary tolerance. WGS84 output. Inland water remains separate from sea.",

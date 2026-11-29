@@ -1,5 +1,13 @@
 # NordicCiv roadmap handoff — 28 November 2026
 
+## D10 North Atlantic update — 29 November 2026
+
+The shared overview from PR #42 is in main. [PR #54](https://github.com/ruishinor/nordicciv/pull/54) is the consolidated integration for the geographical continuity work from #61, the Jan Mayen coastline, mobile controls and selected territorial detail. See the [D10 source and validation notes](d10/GEOGRAPHICAL_CONTINUITY.md) and the [NordicCiv Space release record](https://chatgpt.com/space/page_ca96647ef63c8191a5f2cd4b362daf9f).
+
+Independent follow-ups are the Faroese official-data pilot in #47, the remaining infrastructure work in #48, and wider settlement coverage once suitable sources are available. The retained water extracts are already used for Tórshavn and Klaksvík in #54. Keep mainland and territorial statistics separate when adding future coverage.
+
+## 28 November handoff
+
 Stopped at the owner's explicit request to prepare a handoff due to usage limits. The roadmap is incomplete. Nothing was merged into main, released or deployed.
 
 ## Resume here
