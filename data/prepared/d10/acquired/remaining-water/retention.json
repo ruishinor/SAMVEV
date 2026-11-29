@@ -1,0 +1,52 @@
+{
+  "archive_sha256": "551cc362d8985e84568addb39b2878b93439b9f0fe8cfef40e66a8f5a954346b",
+  "artifact_id": 15292962345,
+  "files": [
+    {
+      "bytes": 2529,
+      "path": "manifest.json",
+      "sha256": "0e4ebe0e42709ac13008cdef3e9b07eb5208c4f615f5a1a517dc45fe5df5ff3d"
+    },
+    {
+      "bytes": 9660,
+      "path": "osm/klaksvik-water/features.geojson.gz",
+      "sha256": "531369c9f78864f7dac6b0b7c0d1c7e8ded9f656f1bc861c7948f1d33098af12"
+    },
+    {
+      "bytes": 2109,
+      "path": "osm/klaksvik-water/source.json",
+      "sha256": "6cf5e9412cbceb1913c0de3dcb0c583cd9ab475a0146428a9c39353ee97ec160"
+    },
+    {
+      "bytes": 82970,
+      "path": "osm/klaksvik-water/source.osm.gz",
+      "sha256": "45c6762c9722e6b2c66d6ffd7ec6df159bd2f83196206d0df47c658801d114a4"
+    },
+    {
+      "bytes": 632,
+      "path": "osm/klaksvik-water/validation.json",
+      "sha256": "9d380fc2d54d6a9d86d3ef30266528c86b7bc632a2168e63e3b69663bb4b8ee5"
+    },
+    {
+      "bytes": 5795,
+      "path": "osm/torshavn-water/features.geojson.gz",
+      "sha256": "c400b4ad834f21e048fa3968aba13b9b96f7df36fd2ff83006aa36acf0d94004"
+    },
+    {
+      "bytes": 2108,
+      "path": "osm/torshavn-water/source.json",
+      "sha256": "0cdf8816e72ef9592bd27a856f63a5384d4fdf6c2e49b8a2e09b269a38eee606"
+    },
+    {
+      "bytes": 32413,
+      "path": "osm/torshavn-water/source.osm.gz",
+      "sha256": "e55ee3ac11af06a5d492234572de4df7f52fbf6848fdff8bab7e4644c9be0fd0"
+    },
+    {
+      "bytes": 629,
+      "path": "osm/torshavn-water/validation.json",
+      "sha256": "efeb7639faaf0401371d4080c64a81192ced9323a173856a62b93556d12c04f6"
+    }
+  ],
+  "run_id": 46218226626
+}
