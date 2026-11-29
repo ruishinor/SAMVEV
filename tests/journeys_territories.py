@@ -26,6 +26,9 @@ async def run(browser,url,ok,errors,out):
                 await page.goto(root+"territories/?entity=territory%3AFO&place=ne-place%3A1159146943")
                 await expect(title).to_have_text("Tórshavn",timeout=30000)
                 await settle()
+                await page.wait_for_function("()=>__app.extendedGeography?.waterShape?.[0]>0",timeout=30000)
+                assert await page.evaluate("()=>__app.staticLayers().some(l=>l.id==='north-atlantic-water') && __app.staticLayers().some(l=>l.id==='world-context')")
+                assert await page.locator(".brand-emblem").evaluate("el=>el.tagName.toLowerCase()==='svg' && el.getBoundingClientRect().width>0")
                 assert "/territories/" not in page.url
                 assert await page.evaluate("""()=>{const a=window.__app;return a.w.grid.size===173*236 && a.cam.bounds.x0<0 && a.staticLayers().some(l=>l.id==='north-atlantic-territories')}""")
                 await expect(panel).to_contain_text("54,981")
@@ -57,6 +60,13 @@ async def run(browser,url,ok,errors,out):
                     await expect(title).to_have_text("Tórshavn")
                     await settle()
                 await page.screenshot(path=str(Path(out)/("territories-main-phone.png" if mobile else "territories-main-desktop.png")))
+                # Capture actual full coverage; home returns the camera to its established default without discarding selection data.
+                await page.evaluate("()=>{const a=__app,b=a.cam.bounds;a.fitBounds(b.x0,b.y0,b.x1,b.y1)}")
+                await settle()
+                await page.screenshot(path=str(Path(out)/("territories-full-phone.png" if mobile else "territories-full-desktop.png")))
+                await page.locator("#btn-reset-view").evaluate("el=>el.click()")
+                await settle()
+                assert await page.evaluate("()=>__app.cam.x>=0 && __app.cam.y>=0 && __app.cam.pitch===0")
                 assert await page.evaluate("()=>document.documentElement.scrollWidth<=innerWidth")
                 costs.append({"viewport":"phone" if mobile else "desktop","requests":requests,"resources":await page.evaluate("""()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/data/territories/')||e.name.endsWith('/data/north-atlantic.json')).map(e=>({name:e.name,decodedBodySize:e.decodedBodySize,encodedBodySize:e.encodedBodySize,transferSize:e.transferSize,durationMs:e.duration}))""")})
                 observations.append("phone" if mobile else "desktop")

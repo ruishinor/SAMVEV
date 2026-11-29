@@ -982,3 +982,8 @@ body.minimap-collapsed #lens-area { left:calc(64px + var(--dock-left, 0px)); }
   :is(.intro, .discovery, #city-panel) button.chip,
   .cp-save-star, .yield-info summary, .metric-source summary, .yield-explanation summary { min-height: 32px; }
 }
+
+/* D10: camera reset beside the compact minimap toggle; never covers the thumbnail centre. */
+.minimap-reset { left:calc(58px + var(--dock-left, 0px)); }
+.minimap-reset:focus-visible { outline:2px solid var(--gold-bright); outline-offset:2px; }
+@media(max-width:700px){ .minimap-reset{left:54px;} }

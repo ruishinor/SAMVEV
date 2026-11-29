@@ -18,7 +18,7 @@
 </head>
 <body>
   <header id="topbar" inert>
-    <div class="brand" title="Scandinavia: Norway, Sweden and Denmark"><img class="brand-emblem" src="logo.svg" alt=""><span class="brand-text">Scandinavia</span></div>
+    <div class="brand" title="Scandinavia: Norway, Sweden and Denmark"><svg class="brand-emblem" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120"><circle r="54" fill="#14283d" stroke="#a4b7cb" stroke-width="4"/><circle r="43" fill="none" stroke="#a4b7cb" stroke-width="5" stroke-dasharray="2 9.257"/><circle r="35" fill="#1b3148" stroke="#a4b7cb" stroke-width="2"/><path d="M0 -59l4 7h-8zM59 0l-7 4v-8zM0 59l-4-7h8zM-59 0l7-4v8z" fill="#e2ebf5"/><path d="M0 -31 7 0H-7Z" fill="#e2ebf5"/><path d="M0 31 7 0H-7Z" fill="#8297ad"/><circle r="4" fill="#e2ebf5"/></svg><span class="brand-text">Scandinavia</span></div>
     <div id="yields" class="yields" aria-label="National yields"></div>
     <div class="spacer"></div>
     <div class="search" role="search">
@@ -63,6 +63,7 @@
 
   <div id="minimap-wrap" class="panel" inert><canvas id="minimap" aria-label="Minimap: click to jump" role="img"></canvas></div>
   <button id="btn-minimap" inert class="panel minimap-toggle" aria-expanded="true" aria-controls="minimap-wrap" aria-label="Hide the minimap"></button>
+  <button id="btn-reset-view" inert type="button" class="panel minimap-toggle minimap-reset" aria-label="Reset map view" title="Reset map view"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7M5 9v11h14V9M10 20v-6h4v6"/></svg></button>
   <button id="btn-maplayers-mobile" inert class="panel maplayers-mobile" type="button" aria-haspopup="menu" aria-controls="map-layers-pop" aria-expanded="false" aria-label="Map layers" hidden>Layers</button>
 
   <div id="search-results" class="panel search-results" role="listbox" aria-label="Search results" hidden></div>
