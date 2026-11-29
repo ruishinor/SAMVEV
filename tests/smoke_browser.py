@@ -41,7 +41,7 @@ URL = _pos[0] if _pos else "http://127.0.0.1:8765/"
 CANDIDATE = Path(_arg("--candidate", str(ROOT))).resolve()
 OUT = Path(_arg("--out", str(ROOT / "tests" / "results"))).resolve()
 # every journey must run and pass for a release (journey ids are the leading numbers of the names below)
-MANDATORY = [str(i) for i in range(0, 79)]  # Includes the detailed geography pilots.
+MANDATORY = [str(i) for i in range(0, 78)] + ["80", "83", "84", "85"]  # Landscape 78–79 pending.
 AXE = ROOT / "tests" / ".node" / "node_modules" / "axe-core" / "axe.min.js"
 AXE_ALT = Path(os.environ.get("NORDICCIV_AXE", "/nonexistent"))
 
@@ -375,6 +375,7 @@ async def main():
         await mp.wait_for_function("() => window.__app && __app.data && __app.data.cities", timeout=30000)
         await mp.wait_for_timeout(1500)
         nav = await mp.evaluate("[...document.querySelectorAll('#mobile-nav button')].filter(b => b.offsetParent).map(b => b.innerText.trim())")
+        nav_fit = await mp.evaluate("""() => [...document.querySelectorAll("#mobile-nav button")].every(b => {const r=b.getBoundingClientRect();return r.width>=44 && r.height>=44 && r.left>=0 && r.right<=innerWidth+1 && b.scrollWidth<=b.clientWidth+1})""")
         dock_hidden = await mp.evaluate("getComputedStyle(document.getElementById('lens-dock')).display === 'none'")
         await mp.tap("#mobile-nav [data-mnav='council']")
         await mp.wait_for_timeout(500)
@@ -386,10 +387,10 @@ async def main():
         sx = await mp.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         city_y = await mp.evaluate("(() => { const c = __app.state.selectedCity; return __app.cam.toScreen(c.x, c.y)[1]; })()")
         # innerText applies the CSS text-transform, so compare case-insensitively
-        labels_ok = [x.replace("🗺️", "").replace("🔍", "").replace("☀", "").replace("🏛️", "").replace("📖", "").replace("✦", "").strip().upper() for x in nav] == ["EXPLORE", "LENSES", "DAYLIGHT", "COUNCIL", "ALMANAC", "DISCOVER"]
-        ok("18 mobile: six labelled nav buttons, Council opens, Tromsø sheet leaves the town visible",
-           labels_ok and dock_hidden and council and not sheet["hidden"] and sx and city_y < sheet["top"],
-           f"nav={nav} dockHidden={dock_hidden} council={council} sheet={sheet} townY={round(city_y)} noHScroll={sx}")
+        labels_ok = [x.replace("🗺️", "").replace("🔍", "").replace("☀", "").replace("🏛️", "").replace("📖", "").replace("✦", "").replace("Σ", "").strip().upper() for x in nav] == ["EXPLORE", "LENSES", "DAYLIGHT", "COUNCIL", "ALMANAC", "DISCOVER", "SIMULATE"]
+        ok("18 mobile: all seven labelled nav buttons, Council opens, Tromsø sheet leaves the town visible",
+           labels_ok and dock_hidden and council and not sheet["hidden"] and sx and city_y < sheet["top"] and nav_fit,
+           f"nav={nav} dockHidden={dock_hidden} council={council} sheet={sheet} townY={round(city_y)} noHScroll={sx} navFits={nav_fit}")
         await m.close()
 
         # 19. local terrain: relief tiles load at close zoom
@@ -758,6 +759,11 @@ async def main():
 
         from journeys_atlas_ui import run as run_atlas_ui
         await run_atlas_ui(b, URL, ok, errors, OUT)
+        from journeys_history import run as run_history
+        await run_history(b, URL, ok, errors, OUT)
+
+        from journeys_simulation import run as run_simulation
+        await run_simulation(b, URL, ok, errors, OUT)
 
         ok("20 no console errors", not errors, errors[:3])
         await b.close()

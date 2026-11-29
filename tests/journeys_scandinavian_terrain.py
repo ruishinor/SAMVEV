@@ -31,7 +31,7 @@ async def run(browser, url, ok, errors, out):
         for place, center, wet, dry, code in places:
             await page.locator("#terrain-place").select_option(place)
             await page.wait_for_function("""([x,y]) => {
-                const c = __app.cam, point=c.toWorld(c.w/2,c.h/2);
+                const a=__app, c=a.cam, v=a.visibleArea(), point=c.toWorld((v.x0+v.x1)/2,(v.y0+v.y1)/2);
                 return !c.flight && Math.abs(c.w/c.scale-8)<.01 && Math.hypot(point[0]-x,point[1]-y)<.04;
             }""", arg=center)
             await settle(page)

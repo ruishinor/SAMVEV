@@ -52,12 +52,17 @@ def write_json(path, value):
     tmp.replace(path)
 
 
+def dem_tile_name(south, west):
+    ns, ew = ("N" if south >= 0 else "S"), ("E" if west >= 0 else "W")
+    return f"Copernicus_DSM_COG_10_{ns}{abs(south):02d}_00_{ew}{abs(west):03d}_00_DEM"
+
+
 def source_window(lon, lat, south, west, offline):
     """Read a cropped native-resolution COG window, never a full national raster."""
     import rasterio
     from rasterio.windows import Window
 
-    name = f"Copernicus_DSM_COG_10_N{south:02d}_00_E{west:03d}_00_DEM"
+    name = dem_tile_name(south, west)
     url = f"https://copernicus-dem-30m.s3.amazonaws.com/{name}/{name}.tif"
     # The COG pixels are point samples. Record actual affine/window values, not guessed spacing.
     request_key = sha(np.array([lon.min(), lat.min(), lon.max(), lat.max()], dtype="<f8").tobytes())[:16]

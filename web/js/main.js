@@ -7,7 +7,7 @@ import { showCellTooltip, showCityTooltip, showHtmlTooltip, showResourceTooltip,
 import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
 import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
 import { openStatePanel } from "./ui/statePanel.js";
-import { installSheetSwipe, expandPanel, showPanelTab } from "./ui/infoPanel.js";
+import { installSheetSwipe, expandPanel, showPanelTab, panelCollapsed, setPanelCollapsed } from "./ui/infoPanel.js";
 import { initPedia } from "./ui/pedia.js";
 import { initYieldReports } from "./ui/yieldReport.js";
 import { Minimap } from "./ui/minimap.js";
@@ -1052,6 +1052,7 @@ async function main() {
       }
       if (item != null) return { layer: l, item };
     }
+    if (hitResource(mx, my)) return null;
     if (!state.lens && terrainRenderer?.available && cam.w / cam.scale <= 30 && transportTiles) {
       const item=transportTiles.hit(mx,my,cam);
       if(item) return {layer:{id:"detailed-transport",tooltip:transportTooltip},item};
@@ -1523,6 +1524,7 @@ async function main() {
     get: () => panelEl.querySelector("[data-cptab][aria-selected=true]")?.dataset.cptab || null,
     set: value => showPanelTab(value, { fallback: true }),
   });
+  url.register("panel-collapsed", { get: () => panelCollapsed() ? "1" : null, set: value => setPanelCollapsed(value==="1",{write:false}) });
   url.register("report", { get: () => reports.view, set: value => reports.restoreView(value) });
   resize();
   setLens(null);
