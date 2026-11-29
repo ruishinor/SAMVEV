@@ -1,0 +1,24 @@
+{
+  "datasetId": "urn:dmp:ds:marker-2026",
+  "verified": true,
+  "attempts": [
+    {
+      "url": "https://datakatalog.miljoeportal.dk/api/datasets?filter=equals%28id%2C%27urn%3Admp%3Ads%3Amarker-2026%27%29&include=license%2CwfsSource&locale=dk&orgname=NordicCiv&appname=W06&appurlname=https%3A%2F%2Fgithub.com%2Fruishinor%2Fnordicciv",
+      "status": 200,
+      "sha256": "7a95bf315c41e8f3089310905de5549aa932bd0a1d4317712115262d800140ce",
+      "bytes": 1990,
+      "contentType": "application/vnd.api+json"
+    }
+  ],
+  "licence": "CC0 1.0",
+  "evidence": {
+    "id": "06ddb49d-9bce-43b8-9db0-afab00e58a4d",
+    "attributes": {
+      "name": "Creative Common - CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.da",
+      "created": "2023-02-16 13:55:43Z",
+      "updated": "2025-05-14 10:05:01Z"
+    }
+  },
+  "sourceUrl": "https://datakatalog.miljoeportal.dk/api/datasets?filter=equals%28id%2C%27urn%3Admp%3Ads%3Amarker-2026%27%29&include=license%2CwfsSource&locale=dk&orgname=NordicCiv&appname=W06&appurlname=https%3A%2F%2Fgithub.com%2Fruishinor%2Fnordicciv"
+}

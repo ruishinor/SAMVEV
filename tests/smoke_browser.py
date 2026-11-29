@@ -41,7 +41,7 @@ URL = _pos[0] if _pos else "http://127.0.0.1:8765/"
 CANDIDATE = Path(_arg("--candidate", str(ROOT))).resolve()
 OUT = Path(_arg("--out", str(ROOT / "tests" / "results"))).resolve()
 # every journey must run and pass for a release (journey ids are the leading numbers of the names below)
-MANDATORY = [str(i) for i in range(0, 75)] + ["78","79"]  # D05 landscape; 75–77 reserved by D08/D07/D06.
+MANDATORY = [str(i) for i in range(0, 76)] + ["78","79"]  # D05 landscape; 75–77 reserved by D08/D07/D06.
 AXE = ROOT / "tests" / ".node" / "node_modules" / "axe-core" / "axe.min.js"
 AXE_ALT = Path(os.environ.get("NORDICCIV_AXE", "/nonexistent"))
 
@@ -747,6 +747,8 @@ async def main():
         await run_terrain(b, URL, ok, errors, OUT)
         from journeys_detailed_terrain import run as run_detailed_terrain
         await run_detailed_terrain(b, URL, ok, errors, OUT)
+        from journeys_sites import run as run_sites
+        await run_sites(b, URL, ok, errors, OUT)
         from journeys_landscape import run as run_landscape
         await run_landscape(b, URL, ok, errors, OUT)
 
