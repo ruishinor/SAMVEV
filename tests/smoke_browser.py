@@ -41,7 +41,7 @@ URL = _pos[0] if _pos else "http://127.0.0.1:8765/"
 CANDIDATE = Path(_arg("--candidate", str(ROOT))).resolve()
 OUT = Path(_arg("--out", str(ROOT / "tests" / "results"))).resolve()
 # every journey must run and pass for a release (journey ids are the leading numbers of the names below)
-MANDATORY = [str(i) for i in range(0, 78)] + ["82"]  # Territorial runtime; 78–81 pending.
+MANDATORY = [str(i) for i in range(0, 78)] + ["80", "82"]  # Landscape 78–79 pending.
 AXE = ROOT / "tests" / ".node" / "node_modules" / "axe-core" / "axe.min.js"
 AXE_ALT = Path(os.environ.get("NORDICCIV_AXE", "/nonexistent"))
 
@@ -756,6 +756,8 @@ async def main():
 
         from journeys_atlas_ui import run as run_atlas_ui
         await run_atlas_ui(b, URL, ok, errors, OUT)
+        from journeys_history import run as run_history
+        await run_history(b, URL, ok, errors, OUT)
         from journeys_territories import run as run_territories
         await run_territories(b, URL, ok, errors, OUT)
 
