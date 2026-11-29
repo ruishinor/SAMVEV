@@ -56,8 +56,8 @@ export function yieldTiles(nation, o, rankOf, ranks = o.ranks) {
   }).join("");
 }
 
-function row(label, value, cmp = "", tip = "") {
-  return `<div class="stat-row" ${tip ? `title="${esc(tip)}"` : ""}><span class="sl">${label}</span><span><b>${value}</b>${cmp ? `<span class="cmp">${cmp}</span>` : ""}</span></div>`;
+function row(label, value, cmp = "", tip = "", sources = "") {
+  return `<div class="stat-row" ${tip ? `title="${esc(tip)}"` : ""}><span class="sl">${label}</span><span><b>${value}</b>${sources}${cmp ? `<span class="cmp">${cmp}</span>` : ""}</span></div>`;
 }
 
 /** Jobs by harmonised industry group, with location quotients against Norway+Sweden+Denmark. */
@@ -108,9 +108,9 @@ const SOURCES = {
   NO: [["Population, age", "SSB 07459 (1 January 2008–2026, 2024 municipalities, aggregated series)"], ["Area", "SSB 09280 (2026)"],
     ["Jobs by industry", "SSB 07984 (employed 15–74 by place of work, Q4 2024)"], ["Income", "SSB 06944 (median household income after tax, 2024)"]],
   SE: [["Population, area", "SCB TAB628 (31 December 2007–2025)"], ["Age", "SCB TAB5557 (2025)"],
-    ["Jobs by industry", "SCB TAB3204 (employed 16–74 by place of work, November 2024)"], ["Income", "SCB TAB4840 (median net income 20+, 2024)"]],
-  DK: [["Population, age", "DST FOLK1A (1st quarter 2008–2026)"], ["Area", "DST ARE207"],
-    ["Jobs by industry", "DST RAS501 (employed by place of work, November 2024)"], ["Income", "DST INDKP101 (average disposable income per person, 2024)"]],
+    ["Jobs by industry", "SCB TAB3204 (employed by place of work, 2024)"], ["Income", "SCB TAB4840 (median net income 20+, 2024)"]],
+  DK: [["Population, age", "DST FOLK1A (1st quarter 2008–2026)"], ["Area", "DST ARE207 (2026)"],
+    ["Jobs by industry", "DST RAS501 (employed by place of work, November 2024)"], ["Income", "DST INDKP101 (average disposable income of people with income, 2024)"]],
 };
 
 export function openCityPanel(city, ctx) {
@@ -127,6 +127,12 @@ export function openCityPanel(city, ctx) {
   const popRef = sourceRef(registry, city.country, popTable, "Population");
   const jobsRef = sourceRef(registry, city.country, jobsTable, "Jobs by industry");
   const gdpRef = sourceRef(registry, city.country, {NO:"09391",SE:"TAB3138",DK:"NRHP"}[city.country], "Regional economic output");
+  const areaRef = sourceRef(registry, city.country, {NO:"09280",SE:"TAB628",DK:"ARE207"}[city.country], "Municipal population and area");
+  const ageRef = sourceRef(registry, city.country, {NO:"07459",SE:"TAB5557",DK:"FOLK1A"}[city.country], "Population by age");
+  const incomeRef = sourceRef(registry, city.country, {NO:"06944",SE:"TAB4840",DK:"INDKP101"}[city.country], "Income by municipality");
+  const industryRef = city.country === "NO" ? sourceRef(registry, "NO", "11713", "Regional value added by industry") :
+    sourceRef(registry, "EU", "nama_10r_3gva", "Regional value added by industry");
+  const exchangeRef = sourceRef(registry, "EU", "ert_bil_eur_a", "Annual exchange rates");
   const t = city.type || {};
   const badge = `<span class="ctype" style="--c:${esc(t.color || "#9aa4b0")}" title="Strongest specialisation: ${esc(t.rule || "")}">${esc(t.label || "Diversified")}</span>`;
   const gy = city.growth_years || [2016, 2026];
@@ -140,13 +146,13 @@ export function openCityPanel(city, ctx) {
   const cmp = (v, nv, f) => (fin(v) && fin(nv) ? `${COUNTRY[city.country]} ${f(nv)}` : "");
   const incDef = nation.income_definitions?.[city.country] || "";
   const profile = [
-    row("Land area", city.land_km2 != null ? `${int(city.land_km2)} km²` : "–", "", "Land area (excluding fresh water where the agency separates it)"),
-    row("Density", fin(city.density) ? `${city.density < 10 ? city.density.toFixed(1) : int(city.density)} /km²` : "–", cmp(city.density, cn.density, (x) => x.toFixed(0) + " /km²")),
-    row("Aged 65+", pct(city.share_65plus), cmp(city.share_65plus, cn.share_65plus, (x) => pct(x))),
-    row("Aged 0–19", pct(city.share_0_19), cmp(city.share_0_19, cn.share_0_19, (x) => pct(x))),
+    row("Land area", city.land_km2 != null ? `${int(city.land_km2)} km²` : "–", "", "Land area (excluding fresh water where the agency separates it)", sourceLink(areaRef, "Area source", "Municipal area, 2026; Sweden: 31 December 2025. Denmark uses total area.")),
+    row("Density", fin(city.density) ? `${city.density < 10 ? city.density.toFixed(1) : int(city.density)} /km²` : "–", cmp(city.density, cn.density, (x) => x.toFixed(0) + " /km²"), "", sourceLink(popRef, "Population used for density") + sourceLink(areaRef, "Area used for density", "Residents divided by area.")),
+    row("Aged 65+", pct(city.share_65plus), cmp(city.share_65plus, cn.share_65plus, (x) => pct(x)), "", sourceLink(ageRef, "Age 65 and over source", "Share of residents; population at the start of 2026.")),
+    row("Aged 0–19", pct(city.share_0_19), cmp(city.share_0_19, cn.share_0_19, (x) => pct(x)), "", sourceLink(ageRef, "Age 0 to 19 source", "Share of residents; population at the start of 2026.")),
     row("Income relative to national reference", fin(city.income_index) ? `${Math.round(city.income_index * 100)}%` : "–",
       city.income != null ? `${int(city.income)} ${city.income_currency}` : "",
-      `${incDef}. 100% = ${COUNTRY[city.country]}'s own figure. Compare within a country only: the three statistics differ.`),
+      `${incDef}. 100% = ${COUNTRY[city.country]}'s own figure. Compare within a country only: the three statistics differ.`, sourceLink(incomeRef, "Municipal and national income source", "2024; the municipal figure is divided by the national reference.")),
     row("Nearest larger municipality", city.nearest_bigger_km != null ? `${Math.round(city.nearest_bigger_km)} km` : "– (largest)", "",
       "Straight-line distance between main settlements to the nearest municipality with more residents"),
   ].join("");
@@ -182,7 +188,7 @@ export function openCityPanel(city, ctx) {
     ? `<div class="stat-row"><span class="sl">${icon("y-gold", "🪙", { size: 14 })}Economic output (estimate)</span><span><b>≈ ${money(city.gdp)}</b>${sourceLink(gdpRef, "Regional accounts source", "Regional output is split using local jobs or population, depending on the industry.")}<span class="cmp">${city.population ? "≈ " + money(city.gdp / city.population) + " per resident" : ""}</span></span></div>
       <div class="muted small">${esc(city.gdp_region_name || city.gdp_region)}'s published ${city.gdp_year} output (${esc(city.gdp_concept || "")}) shared ${city.gdp_method === "sector"
         ? "by each industry's regional value added and this municipality's jobs in that industry (real estate by residents)" : "by this municipality's share of the region's jobs"}.
-        ${sourceLink(jobsRef, "Jobs used in the output estimate")}${sourceLink(popRef, "Population used in the output estimate")}
+        ${sourceLink(jobsRef, "Jobs used in the output estimate", "2024, by workplace.")}${sourceLink(popRef, "Population used in the output estimate", "Residents at the start of 2026.")}${sourceLink(industryRef, "Industry output used in the estimate", "2023, regional figures.")}${sourceLink(exchangeRef, "Exchange rates used in the estimate", "2023 annual average.")}
         ${fin(city.gdp_jobshare) ? `Splitting the whole figure by jobs alone would give ≈ ${money(city.gdp_jobshare)}.` : ""}
         ${city.country === "NO" ? "Norway’s figures exclude the continental shelf." : ""}</div>` : `<p class="muted">No output estimate.</p>`;
 

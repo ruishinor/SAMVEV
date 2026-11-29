@@ -428,10 +428,10 @@ export function install(app) {
       const avg = k => sum(covered.map(i => w.raw.pct?.[k]?.[i])) / covered.length / 100;
       const trees = cells.map(i => w.raw.tcd?.[i]).filter(fin);
       const where = c ? cityLink(c) : r ? esc(r.name) : "Scandinavia";
-      if (covered.length) out.push(obs(`${where}: forest ${pct(avg("forest"), 0)}, farmland ${pct(avg("crop") + avg("pasture"), 0)}, fjell heath and bare rock ${pct(avg("heath") + avg("bare"), 0)}, mires ${pct(avg("wetland"), 0)}, built-up ${pct(avg("developed"), 1)}.`,
+      if (covered.length) out.push(obs(`${where}: average shares across hexes with CORINE land-cover data (${int(covered.length)} of ${int(cells.length)} mapped hexes). Forest ${pct(avg("forest"), 0)}, farmland ${pct(avg("crop") + avg("pasture"), 0)}, fjell heath and bare rock ${pct(avg("heath") + avg("bare"), 0)}, mires ${pct(avg("wetland"), 0)}, built-up ${pct(avg("developed"), 1)}.`,
         { lensId: "cover", source: "CORINE Land Cover 2018 (1 km)" }));
       else out.push(obs(`${where}: land cover figures are unavailable.`));
-      if (trees.length) out.push(obs(`Mean tree cover density: ${(sum(trees) / trees.length).toFixed(0)}%.`,
+      if (trees.length) out.push(obs(`Mean tree cover density in ${int(trees.length)} of ${int(cells.length)} mapped hexes: ${(sum(trees) / trees.length).toFixed(0)}%.`,
         { lensId: "forest", source: "Copernicus Tree Cover Density 2018 (1 km)" }));
       const ug = lens("urban_growth");
       const urban = ug ? cells.map(i => ug.values[i]).filter(fin) : [];
