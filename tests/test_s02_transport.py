@@ -42,3 +42,33 @@ class TransportReferenceTests(unittest.TestCase):
             scenario = json.loads(path.read_text(encoding="utf-8"))
             for node in scenario["nodes"]:
                 self.assertIn(node["municipality_id"], cities, (path.name, node["id"]))
+
+    def test_experimental_model(self):
+        result = subprocess.run(["node", str(Path(__file__).with_name("s04_s08_experiments.mjs"))], capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_current_infrastructure_links(self):
+        infrastructure = json.loads((ROOT / "web/data/infrastructure.json").read_text(encoding="utf-8"))
+        transport_data = json.loads((ROOT / "web/data/transport.json").read_text(encoding="utf-8"))
+        ports = {n["id"]: n for n in infrastructure["ports"]}
+        airports = {n["id"]: n for n in infrastructure["airports"]}
+        flows = {f["id"]: f for f in transport_data["flows"]}
+        for path in sorted(ASSETS.glob("s02*.json")):
+            s = json.loads(path.read_text(encoding="utf-8"))
+            sources = {x["id"] for x in s["provenance"].get("sources", [])}
+            for n in s["nodes"]:
+                if n["kind"] == "port":
+                    current = ports[n["id"].split(":", 1)[1]]
+                    self.assertEqual(transport_data["nodes"][n["id"]]["city"], n["municipality_id"])
+                elif n["kind"] in ("airport", "airport_transfer_state"):
+                    current = airports[n["source_entity"]["id"]]
+                else:
+                    self.assertIn(n["coordinate_source"], sources)
+                    continue
+                self.assertEqual((current["x"], current["y"], current["county"]), (n["x"], n["y"], n["municipality_id"]))
+            for e in s["edges"]:
+                if "source_flow_id" in e:
+                    flow = flows[e["source_flow_id"]]
+                    self.assertEqual({flow["origin"], flow["destination"]}, {e["from"], e["to"]})
+                for source in e.get("source_ids", []):
+                    self.assertIn(source, sources)

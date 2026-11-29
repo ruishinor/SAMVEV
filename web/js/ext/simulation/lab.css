@@ -19,3 +19,9 @@
 .simulation-key [data-phase="limited"]::before {border-top:3px dashed #ffd17a;}
 .simulation-key [data-phase="restored"]::before {border-top-color:#b6f29a;}
 @media(max-width:700px){.simulation-dock{padding-bottom:calc(68px + env(safe-area-inset-bottom));}.simulation-dock .chip{min-height:44px;}}
+
+.simulation-config {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;}
+.simulation-config label:first-child {grid-column:1/-1;}
+.simulation-experiment table {width:100%;border-collapse:collapse;font-size:12px;margin:8px 0;}
+.simulation-experiment th,.simulation-experiment td {padding:5px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+.simulation-experiment th {color:var(--gold-bright);font-weight:600;}

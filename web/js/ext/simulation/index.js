@@ -6,7 +6,7 @@ const make=(tag,txt,host)=>{const e=document.createElement(tag);if(txt!=null)e.t
 const btn=(host,txt,fn)=>{const b=make("button",txt,host);b.type="button";b.className="chip";b.addEventListener("click",fn);return b;};
 const cost=v=>v===null?"No path in model":v+" min";
 export function install(app) {
-  let dock,scenario,identity,live,positions,selected,model,math,request=0,active=false,currentId=CATALOG[0].id,frameOnLoad=true;
+  let dock,scenario,identity,live,positions,selected,model,math,experiments,experimentUI,experimentState,request=0,active=false,currentId=CATALOG[0].id,frameOnLoad=true;
   const storage="nordicciv.simulation.v1";
   const projection=projectionFrom(app.data.world);
   let status,body,chooser;
@@ -23,7 +23,7 @@ export function install(app) {
     const token=++request;currentId=id;scenario=null;live=null;positions=null;selected=null;
     body.replaceChildren();chooser.value=id;report("Loading exercise…");app.requestDraw();
     try{
-      [model,math]=await Promise.all([import("./session.mjs"),import("./reference.mjs")]);
+      [model,math,experiments,experimentUI]=await Promise.all([import("./session.mjs"),import("./reference.mjs"),import("./experiments.mjs"),import("./experiment-ui.mjs")]);
       const response=await fetch(new URL(id+".json",import.meta.url));if(!response.ok)throw Error("Scenario data unavailable");
       const raw=await response.text(),s=JSON.parse(raw),hash=await model.digest(raw);
       math.validate(s);if(s.id!==id)throw Error("Scenario identity mismatch");
@@ -35,7 +35,7 @@ export function install(app) {
         coords.set(n.id,p);
       }
       if(!isCurrent(token))return;
-      scenario=s;identity=hash;positions=coords;live=model.session(s);report("Hypothetical exercise · "+names[live.state.phase]);render();if(frameMap)frame();app.hash.soon();
+      scenario=s;identity=hash;positions=coords;live=model.session(s);experimentState={open:false,config:null,result:null};report("Hypothetical exercise · "+names[live.state.phase]);render();if(frameMap)frame();app.hash.soon();
     }catch(e){if(isCurrent(token)){report(e.message);btn(body,"Retry",()=>choose(id));}}
   }
   function update(commands){if(!scenario)return;try{live=model.session(scenario,commands);report("Hypothetical exercise · "+names[live.state.phase]);render();app.requestDraw();}catch(e){report(e.message);}}
@@ -68,8 +68,8 @@ export function install(app) {
     const edgeLabel=e=>s.nodes.find(n=>n.id===e.from).name+" – "+s.nodes.find(n=>n.id===e.to).name;
     for(const e of s.edges)btn(edges,edgeLabel(e),()=>select("edge",e.id));
     for(const n of s.nodes.filter(n=>!n.physical_node_id))btn(edges,n.name,()=>select("node",n.id));
-    if(selected?.kind==="node"){const n=s.nodes.find(n=>n.id===selected.id);make("p",n.name+" · "+n.municipality_id+" · "+n.kind,body);}
-    if(selected?.kind==="edge"){const e=s.edges.find(e=>e.id===selected.id),a=math.activeEdges(s,live.state.phase).find(x=>x.id===e.id);make("p",edgeLabel(e)+" · "+cost(e.baseline_cost_min)+" → "+(a?cost(a.cost_min):"Closed"),body);}
+    if(selected?.kind==="node"){const n=s.nodes.find(n=>n.id===selected.id);make("p",n.name+" · "+n.municipality_id+" · "+n.kind,body);const ref=experiments.sourceRecord(s,n);make("p","Source identity: "+ref.kind+" · "+ref.id,body);if(ref.path)make("p",ref.path,body);if(ref.url){const link=make("a","Coordinate source",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}
+    if(selected?.kind==="edge"){const e=s.edges.find(e=>e.id===selected.id),a=math.activeEdges(s,live.state.phase).find(x=>x.id===e.id);make("p",edgeLabel(e)+" · "+cost(e.baseline_cost_min)+" → "+(a?cost(a.cost_min):"Closed"),body);make("p","Schematic service connection; not physical routing topology.",body);for(const ref of experiments.edgeSources(s,e)){make("p",ref.kind+(ref.id?" · "+ref.id:""),body);if(ref.url){const link=make("a",ref.publisher||"Service reference",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}}
     const history=make("details",null,body);make("summary","Event history ("+live.events.length+")",history);const log=make("ol",null,history);
     for(const e of live.events)make("li",e.sequence+" · "+(s.actions[e.type]||e.type)+" · "+names[e.phase],log);
     const persistence=make("div",null,body);persistence.className="chips";
@@ -83,6 +83,7 @@ export function install(app) {
     make("p","Source revision: "+s.baseline_source_revision,details);
     const seen=new Set();function sources(v){if(!v||typeof v!=="object")return;if(typeof v.url==="string"&&/^https:\/\//.test(v.url)&&!seen.has(v.url)){seen.add(v.url);const p=make("p",null,details),a=make("a",v.publisher||v.id||v.file||v.url,p);a.href=v.url;a.target="_blank";a.rel="noopener noreferrer";if(v.description||v.note)make("span"," — "+(v.description||v.note),p);}for(const x of Object.values(v))sources(x);}
     sources(s.provenance);
+    experimentUI.mountExperiment(body,s,identity,experimentState);
     if(focus){const next=body.querySelector('[data-sim-focus="'+focus+'"]')||body.querySelector("[data-sim-action]:not(:disabled)")||status;next.focus({preventScroll:true});}
   }
   function enter(){
@@ -96,7 +97,7 @@ export function install(app) {
   }
   function exit(){active=false;request++;scenario=null;live=null;positions=null;button?.setAttribute("aria-pressed","false");mobileButton?.setAttribute("aria-pressed","false");dock?.classList.remove("simulation-dock");app.ui.undock("left");app.requestDraw();}
   app.registerMode("simulation",{enter,exit});
-  app.simulation={get active(){return active;},get state(){return live?structuredClone(live.state):null;},get result(){return live?structuredClone(live.result):null;},get selection(){return selected?{...selected}:null;},get positions(){return positions?Object.fromEntries([...positions].map(([k,v])=>[k,{...v}])):null;}};
+  app.simulation={get active(){return active;},get state(){return live?structuredClone(live.state):null;},get result(){return live?structuredClone(live.result):null;},get selection(){return selected?{...selected}:null;},get experiment(){return experimentState?.result?structuredClone(experimentState.result):null;},get positions(){return positions?Object.fromEntries([...positions].map(([k,v])=>[k,{...v}])):null;}};
   app.hash.register("simulation",{get:()=>active?currentId:null,set(id){if(!id){if(active)app.setMode(null);return;}if(!CATALOG.some(c=>c.id===id))return;currentId=id;frameOnLoad=!app.hash.value("at");if(active)choose(id,frameOnLoad);else app.setMode("simulation");}});
   function screen(cam,n){const p=positions.get(n);return cam.toScreenSurface(p.x,p.y);}
   app.registerOverlay({id:"simulation",z:125,space:"screen",draw(ctx,cam){
