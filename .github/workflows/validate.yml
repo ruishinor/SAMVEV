@@ -16,6 +16,15 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python tests/run_unit.py
       - run: python -m pipeline check --mode built
+      - name: Compile North Atlantic environmental staging
+        run: |
+          python -m tools.d10_north_atlantic --output tests/results/north-atlantic-environment.json
+          sha256sum tests/results/north-atlantic-environment.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d10-environmental-staging
+          path: tests/results/north-atlantic-environment.json
+          if-no-files-found: error
       - run: python -m playwright install --with-deps chromium
       - run: npm install --prefix tests/.node axe-core@4
       - name: browser journeys
