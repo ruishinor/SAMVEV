@@ -5,11 +5,42 @@ const colors={baseline:"#80ddd0",closed:"#ff9b91",limited:"#ffd17a",restored:"#b
 const make=(tag,txt,host)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(host)host.append(e);return e;};
 const btn=(host,txt,fn)=>{const b=make("button",txt,host);b.type="button";b.className="chip";b.addEventListener("click",fn);return b;};
 const cost=v=>v===null?"No path in model":v+" min";
+const introductions={
+  "s02a-bornholm-ferry-closure":"See how closing the ferry between Rønne and Ystad changes the connections from Bornholm.",
+  "s02a2-oslo-tromso-flight":"See what happens to the available connections when the direct flight between Oslo and Tromsø is interrupted.",
+  "s02a2-oslo-bergen-rail":"Explore how an interruption on the railway between Oslo and Bergen changes the available connections.",
+  "s02a2-oslo-stockholm-rail":"Explore how an interruption on the railway between Oslo and Stockholm changes the available connections."
+};
 export function install(app) {
-  let dock,scenario,identity,live,positions,selected,model,math,experiments,experimentUI,networkUI,experimentState,request=0,active=false,currentId=CATALOG[0].id,frameOnLoad=true;
+  let dock,scenario,identity,live,positions,selected,model,math,experiments,experimentUI,networkUI,experimentState,advanced,loader,request=0,active=false,currentId=CATALOG[0].id,frameOnLoad=true;
   const storage="nordicciv.simulation.v1";
   const projection=projectionFrom(app.data.world);
-  let status,body,chooser;
+  let status,body,chooser,replay=null,replayTimer=null,replayView=null;
+  const drafts=new Map();
+  function park(){
+    if(!scenario||!live)return;
+    experimentState.viewEpoch=(experimentState.viewEpoch||0)+1;
+    advanced?.remove();
+    drafts.set(scenario.id,{scenario,identity,live,positions,selected,experimentState,advanced});
+  }
+  function cancelLoad(){loader?.abort();loader=null;}
+  function resetPreview(){if(experimentState)experimentState.preview=null;const input=advanced?.querySelector('[data-experiment-preview]');if(input)input.value='';}
+  function attachAdvanced(){
+    if(!advanced){advanced=make('section',null);advanced.className='simulation-advanced';experimentUI.mountExperiment(advanced,scenario,identity,experimentState,()=>app.requestDraw());networkUI.mountNetwork(advanced,scenario,identity,experimentState);}
+    if(advanced.parentNode!==dock)dock.append(advanced);
+    advanced.hidden=!!replay;
+  }
+  function showDraft(frameMap,restored){
+    report((restored?'Exercise draft restored · ':'What-if scenario · ')+names[live.state.phase]);render();if(frameMap)frame();app.requestDraw();app.hash.soon();
+  }
+  function discard(){if(!scenario||!window.confirm('Discard this exercise draft and its unsaved settings? Saved copies on this device will stay available.'))return;const id=scenario.id;clearReplay();park();drafts.delete(id);scenario=null;live=null;positions=null;selected=null;experimentState=null;advanced=null;choose(id,false);}
+  function clearReplay(){clearTimeout(replayTimer);replayTimer=null;replay=null;replayView=null;}
+  function displayed(){return replayView||live;}
+  function refreshReplay(){replayView=replay?model.session(scenario,live.commands.slice(0,replay.index)):null;report(replay?"Watching recorded actions":"What-if scenario · "+names[live.state.phase]);render();app.requestDraw();}
+  function advanceReplay(){if(!replay)return;replay.index=Math.min(live.commands.length,replay.index+1);if(replay.index===live.commands.length)replay.playing=false;refreshReplay();}
+  function scheduleReplay(){clearTimeout(replayTimer);replayTimer=null;if(!replay?.playing)return;replayTimer=setTimeout(()=>{advanceReplay();scheduleReplay();},1000);}
+  function beginReplay(){if(!live?.commands.length)return;clearReplay();resetPreview();replay={index:0,playing:false};refreshReplay();body.querySelector('[data-sim-focus="replay-step"]')?.focus();}
+  function finishReplay(){clearReplay();refreshReplay();body.querySelector('[data-sim-focus="replay-start"]')?.focus();}
   const stylesheet=document.createElement("link");stylesheet.rel="stylesheet";stylesheet.href=new URL("lab.css",import.meta.url);document.head.append(stylesheet);
   const button=app.ui.addTopButton({id:"btn-simulation",icon:"Σ",label:"Simulate",title:"Open Simulation Lab",onClick:()=>app.setMode(app.mode==="simulation"?null:"simulation")});
   const mobileNav=document.getElementById("mobile-nav");
@@ -20,11 +51,15 @@ export function install(app) {
   function frame(){if(!positions?.size)return;const p=[...positions.values()];app.fitBounds(Math.min(...p.map(n=>n.x))-15,Math.min(...p.map(n=>n.y))-15,Math.max(...p.map(n=>n.x))+15,Math.max(...p.map(n=>n.y))+15,{maxScale:6});}
   async function choose(id,frameMap=true) {
     if(!CATALOG.some(c=>c.id===id))return;
-    const token=++request;currentId=id;scenario=null;live=null;positions=null;selected=null;experimentState=null;
-    body.replaceChildren();chooser.value=id;report("Loading exercise…");app.requestDraw();
+    if(scenario?.id===id&&live){chooser.value=id;return;}
+    clearReplay();park();cancelLoad();const token=++request;currentId=id;scenario=null;live=null;positions=null;selected=null;experimentState=null;advanced=null;
+    body.replaceChildren();chooser.value=id;dock.scrollTop=0;report("Loading exercise…");app.requestDraw();
+    const draft=drafts.get(id);
+    if(draft){({scenario,identity,live,positions,selected,experimentState,advanced}=draft);drafts.delete(id);showDraft(frameMap,true);return;}
+    const controller=new AbortController();loader=controller;
     try{
       [model,math,experiments,experimentUI,networkUI]=await Promise.all([import("./session.mjs"),import("./reference.mjs"),import("./experiments.mjs"),import("./experiment-ui.mjs"),import("./network-ui.mjs")]);
-      const response=await fetch(new URL(id+".json",import.meta.url));if(!response.ok)throw Error("Scenario data unavailable");
+      const response=await fetch(new URL(id+".json",import.meta.url),{signal:controller.signal});if(!response.ok)throw Error("Scenario data unavailable");
       const raw=await response.text(),s=JSON.parse(raw),hash=await model.digest(raw);
       math.validate(s);if(s.id!==id)throw Error("Scenario identity mismatch");
       const coords=new Map();
@@ -35,30 +70,43 @@ export function install(app) {
         coords.set(n.id,p);
       }
       if(!isCurrent(token))return;
-      scenario=s;identity=hash;positions=coords;live=model.session(s);experimentState={open:false,config:null,result:null};report("Hypothetical exercise · "+names[live.state.phase]);render();if(frameMap)frame();app.hash.soon();
-    }catch(e){if(isCurrent(token)){report(e.message);btn(body,"Retry",()=>choose(id));}}
+      scenario=s;identity=hash;positions=coords;live=model.session(s);experimentState={open:false,config:null,result:null,viewEpoch:0};showDraft(frameMap,false);
+    }catch(e){if(isCurrent(token)&&!controller.signal.aborted){report(e.message);btn(body,"Retry",()=>choose(id));}}finally{if(loader===controller)loader=null;}
   }
-  function update(commands){if(!scenario)return;try{live=model.session(scenario,commands);if(experimentState)experimentState.preview=null;report("Hypothetical exercise · "+names[live.state.phase]);render();app.requestDraw();}catch(e){report(e.message);}}
+  function update(commands){if(!scenario)return;clearReplay();try{live=model.session(scenario,commands);resetPreview();report("What-if scenario · "+names[live.state.phase]);render();app.requestDraw();}catch(e){report(e.message);}}
   function select(kind,id){selected={kind,id};render();app.requestDraw();}
   function render(){
     if(!active||!scenario||!live)return;
     const focus=document.activeElement?.dataset?.simFocus;
     body.replaceChildren();
-    const s=scenario,out=live.result,baseline=math.evaluate(s,"baseline");
+    const s=scenario,view=displayed(),out=view.result,baseline=math.evaluate(s,"baseline");
     make("h3",s.title,body);
-    make("p","Selected service connections only. Lines are schematic, not navigable routes. Results are not predictions.",body);
+    make("p",introductions[s.id]||"Explore how changes to selected services affect the available connections.",body);
+    const origin=s.nodes.find(n=>n.id===s.geography.origin);
+    make("p","Starting point: "+(origin?.name||"Selected location")+" · "+names[s.initial_phase],body);
+    make("p","This is a what-if scenario. Lines show selected connections, not actual travel routes.",body);
     const key=make("p",null,body);key.className="simulation-key";for(const phase of ["baseline","closed","limited","restored"]){const item=make("span",names[phase],key);item.dataset.phase=phase;}
     const actions=make("div",null,body);actions.className="chips";
-    for(const action of math.legalActions(s,live.state.phase)){
+    if(replay){
+      const controls=make("section",null,body);controls.className="simulation-replay";controls.setAttribute("aria-label","Replay controls");
+      const progress=make("p","Replay: step "+replay.index+" of "+live.commands.length+" · "+names[view.state.phase],controls);progress.setAttribute("role","status");
+      const row=make("div",null,controls);row.className="chips";
+      const step=btn(row,"Step",()=>{replay.playing=false;clearTimeout(replayTimer);advanceReplay();});step.dataset.simFocus="replay-step";step.disabled=replay.index===live.commands.length;
+      const play=btn(row,replay.playing?"Pause":"Play",()=>{replay.playing=!replay.playing;refreshReplay();scheduleReplay();});play.dataset.simFocus="replay-play";play.disabled=replay.index===live.commands.length;
+      const start=btn(row,"Replay from start",()=>{replay.index=0;replay.playing=false;clearTimeout(replayTimer);refreshReplay();});start.dataset.simFocus="replay-reset";
+      const end=btn(row,"Return to current scenario",finishReplay);end.dataset.simFocus="replay-end";
+      make("p","Replay follows your recorded actions. It does not advance real time or change your saved scenario.",controls);
+    }
+    if(!replay)for(const action of math.legalActions(s,live.state.phase)){
       const b=btn(actions,s.actions[action],()=>update(action==="restart"?[]:[...live.commands,{type:action}]));b.dataset.simAction=action;b.dataset.simFocus=action;
       if(action!=="restart"&&live.commands.length>=model.MAX_ACTIONS)b.disabled=true;
     }
     btn(actions,"Frame map",frame);
-    make("h4","Accessibility · baseline → scenario",body);
+    make("h4","Compare with normal service",body);
     make("p",baseline.reachable_count+"/"+baseline.destination_count+" → "+out.reachable_count+"/"+out.destination_count+" selected destinations reachable",body);
     const list=make("ul",null,body);
     for(const d of out.destinations){const row=make("li",null,list),n=s.nodes.find(n=>n.id===d.id),b=baseline.destinations.find(x=>x.id===d.id);
-      btn(row,n.name,()=>select("node",n.id));make("span"," "+cost(b.cost_min)+" → "+cost(d.cost_min),row);
+      btn(row,n.name,()=>select("node",n.id)).dataset.simFocus="destination:"+n.id;make("span"," "+cost(b.cost_min)+" → "+cost(d.cost_min),row);
       if(d.path_edge_ids?.length){const labels=d.path_edge_ids.map(id=>{const e=s.edges.find(e=>e.id===id);return e.connection_type==="transfer"?"assumed transfer ("+e.baseline_cost_min+" min)":s.nodes.find(n=>n.id===e.from).name+" – "+s.nodes.find(n=>n.id===e.to).name;});make("div","Path: "+labels.join(" · "),row);}
     }
     for(const threshold of s.metrics.thresholds_min)make("p","Within "+threshold+" min: "+baseline.within_min[threshold]+" → "+out.within_min[threshold]+" selected destinations",body);
@@ -66,44 +114,46 @@ export function install(app) {
     make("h4","Inspect connections and locations",body);
     const edges=make("div",null,body);edges.className="chips";
     const edgeLabel=e=>s.nodes.find(n=>n.id===e.from).name+" – "+s.nodes.find(n=>n.id===e.to).name;
-    for(const e of s.edges)btn(edges,edgeLabel(e),()=>select("edge",e.id));
-    for(const n of s.nodes.filter(n=>!n.physical_node_id))btn(edges,n.name,()=>select("node",n.id));
+    for(const e of s.edges){const b=btn(edges,edgeLabel(e),()=>select("edge",e.id));b.dataset.simFocus="edge:"+e.id;b.setAttribute("aria-pressed",String(selected?.kind==="edge"&&selected.id===e.id));}
+    for(const n of s.nodes.filter(n=>!n.physical_node_id)){const b=btn(edges,n.name,()=>select("node",n.id));b.dataset.simFocus="node:"+n.id;b.setAttribute("aria-pressed",String(selected?.kind==="node"&&selected.id===n.id));}
     if(selected?.kind==="node"){const n=s.nodes.find(n=>n.id===selected.id);make("p",n.name+" · "+n.municipality_id+" · "+n.kind,body);const ref=experiments.sourceRecord(s,n);make("p","Source identity: "+ref.kind+" · "+ref.id,body);if(ref.path)make("p",ref.path,body);btn(body,"Explore municipality",()=>{const id=n.municipality_id;app.setMode(null);app.selectCity(id);});if(ref.url){const link=make("a","Coordinate source",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}
-    if(selected?.kind==="edge"){const e=s.edges.find(e=>e.id===selected.id),a=math.activeEdges(s,live.state.phase).find(x=>x.id===e.id);make("p","Exercise state: "+edgeLabel(e)+" · "+cost(e.baseline_cost_min)+" → "+(a?cost(a.cost_min):"Closed"),body);make("p","Schematic service connection; not physical routing topology.",body);for(const ref of experiments.edgeSources(s,e)){make("p",ref.kind+(ref.id?" · "+ref.id:""),body);if(ref.url){const link=make("a",ref.publisher||"Service reference",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}}
-    const history=make("details",null,body);make("summary","Event history ("+live.events.length+")",history);const log=make("ol",null,history);
-    for(const e of live.events)make("li",e.sequence+" · "+(s.actions[e.type]||e.type)+" · "+names[e.phase],log);
+    if(selected?.kind==="edge"){const e=s.edges.find(e=>e.id===selected.id),a=math.activeEdges(s,view.state.phase).find(x=>x.id===e.id);make("p","Exercise state: "+edgeLabel(e)+" · "+cost(e.baseline_cost_min)+" → "+(a?cost(a.cost_min):"Closed"),body);make("p","Schematic service connection; not physical routing topology.",body);for(const ref of experiments.edgeSources(s,e)){make("p",ref.kind+(ref.id?" · "+ref.id:""),body);if(ref.url){const link=make("a",ref.publisher||"Service reference",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}}
+    const history=make("details",null,body);history.open=experimentState.historyOpen??true;history.addEventListener("toggle",()=>{if(history.isConnected)experimentState.historyOpen=history.open;});make("summary","What happened ("+view.events.length+")",history);const log=make("ol",null,history);
+    for(const e of view.events)make("li",e.sequence+" · "+(e.type==="initialized"?"Scenario started":s.actions[e.type]||e.type)+" · "+names[e.phase],log);
+    if(!replay){
     const persistence=make("div",null,body);persistence.className="chips";
-    btn(persistence,"Save locally",async()=>{const token=request;try{const d=await model.save(s,identity,live.commands);if(!isCurrent(token))return;localStorage.setItem(storage+":"+s.id,model.canonical(d));report("Exercise saved on this device.");}catch(e){report("Save failed: "+e.message);}});
-    btn(persistence,"Load saved",async()=>{const token=request;try{const raw=localStorage.getItem(storage+":"+s.id);if(!raw||raw.length>65536)throw Error("No compatible saved exercise");const restored=await model.load(s,identity,JSON.parse(raw));if(isCurrent(token))update(restored.commands);}catch(e){report("Load failed: "+e.message);}});
-    btn(persistence,"Replay",()=>update(live.commands));
+    btn(persistence,"Save locally",async()=>{const token=request,snapshot=live;try{const d=await model.save(s,identity,live.commands);if(!isCurrent(token))return;localStorage.setItem(storage+":"+s.id,model.canonical(d));report(live===snapshot?"Exercise saved on this device.":"Earlier exercise state saved; your newer changes are still in the draft.");}catch(e){report("Save failed: "+e.message);}});
+    btn(persistence,"Load saved",async()=>{const token=request,snapshot=live;try{const raw=localStorage.getItem(storage+":"+s.id);if(!raw||raw.length>65536)throw Error("No compatible saved exercise");const restored=await model.load(s,identity,JSON.parse(raw));if(isCurrent(token)&&live===snapshot)update(restored.commands);}catch(e){report("Load failed: "+e.message);}});
+    const replayButton=btn(persistence,"Replay",beginReplay);replayButton.disabled=!live.commands.length;replayButton.dataset.simFocus="replay-start";
     btn(persistence,"Export save",async()=>{const token=request;try{const d=await model.save(s,identity,live.commands);if(!isCurrent(token))return;const url=URL.createObjectURL(new Blob([model.canonical(d)],{type:"application/json"}));const a=make("a",null,document.body);a.href=url;a.download=s.id+".json";a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){if(isCurrent(token))report("Export failed: "+e.message);}});
-    const importLabel=make("label","Import save",body),input=make("input",null,importLabel);input.type="file";input.accept=".json,application/json";input.addEventListener("change",async()=>{const token=request;try{const file=input.files[0];if(!file||file.size>65536)throw Error("Invalid or oversized save");const loaded=await model.load(s,identity,JSON.parse(await file.text()));if(isCurrent(token))update(loaded.commands);}catch(e){if(isCurrent(token))report("Import failed: "+e.message);}});
-    const details=make("details",null,body);make("summary","Sources and assumptions",details);
+    const importLabel=make("label","Import save",body),input=make("input",null,importLabel);input.type="file";input.accept=".json,application/json";input.addEventListener("change",async()=>{const token=request,snapshot=live;try{const file=input.files[0];if(!file||file.size>65536)throw Error("Invalid or oversized save");const loaded=await model.load(s,identity,JSON.parse(await file.text()));if(isCurrent(token)&&live===snapshot)update(loaded.commands);}catch(e){if(isCurrent(token))report("Import failed: "+e.message);}});
+    }
+    btn(body,"Discard exercise draft",discard).dataset.simFocus="discard";
+    const details=make("details",null,body);details.open=!!experimentState.sourcesOpen;details.addEventListener("toggle",()=>{if(details.isConnected)experimentState.sourcesOpen=details.open;});make("summary","Sources and assumptions",details);
     for(const a of s.assumptions)make("p",a,details);
     make("p","Source revision: "+s.baseline_source_revision,details);
     const seen=new Set();function sources(v){if(!v||typeof v!=="object")return;if(typeof v.url==="string"&&/^https:\/\//.test(v.url)&&!seen.has(v.url)){seen.add(v.url);const p=make("p",null,details),a=make("a",v.publisher||v.id||v.file||v.url,p);a.href=v.url;a.target="_blank";a.rel="noopener noreferrer";if(v.description||v.note)make("span"," — "+(v.description||v.note),p);}for(const x of Object.values(v))sources(x);}
     sources(s.provenance);
-    experimentUI.mountExperiment(body,s,identity,experimentState,()=>app.requestDraw());
-    networkUI.mountNetwork(body,s,identity,experimentState);
-    if(focus){const next=body.querySelector('[data-sim-focus="'+focus+'"]')||body.querySelector("[data-sim-action]:not(:disabled)")||status;next.focus({preventScroll:true});}
+    attachAdvanced();
+    if(focus){const candidate=[...body.querySelectorAll("[data-sim-focus]")].find(el=>el.dataset.simFocus===focus&&!el.disabled);const next=candidate||body.querySelector("[data-sim-focus=\"replay-end\"], [data-sim-action]:not(:disabled)")||status;next.focus({preventScroll:true});}
   }
   function enter(){
     active=true;button?.setAttribute("aria-pressed","true");mobileButton?.setAttribute("aria-pressed","true");app.nordic?.toggle(false);app.clearSelection();
     dock=app.ui.dock("left",{width:390,label:"Simulation Lab"});dock.classList.add("simulation-dock");dock.replaceChildren();
-    const h=make("header",null,dock);make("h2","Simulation Lab",h);btn(h,"Return to Explore",()=>app.setMode(null));
-    const label=make("label","Exercise ",dock);chooser=make("select",null,label);
+    const h=make("header",null,dock);make("h2","Simulation Lab",h);btn(h,"Return to Explore",()=>{app.setMode(null);(mobileButton?.getClientRects().length?mobileButton:button)?.focus();});
+    const label=make("label","Exercise ",h);label.className="simulation-chooser";chooser=make("select",null,label);
     for(const c of CATALOG){const o=make("option",c.title,chooser);o.value=c.id;}chooser.addEventListener("change",()=>choose(chooser.value));
     status=make("p",null,dock);status.setAttribute("role","status");status.tabIndex=-1;body=make("section",null,dock);body.className="simulation-body";
     choose(currentId,frameOnLoad);frameOnLoad=true;
   }
-  function exit(){active=false;request++;scenario=null;live=null;positions=null;experimentState=null;button?.setAttribute("aria-pressed","false");mobileButton?.setAttribute("aria-pressed","false");dock?.classList.remove("simulation-dock");app.ui.undock("left");app.requestDraw();}
+  function exit(){clearReplay();park();cancelLoad();active=false;request++;scenario=null;live=null;positions=null;selected=null;experimentState=null;advanced=null;button?.setAttribute("aria-pressed","false");mobileButton?.setAttribute("aria-pressed","false");dock?.classList.remove("simulation-dock");app.ui.undock("left");app.requestDraw();}
   app.registerMode("simulation",{enter,exit});
-  app.simulation={get active(){return active;},get state(){return live?structuredClone(live.state):null;},get result(){return live?structuredClone(live.result):null;},get selection(){return selected?{...selected}:null;},get experiment(){return experimentState?.result?structuredClone(experimentState.result):null;},get networkAnalysis(){return experimentState?.networkResult?structuredClone(experimentState.networkResult):null;},get allocation(){return experimentState?.allocationResult?structuredClone(experimentState.allocationResult):null;},get experimentPreview(){return experimentState?.preview?structuredClone(experimentState.preview):null;},get positions(){return positions?Object.fromEntries([...positions].map(([k,v])=>[k,{...v}])):null;}};
-  app.hash.register("simulation",{get:()=>active?currentId:null,set(id){if(!id){if(active)app.setMode(null);return;}if(!CATALOG.some(c=>c.id===id))return;currentId=id;frameOnLoad=!app.hash.value("at");if(active)choose(id,frameOnLoad);else app.setMode("simulation");}});
+  app.simulation={get active(){return active;},get state(){return live?structuredClone(live.state):null;},get replay(){return replay?{...replay,phase:displayed().state.phase}:null;},get result(){return live?structuredClone(live.result):null;},get selection(){return selected?{...selected}:null;},get experiment(){return experimentState?.result?structuredClone(experimentState.result):null;},get networkAnalysis(){return experimentState?.networkResult?structuredClone(experimentState.networkResult):null;},get allocation(){return experimentState?.allocationResult?structuredClone(experimentState.allocationResult):null;},get experimentPreview(){return experimentState?.preview?structuredClone(experimentState.preview):null;},get positions(){return positions?Object.fromEntries([...positions].map(([k,v])=>[k,{...v}])):null;}};
+  app.hash.register("simulation",{get:()=>active?currentId:null,set(id){if(!id){if(active)app.setMode(null);return;}if(!CATALOG.some(c=>c.id===id))return;frameOnLoad=!app.hash.value("at");if(active)choose(id,frameOnLoad);else {currentId=id;app.setMode("simulation");}}});
   function screen(cam,n){const p=positions.get(n);return cam.toScreenSurface(p.x,p.y);}
   app.registerOverlay({id:"simulation",z:125,space:"screen",draw(ctx,cam){
     if(!active||!scenario||!positions||!live)return;
-    const s=scenario,preview=experimentState?.preview,phase=preview?.phase||live.state.phase,paths=new Set(preview?(preview.path||[]):live.result.destinations.flatMap(d=>d.path_edge_ids||[]));
+    const s=scenario,view=displayed(),preview=experimentState?.preview,phase=preview?.phase||view.state.phase,paths=new Set(preview?(preview.path||[]):view.result.destinations.flatMap(d=>d.path_edge_ids||[]));
     for(const e of s.edges){
       if(e.connection_type==="transfer")continue;
       const a=screen(cam,e.from),b=screen(cam,e.to),state=e.id===s.event.edge_id?phase:"baseline";
@@ -115,7 +165,7 @@ export function install(app) {
       if(preview?.destination===n.id){ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.strokeStyle="#ffd17a";ctx.lineWidth=3;ctx.stroke();}
       const area=app.visibleArea();if(x>=area.x0&&x<=area.x1&&y>=area.y0&&y<=area.y1){ctx.font="600 12px system-ui";ctx.lineWidth=4;const maxW=Math.max(20,area.x1-area.x0-24),width=Math.min(maxW,ctx.measureText(n.name).width);const left=x+10+width>area.x1-4;const lx=Math.max(area.x0+4,Math.min(area.x1-width-4,left?x-10-width:x+10));const ly=Math.max(area.y0+15,Math.min(area.y1-4,y-8));ctx.strokeStyle="#18292e";ctx.strokeText(n.name,lx,ly,maxW);ctx.fillStyle="#f4f6ee";ctx.fillText(n.name,lx,ly,maxW);}
     }
-    if(preview){const area=app.visibleArea(),label="Experiment preview · period "+preview.period+" · "+names[phase];ctx.font="600 13px system-ui";const width=ctx.measureText(label).width;const x=area.x0+12,y=area.y0+12;ctx.fillStyle="#18292e";ctx.fillRect(x,y,width+16,26);ctx.fillStyle="#f4f6ee";ctx.fillText(label,x+8,y+18);}
+    if(preview||replay){const area=app.visibleArea(),label=preview?"Experiment preview · period "+preview.period+" · "+names[phase]:"Replay · step "+replay.index+" · "+names[phase];ctx.font="600 13px system-ui";const width=ctx.measureText(label).width;const x=area.x0+12,y=area.y0+12;ctx.fillStyle="#18292e";ctx.fillRect(x,y,width+16,26);ctx.fillStyle="#f4f6ee";ctx.fillText(label,x+8,y+18);}
   }});
   app.on("mapclick",e=>{
     if(!active||!positions||!scenario)return;
