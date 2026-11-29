@@ -4,10 +4,12 @@ on:
     branches: [staging/faroe-geography-pilot]
     paths:
       - tools/faroe_acquire.py
+      - tools/faroe_compile.py
+      - tools/faroe_osm.py
       - .github/workflows/faroe-pilot-acquisition.yml
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   actions: read
 concurrency:
   group: faroe-pilot-acquisition
@@ -27,12 +29,22 @@ jobs:
         with:
           name: faroe-pilot-source-assets
           path: data/prepared/faroe/
-          run-id: 46212887248
+          run-id: 46213020203
           github-token: ${{ github.token }}
       - run: python tools/faroe_acquire.py --resume
+      - run: python tools/faroe_osm.py
+      - run: python tools/faroe_compile.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: faroe-pilot-source-assets
           path: data/prepared/faroe/
           if-no-files-found: error
+      - name: Preserve validated source and staging tiles
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/prepared/faroe
+          git diff --cached --check
+          git diff --cached --quiet || git commit -m "Faroe: preserve verified source and LAEA staging assets"
+          git push origin HEAD:refs/heads/staging/faroe-geography-pilot

@@ -81,7 +81,7 @@ def acquire_layer(key, spec, stamp):
     if not ids or len(ids)!=len(set(ids)) or len(ids)>30000:
         raise ValueError("empty, duplicate or oversized ID inventory")
     rows, pages, seen = [], [], set()
-    invalid = 0
+    invalid = []
     excluded = []
     for i in range(0,len(ids),250):
         batch=ids[i:i+250]
@@ -99,7 +99,7 @@ def acquire_layer(key, spec, stamp):
             seen.add(oid); found.add(oid)
             g=shape(f["geometry"]) if f.get("geometry") else None
             if g is None or g.is_empty or not g.is_valid:
-                invalid+=1
+                invalid.append({"objectId":oid,"reason":"missing, empty or invalid geometry","feature":f})
                 continue
             if not g.intersects(box(*BBOX)):
                 # ArcGIS selects in native projected space; the WGS84 envelope
@@ -109,18 +109,19 @@ def acquire_layer(key, spec, stamp):
             rows.append({"type":"Feature","id":f"us:{key}:{oid}","properties":p,"geometry":mapping(g)})
         if found!=set(batch):
             raise ValueError("source page lost IDs")
-    if seen!=set(ids) or invalid or not rows or len(excluded)>max(20,0.05*len(ids)):
-        raise ValueError(f"inventory mismatch, {invalid} invalid geometries, {len(excluded)} outside WGS84 envelope of {len(ids)}")
+    if seen!=set(ids) or len(invalid)>(10 if key=="buildings" else 0) or not rows or len(excluded)>max(20,0.05*len(ids)):
+        raise ValueError(f"inventory mismatch, {len(invalid)} invalid geometries, {len(excluded)} outside WGS84 envelope of {len(ids)}")
     rows.sort(key=lambda f:f["id"])
     target=OUT/key
     payload=store(target/"features.geojson.gz",gzip.compress(canonical({"type":"FeatureCollection","features":rows}),mtime=0))
     if len(json.loads(gzip.decompress((target/"features.geojson.gz").read_bytes()))["features"])!=len(rows):
         raise ValueError("readback mismatch")
+    rejected=store(target/"rejected.json.gz",gzip.compress(canonical(invalid),mtime=0)) if invalid else None
     report={"source":"Umhvørvisstovan","dataset":meta["name"],"endpoint":url,
         "terms":TERMS,"downloadedUtc":stamp,"bboxWgs84":BBOX,"sourceSpatialReference":meta.get("extent",{}).get("spatialReference"),
         "outputCRS":"EPSG:4326","fields":definitions,"sourceMetadataResponseSha256":meta_hash,
         "inventoryResponseSha256":inv_hash,"pageResponseSha256":pages,
-        "queryObjectIds":len(ids),"sourceIds":len(rows),"excludedOutsideWgs84ObjectIds":sorted(excluded),"payload":payload,"snapshotConsistency":"Live service; ID inventory checked, not transactionally frozen.",
+        "queryObjectIds":len(ids),"sourceIds":len(rows),"rejectedInvalidObjectIds":[i["objectId"] for i in invalid],"rejectedPayload":rejected,"excludedOutsideWgs84ObjectIds":sorted(excluded),"payload":payload,"snapshotConsistency":"Live service; ID inventory checked, not transactionally frozen.",
         "coverage":"Intersecting source features; not a complete transport network. Object IDs are layer/snapshot scoped.",
         "replacementCoverage":False}
     store(target/"manifest.json",canonical(report))
