@@ -1,0 +1,37 @@
+name: D10 raster pilot acquisition
+on:
+  pull_request:
+    branches: [staging/d10-north-atlantic-overview, main]
+    paths:
+      - tools/d10_territorial_rasters.py
+      - .github/workflows/d10-territorial-rasters.yml
+      - pipeline/terrain_pilot.py
+      - tools/d05_landcover.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-terrain.txt
+      - name: Verify western tile naming
+        run: |
+          python -c "from pipeline.terrain_pilot import dem_tile_name; from tools.d05_landcover import worldcover_tile_name; assert dem_tile_name(62,-7)=='Copernicus_DSM_COG_10_N62_00_W007_00_DEM'; assert worldcover_tile_name(60,-9)=='N60W009'; assert worldcover_tile_name(57,9)=='N57E009'"
+      - name: Prepare bounded territorial pilots
+        run: python -m tools.d10_territorial_rasters --out tests/results/d10-raster-pilots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d10-raster-pilots
+          path: |
+            tests/results/d10-raster-pilots/manifest.json
+            tests/results/d10-raster-pilots/*/*.tif
+            tests/results/d10-raster-pilots/*/*.json
+            !tests/results/d10-raster-pilots/cache/**
+          if-no-files-found: warn
