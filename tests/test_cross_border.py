@@ -22,3 +22,12 @@ class CrossBorderTests(unittest.TestCase):
         codes = source["dimension"]["reporting country"]["category"]["index"]
         self.assertEqual({f["residence"]:f["value"] for f in data["flows"]},
                          {code:source["value"][index] for code,index in codes.items()})
+
+    def test_regional_estimates(self):
+        from pipeline.sources.transport_p6 import load
+        c=json.loads((ROOT/"web/data/cross_border.json").read_text(encoding="utf-8"))["estimated_se_no"]
+        self.assertEqual(c,load()["commuting"])
+        self.assertEqual((len(c["work"]),len(c["residence"])),(6,8))
+        self.assertEqual(sum(map(sum,c["matrix"])),13263)
+        self.assertNotIn("NO-32",c["work_links"])
+        self.assertEqual(c["work"][1],"Viken")

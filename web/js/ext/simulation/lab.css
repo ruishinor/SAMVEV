@@ -37,3 +37,12 @@
 .simulation-network th{color:var(--gold-bright);font-weight:600;}
 .simulation-destination{margin:8px 0;padding:6px;border:1px solid var(--line);min-width:0;}
 .simulation-destination legend{color:var(--gold-bright);padding:0 4px;}
+
+/* SL-U01: use the existing sticky dock header for both navigation rows. */
+.simulation-dock header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;}
+.simulation-dock .simulation-chooser{grid-column:1/-1;min-width:0;}
+.simulation-dock .simulation-chooser select{margin:2px 0 0;min-width:0;}
+.simulation-dock{scroll-padding-top:130px;}
+.simulation-replay{border:1px solid var(--line);border-radius:5px;padding:8px;margin:8px 0;}
+.simulation-dock :is(button,select,summary,a,input):focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px;}
+@media(max-width:700px){.simulation-dock .simulation-chooser select{min-height:44px;}.simulation-dock h2{font-size:18px;}}

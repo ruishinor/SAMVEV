@@ -429,6 +429,135 @@
           "name": "Bergen"
         }
       ]
+    },
+    "port:DK-ODDEN": {
+      "name": "Sjællands Odde",
+      "kind": "port",
+      "city": "DK-306",
+      "country": "DK"
+    },
+    "port:DK_0DKEBT": {
+      "name": "Ebeltoft",
+      "kind": "port",
+      "city": "DK-706",
+      "country": "DK",
+      "x": 568.3,
+      "y": 1849.2
+    },
+    "port:DK-AARHUS": {
+      "name": "Aarhus",
+      "kind": "port",
+      "city": "DK-751",
+      "country": "DK"
+    },
+    "port:DK-HUNDESTED": {
+      "name": "Hundested",
+      "kind": "port",
+      "city": "DK-260",
+      "country": "DK"
+    },
+    "port:DK-RORVIG": {
+      "name": "Rørvig",
+      "kind": "port",
+      "city": "DK-306",
+      "country": "DK"
+    },
+    "port:DK_0DKKAL": {
+      "name": "Kalundborg",
+      "kind": "port",
+      "city": "DK-326",
+      "country": "DK",
+      "x": 589.1,
+      "y": 1908.9
+    },
+    "municipality:DK-741": {
+      "name": "Samsø (source island endpoint)",
+      "kind": "municipality",
+      "city": "DK-741",
+      "country": "DK"
+    },
+    "port:DK-TAARS": {
+      "name": "Tårs",
+      "kind": "port",
+      "city": "DK-360",
+      "country": "DK"
+    },
+    "port:DK-SPODSBJERG": {
+      "name": "Spodsbjerg",
+      "kind": "port",
+      "city": "DK-482",
+      "country": "DK"
+    },
+    "port:DK_0DKSVE": {
+      "name": "Svendborg",
+      "kind": "port",
+      "city": "DK-479",
+      "country": "DK",
+      "x": 555.2,
+      "y": 1974.8
+    },
+    "port:DK-AEROSKOBING": {
+      "name": "Ærøskøbing",
+      "kind": "port",
+      "city": "DK-492",
+      "country": "DK"
+    },
+    "port:DK-HOV": {
+      "name": "Hov (Hou)",
+      "kind": "port",
+      "city": "DK-727",
+      "country": "DK"
+    },
+    "port:DK-SAELVIG": {
+      "name": "Sælvig",
+      "kind": "port",
+      "city": "DK-741",
+      "country": "DK"
+    },
+    "port:DK_0DKANH": {
+      "name": "Anholt",
+      "kind": "port",
+      "city": "DK-707",
+      "country": "DK"
+    },
+    "port:DK_0DKSOB": {
+      "name": "Søby",
+      "kind": "port",
+      "city": "DK-492",
+      "country": "DK",
+      "x": 531.5,
+      "y": 1987
+    },
+    "port:DK-FYNSHAV": {
+      "name": "Fynshav",
+      "kind": "port",
+      "city": "DK-540",
+      "country": "DK"
+    },
+    "port:DK-BOJDEN": {
+      "name": "Bøjden",
+      "kind": "port",
+      "city": "DK-430",
+      "country": "DK"
+    },
+    "port:DK-FAABORG": {
+      "name": "Fåborg",
+      "kind": "port",
+      "city": "DK-430",
+      "country": "DK"
+    },
+    "port:NO_0NOTRF": {
+      "name": "Sandefjord",
+      "kind": "port",
+      "city": "NO-3907",
+      "x": 562.4,
+      "y": 1522,
+      "country": "NO"
+    },
+    "port_area:SE02": {
+      "name": "Sweden – North Sea ports",
+      "kind": "port_area",
+      "country": "SE"
     }
   },
   "flows": [
@@ -1419,6 +1548,256 @@
       "table": "SKIB32-CORRIDORS",
       "scope": "service",
       "source_label": "Hirtshals-Kristiansand-Stavanger-Bergen"
+    },
+    {
+      "id": "SKIB31-P6:10015:8005:2024",
+      "origin": "port:DK-ODDEN",
+      "destination": "port:DK_0DKEBT",
+      "value": 140000,
+      "unit": "passenger movements",
+      "directed": false,
+      "category": "ferry",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10015:8065:2024",
+      "origin": "port:DK-ODDEN",
+      "destination": "port:DK_0DKEBT",
+      "value": 2000,
+      "unit": "tonnes",
+      "directed": false,
+      "category": "freight",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10020:8005:2024",
+      "origin": "port:DK-ODDEN",
+      "destination": "port:DK-AARHUS",
+      "value": 3166000,
+      "unit": "passenger movements",
+      "directed": false,
+      "category": "ferry",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10020:8065:2024",
+      "origin": "port:DK-ODDEN",
+      "destination": "port:DK-AARHUS",
+      "value": 102000,
+      "unit": "tonnes",
+      "directed": false,
+      "category": "freight",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10030:8005:2024",
+      "origin": "port:DK-HUNDESTED",
+      "destination": "port:DK-RORVIG",
+      "value": 269000,
+      "unit": "passenger movements",
+      "directed": false,
+      "category": "ferry",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10030:8065:2024",
+      "origin": "port:DK-HUNDESTED",
+      "destination": "port:DK-RORVIG",
+      "value": 5000,
+      "unit": "tonnes",
+      "directed": false,
+      "category": "freight",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10050:8005:2024",
+      "origin": "port:DK_0DKKAL",
+      "destination": "municipality:DK-741",
+      "value": 203000,
+      "unit": "passenger movements",
+      "directed": false,
+      "category": "ferry",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10050:8065:2024",
+      "origin": "port:DK_0DKKAL",
+      "destination": "municipality:DK-741",
+      "value": 3000,
+      "unit": "tonnes",
+      "directed": false,
+      "category": "freight",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10085:8005:2024",
+      "origin": "port:DK-TAARS",
+      "destination": "port:DK-SPODSBJERG",
+      "value": 532000,
+      "unit": "passenger movements",
+      "directed": false,
+      "category": "ferry",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10085:8065:2024",
+      "origin": "port:DK-TAARS",
+      "destination": "port:DK-SPODSBJERG",
+      "value": 535000,
+      "unit": "tonnes",
+      "directed": false,
+      "category": "freight",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10100:8005:2024",
+      "origin": "port:DK_0DKSVE",
+      "destination": "port:DK-AEROSKOBING",
+      "value": 436000,
+      "unit": "passenger movements",
+      "directed": false,
+      "category": "ferry",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10100:8065:2024",
+      "origin": "port:DK_0DKSVE",
+      "destination": "port:DK-AEROSKOBING",
+      "value": 136000,
+      "unit": "tonnes",
+      "directed": false,
+      "category": "freight",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10150:8005:2024",
+      "origin": "port:DK-HOV",
+      "destination": "municipality:DK-741",
+      "value": 453000,
+      "unit": "passenger movements",
+      "directed": false,
+      "category": "ferry",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10150:8065:2024",
+      "origin": "port:DK-HOV",
+      "destination": "municipality:DK-741",
+      "value": 145000,
+      "unit": "tonnes",
+      "directed": false,
+      "category": "freight",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10157:8005:2024",
+      "origin": "port:DK-SAELVIG",
+      "destination": "port:DK-AARHUS",
+      "value": 84000,
+      "unit": "passenger movements",
+      "directed": false,
+      "category": "ferry",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10160:8005:2024",
+      "origin": "port:DK-GRENAA",
+      "destination": "port:DK_0DKANH",
+      "value": 31000,
+      "unit": "passenger movements",
+      "directed": false,
+      "category": "ferry",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10160:8065:2024",
+      "origin": "port:DK-GRENAA",
+      "destination": "port:DK_0DKANH",
+      "value": 5000,
+      "unit": "tonnes",
+      "directed": false,
+      "category": "freight",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10128:8005:2024",
+      "origin": "port:DK_0DKSOB",
+      "destination": "port:DK-FYNSHAV",
+      "value": 110000,
+      "unit": "passenger movements",
+      "directed": false,
+      "category": "ferry",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10128:8065:2024",
+      "origin": "port:DK_0DKSOB",
+      "destination": "port:DK-FYNSHAV",
+      "value": 31000,
+      "unit": "tonnes",
+      "directed": false,
+      "category": "freight",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10130:8005:2024",
+      "origin": "port:DK-BOJDEN",
+      "destination": "port:DK-FYNSHAV",
+      "value": 331000,
+      "unit": "passenger movements",
+      "directed": false,
+      "category": "ferry",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10130:8065:2024",
+      "origin": "port:DK-BOJDEN",
+      "destination": "port:DK-FYNSHAV",
+      "value": 24000,
+      "unit": "tonnes",
+      "directed": false,
+      "category": "freight",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10090:8005:2024",
+      "origin": "port:DK-FAABORG",
+      "destination": "port:DK_0DKSOB",
+      "value": 52000,
+      "unit": "passenger movements",
+      "directed": false,
+      "category": "ferry",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SKIB31-P6:10090:8065:2024",
+      "origin": "port:DK-FAABORG",
+      "destination": "port:DK_0DKSOB",
+      "value": 51000,
+      "unit": "tonnes",
+      "directed": false,
+      "category": "freight",
+      "table": "SKIB31-P6"
+    },
+    {
+      "id": "SSB-04225-SE:NOTRF:1:SE02:2024",
+      "origin": "port_area:SE02",
+      "destination": "port:NO_0NOTRF",
+      "value": 394025,
+      "unit": "passenger movements",
+      "directed": true,
+      "category": "ferry",
+      "table": "SSB-04225-SE"
+    },
+    {
+      "id": "SSB-04225-SE:NOTRF:2:SE02:2024",
+      "origin": "port:NO_0NOTRF",
+      "destination": "port_area:SE02",
+      "value": 663838,
+      "unit": "passenger movements",
+      "directed": true,
+      "category": "ferry",
+      "table": "SSB-04225-SE"
     }
   ],
   "tables": {
@@ -1505,6 +1884,28 @@
       "license": "CC BY 4.0",
       "source_file": "skib32-corridors-2024.csv",
       "note": "Selected additional services. Passenger movements and freight tonnes are separate. Multi-port figures describe the entire named service, not a pair of ports. Unavailable and ambiguous zero cells are omitted."
+    },
+    "SKIB31-P6": {
+      "publisher": "Statistics Denmark",
+      "title": "Domestic transport by ferry (SKIB31)",
+      "url": "https://www.statbank.dk/SKIB31",
+      "period": "2024",
+      "unit_scale": 1000,
+      "direction": "combined",
+      "license": "CC BY 4.0",
+      "source_file": "skib31-p6-2024.csv",
+      "note": "Twelve additional named services. Passengers and freight are separate measures. Samsø is an island endpoint in the source; no specific port is inferred. An ambiguous zero freight cell is omitted."
+    },
+    "SSB-04225-SE": {
+      "publisher": "Statistics Norway",
+      "title": "Ferry transport between Norway and foreign countries (04225)",
+      "url": "https://www.ssb.no/en/statbank1/table/04225/",
+      "period": "2024",
+      "unit_scale": 1,
+      "direction": "directed",
+      "license": "CC BY 4.0",
+      "source_file": "ssb04225-2024.json",
+      "note": "Sum of four 2024 quarterly embarking/disembarking passenger counts. The Swedish endpoint is the source's North Sea port area, not a named port. Transit passengers and freight are excluded."
     }
   },
   "audit": {
@@ -1547,6 +1948,17 @@
       "requested": 16,
       "published": 10,
       "unavailable_or_zero": 6
+    },
+    "SKIB31-P6": {
+      "requested": 24,
+      "published": 23,
+      "unavailable_or_zero": 1
+    },
+    "SSB-04225-SE": {
+      "requested_quarterly": 96,
+      "positive_quarterly": 8,
+      "reported_zero_quarterly": 88,
+      "published_annual": 2
     }
   },
   "files": [
@@ -1688,6 +2100,98 @@
       "sha256": "0e389f816c88a5ce6fc97ec31ecf800dca52742432025cb261b752efa26ad64b",
       "bytes": 2655,
       "run": 46207335616
+    },
+    {
+      "file": "skib31-p6-2024.csv",
+      "url": "https://api.statbank.dk/v1/data/SKIB31/CSV?lang=en&delimiter=Semicolon&valuePresentation=Code&F%C3%86RGE=10015%2C10020%2C10030%2C10050%2C10085%2C10100%2C10150%2C10157%2C10160%2C10128%2C10130%2C10090&ENHED=8005%2C8065&Tid=2024",
+      "bytes": 518,
+      "sha256": "c601634d1ac8ac4b8acb161ce69347e2d8e75b889fb45cb2a00c223bc8cd75ec",
+      "run": 46210276466
+    },
+    {
+      "file": "ssb04225-meta.json",
+      "url": "https://data.ssb.no/api/v0/en/table/04225",
+      "bytes": 4267,
+      "sha256": "3829c7fc4dbbca1b4658b6b9177e4d1882fb7b60cb61012364dbdd2348ae816b",
+      "run": 46210216520
+    },
+    {
+      "file": "ssb04225-2024.json",
+      "url": "https://data.ssb.no/api/v0/en/table/04225",
+      "request": {
+        "query": [
+          {
+            "code": "Havn",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "NOTRF",
+                "NOOSL",
+                "NOLAR",
+                "NOKRS",
+                "NOBGO",
+                "NOSVG"
+              ]
+            }
+          },
+          {
+            "code": "LastetypFerge",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "83"
+              ]
+            }
+          },
+          {
+            "code": "Retning",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "1",
+                "2"
+              ]
+            }
+          },
+          {
+            "code": "ForbindFerge",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "SE02",
+                "SE01"
+              ]
+            }
+          },
+          {
+            "code": "ContentsCode",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "Passasjerer"
+              ]
+            }
+          },
+          {
+            "code": "Tid",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "2024K1",
+                "2024K2",
+                "2024K3",
+                "2024K4"
+              ]
+            }
+          }
+        ],
+        "response": {
+          "format": "json-stat2"
+        }
+      },
+      "bytes": 3413,
+      "sha256": "5eba66bcf823cc8aaa5f34a8bdf594381bf06215153dae695e62ec1da3260ecb",
+      "run": 46210276466
     }
   ]
 }
