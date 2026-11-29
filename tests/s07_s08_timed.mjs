@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync,readdirSync} from "node:fs";
 import "../web/js/ext/simulation/timed-ui.mjs";
-import {timedDefaults,upgradeTimed,validateTimed,timedRun,sensitivity,timedDefinition,readTimedDefinition,referenceChecks} from "../web/js/ext/simulation/timed-model.mjs";
+import {timedDefaults,upgradeTimed,validateTimed,timedRun,freightRun,sensitivity,timedDefinition,readTimedDefinition,referenceChecks} from "../web/js/ext/simulation/timed-model.mjs";
 import {shortestPaths,shortestPathsWithCosts,shortestPathsWithDirectionalCosts} from "../web/js/ext/simulation/reference.mjs";
 import {targetCatalog} from "../web/js/ext/simulation/restrictions.mjs";
 const base=new URL("../web/js/ext/simulation/",import.meta.url);
@@ -99,3 +99,21 @@ assert.ok(direct.intervention.rows[0].destinations[1].dispatched>0);
 const gate={...config,dependency:{edge_id:a,destination_id:synthetic.geography.destinations[1],minimum_stock:10000}};
 assert.equal(timedRun(synthetic,gate).intervention.rows[0].edges.find(e=>e.id===a).reason,"dependency");
 console.log("Typed restrictions: seven legacy migrations, synthetic scope, direction, composition and restoration passed.");
+
+// Backlog extension preserves the legacy dispatch result and shares the typed engine.
+const fs=read("s02a2-oslo-bergen-rail.json"), fc={...upgradeTimed(fs,timedDefaults(fs)),periods:7,period_minutes:420,source_budget:20,threshold_min:1440,dependency:null,destinations:fs.geography.destinations.map(id=>({id,demand:id==="station:bergen"?10:0,initial_stock:0,request:id==="station:bergen"?10:0})),edge_caps:fs.edges.map(e=>({id:e.id,cap:20})),disruptions:[{id:"r1",target:{kind:"connection",id:fs.event.edge_id},direction:"both",start:2,end:4,restore:null,mode:"closed",extra_min:0,cap:0}]};
+const frozen=JSON.stringify([fs,fc]),legacy=timedRun(fs,fc),freight=freightRun(fs,fc);
+const waiting=run=>run.rows.map(row=>row.destinations.reduce((n,x)=>n+x.waiting_dispatch,0));
+assert.deepEqual(waiting(freight.baseline),[0,0,0,0,0,0,0]);
+assert.deepEqual(waiting(freight.intervention),[0,10,20,10,0,0,0]);
+assert.equal(freight.intervention.rows[3].destinations.find(x=>x.id==="station:bergen").dispatched,20);
+assert.deepEqual(timedRun(fs,fc),legacy);assert.deepEqual(freightRun(fs,fc),freight);assert.equal(JSON.stringify([fs,fc]),frozen);
+const partial=freightRun(fs,{...fc,disruptions:[...fc.disruptions,{...fc.disruptions[0],id:"r2",start:4,end:5,mode:"limited",extra_min:60,cap:5}]});
+assert.deepEqual(waiting(partial.intervention),[0,10,20,25,15,5,0]);
+const zeroFreight=freightRun(fs,{...fc,edge_caps:fc.edge_caps.map(x=>({...x,cap:0}))});
+assert.equal(zeroFreight.intervention.waiting_dispatch,70);assert.equal(zeroFreight.intervention.dispatched,0);
+for(const result of [freight,partial,zeroFreight])for(const run of [result.baseline,result.intervention]){
+ assert.equal(run.offered,run.waiting_dispatch+run.in_transit+run.arrived);
+ for(const row of run.rows)for(const x of row.destinations){assert.equal(x.waiting_start+x.offered-x.dispatched,x.waiting_dispatch);assert.equal(x.start_stock+x.arrived-x.served,x.end_stock);assert.ok(x.waiting_dispatch>=0);}
+}
+console.log("Freight backlog: reopening, limited restoration, zero capacity, conservation and unchanged timed behavior passed.");

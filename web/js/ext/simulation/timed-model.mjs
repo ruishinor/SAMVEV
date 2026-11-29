@@ -30,13 +30,16 @@ export function readTimedDefinition(s,identity,d){
 // Whole route capacity is reserved in the dispatch period only. In-flight consignments
 // keep the dispatch-time path and arrival; subsequent closures affect new dispatches only.
 // Stock dependency uses previous end stock (initial stock in period 1), before arrivals.
-export function timedRun(s,config){
+export function timedRun(s,config){return runTimed(s,config,false);}
+// Freight accounting is an opt-in extension of the same timed dispatch engine.
+export function freightRun(s,config){return runTimed(s,config,true);}
+function runTimed(s,config,freight){
  const c=validateTimed(s,config),baseCaps=new Map(c.edge_caps.map(e=>[e.id,e.cap]));
  const typed=c.schema_version===2,compiled=typed?compileRestrictions(s,c.disruptions):[];
  const byId=new Map(s.edges.map(e=>[e.id,e]));
  function run(baseline){
   const stock=new Map(c.destinations.map(d=>[d.id,d.initial_stock])),queue=[],totals=new Map(c.destinations.map(d=>[d.id,{id:d.id,dispatched:0,arrived:0,served:0,unmet:0}]));
-  const rows=[];
+  const rows=[],waitingDispatch=new Map(c.destinations.map(d=>[d.id,0]));
   for(let period=1;period<=c.periods;period++){
    const dependencyBlocked=c.dependency!==null&&stock.get(c.dependency.destination_id)<c.dependency.minimum_stock;
    const costs=new Map(),caps=new Map(),states=[],directionCaps=new Map();
@@ -62,19 +65,22 @@ export function timedRun(s,config){
     const directed=typed&&!baseline;
     let at=s.geography.origin;
     const legs=directed?path.map(id=>{const e=byId.get(id),direction=e.from===at?"forward":"reverse";at=direction==="forward"?e.to:e.from;return {id,direction};}):[];
-    const amount=eligible?Math.min(d.request,remaining,...path.map(id=>caps.get(id)),...legs.map(l=>directionCaps.get(l.id)[l.direction])):0;
+    const waiting_start=waitingDispatch.get(d.id),requested=freight?waiting_start+d.request:d.request;
+    const amount=eligible?Math.min(requested,remaining,...path.map(id=>caps.get(id)),...legs.map(l=>directionCaps.get(l.id)[l.direction])):0;
+    if(freight)waitingDispatch.set(d.id,requested-amount);
     remaining-=amount;if(amount>0){for(const id of path)caps.set(id,caps.get(id)-amount);for(const l of legs)directionCaps.get(l.id)[l.direction]-=amount;}
     const arrival_period=amount>0?period+Math.ceil(route.cost_min/c.period_minutes):null;
     if(amount>0)queue.push({id:d.id,dispatch_period:period,arrival_period,amount,path_edge_ids:[...path]});
     const start_stock=stock.get(d.id),arrived=arrivals.get(d.id),served=Math.min(start_stock+arrived,d.demand),unmet=d.demand-served,end_stock=start_stock+arrived-served;
     stock.set(d.id,end_stock);const t=totals.get(d.id);t.dispatched+=amount;t.arrived+=arrived;t.served+=served;t.unmet+=unmet;
-    destinations.push({id:d.id,cost_min:route.cost_min,path_edge_ids:route.path_edge_ids,dispatched:amount,arrival_period,arrived,start_stock,served,unmet,end_stock});
+    destinations.push({id:d.id,cost_min:route.cost_min,path_edge_ids:route.path_edge_ids,dispatched:amount,arrival_period,arrived,start_stock,served,unmet,end_stock,...(freight?{offered:d.request,waiting_start,waiting_dispatch:waitingDispatch.get(d.id)}:{})});
    }
    rows.push({period,source_budget:c.source_budget,unused_budget:remaining,dependency_blocked:dependencyBlocked,destinations,edges:states.map(e=>({...e,used:e.limit-caps.get(e.id),...(typed&&!baseline?{forward:{...e.forward,used:e.forward.cap-directionCaps.get(e.id).forward},reverse:{...e.reverse,used:e.reverse.cap-directionCaps.get(e.id).reverse}}:{})}))});
   }
-  const pending=queue.filter(q=>q.arrival_period>c.periods),destinations=c.destinations.map(d=>({...totals.get(d.id),end_stock:stock.get(d.id),in_transit:pending.filter(q=>q.id===d.id).reduce((n,q)=>n+q.amount,0)}));
+  const pending=queue.filter(q=>q.arrival_period>c.periods),destinations=c.destinations.map(d=>({...totals.get(d.id),end_stock:stock.get(d.id),in_transit:pending.filter(q=>q.id===d.id).reduce((n,q)=>n+q.amount,0),...(freight?{offered:d.request*c.periods,waiting_dispatch:waitingDispatch.get(d.id)}:{})}));
   const sum=key=>destinations.reduce((n,d)=>n+d[key],0);
-  return {rows,destinations,pending,dispatched:sum("dispatched"),arrived:sum("arrived"),served:sum("served"),unmet:sum("unmet"),in_transit:sum("in_transit")};
+  if(freight&&destinations.some(d=>d.offered!==d.waiting_dispatch+d.dispatched||d.dispatched!==d.arrived+d.in_transit))throw Error("Freight conservation error");
+  return {rows,destinations,pending,dispatched:sum("dispatched"),arrived:sum("arrived"),served:sum("served"),unmet:sum("unmet"),in_transit:sum("in_transit"),...(freight?{offered:sum("offered"),waiting_dispatch:sum("waiting_dispatch")}:{})};
  }
  return {baseline:run(true),intervention:run(false)};
 }
