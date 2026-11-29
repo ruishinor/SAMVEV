@@ -1,5 +1,5 @@
 import { projectionFrom, lonLatToMap } from "../../util/geo.js";
-const CATALOG = [{"id":"s02a-bornholm-ferry-closure","title":"Bornholm: a ferry connection closes"},{"id":"s02a2-oslo-tromso-flight","title":"Oslo–Tromsø: direct flight connection closes"},{"id":"s02a2-oslo-bergen-rail","title":"Bergensbanen: through service interrupted"},{"id":"s02a2-oslo-stockholm-rail","title":"Oslo–Stockholm: through service interrupted"}];
+const CATALOG = [{"id":"s02a-bornholm-ferry-closure","title":"Bornholm: a ferry connection closes"},{"id":"s02a2-oslo-tromso-flight","title":"Oslo–Tromsø: direct flight connection closes"},{"id":"s02a2-oslo-bergen-rail","title":"Bergensbanen: through service interrupted"},{"id":"s02a2-oslo-stockholm-rail","title":"Oslo–Stockholm: through service interrupted"},{"id":"s04-hirtshals-ferries","title":"Hirtshals: two Norway ferry connections"},{"id":"s04-frederikshavn-gothenburg","title":"Frederikshavn–Göteborg: ferry closure"},{"id":"s04-oresund-ferry","title":"Helsingør–Helsingborg: ferry closure"}];
 const names={baseline:"Normal service",closed:"Closed",limited:"Limited service",restored:"Restored"};
 const colors={baseline:"#80ddd0",closed:"#ff9b91",limited:"#ffd17a",restored:"#b6f29a"};
 const make=(tag,txt,host)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(host)host.append(e);return e;};

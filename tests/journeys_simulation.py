@@ -72,6 +72,18 @@ async def run(browser, url, ok, errors, out):
                 await page.mouse.click(*pos)
                 await page.wait_for_function("() => __app.simulation.selection?.id === 'station:oslo-s'")
             await page.screenshot(path=str(out / ("simulation-mobile.png" if mobile else "simulation-desktop.png")))
+            for ident, baseline, limited in [
+                ("s04-hirtshals-ferries", "225 min", "285 min"),
+                ("s04-frederikshavn-gothenburg", "210 min", "270 min"),
+                ("s04-oresund-ferry", "20 min", "80 min"),
+            ]:
+                await dock.locator("select").first.select_option(ident)
+                await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ident)
+                await expect(dock).to_contain_text(baseline+" → "+baseline)
+                await dock.locator('[data-sim-action="close"]').click()
+                await expect(dock).to_contain_text(baseline+" → No path in model")
+                await dock.locator('[data-sim-action="limited_service"]').click()
+                await expect(dock).to_contain_text(baseline+" → "+limited)
             await dock.get_by_role("button", name="Return to Explore").click()
             await expect(dock).not_to_be_visible()
             assert await page.evaluate("!__app.simulation.active")
@@ -81,7 +93,7 @@ async def run(browser, url, ok, errors, out):
                 await page.locator("#council").click()
                 assert await page.evaluate("!__app.simulation.active")
                 await expect(page.get_by_role("region", name="Council")).to_be_visible()
-            ok(label, True, {"scenario_load_ms":times,"scenarios":4})
+            ok(label, True, {"scenario_load_ms":times,"scenarios":7})
         except Exception as exc:
             await page.screenshot(path=str(out / ("simulation-mobile-failure.png" if mobile else "simulation-desktop-failure.png")))
             ok(label, False, str(exc))
