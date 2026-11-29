@@ -9,7 +9,11 @@ class TransportExpansionTests(unittest.TestCase):
         base=danish_only(packet)
         self.assertEqual(len(base["flows"]),40)
         self.assertEqual(extend(base),packet)
-        self.assertEqual(len(packet["flows"]),98)
+        self.assertEqual(len(packet["flows"]),123)
+        self.assertEqual(len([f for f in packet["flows"] if f["table"]=="SKIB31-P6"]),23)
+        ferry=[f for f in packet["flows"] if f["table"]=="SSB-04225-SE"]
+        self.assertEqual([(f["directed"],f["value"]) for f in ferry],[(True,394025),(True,663838)])
+        self.assertNotIn("x",packet["nodes"]["port_area:SE02"])
         rail=[f for f in packet["flows"] if f["category"]=="rail"]
         self.assertEqual(sum(f["value"] for f in rail),79642297)
         self.assertEqual(sum(f["value"]==0 for f in rail),12)

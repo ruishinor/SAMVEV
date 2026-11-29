@@ -706,6 +706,12 @@ def check_cross_border(r, data):
                  and {f["residence"]: f["value"] for f in rows} == cells
                  and all(type(f["value"]) is int and f["value"] > 0 for f in rows))
         r.ok(valid, "cross-border commuting: both 2023 COMP53 counts match the pinned source response")
+        from .sources.transport_p6 import load as load_p6
+        c = data["estimated_se_no"]
+        r.ok(c == load_p6()["commuting"] and len(c["matrix"]) == 6
+             and all(len(row)==8 and all(type(v) is int and v>0 for v in row) for row in c["matrix"])
+             and sum(map(sum,c["matrix"]))==c["total"]==13263,
+             "cross-border commuting: 48 SSB regional estimates and historical geography")
     except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
         r.add("FAIL", f"cross-border commuting: invalid or missing source response: {error}")
 

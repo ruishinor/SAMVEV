@@ -13,7 +13,7 @@ async def run(browser, url, ok, errors):
         try:
             await page.goto(url.split("#")[0], wait_until="domcontentloaded")
             await expect(page.locator("#opening")).to_have_count(0, timeout=15000)
-            await page.wait_for_function("() => window.__app?.transport?.packet?.flows.length === 98")
+            await page.wait_for_function("() => window.__app?.transport?.packet?.flows.length === 123")
             assert not await page.evaluate("__app.transport.on")
             assert await page.evaluate("""() => {
               const p=__app.transport.packet;
@@ -29,6 +29,12 @@ async def run(browser, url, ok, errors):
             await page.evaluate("() => __app.selectCity('DK-860',{fly:false})")
             await expect(page.locator("#city-panel .transport-section")).to_contain_text("723,000")
             await expect(page.locator("#city-panel .transport-section")).to_contain_text("whole service")
+            await page.evaluate("() => __app.selectCity('NO-3907',{fly:false})")
+            await expect(page.locator("#city-panel .transport-section")).to_contain_text("394,025")
+            await expect(page.locator("#city-panel .transport-section")).to_contain_text("663,838")
+            await page.evaluate("() => __app.selectState('NO-03')")
+            await expect(page.locator(".cross-border-regional").first).to_contain_text("13,263")
+            await expect(page.locator(".cross-border-regional").first).to_contain_text("All 48 regional relationships")
             await page.evaluate("() => __app.selectCity('DK-185',{fly:false})")
             section = page.locator("#city-panel .transport-section")
             await expect(section).to_contain_text("1,146,000")
