@@ -7,14 +7,15 @@ const num=(host,label,v,min,max,key)=>{const l=el("label",label,host),i=el("inpu
 const value=i=>i.value===""?NaN:Number(i.value);
 function choose(host,label,options,current,key){const l=el("label",label,host),i=el("select",null,l);for(const [v,t] of options){const o=el("option",t,i);o.value=v;}i.value=current;if(key)i.dataset.timedField=key;return i;}
 function table(host,heads,rows){const wrap=el("div",null,host);wrap.className="simulation-table-wrap";const t=el("table",null,wrap),h=el("tr",null,el("thead",null,t));for(const v of heads)el("th",v,h).scope="col";const b=el("tbody",null,t);for(const row of rows){const tr=el("tr",null,b);for(const v of row)el("td",String(v),tr);}}
+import {mountServiceFunction} from "./service-function-ui.mjs";
 let receiptPromise;
+function loadReferenceContext(){receiptPromise??=fetch(new URL("reference-context.json",import.meta.url)).then(r=>{if(!r.ok)throw Error("Reference data unavailable");return r.json();}).catch(e=>{receiptPromise=null;throw e;});return receiptPromise;}
 async function context(host,s){
  const box=el("details",null,host);el("summary","Published reference context and calibration limits",box);let loaded=false;
  box.addEventListener("toggle",async()=>{
   if(!box.open||loaded)return;loaded=true;const content=el("div","Loading reference records…",box);
   try{
-   receiptPromise??=fetch(new URL("reference-context.json",import.meta.url)).then(r=>{if(!r.ok)throw Error("Reference data unavailable");return r.json();}).catch(e=>{receiptPromise=null;throw e;});
-   const receipt=await receiptPromise;content.replaceChildren();
+   const receipt=await loadReferenceContext();content.replaceChildren();
    el("p","Published annual flows are historical movements, not capacity, spare capacity, demand per period or a measure of the hypothetical commodity. No conversion to experimental units is made.",content);
    for(const e of s.edges){const row=receipt.observations.find(o=>o.passenger.id===e.source_flow_id);if(!row)continue;
     const p=el("p",row.passenger.value.toLocaleString("en")+" passenger movements · "+row.freight.value.toLocaleString("en")+" tonnes · "+row.source.period+" · "+row.source.direction,content);
@@ -123,4 +124,5 @@ export function mountTimed(host,s,identity,state){
   draw(c);context(root,s);
  }
  root.addEventListener("toggle",()=>{if(root.isConnected){state.timedOpen=root.open;if(root.open)mount();}});if(root.open)mount();
+ mountServiceFunction(host,s,loadReferenceContext);
 }
