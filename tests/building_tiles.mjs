@@ -8,7 +8,7 @@ const root=new URL("../web/terrain/buildings/n50/",import.meta.url);
 const projection=JSON.parse(readFileSync(new URL("../web/terrain/index.json",import.meta.url))).projection;
 const index=validateBuildingIndex(JSON.parse(readFileSync(new URL("index.json",root))),projection);
 const bytes=b=>Uint8Array.from(b).buffer;
-test("all 48 preserved W04 payloads decode and preserve building roles and IDs",async()=>{
+test("all 48 W04 building-only payloads decode and preserve building roles and IDs",async()=>{
   const ids=new Map();
   for(const t of index.tiles){
     const d=await decodeBuildingTile(bytes(readFileSync(new URL(t.path,root))),t,index);

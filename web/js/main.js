@@ -1054,7 +1054,15 @@ async function main() {
     if (!state.lens && terrainRenderer?.available && cam.w / cam.scale <= 10 && buildingTiles) {
       xy ??= cam.toWorld(mx, my);
       const item = buildingTiles.hit(xy[0], xy[1], cam.scale);
-      if (item) return {layer:{id:item.provider==="overture"?"overture-buildings":item.provider==="osm"?"osm-buildings":"n50-buildings", tooltip:f=>f.provider==="overture" ? "Mapped Overture footprint · © OpenStreetMap contributors, Overture Maps Foundation (ODbL)" : f.provider==="osm" ? "Mapped building outline · © OpenStreetMap contributors (ODbL)" : f.kind === "building-area" ? "Mapped building area · Kartverket N50 (CC BY 4.0)" : "Mapped building point · Kartverket N50 (CC BY 4.0)"},item};
+      if (item) {
+        const label = {
+          "mapped-footprint": "Overture building footprint · © OpenStreetMap contributors, Overture Maps Foundation (ODbL)",
+          "mapped-outline": "Mapped building outline · © OpenStreetMap contributors (ODbL)",
+          "building-area": "Generalized building area · Kartverket N50 (CC BY 4.0)",
+          "building-point": "Mapped building point · Kartverket N50 (CC BY 4.0)"
+        }[item.representation];
+        return {layer:{id:`${item.provider}-buildings`, tooltip:()=>label}, item};
+      }
     }
     return null;
   }

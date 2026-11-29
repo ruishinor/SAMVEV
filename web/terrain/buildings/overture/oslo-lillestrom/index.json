@@ -1,1 +1,879 @@
-{"version":1,"pilot":"oslo-lillestrom","source":"Overture Maps Foundation buildings","licence":"ODbL 1.0","licenceUrl":"https://opendatacommons.org/licenses/odbl/1-0/","attribution":"© OpenStreetMap contributors, Overture Maps Foundation","snapshot":"2026-11-18.0","input":{"file":"features.geojson.gz","bytes":23880182,"sha256":"795b67e7e0d42fccd9ce52e6d3c5d88a92dd5c3bdd1f4df8048fcd7014d51d1a"},"sourceManifest":{"file":"source.json","bytes":1490,"sha256":"bcd62a26f86345e74c166b72e272b4790def59a3aa8e21b35e46e4f789d4cc18"},"boundsMapKm":[591.36,1420.8,622.0799999999999,1443.84],"boundsProjectedM":[-244356.32389942076,-343661.84194128076,-213636.32389942085,-320621.84194128076],"projection":{"proj4":"+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=km +no_defs","x0_km":-835.7163238994208,"y1_km":1100.1781580587192,"note":"map x = projected x - x0_km; map y = y1_km - projected y (km, y down)"},"coordinateUnits":"absolute LAEA metres east/north","tileSpanKm":3.84,"uniqueSourceParts":{"building-area":192309},"tileFragments":{"building-area":193647},"measures":{"building-area":32029847.87767851},"measureUnits":"polygon m2, line m, point count","tileCount":48,"tileBytes":38495724,"maxTileBytes":3203254,"tiles":[{"key":"0-154-370","x":154,"y":370,"path":"tiles/0-154-370-64e33e44cd5f.bin","boundsProjectedM":[-244356.32389942076,-324461.84194128076,-240516.32389942076,-320621.84194128076],"features":300,"bytes":49939,"sha256":"64e33e44cd5fb685db0f5463bd7c8762c9e6897f430ea714e0903c3bc18a09b7","level":0},{"key":"0-155-370","x":155,"y":370,"path":"tiles/0-155-370-fed959ef2791.bin","boundsProjectedM":[-240516.32389942076,-324461.84194128076,-236676.32389942076,-320621.84194128076],"features":44,"bytes":6869,"sha256":"fed959ef27917a0be1e2e17379e2eb63a42214359031db768cf4b839150c7e1c","level":0},{"key":"0-156-370","x":156,"y":370,"path":"tiles/0-156-370-ca28c7e299f3.bin","boundsProjectedM":[-236676.32389942076,-324461.84194128076,-232836.32389942076,-320621.84194128076],"features":893,"bytes":143695,"sha256":"ca28c7e299f3f466dc6ad778b609ede5ebdc1ae299900fbda02b932eeee6ecc9","level":0},{"key":"0-157-370","x":157,"y":370,"path":"tiles/0-157-370-71a4f4deece3.bin","boundsProjectedM":[-232836.32389942076,-324461.84194128076,-228996.32389942076,-320621.84194128076],"features":2561,"bytes":479335,"sha256":"71a4f4deece3d15763091aa2a8a180d1567a9a795fb767cb5f9b993d0f64e27d","level":0},{"key":"0-158-370","x":158,"y":370,"path":"tiles/0-158-370-cfb550cc2959.bin","boundsProjectedM":[-228996.32389942076,-324461.84194128076,-225156.32389942076,-320621.84194128076],"features":537,"bytes":90459,"sha256":"cfb550cc295975e89335575cae936df96a9e8316339ac1e299a37c7ab5453fc9","level":0},{"key":"0-159-370","x":159,"y":370,"path":"tiles/0-159-370-7777be5d864d.bin","boundsProjectedM":[-225156.32389942076,-324461.84194128076,-221316.32389942076,-320621.84194128076],"features":51,"bytes":7562,"sha256":"7777be5d864d98b0bc87e987f78174a123910e16f6732a211cad0f5824a951d1","level":0},{"key":"0-160-370","x":160,"y":370,"path":"tiles/0-160-370-fac051ed0886.bin","boundsProjectedM":[-221316.32389942076,-324461.84194128076,-217476.32389942076,-320621.84194128076],"features":1050,"bytes":188057,"sha256":"fac051ed0886eaa7599fca8daefe142388afc7d6fcb5bbdc5dd46ebcbbc01928","level":0},{"key":"0-161-370","x":161,"y":370,"path":"tiles/0-161-370-07840c644d44.bin","boundsProjectedM":[-217476.32389942076,-324461.84194128076,-213636.32389942076,-320621.84194128076],"features":1481,"bytes":260948,"sha256":"07840c644d4465d285695a449c5103842d5a7d729046aa80ac8d5ceb4d91527e","level":0},{"key":"0-154-371","x":154,"y":371,"path":"tiles/0-154-371-4b3e6ff946e7.bin","boundsProjectedM":[-244356.32389942076,-328301.84194128076,-240516.32389942076,-324461.84194128076],"features":532,"bytes":93996,"sha256":"4b3e6ff946e76b77dedd8eb7b63cb24094ebf1ef350f02167b3da4a86a039ba2","level":0},{"key":"0-155-371","x":155,"y":371,"path":"tiles/0-155-371-a65b88b9dea2.bin","boundsProjectedM":[-240516.32389942076,-328301.84194128076,-236676.32389942076,-324461.84194128076],"features":101,"bytes":17603,"sha256":"a65b88b9dea279a019db6cc36b3a5b768754d43e0538aab626cb7d9ebff5d464","level":0},{"key":"0-156-371","x":156,"y":371,"path":"tiles/0-156-371-3b0b0c6fa860.bin","boundsProjectedM":[-236676.32389942076,-328301.84194128076,-232836.32389942076,-324461.84194128076],"features":338,"bytes":55128,"sha256":"3b0b0c6fa8607acbd21e760959c2e5d7325729eaab1a52c1e7c017b96b475470","level":0},{"key":"0-157-371","x":157,"y":371,"path":"tiles/0-157-371-ea948d9730e2.bin","boundsProjectedM":[-232836.32389942076,-328301.84194128076,-228996.32389942076,-324461.84194128076],"features":276,"bytes":43794,"sha256":"ea948d9730e2c4081c0b37d6c805a0d3dbf878efa906f83e8aab871165b5aa9a","level":0},{"key":"0-158-371","x":158,"y":371,"path":"tiles/0-158-371-c0b56717aa6b.bin","boundsProjectedM":[-228996.32389942076,-328301.84194128076,-225156.32389942076,-324461.84194128076],"features":3930,"bytes":707969,"sha256":"c0b56717aa6b6b90ecf525294915acf488ec9c206c3db37ef5630bb8027a915f","level":0},{"key":"0-159-371","x":159,"y":371,"path":"tiles/0-159-371-509b01f8caa2.bin","boundsProjectedM":[-225156.32389942076,-328301.84194128076,-221316.32389942076,-324461.84194128076],"features":2750,"bytes":532145,"sha256":"509b01f8caa2cbe5adf1db023159ca5bbb8ca053e1bef632194c55e6581114ab","level":0},{"key":"0-160-371","x":160,"y":371,"path":"tiles/0-160-371-8d99a5fb4a33.bin","boundsProjectedM":[-221316.32389942076,-328301.84194128076,-217476.32389942076,-324461.84194128076],"features":3724,"bytes":731015,"sha256":"8d99a5fb4a33e3bb6075b425cccd6c2dac51b3476bce47b0c41de19c301d1ae1","level":0},{"key":"0-161-371","x":161,"y":371,"path":"tiles/0-161-371-c8eaafcf193b.bin","boundsProjectedM":[-217476.32389942076,-328301.84194128076,-213636.32389942076,-324461.84194128076],"features":1802,"bytes":328033,"sha256":"c8eaafcf193bb076e6db82e15e7e159be84a0f57fa4870441aad9b5602c5f472","level":0},{"key":"0-154-372","x":154,"y":372,"path":"tiles/0-154-372-3bc811f4e4c8.bin","boundsProjectedM":[-244356.32389942076,-332141.84194128076,-240516.32389942076,-328301.84194128076],"features":10456,"bytes":2129215,"sha256":"3bc811f4e4c899195e8909ad828d467a2f21cfff740c0b195137c61902a4fdc8","level":0},{"key":"0-155-372","x":155,"y":372,"path":"tiles/0-155-372-ebc3abe70736.bin","boundsProjectedM":[-240516.32389942076,-332141.84194128076,-236676.32389942076,-328301.84194128076],"features":7727,"bytes":1595310,"sha256":"ebc3abe70736c439b6a1e36d7f9d6f6ca920c77647c6a39e151806d919d5c773","level":0},{"key":"0-156-372","x":156,"y":372,"path":"tiles/0-156-372-6613bca4a2e6.bin","boundsProjectedM":[-236676.32389942076,-332141.84194128076,-232836.32389942076,-328301.84194128076],"features":5920,"bytes":1131172,"sha256":"6613bca4a2e6e9d67286e5b2cf7ba2d5acf8d1a541404459b339ad88ab6eb5d4","level":0},{"key":"0-157-372","x":157,"y":372,"path":"tiles/0-157-372-acfde3469867.bin","boundsProjectedM":[-232836.32389942076,-332141.84194128076,-228996.32389942076,-328301.84194128076],"features":3852,"bytes":714515,"sha256":"acfde3469867ba36eb7c50c18b5ee98a744518917ad8362d2e15dba149a31157","level":0},{"key":"0-158-372","x":158,"y":372,"path":"tiles/0-158-372-14d334ba0933.bin","boundsProjectedM":[-228996.32389942076,-332141.84194128076,-225156.32389942076,-328301.84194128076],"features":3859,"bytes":701549,"sha256":"14d334ba09330fd78bc02caadbfb64df7517a0b6457f9b73c0c83a27290c87db","level":0},{"key":"0-159-372","x":159,"y":372,"path":"tiles/0-159-372-6f0dfa70be2b.bin","boundsProjectedM":[-225156.32389942076,-332141.84194128076,-221316.32389942076,-328301.84194128076],"features":6106,"bytes":1212758,"sha256":"6f0dfa70be2b776fa36b7e462724e8f6c8d75e5714131f9b48eda11594220a55","level":0},{"key":"0-160-372","x":160,"y":372,"path":"tiles/0-160-372-2ef42d7f081d.bin","boundsProjectedM":[-221316.32389942076,-332141.84194128076,-217476.32389942076,-328301.84194128076],"features":4015,"bytes":808320,"sha256":"2ef42d7f081d0afdf5c30125209b42abce154e199f32987c21ba88abdf1fe0cc","level":0},{"key":"0-161-372","x":161,"y":372,"path":"tiles/0-161-372-4d944da18bad.bin","boundsProjectedM":[-217476.32389942076,-332141.84194128076,-213636.32389942076,-328301.84194128076],"features":623,"bytes":112525,"sha256":"4d944da18bad9ac69311e98a7a62afef9b1bedd85a3c4641f17dc1fbc8a69446","level":0},{"key":"0-154-373","x":154,"y":373,"path":"tiles/0-154-373-2d3bf51a8167.bin","boundsProjectedM":[-244356.32389942076,-335981.84194128076,-240516.32389942076,-332141.84194128076],"features":14365,"bytes":3067690,"sha256":"2d3bf51a81675b080fb04f378d803ec9a0a1abc76b480c7ff795292296c997d8","level":0},{"key":"0-155-373","x":155,"y":373,"path":"tiles/0-155-373-0b9bfb413f5b.bin","boundsProjectedM":[-240516.32389942076,-335981.84194128076,-236676.32389942076,-332141.84194128076],"features":13406,"bytes":3203254,"sha256":"0b9bfb413f5b0ee13a0d6531ff7eecae6bdfb15519d8613d5491482368375e06","level":0},{"key":"0-156-373","x":156,"y":373,"path":"tiles/0-156-373-5938301c8965.bin","boundsProjectedM":[-236676.32389942076,-335981.84194128076,-232836.32389942076,-332141.84194128076],"features":11401,"bytes":2319678,"sha256":"5938301c896563a9a0f911662663254f7b8b46494b021edcacd030fecd502c4d","level":0},{"key":"0-157-373","x":157,"y":373,"path":"tiles/0-157-373-77cc06030fb2.bin","boundsProjectedM":[-232836.32389942076,-335981.84194128076,-228996.32389942076,-332141.84194128076],"features":5407,"bytes":1065286,"sha256":"77cc06030fb2d2603d448a4ab9c81c7b9ba3a01aa3afa4269cf411fdcaa02b9e","level":0},{"key":"0-158-373","x":158,"y":373,"path":"tiles/0-158-373-425b4e89d85f.bin","boundsProjectedM":[-228996.32389942076,-335981.84194128076,-225156.32389942076,-332141.84194128076],"features":11518,"bytes":2173615,"sha256":"425b4e89d85fe7bc89e22f6dd2df32293c4a488b2bc0f41f1dc8053fc92fb527","level":0},{"key":"0-159-373","x":159,"y":373,"path":"tiles/0-159-373-e357346162fc.bin","boundsProjectedM":[-225156.32389942076,-335981.84194128076,-221316.32389942076,-332141.84194128076],"features":10022,"bytes":1993346,"sha256":"e357346162fc203ae460aa9ebe9cf85c3cd4208e69d52a114b52cfbddbc03402","level":0},{"key":"0-160-373","x":160,"y":373,"path":"tiles/0-160-373-90ebd793811c.bin","boundsProjectedM":[-221316.32389942076,-335981.84194128076,-217476.32389942076,-332141.84194128076],"features":5948,"bytes":1143570,"sha256":"90ebd793811c25162c7523f7f27af454ed440f4f291979b8356424e472a0d3f2","level":0},{"key":"0-161-373","x":161,"y":373,"path":"tiles/0-161-373-1e33d2275928.bin","boundsProjectedM":[-217476.32389942076,-335981.84194128076,-213636.32389942076,-332141.84194128076],"features":2805,"bytes":513187,"sha256":"1e33d227592884378a4bf8e77204628ff22ece1d079a11da9920eb77d85862f9","level":0},{"key":"0-154-374","x":154,"y":374,"path":"tiles/0-154-374-88a1db6f8ab8.bin","boundsProjectedM":[-244356.32389942076,-339821.84194128076,-240516.32389942076,-335981.84194128076],"features":2623,"bytes":535647,"sha256":"88a1db6f8ab845397f0e60b085e4c3bb93c1919018e0b9e5c30ec622062b548b","level":0},{"key":"0-155-374","x":155,"y":374,"path":"tiles/0-155-374-99073f2cbae2.bin","boundsProjectedM":[-240516.32389942076,-339821.84194128076,-236676.32389942076,-335981.84194128076],"features":2765,"bytes":684455,"sha256":"99073f2cbae2bf3d9c31f7993e95eb8d1c3634581ca2715ca957d7422be217c4","level":0},{"key":"0-156-374","x":156,"y":374,"path":"tiles/0-156-374-34563bcaa8b3.bin","boundsProjectedM":[-236676.32389942076,-339821.84194128076,-232836.32389942076,-335981.84194128076],"features":13523,"bytes":2684821,"sha256":"34563bcaa8b3dac4938c142fd323b9d6703f656b17a251fc1efc9473a0ec5587","level":0},{"key":"0-157-374","x":157,"y":374,"path":"tiles/0-157-374-a92af572070e.bin","boundsProjectedM":[-232836.32389942076,-339821.84194128076,-228996.32389942076,-335981.84194128076],"features":5848,"bytes":1099043,"sha256":"a92af572070ef288f721634572564a0b25531b83f877d0a4048e06be45884c20","level":0},{"key":"0-158-374","x":158,"y":374,"path":"tiles/0-158-374-e305fc663d80.bin","boundsProjectedM":[-228996.32389942076,-339821.84194128076,-225156.32389942076,-335981.84194128076],"features":4273,"bytes":793373,"sha256":"e305fc663d80e79fd417d8c3106bb896c34c80ad9e064f84c45c350529dac2a0","level":0},{"key":"0-159-374","x":159,"y":374,"path":"tiles/0-159-374-d64abc09200c.bin","boundsProjectedM":[-225156.32389942076,-339821.84194128076,-221316.32389942076,-335981.84194128076],"features":472,"bytes":83822,"sha256":"d64abc09200cffb03ab1a479058954bb7ab572a7c8bb941b21e0e5894163d9b6","level":0},{"key":"0-160-374","x":160,"y":374,"path":"tiles/0-160-374-b1c6fdb300d3.bin","boundsProjectedM":[-221316.32389942076,-339821.84194128076,-217476.32389942076,-335981.84194128076],"features":1809,"bytes":328858,"sha256":"b1c6fdb300d3c5b1000689b1944bf170bceb29cf6c1cbb945350107df14f8754","level":0},{"key":"0-161-374","x":161,"y":374,"path":"tiles/0-161-374-2379926ed3d4.bin","boundsProjectedM":[-217476.32389942076,-339821.84194128076,-213636.32389942076,-335981.84194128076],"features":1534,"bytes":275783,"sha256":"2379926ed3d49f3b91cd157ae0ef8465465d00e8f4d4910d3d36f5f789b536fd","level":0},{"key":"0-154-375","x":154,"y":375,"path":"tiles/0-154-375-a1102a5f04ae.bin","boundsProjectedM":[-244356.32389942076,-343661.84194128076,-240516.32389942076,-339821.84194128076],"features":4731,"bytes":866635,"sha256":"a1102a5f04aed5bbd2366c789bb5fd8fbfffd4a039d4471af8916bb19c6c455d","level":0},{"key":"0-155-375","x":155,"y":375,"path":"tiles/0-155-375-92232e1de9be.bin","boundsProjectedM":[-240516.32389942076,-343661.84194128076,-236676.32389942076,-339821.84194128076],"features":1213,"bytes":232697,"sha256":"92232e1de9be10008aaa82b4bbc7e471eb40a1c58a4eac3da6d78f27b3d7fac6","level":0},{"key":"0-156-375","x":156,"y":375,"path":"tiles/0-156-375-37f90a40a624.bin","boundsProjectedM":[-236676.32389942076,-343661.84194128076,-232836.32389942076,-339821.84194128076],"features":15350,"bytes":2971469,"sha256":"37f90a40a62410aa643a5f7b057b9160edb65dec2ca78978936cea6ae79a92d4","level":0},{"key":"0-157-375","x":157,"y":375,"path":"tiles/0-157-375-2e9a6ea0ca4f.bin","boundsProjectedM":[-232836.32389942076,-343661.84194128076,-228996.32389942076,-339821.84194128076],"features":722,"bytes":144558,"sha256":"2e9a6ea0ca4fc487580a9c9bcdbc1d76cce3bef03ea5d1aae3df85e1588bc4b2","level":0},{"key":"0-158-375","x":158,"y":375,"path":"tiles/0-158-375-a7d15fd29978.bin","boundsProjectedM":[-228996.32389942076,-343661.84194128076,-225156.32389942076,-339821.84194128076],"features":6,"bytes":1223,"sha256":"a7d15fd29978a1ab87671d1e75c13179a41feb8e1940a74cbeddd1bc7b758249","level":0},{"key":"0-159-375","x":159,"y":375,"path":"tiles/0-159-375-506ffaf7250b.bin","boundsProjectedM":[-225156.32389942076,-343661.84194128076,-221316.32389942076,-339821.84194128076],"features":59,"bytes":12322,"sha256":"506ffaf7250be5ec8b0bf30b63da5fb0ca41feb79af573449732753fef2605fc","level":0},{"key":"0-160-375","x":160,"y":375,"path":"tiles/0-160-375-2f60e1462898.bin","boundsProjectedM":[-221316.32389942076,-343661.84194128076,-217476.32389942076,-339821.84194128076],"features":905,"bytes":156600,"sha256":"2f60e146289887b2d9636852124851d72385e0405d8efbb6944e729d879b897b","level":0},{"key":"0-161-375","x":161,"y":375,"path":"tiles/0-161-375-99d5d86c40e9.bin","boundsProjectedM":[-217476.32389942076,-343661.84194128076,-213636.32389942076,-339821.84194128076],"features":14,"bytes":2881,"sha256":"99d5d86c40e993d05e028a3c0dfd27f1e08131bcee165514b7d3f5261ac30b0a","level":0}],"coverage":"Mapped source only; no blanket suppression of existing layers.","validation":"Input hash, class count, grid, per-feature measure conservation, readback geometry and source IDs checked.","sourceProjection":"+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs"}
+{
+  "version": 1,
+  "pilot": "oslo-lillestrom",
+  "source": "Overture Maps Foundation buildings",
+  "licence": "ODbL 1.0",
+  "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors, Overture Maps Foundation",
+  "snapshot": "2026-11-18.0",
+  "input": {
+    "file": "features.geojson.gz",
+    "bytes": 23880182,
+    "sha256": "795b67e7e0d42fccd9ce52e6d3c5d88a92dd5c3bdd1f4df8048fcd7014d51d1a"
+  },
+  "sourceManifest": {
+    "file": "source.json",
+    "bytes": 1490,
+    "sha256": "bcd62a26f86345e74c166b72e272b4790def59a3aa8e21b35e46e4f789d4cc18"
+  },
+  "boundsMapKm": [
+    591.36,
+    1420.8,
+    622.0799999999999,
+    1443.84
+  ],
+  "boundsProjectedM": [
+    -244356.32389942076,
+    -343661.84194128076,
+    -213636.32389942085,
+    -320621.84194128076
+  ],
+  "projection": {
+    "proj4": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=km +no_defs",
+    "x0_km": -835.7163238994208,
+    "y1_km": 1100.1781580587192,
+    "note": "map x = projected x - x0_km; map y = y1_km - projected y (km, y down)"
+  },
+  "coordinateUnits": "absolute LAEA metres east/north",
+  "tileSpanKm": 3.84,
+  "uniqueSourceParts": {
+    "building-area": 192309
+  },
+  "tileFragments": {
+    "building-area": 193647
+  },
+  "measures": {
+    "building-area": 32029847.87767851
+  },
+  "measureUnits": "polygon m2, line m, point count",
+  "tileCount": 48,
+  "tileBytes": 21704397,
+  "maxTileBytes": 1774795,
+  "tiles": [
+    {
+      "key": "0-154-370",
+      "x": 154,
+      "y": 370,
+      "path": "tiles/0-154-370-cdab17c750f1.bin",
+      "boundsProjectedM": [
+        -244356.32389942076,
+        -324461.84194128076,
+        -240516.32389942076,
+        -320621.84194128076
+      ],
+      "features": 300,
+      "bytes": 29441,
+      "sha256": "cdab17c750f1f02f7f03db32933bf90bd6ec6fb34af306120628ff1d4a3b085d",
+      "level": 0,
+      "sourceTileSha256": "64e33e44cd5fb685db0f5463bd7c8762c9e6897f430ea714e0903c3bc18a09b7"
+    },
+    {
+      "key": "0-155-370",
+      "x": 155,
+      "y": 370,
+      "path": "tiles/0-155-370-9081363f0e09.bin",
+      "boundsProjectedM": [
+        -240516.32389942076,
+        -324461.84194128076,
+        -236676.32389942076,
+        -320621.84194128076
+      ],
+      "features": 44,
+      "bytes": 4008,
+      "sha256": "9081363f0e09861af2326c1079fdcb7bddaa098137d4ded3dfc2cf7329a3e32b",
+      "level": 0,
+      "sourceTileSha256": "fed959ef27917a0be1e2e17379e2eb63a42214359031db768cf4b839150c7e1c"
+    },
+    {
+      "key": "0-156-370",
+      "x": 156,
+      "y": 370,
+      "path": "tiles/0-156-370-210730ccec80.bin",
+      "boundsProjectedM": [
+        -236676.32389942076,
+        -324461.84194128076,
+        -232836.32389942076,
+        -320621.84194128076
+      ],
+      "features": 893,
+      "bytes": 83456,
+      "sha256": "210730ccec8027978eb935c6c085e971be571b07e6e1774d18b7faac2ddc485a",
+      "level": 0,
+      "sourceTileSha256": "ca28c7e299f3f466dc6ad778b609ede5ebdc1ae299900fbda02b932eeee6ecc9"
+    },
+    {
+      "key": "0-157-370",
+      "x": 157,
+      "y": 370,
+      "path": "tiles/0-157-370-103885238172.bin",
+      "boundsProjectedM": [
+        -232836.32389942076,
+        -324461.84194128076,
+        -228996.32389942076,
+        -320621.84194128076
+      ],
+      "features": 2561,
+      "bytes": 272520,
+      "sha256": "103885238172e9e75aaceb34505927b5bd52fe157b86caf202bd883ca16a0480",
+      "level": 0,
+      "sourceTileSha256": "71a4f4deece3d15763091aa2a8a180d1567a9a795fb767cb5f9b993d0f64e27d"
+    },
+    {
+      "key": "0-158-370",
+      "x": 158,
+      "y": 370,
+      "path": "tiles/0-158-370-882431990738.bin",
+      "boundsProjectedM": [
+        -228996.32389942076,
+        -324461.84194128076,
+        -225156.32389942076,
+        -320621.84194128076
+      ],
+      "features": 537,
+      "bytes": 52397,
+      "sha256": "882431990738b481736488a50dfea45eb10ee830df4798c2582c9eef18e465d9",
+      "level": 0,
+      "sourceTileSha256": "cfb550cc295975e89335575cae936df96a9e8316339ac1e299a37c7ab5453fc9"
+    },
+    {
+      "key": "0-159-370",
+      "x": 159,
+      "y": 370,
+      "path": "tiles/0-159-370-f5a5b20ad161.bin",
+      "boundsProjectedM": [
+        -225156.32389942076,
+        -324461.84194128076,
+        -221316.32389942076,
+        -320621.84194128076
+      ],
+      "features": 51,
+      "bytes": 4344,
+      "sha256": "f5a5b20ad1613cda1862d67ac34b4d1404f7cae9f6220de15019d380a0cd3320",
+      "level": 0,
+      "sourceTileSha256": "7777be5d864d98b0bc87e987f78174a123910e16f6732a211cad0f5824a951d1"
+    },
+    {
+      "key": "0-160-370",
+      "x": 160,
+      "y": 370,
+      "path": "tiles/0-160-370-ddc5b9e31e58.bin",
+      "boundsProjectedM": [
+        -221316.32389942076,
+        -324461.84194128076,
+        -217476.32389942076,
+        -320621.84194128076
+      ],
+      "features": 1050,
+      "bytes": 107910,
+      "sha256": "ddc5b9e31e58b529edb780749705857c1b3d5f6d7295e35985e6b30380a91015",
+      "level": 0,
+      "sourceTileSha256": "fac051ed0886eaa7599fca8daefe142388afc7d6fcb5bbdc5dd46ebcbbc01928"
+    },
+    {
+      "key": "0-161-370",
+      "x": 161,
+      "y": 370,
+      "path": "tiles/0-161-370-2566d216e817.bin",
+      "boundsProjectedM": [
+        -217476.32389942076,
+        -324461.84194128076,
+        -213636.32389942076,
+        -320621.84194128076
+      ],
+      "features": 1481,
+      "bytes": 150515,
+      "sha256": "2566d216e81740e6f8f9d4bc37a6fe46905fa163d48f9bb3771c754e095e3fb2",
+      "level": 0,
+      "sourceTileSha256": "07840c644d4465d285695a449c5103842d5a7d729046aa80ac8d5ceb4d91527e"
+    },
+    {
+      "key": "0-154-371",
+      "x": 154,
+      "y": 371,
+      "path": "tiles/0-154-371-7f7309e65f8a.bin",
+      "boundsProjectedM": [
+        -244356.32389942076,
+        -328301.84194128076,
+        -240516.32389942076,
+        -324461.84194128076
+      ],
+      "features": 532,
+      "bytes": 54269,
+      "sha256": "7f7309e65f8a2583f85d07de815b03ed9cd317d27dcb1bfc1b96b320f819c227",
+      "level": 0,
+      "sourceTileSha256": "4b3e6ff946e76b77dedd8eb7b63cb24094ebf1ef350f02167b3da4a86a039ba2"
+    },
+    {
+      "key": "0-155-371",
+      "x": 155,
+      "y": 371,
+      "path": "tiles/0-155-371-41838f473570.bin",
+      "boundsProjectedM": [
+        -240516.32389942076,
+        -328301.84194128076,
+        -236676.32389942076,
+        -324461.84194128076
+      ],
+      "features": 101,
+      "bytes": 10173,
+      "sha256": "41838f4735706b7e42fb23d4d46334b22343ed48f87c743f29610ecca65702b1",
+      "level": 0,
+      "sourceTileSha256": "a65b88b9dea279a019db6cc36b3a5b768754d43e0538aab626cb7d9ebff5d464"
+    },
+    {
+      "key": "0-156-371",
+      "x": 156,
+      "y": 371,
+      "path": "tiles/0-156-371-acce6bdedfd8.bin",
+      "boundsProjectedM": [
+        -236676.32389942076,
+        -328301.84194128076,
+        -232836.32389942076,
+        -324461.84194128076
+      ],
+      "features": 338,
+      "bytes": 32487,
+      "sha256": "acce6bdedfd8f4230ea45d3ef253d05597d613bd3bb8810b90cf1fc16097f6e7",
+      "level": 0,
+      "sourceTileSha256": "3b0b0c6fa8607acbd21e760959c2e5d7325729eaab1a52c1e7c017b96b475470"
+    },
+    {
+      "key": "0-157-371",
+      "x": 157,
+      "y": 371,
+      "path": "tiles/0-157-371-d5ebcbeaa7df.bin",
+      "boundsProjectedM": [
+        -232836.32389942076,
+        -328301.84194128076,
+        -228996.32389942076,
+        -324461.84194128076
+      ],
+      "features": 276,
+      "bytes": 25453,
+      "sha256": "d5ebcbeaa7df37e881dde3b2e9b4e5b0dff724f0a82c5be9248f464747d6b55f",
+      "level": 0,
+      "sourceTileSha256": "ea948d9730e2c4081c0b37d6c805a0d3dbf878efa906f83e8aab871165b5aa9a"
+    },
+    {
+      "key": "0-158-371",
+      "x": 158,
+      "y": 371,
+      "path": "tiles/0-158-371-b9a3050fbd22.bin",
+      "boundsProjectedM": [
+        -228996.32389942076,
+        -328301.84194128076,
+        -225156.32389942076,
+        -324461.84194128076
+      ],
+      "features": 3930,
+      "bytes": 406710,
+      "sha256": "b9a3050fbd225d0765b3fc5f9a8a0efe61b3a801ee1ac6b9415833469a9cf205",
+      "level": 0,
+      "sourceTileSha256": "c0b56717aa6b6b90ecf525294915acf488ec9c206c3db37ef5630bb8027a915f"
+    },
+    {
+      "key": "0-159-371",
+      "x": 159,
+      "y": 371,
+      "path": "tiles/0-159-371-436f69fc6f8f.bin",
+      "boundsProjectedM": [
+        -225156.32389942076,
+        -328301.84194128076,
+        -221316.32389942076,
+        -324461.84194128076
+      ],
+      "features": 2750,
+      "bytes": 300022,
+      "sha256": "436f69fc6f8f8dedc01d32ae84535246a0e709633c1487a3be1e270c55f3cc53",
+      "level": 0,
+      "sourceTileSha256": "509b01f8caa2cbe5adf1db023159ca5bbb8ca053e1bef632194c55e6581114ab"
+    },
+    {
+      "key": "0-160-371",
+      "x": 160,
+      "y": 371,
+      "path": "tiles/0-160-371-fa4bdb66ed2f.bin",
+      "boundsProjectedM": [
+        -221316.32389942076,
+        -328301.84194128076,
+        -217476.32389942076,
+        -324461.84194128076
+      ],
+      "features": 3724,
+      "bytes": 412374,
+      "sha256": "fa4bdb66ed2f396b065f4481db7c5ee4abed3e926a2cc3aaf03d2a4257b3c22f",
+      "level": 0,
+      "sourceTileSha256": "8d99a5fb4a33e3bb6075b425cccd6c2dac51b3476bce47b0c41de19c301d1ae1"
+    },
+    {
+      "key": "0-161-371",
+      "x": 161,
+      "y": 371,
+      "path": "tiles/0-161-371-4a428727b859.bin",
+      "boundsProjectedM": [
+        -217476.32389942076,
+        -328301.84194128076,
+        -213636.32389942076,
+        -324461.84194128076
+      ],
+      "features": 1802,
+      "bytes": 188027,
+      "sha256": "4a428727b85943cd98dbac9f9775f5a7ea365feb39d026270ad300001cc041e0",
+      "level": 0,
+      "sourceTileSha256": "c8eaafcf193bb076e6db82e15e7e159be84a0f57fa4870441aad9b5602c5f472"
+    },
+    {
+      "key": "0-154-372",
+      "x": 154,
+      "y": 372,
+      "path": "tiles/0-154-372-2d6636604dce.bin",
+      "boundsProjectedM": [
+        -244356.32389942076,
+        -332141.84194128076,
+        -240516.32389942076,
+        -328301.84194128076
+      ],
+      "features": 10456,
+      "bytes": 1202365,
+      "sha256": "2d6636604dceb33072c77680713a3acfbec4eed23efc1573f656aead85ec6dd6",
+      "level": 0,
+      "sourceTileSha256": "3bc811f4e4c899195e8909ad828d467a2f21cfff740c0b195137c61902a4fdc8"
+    },
+    {
+      "key": "0-155-372",
+      "x": 155,
+      "y": 372,
+      "path": "tiles/0-155-372-810ffb76276f.bin",
+      "boundsProjectedM": [
+        -240516.32389942076,
+        -332141.84194128076,
+        -236676.32389942076,
+        -328301.84194128076
+      ],
+      "features": 7727,
+      "bytes": 894498,
+      "sha256": "810ffb76276f8fa68e9d4ec47863dabdedce8cade7713d03e33e3112160e8ff8",
+      "level": 0,
+      "sourceTileSha256": "ebc3abe70736c439b6a1e36d7f9d6f6ca920c77647c6a39e151806d919d5c773"
+    },
+    {
+      "key": "0-156-372",
+      "x": 156,
+      "y": 372,
+      "path": "tiles/0-156-372-fd656a9abe6f.bin",
+      "boundsProjectedM": [
+        -236676.32389942076,
+        -332141.84194128076,
+        -232836.32389942076,
+        -328301.84194128076
+      ],
+      "features": 5920,
+      "bytes": 637114,
+      "sha256": "fd656a9abe6f3ffb1d035aea5bc17e5e55dfeaa4b065f95a85fbdff9de1a218c",
+      "level": 0,
+      "sourceTileSha256": "6613bca4a2e6e9d67286e5b2cf7ba2d5acf8d1a541404459b339ad88ab6eb5d4"
+    },
+    {
+      "key": "0-157-372",
+      "x": 157,
+      "y": 372,
+      "path": "tiles/0-157-372-66bb878810ad.bin",
+      "boundsProjectedM": [
+        -232836.32389942076,
+        -332141.84194128076,
+        -228996.32389942076,
+        -328301.84194128076
+      ],
+      "features": 3852,
+      "bytes": 404729,
+      "sha256": "66bb878810adb9f142ef46a6dc1d4fccc156601d2be3e718c2794323a3cb03f8",
+      "level": 0,
+      "sourceTileSha256": "acfde3469867ba36eb7c50c18b5ee98a744518917ad8362d2e15dba149a31157"
+    },
+    {
+      "key": "0-158-372",
+      "x": 158,
+      "y": 372,
+      "path": "tiles/0-158-372-faa6c0585548.bin",
+      "boundsProjectedM": [
+        -228996.32389942076,
+        -332141.84194128076,
+        -225156.32389942076,
+        -328301.84194128076
+      ],
+      "features": 3859,
+      "bytes": 400178,
+      "sha256": "faa6c0585548307d6b7d8c041b8a30d73e59fa0df3bd918bd03894b56ae3865f",
+      "level": 0,
+      "sourceTileSha256": "14d334ba09330fd78bc02caadbfb64df7517a0b6457f9b73c0c83a27290c87db"
+    },
+    {
+      "key": "0-159-372",
+      "x": 159,
+      "y": 372,
+      "path": "tiles/0-159-372-1bc8d422c022.bin",
+      "boundsProjectedM": [
+        -225156.32389942076,
+        -332141.84194128076,
+        -221316.32389942076,
+        -328301.84194128076
+      ],
+      "features": 6106,
+      "bytes": 678785,
+      "sha256": "1bc8d422c022c5c2079569f1c866ecc51d20ca84160e9f832bb7b64ccce6dbc2",
+      "level": 0,
+      "sourceTileSha256": "6f0dfa70be2b776fa36b7e462724e8f6c8d75e5714131f9b48eda11594220a55"
+    },
+    {
+      "key": "0-160-372",
+      "x": 160,
+      "y": 372,
+      "path": "tiles/0-160-372-8723f4e6407d.bin",
+      "boundsProjectedM": [
+        -221316.32389942076,
+        -332141.84194128076,
+        -217476.32389942076,
+        -328301.84194128076
+      ],
+      "features": 4015,
+      "bytes": 446017,
+      "sha256": "8723f4e6407daa1d9ed4ea87f0f5f98ecb4c6b61b00b63497ffc6e2243d5020d",
+      "level": 0,
+      "sourceTileSha256": "2ef42d7f081d0afdf5c30125209b42abce154e199f32987c21ba88abdf1fe0cc"
+    },
+    {
+      "key": "0-161-372",
+      "x": 161,
+      "y": 372,
+      "path": "tiles/0-161-372-a9c22ebc9bb0.bin",
+      "boundsProjectedM": [
+        -217476.32389942076,
+        -332141.84194128076,
+        -213636.32389942076,
+        -328301.84194128076
+      ],
+      "features": 623,
+      "bytes": 64640,
+      "sha256": "a9c22ebc9bb0709c40cd895f646d4d764e2edc629ca0b1aa944a4ae8ab4f5107",
+      "level": 0,
+      "sourceTileSha256": "4d944da18bad9ac69311e98a7a62afef9b1bedd85a3c4641f17dc1fbc8a69446"
+    },
+    {
+      "key": "0-154-373",
+      "x": 154,
+      "y": 373,
+      "path": "tiles/0-154-373-419272e7c012.bin",
+      "boundsProjectedM": [
+        -244356.32389942076,
+        -335981.84194128076,
+        -240516.32389942076,
+        -332141.84194128076
+      ],
+      "features": 14365,
+      "bytes": 1723597,
+      "sha256": "419272e7c012beca4f18963871b5f13ba51d05628e759ac773f9f82d50b62069",
+      "level": 0,
+      "sourceTileSha256": "2d3bf51a81675b080fb04f378d803ec9a0a1abc76b480c7ff795292296c997d8"
+    },
+    {
+      "key": "0-155-373",
+      "x": 155,
+      "y": 373,
+      "path": "tiles/0-155-373-de9f6bf491ed.bin",
+      "boundsProjectedM": [
+        -240516.32389942076,
+        -335981.84194128076,
+        -236676.32389942076,
+        -332141.84194128076
+      ],
+      "features": 13406,
+      "bytes": 1774795,
+      "sha256": "de9f6bf491ed9376925533baf3f0039e709bcc4bb18d3d8c3f968d67013b3487",
+      "level": 0,
+      "sourceTileSha256": "0b9bfb413f5b0ee13a0d6531ff7eecae6bdfb15519d8613d5491482368375e06"
+    },
+    {
+      "key": "0-156-373",
+      "x": 156,
+      "y": 373,
+      "path": "tiles/0-156-373-a86c6dacfa6f.bin",
+      "boundsProjectedM": [
+        -236676.32389942076,
+        -335981.84194128076,
+        -232836.32389942076,
+        -332141.84194128076
+      ],
+      "features": 11401,
+      "bytes": 1295339,
+      "sha256": "a86c6dacfa6f1a18039f2c225574e95f2e83a0e3395c924c0e31c41e5e1e4ab3",
+      "level": 0,
+      "sourceTileSha256": "5938301c896563a9a0f911662663254f7b8b46494b021edcacd030fecd502c4d"
+    },
+    {
+      "key": "0-157-373",
+      "x": 157,
+      "y": 373,
+      "path": "tiles/0-157-373-40f2118b5427.bin",
+      "boundsProjectedM": [
+        -232836.32389942076,
+        -335981.84194128076,
+        -228996.32389942076,
+        -332141.84194128076
+      ],
+      "features": 5407,
+      "bytes": 601984,
+      "sha256": "40f2118b5427f2486fec555b9e2b451f413ceae04e24ec621a8af0b79ad880bd",
+      "level": 0,
+      "sourceTileSha256": "77cc06030fb2d2603d448a4ab9c81c7b9ba3a01aa3afa4269cf411fdcaa02b9e"
+    },
+    {
+      "key": "0-158-373",
+      "x": 158,
+      "y": 373,
+      "path": "tiles/0-158-373-534817d1ec2b.bin",
+      "boundsProjectedM": [
+        -228996.32389942076,
+        -335981.84194128076,
+        -225156.32389942076,
+        -332141.84194128076
+      ],
+      "features": 11518,
+      "bytes": 1234352,
+      "sha256": "534817d1ec2bb56dd02973953da70b2da1c295561cc2b9c2a5dbc30d0f0e5385",
+      "level": 0,
+      "sourceTileSha256": "425b4e89d85fe7bc89e22f6dd2df32293c4a488b2bc0f41f1dc8053fc92fb527"
+    },
+    {
+      "key": "0-159-373",
+      "x": 159,
+      "y": 373,
+      "path": "tiles/0-159-373-ba5caf9268c9.bin",
+      "boundsProjectedM": [
+        -225156.32389942076,
+        -335981.84194128076,
+        -221316.32389942076,
+        -332141.84194128076
+      ],
+      "features": 10022,
+      "bytes": 1119472,
+      "sha256": "ba5caf9268c97e7c0810b0989d83a360022ab6b15bdb57ff899cd3d6f05b56d1",
+      "level": 0,
+      "sourceTileSha256": "e357346162fc203ae460aa9ebe9cf85c3cd4208e69d52a114b52cfbddbc03402"
+    },
+    {
+      "key": "0-160-373",
+      "x": 160,
+      "y": 373,
+      "path": "tiles/0-160-373-f242cb47be6c.bin",
+      "boundsProjectedM": [
+        -221316.32389942076,
+        -335981.84194128076,
+        -217476.32389942076,
+        -332141.84194128076
+      ],
+      "features": 5948,
+      "bytes": 641706,
+      "sha256": "f242cb47be6c51a5d9f6d68ae986cc1372248f346a1cefadead16d85b0657bb2",
+      "level": 0,
+      "sourceTileSha256": "90ebd793811c25162c7523f7f27af454ed440f4f291979b8356424e472a0d3f2"
+    },
+    {
+      "key": "0-161-373",
+      "x": 161,
+      "y": 373,
+      "path": "tiles/0-161-373-cd4bfef85723.bin",
+      "boundsProjectedM": [
+        -217476.32389942076,
+        -335981.84194128076,
+        -213636.32389942076,
+        -332141.84194128076
+      ],
+      "features": 2805,
+      "bytes": 294864,
+      "sha256": "cd4bfef85723906c2a8c01e073759655677b4f74243369c85ba7cfbf71b33ff5",
+      "level": 0,
+      "sourceTileSha256": "1e33d227592884378a4bf8e77204628ff22ece1d079a11da9920eb77d85862f9"
+    },
+    {
+      "key": "0-154-374",
+      "x": 154,
+      "y": 374,
+      "path": "tiles/0-154-374-8a8e7f7f92d0.bin",
+      "boundsProjectedM": [
+        -244356.32389942076,
+        -339821.84194128076,
+        -240516.32389942076,
+        -335981.84194128076
+      ],
+      "features": 2623,
+      "bytes": 298349,
+      "sha256": "8a8e7f7f92d0548d526166ac32e412acc4ab5eb4b5745d10180f8f62c703658c",
+      "level": 0,
+      "sourceTileSha256": "88a1db6f8ab845397f0e60b085e4c3bb93c1919018e0b9e5c30ec622062b548b"
+    },
+    {
+      "key": "0-155-374",
+      "x": 155,
+      "y": 374,
+      "path": "tiles/0-155-374-9e14334c4d43.bin",
+      "boundsProjectedM": [
+        -240516.32389942076,
+        -339821.84194128076,
+        -236676.32389942076,
+        -335981.84194128076
+      ],
+      "features": 2765,
+      "bytes": 373701,
+      "sha256": "9e14334c4d432694bd041301f57832c66636b37c564a218bbf503b03ee4d7bcc",
+      "level": 0,
+      "sourceTileSha256": "99073f2cbae2bf3d9c31f7993e95eb8d1c3634581ca2715ca957d7422be217c4"
+    },
+    {
+      "key": "0-156-374",
+      "x": 156,
+      "y": 374,
+      "path": "tiles/0-156-374-a97e076bf345.bin",
+      "boundsProjectedM": [
+        -236676.32389942076,
+        -339821.84194128076,
+        -232836.32389942076,
+        -335981.84194128076
+      ],
+      "features": 13523,
+      "bytes": 1512546,
+      "sha256": "a97e076bf34536c74bc2ae095954648785506fe86106f32f5f9fbf26c08d1c20",
+      "level": 0,
+      "sourceTileSha256": "34563bcaa8b3dac4938c142fd323b9d6703f656b17a251fc1efc9473a0ec5587"
+    },
+    {
+      "key": "0-157-374",
+      "x": 157,
+      "y": 374,
+      "path": "tiles/0-157-374-a98d2ec85889.bin",
+      "boundsProjectedM": [
+        -232836.32389942076,
+        -339821.84194128076,
+        -228996.32389942076,
+        -335981.84194128076
+      ],
+      "features": 5848,
+      "bytes": 622226,
+      "sha256": "a98d2ec85889aa820dc5990ad56a612415418c6e5de8a5bcaa13d8e54324c952",
+      "level": 0,
+      "sourceTileSha256": "a92af572070ef288f721634572564a0b25531b83f877d0a4048e06be45884c20"
+    },
+    {
+      "key": "0-158-374",
+      "x": 158,
+      "y": 374,
+      "path": "tiles/0-158-374-0491de4cffdb.bin",
+      "boundsProjectedM": [
+        -228996.32389942076,
+        -339821.84194128076,
+        -225156.32389942076,
+        -335981.84194128076
+      ],
+      "features": 4273,
+      "bytes": 452226,
+      "sha256": "0491de4cffdbe7c9a846bf290a139741b3bd208b63dc8d43a41aa6a5a0111d90",
+      "level": 0,
+      "sourceTileSha256": "e305fc663d80e79fd417d8c3106bb896c34c80ad9e064f84c45c350529dac2a0"
+    },
+    {
+      "key": "0-159-374",
+      "x": 159,
+      "y": 374,
+      "path": "tiles/0-159-374-51f21bd1a064.bin",
+      "boundsProjectedM": [
+        -225156.32389942076,
+        -339821.84194128076,
+        -221316.32389942076,
+        -335981.84194128076
+      ],
+      "features": 472,
+      "bytes": 47816,
+      "sha256": "51f21bd1a064e1cd9cc79d35c14181fd5f3d3d8f7ac8a8f3ad9aeddd1e02eb5b",
+      "level": 0,
+      "sourceTileSha256": "d64abc09200cffb03ab1a479058954bb7ab572a7c8bb941b21e0e5894163d9b6"
+    },
+    {
+      "key": "0-160-374",
+      "x": 160,
+      "y": 374,
+      "path": "tiles/0-160-374-fe09d5b525c8.bin",
+      "boundsProjectedM": [
+        -221316.32389942076,
+        -339821.84194128076,
+        -217476.32389942076,
+        -335981.84194128076
+      ],
+      "features": 1809,
+      "bytes": 190357,
+      "sha256": "fe09d5b525c8827d162b8ca246a74e05b7468d823340752a42204922989e75b5",
+      "level": 0,
+      "sourceTileSha256": "b1c6fdb300d3c5b1000689b1944bf170bceb29cf6c1cbb945350107df14f8754"
+    },
+    {
+      "key": "0-161-374",
+      "x": 161,
+      "y": 374,
+      "path": "tiles/0-161-374-effb48d83d69.bin",
+      "boundsProjectedM": [
+        -217476.32389942076,
+        -339821.84194128076,
+        -213636.32389942076,
+        -335981.84194128076
+      ],
+      "features": 1534,
+      "bytes": 158795,
+      "sha256": "effb48d83d693d568a2a33926ede03d19ce1a92e240b5b715d1c8b3586a642e4",
+      "level": 0,
+      "sourceTileSha256": "2379926ed3d49f3b91cd157ae0ef8465465d00e8f4d4910d3d36f5f789b536fd"
+    },
+    {
+      "key": "0-154-375",
+      "x": 154,
+      "y": 375,
+      "path": "tiles/0-154-375-2ce3984a3609.bin",
+      "boundsProjectedM": [
+        -244356.32389942076,
+        -343661.84194128076,
+        -240516.32389942076,
+        -339821.84194128076
+      ],
+      "features": 4731,
+      "bytes": 500510,
+      "sha256": "2ce3984a36097790be39d420f5160d9a25b447901f82f20a0e7058d0f2f787d2",
+      "level": 0,
+      "sourceTileSha256": "a1102a5f04aed5bbd2366c789bb5fd8fbfffd4a039d4471af8916bb19c6c455d"
+    },
+    {
+      "key": "0-155-375",
+      "x": 155,
+      "y": 375,
+      "path": "tiles/0-155-375-7dd69cad6d77.bin",
+      "boundsProjectedM": [
+        -240516.32389942076,
+        -343661.84194128076,
+        -236676.32389942076,
+        -339821.84194128076
+      ],
+      "features": 1213,
+      "bytes": 130894,
+      "sha256": "7dd69cad6d774714b03837afd138420e7abcfaf6fdf4aea1055148a52aad6122",
+      "level": 0,
+      "sourceTileSha256": "92232e1de9be10008aaa82b4bbc7e471eb40a1c58a4eac3da6d78f27b3d7fac6"
+    },
+    {
+      "key": "0-156-375",
+      "x": 156,
+      "y": 375,
+      "path": "tiles/0-156-375-0e0839a749f6.bin",
+      "boundsProjectedM": [
+        -236676.32389942076,
+        -343661.84194128076,
+        -232836.32389942076,
+        -339821.84194128076
+      ],
+      "features": 15350,
+      "bytes": 1686580,
+      "sha256": "0e0839a749f62563fd5c9eeb94310f130b978a025784f0bcf5b0235530f5e7f0",
+      "level": 0,
+      "sourceTileSha256": "37f90a40a62410aa643a5f7b057b9160edb65dec2ca78978936cea6ae79a92d4"
+    },
+    {
+      "key": "0-157-375",
+      "x": 157,
+      "y": 375,
+      "path": "tiles/0-157-375-924ca95afa2e.bin",
+      "boundsProjectedM": [
+        -232836.32389942076,
+        -343661.84194128076,
+        -228996.32389942076,
+        -339821.84194128076
+      ],
+      "features": 722,
+      "bytes": 80695,
+      "sha256": "924ca95afa2e18eb95b5567241451f90687c76f5c2f35a149bdc5897be69fbe2",
+      "level": 0,
+      "sourceTileSha256": "2e9a6ea0ca4fc487580a9c9bcdbc1d76cce3bef03ea5d1aae3df85e1588bc4b2"
+    },
+    {
+      "key": "0-158-375",
+      "x": 158,
+      "y": 375,
+      "path": "tiles/0-158-375-d32fa0478d47.bin",
+      "boundsProjectedM": [
+        -228996.32389942076,
+        -343661.84194128076,
+        -225156.32389942076,
+        -339821.84194128076
+      ],
+      "features": 6,
+      "bytes": 646,
+      "sha256": "d32fa0478d4774d545439b2d6f4beb885bf2ed63d1dffc53db3b9f09e36dfb01",
+      "level": 0,
+      "sourceTileSha256": "a7d15fd29978a1ab87671d1e75c13179a41feb8e1940a74cbeddd1bc7b758249"
+    },
+    {
+      "key": "0-159-375",
+      "x": 159,
+      "y": 375,
+      "path": "tiles/0-159-375-e25b38441688.bin",
+      "boundsProjectedM": [
+        -225156.32389942076,
+        -343661.84194128076,
+        -221316.32389942076,
+        -339821.84194128076
+      ],
+      "features": 59,
+      "bytes": 6758,
+      "sha256": "e25b38441688f63bccf58df4947b5fbeae65f98719b765cdda8857eddd2d2820",
+      "level": 0,
+      "sourceTileSha256": "506ffaf7250be5ec8b0bf30b63da5fb0ca41feb79af573449732753fef2605fc"
+    },
+    {
+      "key": "0-160-375",
+      "x": 160,
+      "y": 375,
+      "path": "tiles/0-160-375-ad667ab82a6c.bin",
+      "boundsProjectedM": [
+        -221316.32389942076,
+        -343661.84194128076,
+        -217476.32389942076,
+        -339821.84194128076
+      ],
+      "features": 905,
+      "bytes": 92181,
+      "sha256": "ad667ab82a6c8fb82b906e36ca25bbb5a55f151d7a0f404c3810cf0f9876ebf2",
+      "level": 0,
+      "sourceTileSha256": "2f60e146289887b2d9636852124851d72385e0405d8efbb6944e729d879b897b"
+    },
+    {
+      "key": "0-161-375",
+      "x": 161,
+      "y": 375,
+      "path": "tiles/0-161-375-41fdef0f3d39.bin",
+      "boundsProjectedM": [
+        -217476.32389942076,
+        -343661.84194128076,
+        -213636.32389942076,
+        -339821.84194128076
+      ],
+      "features": 14,
+      "bytes": 1576,
+      "sha256": "41fdef0f3d39ebca58a9a8cbca5df0ee7d6ccf867f42cd9006ebf8d3bd591cc6",
+      "level": 0,
+      "sourceTileSha256": "99d5d86c40e993d05e028a3c0dfd27f1e08131bcee165514b7d3f5261ac30b0a"
+    }
+  ],
+  "coverage": "Mapped source only; no blanket suppression of existing layers.",
+  "validation": "Input hash, class count, grid, per-feature measure conservation, readback geometry and source IDs checked.",
+  "sourceProjection": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+  "runtimeInput": {
+    "revision": "27ba527f278539bc8d5986c490ddb99b93a12b1f",
+    "path": "web/terrain/buildings/overture/oslo-lillestrom/index.json",
+    "sha256": "b2d99f974e57701972e620782d995c8a5f10978eb8f5dbfa3d623cf4b2f93fab"
+  },
+  "runtimeCoordinatePrecision": "Rounded to 0.001 m where polygon topology is preserved"
+}
