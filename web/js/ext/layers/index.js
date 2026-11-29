@@ -11,8 +11,8 @@ import { makeLayers } from "./layers.js";
 import { tips } from "./tips.js";
 
 const TOGGLES = [
-  { id: "roads", label: "Roads", icon: "t-road", def: true, title: "Motorways and major roads (Natural Earth, as map art)", layers: ["roads"] },
-  { id: "rail", label: "Railways", icon: "t-rail", def: true, title: "Main and secondary rail lines (Natural Earth, as map art)", layers: ["rail"] },
+  { id: "roads", label: "Roads", icon: "t-road", def: true, title: "Major roads and mapped local detail where available", layers: ["roads"] },
+  { id: "rail", label: "Railways", icon: "t-rail", def: true, title: "Main and secondary rail lines and mapped local detail where available", layers: ["rail"] },
   { id: "hubs", label: "Ports & airports", icon: "d-harbor", def: true, title: "Main ports by goods handled and airports by passengers (Eurostat 2024)", layers: ["hubs"] },
   { id: "wonders", label: "Wonders & landmarks", icon: "w-landmark", def: false, title: "World Heritage Sites, large national parks, major universities and long fixed links", layers: ["wonders", "protected", "plates"] },
 ];

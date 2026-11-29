@@ -263,6 +263,7 @@ export function drawStatic(ctx, vp, w, opts) {
   // 6. City tiles.
   lap("rivers+borders");
   upTo(Z.CITIES);
+  if (terrainGround && !opts.lens && opts.transportTiles && opts.app?.mapArt?.on) opts.transportTiles.draw(ctx,vp,opts.app.mapArt.on);
   if (terrainGround && !opts.lens && opts.buildingTiles) {
     opts.buildingTiles.draw(ctx, vp);
     vp = {...vp, suppressLegacySettlement: (x,y,r) => opts.buildingTiles.overlapsLegacy(x,y,r)};
