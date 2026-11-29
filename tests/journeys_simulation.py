@@ -46,6 +46,21 @@ async def run(browser, url, ok, errors, out):
                 await expect(dock).to_contain_text(baseline+" → "+limited)
                 await dock.get_by_role("button", name="Replay", exact=True).click()
                 assert await page.evaluate("__app.simulation.state.phase") == "limited"
+                assert await page.evaluate("__app.simulation.replay.phase") == "baseline"
+                await expect(dock).to_contain_text(baseline+" → "+baseline)
+                await dock.get_by_role("button", name="Step", exact=True).press("Enter")
+                assert await page.evaluate("__app.simulation.replay.phase") == "closed"
+                await expect(dock).to_contain_text(baseline+" → "+closed)
+                await dock.get_by_role("button", name="Play", exact=True).click()
+                await page.wait_for_function("() => __app.simulation.replay?.phase === 'limited'")
+                await expect(dock).to_contain_text(baseline+" → "+limited)
+                await dock.get_by_role("button", name="Replay from start").click()
+                await dock.get_by_role("button", name="Play", exact=True).click()
+                await dock.get_by_role("button", name="Pause", exact=True).click()
+                assert await page.evaluate("!__app.simulation.replay.playing")
+                await dock.get_by_role("button", name="Return to current scenario").click()
+                assert await page.evaluate("__app.simulation.replay") is None
+                assert await page.evaluate("__app.simulation.state.phase") == "limited"
                 await dock.locator('[data-sim-action="restart"]').click()
                 await expect(dock).to_contain_text(baseline+" → "+baseline)
                 assert await page.evaluate("__app.simulation.state.step") == 0
