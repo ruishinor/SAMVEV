@@ -181,12 +181,14 @@ async def main():
         meas = await pg.evaluate("[...document.querySelectorAll('#city-panel .yield-tile .yield-unit')].map(x => x.innerText).join('|')")
         await pg.click("#city-panel [data-cptab='Economy']")
         econ = await pg.inner_text("#city-panel")
+        economy_sources = await pg.evaluate("[...document.querySelectorAll('#city-panel .metric-source a')].map(a => a.href)")
         await pg.click("#city-panel [data-cptab='Sources']")
         src = await pg.inner_text("#city-panel")
         await pg.click("#city-panel [data-cptab='Overview']")
         ok("4 Bergen inspector: 5 tabs, yields name their measures, output is an estimate",
-           tabs == ["Overview", "Economy", "Society", "Sources", "Daylight"] and "jobs" in meas.lower() and "estimate" in econ.lower() and "Estimate" in src,
-           f"tabs={tabs}")
+           tabs == ["Overview", "Economy", "Society", "Sources", "Daylight"] and "jobs" in meas.lower() and "estimate" in econ.lower() and "Estimate" in src
+           and any("/11713/" in u for u in economy_sources) and any("ert_bil_eur_a" in u for u in economy_sources),
+           f"tabs={tabs}; economic sources={economy_sources}")
 
         # 5. compare the three capitals: neutral emphasis
         await pg.evaluate("""(() => { const s = __app.nordic.compareSet; s.splice(0, s.length, 'NO-0301', 'SE-0180', 'DK-101'); __app.nordic.toggle(true); })()""")
