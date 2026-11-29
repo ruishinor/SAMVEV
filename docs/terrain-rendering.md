@@ -8,10 +8,10 @@ Canvas and WebGL use the same Nordic LAEA map coordinates. At broad views, the W
 surface with one elevation per hex and a 6 km hex radius. If the local relief can't load, the preview also uses
 this surface.
 
-In the Oslo–Lillestrøm, Aurland and Herning pilots, Copernicus GLO-30 elevation tiles add 480 m, 120 m and 30 m
-samples. They are surface-model heights, including vegetation and buildings, in metres above EGM2008; they are not
-bare-earth lidar. At local views, the shaded relief and ground-cover patterns follow the elevation mesh. The relief
-uses the 500 m colour tiles where available and keeps the 1 km image until those tiles arrive.
+Copernicus GLO-30 elevation tiles add 480 m, 120 m and 30 m samples in Oslo–Lillestrøm, Aurland, Herning,
+Stockholm–Nacka, Bergen and Møns Klint. The source measures the surface, including vegetation and buildings, in
+metres above EGM2008. At local views, the shaded relief and ground-cover patterns follow the elevation mesh.
+The relief uses the 500 m colour tiles where available and keeps the 1 km image until those tiles arrive.
 
 At widths of 10 km or less, the pilot areas use ESA WorldCover 2021 for 10 m terrain colours. As you zoom in,
 mapped woodland and cropland gain distinct textures within their mapped areas. Seasonal landscape artwork
@@ -72,8 +72,45 @@ Unavailable values are `null`. The original `water` field still returns true for
 false for land. Unknown locations return `null`.
 
 `window.__app.terrain.registerLayer({id, type, draw})` accepts future WebGL layers with one of these types:
-`elevation`, `vegetation`, `buildings`, `agriculture` or `infrastructure`. This is an interface only; the preview
-does not add individual trees, buildings, fields or transport features.
+`elevation`, `vegetation`, `buildings`, `agriculture` or `infrastructure`. The layer supplies its own source data
+and draw function. The existing building and transport sources are listed below.
+
+## Close-up map coverage by layer
+
+Oslo–Lillestrøm is a 30.72 × 23.04 km reference area. Bergen has its own 15.36 × 15.36 km area. The
+reference describes which layers a pilot can show. Each new pilot can use a different source or cover a
+smaller area.
+
+| Layer | Oslo–Lillestrøm | Bergen |
+| --- | --- | --- |
+| Elevation and land cover | GLO-30 elevation down to 30 m samples and ESA WorldCover 2021 v200 at 10 m. | Same elevation and land-cover sources. |
+| Shoreline and inland water | Kartverket N50 at 10 m in the WebGL preview, with separate water classes. Aurland is the other N50 water area. | WorldCover permanent water at 10 m, with the existing map as fallback. |
+| Buildings | N50 areas, roof edges and points. Optional Overture footprints use a separate source and take precedence where their drawn coverage overlaps. | Uses the standard settlement symbols. Detailed building geometry is unavailable in this pilot. |
+| Roads and rail | N50 roads, rail and selected mapped water crossings. NVDB adds separate mapped bridge and tunnel records. The source index describes where the detail applies. | Uses the standard map network. Detailed roads and rail are unavailable in this pilot. |
+| Land use and economic areas | Selected N50 woodland, farmland, bog, industrial areas, quarries and mapped aerodrome features. | ESA WorldCover built-up and natural classes. Source polygons for detailed land use and economic areas are unavailable in this pilot. |
+
+The published [elevation](../web/terrain/index.json), [land cover](../web/terrain/landcover/index.json),
+[water](../web/terrain/water/index.json), [buildings](../web/terrain/buildings/n50/index.json),
+[transport](../web/terrain/transport/n50/index.json), [landscape](../web/terrain/landscape/index.json) and
+[economic area](../web/terrain/economic-areas/index.json) indexes list the applicable areas and source records.
+
+To prepare another pilot, use the existing Nordic LAEA frame and extend the matching source index and compiler.
+The usual tile spans 3.84 km. Record the bounded area, source revision, licence and attribution, sampling units
+and datum where applicable, stable feature IDs and file hashes. Keep the source coverage separate from the data
+values so an unavailable tile stays distinguishable from known absence. Keep the higher-priority shoreline within
+its verified area, then use the existing fallbacks. Describe crossings at the level mapped by the provider.
+
+Check every added layer in Explore at 10 km and 2 km, with the same centre, angle and viewport across revisions.
+Verify that the layer is visible where expected, that picking follows the drawn location, and that the Canvas map
+still works when the WebGL preview or a tile fails. Include an edge of the pilot and a view outside it. Record the
+tile requests, cache sizes, draw timings, source credits and any missing or inapplicable layers.
+
+On revision `315ea811`, the 1440 × 900 WebGL review at 24° tilt drew 60 m mesh spacing at 10 km and 30 m at
+2 km in both Lillestrøm and Bergen. Lillestrøm loaded 16 N50 water tiles at 10 km and reused four at 2 km.
+Bergen used WorldCover water at both widths, with 12 and four active land-cover tiles respectively. The 2 km
+Lillestrøm capture shows mapped building areas, roads and rail. The Bergen capture shows the harbour and
+the lake from WorldCover. Both reviews ran in desktop Chromium with SwiftShader. Repeat with
+`tests/terrain_review.py BASE_URL OUT_DIR --surface --case lillestrom` and `--case bergen`.
 
 Run the focused checks with `python -m unittest discover -s tests -p test_webgl_terrain.py`. The visual capture script
 includes `53-webgl-terrain-pitch`:
