@@ -163,9 +163,18 @@ async def run(browser, url, ok, errors, out):
             continuity = dock.locator(".simulation-synthetic-continuity")
             await continuity.locator("summary").first.click()
             await expect(continuity.locator("[data-continuity-output]")).to_contain_text("0 baseline → 25 intervention")
+            await expect(continuity.locator("[data-continuity-applied]")).to_contain_text("Initial abstract input stock: 20")
+            await expect(continuity.locator("[data-continuity-output]")).to_contain_text("Threshold met → not met")
             await continuity.locator('[data-continuity-field="initial_stock"]').fill("1000")
+            await expect(continuity.locator("[data-continuity-status]")).to_contain_text("Inputs changed")
+            await expect(continuity.locator("[data-continuity-applied]")).to_contain_text("Initial abstract input stock: 20")
             await continuity.get_by_role("button", name="Run fictional continuity comparison").click()
             await expect(continuity.locator("[data-continuity-output]")).to_contain_text("0 baseline → 0 intervention")
+            await expect(continuity.locator("[data-continuity-applied]")).to_contain_text("Initial abstract input stock: 1000")
+            await continuity.locator('[data-continuity-field="initial_stock"]').fill("")
+            await continuity.get_by_role("button", name="Run fictional continuity comparison").click()
+            await expect(continuity.locator("[data-continuity-status]")).to_contain_text("Previous results remain unchanged")
+            await expect(continuity.locator("[data-continuity-applied]")).to_contain_text("Initial abstract input stock: 1000")
             assert await page.evaluate("__app.simulation.state") == snapshot
             await continuity.locator("summary").first.click()
             network = dock.locator(".simulation-network").first
