@@ -24,7 +24,10 @@ export async function save(s, identity, commands) {
 }
 export async function load(s,identity,document) {
   if (!exact(document,["version","model","inputs","commands","state_sha256"])||document.version!==2||document.model!=="bounded-connectivity/v1") throw Error("Unsupported transport save");
+  // Check fixed input shapes before canonicalization or replay. Keep v2 wire identity unchanged.
+  const inputs=document.inputs;
+  if(!exact(inputs,["baseline","scenario","seed"])||!exact(inputs.baseline,["id","sha256"])||!exact(inputs.scenario,["id","sha256"])||inputs.baseline.id!==s.baseline_source_revision||inputs.scenario.id!==s.id||inputs.baseline.sha256!==identity||inputs.scenario.sha256!==identity||inputs.seed!==0||typeof document.state_sha256!=="string"||!/^[a-f0-9]{64}$/.test(document.state_sha256))throw Error("Incompatible scenario or corrupt replay");
   const expected=await save(s,identity,document.commands);
-  if(canonical(document.inputs)!==canonical(expected.inputs)||document.state_sha256!==expected.state_sha256) throw Error("Incompatible scenario or corrupt replay");
+  if(document.state_sha256!==expected.state_sha256) throw Error("Incompatible scenario or corrupt replay");
   return session(s,document.commands);
 }

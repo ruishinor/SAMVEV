@@ -1,5 +1,15 @@
 # NordicCiv roadmap handoff — 28 November 2026
 
+## Autonomous execution checkpoint — 29 November 2026, 20:59 CET
+
+Main observed at `1a08c926e324c3ec14a86802a2fb39d8c95361b5` (squash merge #62). #54 merged `b4e0a5f2d6c0a526a22267425c272e1377f6c5ee` (head `84fffa51c035c8fa1f5b1c05d557963620f81e91`, validate [46295608411](https://github.com/ruishinor/nordicciv/actions/runs/46295608411) successful); #63 merged `192e4d91668838c157db57f25179d261620ffe4b` (head `37ff612eb4d8535a4a1a67102717451e90295692`); #61 closed unmerged. #62 head `77d807b2a784eabd091291e7c33556c23e8c8ef3` passed [46302771271](https://github.com/ruishinor/nordicciv/actions/runs/46302771271): 125 unit, 163 built pass/9 notes/1 skip/zero failures, 88 browser pass; log checked out synthetic merge 195c42c, 1279 files verified by browser candidate parity. Browser artifact [15326971734](https://github.com/ruishinor/nordicciv/actions/runs/46302771271/artifacts/15326971734) retained; not visually inspected in this pass. Timed v2 is delivered, with explicit unsupported terminal/service-area memberships, no empirical capacity or real dependencies. Existing seven packets and legacy replay retained. No second implementation.
+
+Six open PRs at observation: #44 `e6772726b68bde06406dd1862ea5ae9d8c6a1484` nonmergeable; #47 `f21ca532cc9a52b1b528bdf7a119519b43645241` and #48 `8bebeace838403920d8fd21d00eefa7a8e0e6b24` draft hold; #60 documentation reconciliation; #64 `bc0d737a2c74f6b5cf306a920f88ae6a865ee64c` draft, [46303962530](https://github.com/ruishinor/nordicciv/actions/runs/46303962530) running; #65 `374936f11897d52c46209c84551de18dab29ad39` draft, [46303596294](https://github.com/ruishinor/nordicciv/actions/runs/46303596294) running. #64 changed independently during inspection; do not duplicate concurrent simulation edits. #63 retained partial dated coach source receipt, not a complete Bergen alternative; #65 rail geometry not yet merged. #47/#48 must preserve the current D10 compiler, source status and statistical domains. #60 retains both historical reconciliation receipts and the D10 main update below.
+
+Production deployment [READY](https://vercel.com/ruishinors-projects-56981c73/nordicciv-web/Bsh4KbNg1KAPbu1scTbmNnqVkTNy) reports exact current main SHA; previous [rollback candidate](https://vercel.com/ruishinors-projects-56981c73/nordicciv-web/C6Zd2F45MNeAi7n9fCYpo383fFGp). This is provider state, not live smoke, raw-source validation or integrated SL-08 acceptance. No manual deployment or settings change; quota and preview suppression not established. Windows checkout unavailable; direct Git transport failed DNS. No unpublished local work was overwritten. Source/release-mode checks need original raw evidence. CI software-renderer measurements are not a matched representative device benchmark.
+
+Execution pack ordering remains authoritative: 01 partial (remote baseline established, local recovery and remaining PRs outstanding); 02 already delivered; 03/04 partial; 05 next independent contract work; 09 partial; 06–08 and 10–12 await applicable contracts and validation; 14 at first coherent accepted slice; 13/15 conditional. Public aggregate or synthetic functions only, no actual dependencies inferred from geometry. Refer to the [existing tracker](https://chatgpt.com/space/page_9191616972008191b803c8116a2d091b) and owner addendum. This dated receipt supersedes older live statuses below, not the historical evidence.
+
 ## Latest reconciliation receipt — 29 November 2026
 
 Current main at this checkpoint: `ee42ac4bc1752cb35551c6478e5fe513a097329e`, independently merged #42. Main validate [46287795565](https://github.com/ruishinor/nordicciv/actions/runs/46287795565) completed successfully. Latest verified production [READY](https://vercel.com/ruishinors-projects-56981c73/nordicciv-web/3jqtYgcU15pFXsFPMHAsvYR3yBKo) at the same SHA. This is the overview, not the consolidated D10 release. No manual deployment requested and no Vercel settings or billing changed. Preview suppression readback and remaining build quota are not verified.
@@ -51,6 +61,14 @@ Owner visual/performance acceptance assumed except concrete concerns; no new rep
 ---
 
 
+
+## D10 North Atlantic update — 29 November 2026
+
+The shared overview from PR #42 is in main. [PR #54](https://github.com/ruishinor/nordicciv/pull/54) is the consolidated integration for the geographical continuity work from #61, the Jan Mayen coastline, mobile controls and selected territorial detail. See the [D10 source and validation notes](d10/GEOGRAPHICAL_CONTINUITY.md) and the [NordicCiv Space release record](https://chatgpt.com/space/page_ca96647ef63c8191a5f2cd4b362daf9f).
+
+Independent follow-ups are the Faroese official-data pilot in #47, the remaining infrastructure work in #48, and wider settlement coverage once suitable sources are available. The retained water extracts are already used for Tórshavn and Klaksvík in #54. Keep mainland and territorial statistics separate when adding future coverage.
+
+## 28 November handoff
 
 Stopped at the owner's explicit request to prepare a handoff due to usage limits. The roadmap is incomplete. Nothing was merged into main, released or deployed.
 

@@ -1,0 +1,29 @@
+{
+  "features": 1874,
+  "classes": {
+    "named-place": 36,
+    "crossing-point": 42,
+    "station-point": 1,
+    "road-or-path": 383,
+    "pier": 8,
+    "ferry-way": 1,
+    "building-area": 1395,
+    "residential-area": 7,
+    "pier-area": 1
+  },
+  "repaired": {},
+  "rejected": {},
+  "output": {
+    "file": "features.geojson.gz",
+    "bytes": 127569,
+    "sha256": "4fa876d684f8e3772f326ae5a0bda5beea0af9ff7e41d49cbd44dc670ab2ae17"
+  },
+  "source": {
+    "file": "source.json",
+    "bytes": 2934,
+    "sha256": "222e25550abe05ae628dcda36c23ade970a129a7224b8903298d185ec6f93fc1"
+  },
+  "pyosmium": "4.3.2",
+  "status": "validated-selected-features",
+  "limitations": "No routing, no bridge deck heights, no coverage claim. Source IDs are OSM element IDs; part suffixes snapshot-specific."
+}

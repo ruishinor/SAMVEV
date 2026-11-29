@@ -1,5 +1,6 @@
 import { Camera } from "./camera.js";
 import { territoryIndex, installTerritories } from "./app/territories.js";
+import { installExtendedGeography } from "./app/extended-geography.js";
 import { prepareWorld, applyLens, stateIndex } from "./world.js";
 import * as mapRender from "./render/map.js";
 import { drawBanners } from "./render/banners.js";
@@ -878,7 +879,7 @@ async function main() {
     const sCover = Math.max(cssW / vw, cssH / (vh * snap.pitchCos));
     // ...and, zoomed out, keep the whole height of the land (with the northern banners) in the frame.
     const sNoFog = Math.min(cssW / (world.width * 1.2), (cssH - 16) / ((landBox.y1 - landBox.y0) * snap.pitchCos));
-    snap.scale = Math.min(sCover, Math.max(sContain, sNoFog));
+    snap.scale = territoryData ? sContain : Math.min(sCover, Math.max(sContain, sNoFog));
     // Keep the frame (nearly) inside the world rectangle: it may overhang by a tenth of its size, which the
     // vignette turns into open water, so a coastal selection is not shoved against the image edge.
     const fw = cssW / snap.scale, fh = cssH / (snap.scale * snap.pitchCos);
@@ -886,8 +887,8 @@ async function main() {
       const m = f * 0.1;
       return f >= W + 2 * m ? W / 2 : Math.min(W - f / 2 + m, Math.max(f / 2 - m, c));
     };
-    snap.x = inside(cx, fw, world.width);
-    snap.y = inside(cy - 14 / (snap.scale * snap.pitchCos), fh, world.height); // nudged up: banners stand above their cities
+    snap.x = territoryData ? cx : inside(cx, fw, world.width);
+    snap.y = territoryData ? cy : inside(cy - 14 / (snap.scale * snap.pitchCos), fh, world.height);
     const shot = { ...state, hoverCell: -1 };
     const c = target.getContext("2d");
     c.fillStyle = OCEAN_BG;
@@ -904,14 +905,14 @@ async function main() {
       const v = snap.view();
       drawStatic(c, { x0: v.x0, y0: v.y0, x1: v.x1, y1: v.y1, s, yScale: snap.yScale, dpr: k, cssW, cssH,
         surfaceY: terrainRenderer?.available && !state.lens ? (x, y) => snap.toSurfaceY(x, y) : null }, w, {
-        lens: state.lens, showResources: state.showResources, layers: staticLayers.filter((l) => l.snapshot !== false), app, snapshot: true,
+        lens: state.lens, showResources: state.showResources, layers: staticLayers.filter((l) => l.snapshot !== false), app, snapshot: true, edgeFog: !territoryData,
         terrainRenderer: terrainRenderer?.available ? terrainRenderer : null, pitch: snap.pitch,
       });
       c.setTransform(k * s, 0, 0, k * snap.yScale, k * (cssW / 2 - snap.x * s), k * (cssH / 2 - snap.y * snap.yScale));
       drawOverlay(c, snap, w, shot, 0);
     }
     c.setTransform(1, 0, 0, 1, 0, 0);
-    shareVignette(c, W, H, snap, k);
+    if(!territoryData)shareVignette(c, W, H, snap, k);
     c.setTransform(k, 0, 0, k, 0, 0);
     drawBanners(c, snap, w, shot, nation.yields, nation);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -943,13 +944,18 @@ async function main() {
     c.fillRect(0, 0, W, H);
   }
 
-  const shareInfo = () => ({
-    renderMap: renderShareMap,
-    lens: state.lens,
-    formatValue: (lens, t) => formatLensValue(lens, lensValueAt(lens, t)),
-    selection: state.selectedCity ? { kind: "city", name: state.selectedCity.name }
-      : state.selectedState != null ? { kind: "state", name: stateName(state.selectedState) } : null,
-  });
+  const shareInfo = () => {
+    const territory = state.selectedTerritory;
+    return {
+      renderMap: renderShareMap,
+      lens: state.lens,
+      formatValue: (lens, t) => formatLensValue(lens, lensValueAt(lens, t)),
+      selection: territory?.placeName ? { kind: "place", name: territory.placeName, sub: territory.name }
+        : territory ? { kind: "territory", name: territory.name }
+        : state.selectedCity ? { kind: "city", name: state.selectedCity.name }
+        : state.selectedState != null ? { kind: "state", name: stateName(state.selectedState) } : null,
+    };
+  };
   const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const share = initShare({
     button: document.getElementById("btn-share"),
@@ -1015,6 +1021,12 @@ async function main() {
     mmBtn.onclick=()=>{on=!on;try{localStorage.setItem(isMobile()?"nc-minimap-mobile":"nc-minimap-desktop",on?"1":"0");}catch{}sync();};
     sync();
   }
+  const resetView=document.getElementById("btn-reset-view");
+  if(resetView)resetView.onclick=()=>{
+    if(terrainRenderer?.available)cam.setPitch(0);
+    userMoved=false;dockFramed=false;
+    home();cache.key=null;requestDraw();url.schedule();
+  };
   document.addEventListener("nc-panel-layout", requestDraw);
 
   // Map layer switches (app.ui.addMapToggle), in a menu next to the Resources toggle; kept in the hash (layers=).
@@ -1513,6 +1525,7 @@ async function main() {
   if(territoryData){
     territories=installTerritories(app,territoryData,{onSelect:describeCanvas});
     app.territories=territories;minimap.territories=territories;
+    void installExtendedGeography(app).then(geography=>{app.extendedGeography=geography;});
   }
   if (terrainRenderer?.available) {
     url.register("pitch", { get: () => String(cam.pitch), set: () => {} });
