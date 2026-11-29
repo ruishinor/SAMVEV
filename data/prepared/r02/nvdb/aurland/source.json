@@ -1,0 +1,71 @@
+{
+  "source": "Statens vegvesen, Nasjonal vegdatabank",
+  "licence": "NLOD 1.0",
+  "licenceUrl": "https://data.norge.no/nlod/no/1.0",
+  "attribution": "Statens vegvesen, NVDB",
+  "attributionUrl": "https://dataut.vegvesen.no/dataset/nasjonal-vegdatabank",
+  "queries": [
+    {
+      "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/60?kartutsnitt=71132.40364589321%2C6772244.778206083%2C86533.6941063485%2C6787646.970398844&srid=5973&inkluder=geometri%2Cmetadata&antall=500",
+      "sha256": "d9310031d2f53c9ce34163b270a96d4c3b1339b6fe72d72fd2aedfdbc5d3301b",
+      "bytes": 19015,
+      "objects": 38
+    },
+    {
+      "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/60?kartutsnitt=71132.40364589321%2C6772244.778206083%2C86533.6941063485%2C6787646.970398844&srid=5973&inkluder=geometri%2Cmetadata&antall=500&start=true%3A4641%3A6782991.065%3A1017804164%3A1",
+      "sha256": "6eddbf790d3dce60ef4bea0b4b527c9476a03344849df49c039a519f4751363a",
+      "bytes": 351,
+      "objects": 0
+    },
+    {
+      "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/581?kartutsnitt=71132.40364589321%2C6772244.778206083%2C86533.6941063485%2C6787646.970398844&srid=5973&inkluder=geometri%2Cmetadata&antall=500",
+      "sha256": "a050fd9078d7e0c83bfdb1301fd57412a1e5afb1a9e4c64e460c0cc2820c4096",
+      "bytes": 1729,
+      "objects": 4
+    },
+    {
+      "url": "https://nvdbapiles.atlas.vegvesen.no/vegobjekter/api/v4/vegobjekter/581?kartutsnitt=71132.40364589321%2C6772244.778206083%2C86533.6941063485%2C6787646.970398844&srid=5973&inkluder=geometri%2Cmetadata&antall=500&start=false%3A4641%3A6776972.6880066935%3A78743899%3A18",
+      "sha256": "8917eecd1d967231f588fd0e9a3582c53e6c1fea096c5712cdd1dfe5e7935356",
+      "bytes": 312,
+      "objects": 0
+    }
+  ],
+  "nativeQueryBbox": [
+    71132.40364589321,
+    6772244.778206083,
+    86533.6941063485,
+    6787646.970398844
+  ],
+  "nativeSRID": 5973,
+  "objectTypes": {
+    "60": "bridge",
+    "581": "tunnel"
+  },
+  "retrievedUTC": "2026-11-28T23:35:43.286873+00:00",
+  "snapshot": "live NVDB query at retrieval timestamp",
+  "queryBboxWSEN": [
+    7.0598112734076715,
+    60.85236284605543,
+    7.374851007451128,
+    61.005718738754446
+  ],
+  "boundsMapKm": [
+    407.03999999999996,
+    1297.9199999999998,
+    422.4,
+    1313.28
+  ],
+  "projection": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+  "boundsProjectedM": [
+    -428676.3238994208,
+    -213101.84194128079,
+    -413316.3238994208,
+    -197741.84194128064
+  ],
+  "retainedSource": {
+    "file": "source-records.json.gz",
+    "bytes": 4736,
+    "sha256": "479be98e84de7936e3c55c6174c56ba562c4c1233a0c34e8c6a2715c091f5d79"
+  },
+  "coverage": "Bounded source observations; not a completeness guarantee."
+}
