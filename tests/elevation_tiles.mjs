@@ -55,21 +55,26 @@ test("N50 tiles reproduce classified coverage and sample the same pixels across 
 test("WorldCover tiles retain the validated 2021 class counts and nodata", async () => {
   const cover = new URL("landcover/", root);
   const index = LAND_COVER.validate(JSON.parse(readFileSync(new URL("index.json", cover))), projection);
+  const expansion = JSON.parse(readFileSync(new URL("../../docs/d10/worldcover-provenance.json", root)));
   for (const region of index.regions) {
+    assert.deepEqual(region.bounds, doc.regions.find(r => r.id === region.id)?.bounds);
     const [x0, y0, x1, y1] = region.bounds.map(km => Math.round(km / 3.84));
     const tiles = index.tiles.filter(t => t.x >= x0 && t.x < x1 && t.y >= y0 && t.y < y1);
+    assert.equal(tiles.length, (x1 - x0) * (y1 - y0));
     const counts = new Map();
     for (const tile of tiles) {
+      assert.equal(Boolean(tile.usePermanentWater), Object.hasOwn(expansion, region.id));
       const raw = readFileSync(new URL(tile.path, cover));
       assert.equal(createHash("sha256").update(raw).digest("hex"), tile.sha256);
       const data = await LAND_COVER.decode(Uint8Array.from(raw).buffer, tile);
       for (const code of data.values) counts.set(code, (counts.get(code) ?? 0) + 1);
     }
     assert.deepEqual(Object.fromEntries(counts), region.classCounts);
-    const report = JSON.parse(readFileSync(new URL(`../../data/prepared/d05/${region.id}/validation.json`, root)));
+    const report = expansion[region.id] ??
+      JSON.parse(readFileSync(new URL(`../../data/prepared/d05/${region.id}/validation.json`, root)));
     assert.equal(region.sourceSha256, report.sha256);
     if (report.nodataPixels) counts.delete(255);
-    assert.deepEqual(Object.fromEntries(counts), report.classCounts);
+    assert.deepEqual(Object.fromEntries(counts), report.classCounts ?? report.codeCounts);
   }
 });
 function loaded() {

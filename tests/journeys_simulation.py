@@ -46,6 +46,21 @@ async def run(browser, url, ok, errors, out):
                 await expect(dock).to_contain_text(baseline+" → "+limited)
                 await dock.get_by_role("button", name="Replay", exact=True).click()
                 assert await page.evaluate("__app.simulation.state.phase") == "limited"
+                assert await page.evaluate("__app.simulation.replay.phase") == "baseline"
+                await expect(dock).to_contain_text(baseline+" → "+baseline)
+                await dock.get_by_role("button", name="Step", exact=True).press("Enter")
+                assert await page.evaluate("__app.simulation.replay.phase") == "closed"
+                await expect(dock).to_contain_text(baseline+" → "+closed)
+                await dock.get_by_role("button", name="Play", exact=True).click()
+                await page.wait_for_function("() => __app.simulation.replay?.phase === 'limited'")
+                await expect(dock).to_contain_text(baseline+" → "+limited)
+                await dock.get_by_role("button", name="Replay from start").click()
+                await dock.get_by_role("button", name="Play", exact=True).click()
+                await dock.get_by_role("button", name="Pause", exact=True).click()
+                assert await page.evaluate("!__app.simulation.replay.playing")
+                await dock.get_by_role("button", name="Return to current scenario").click()
+                assert await page.evaluate("__app.simulation.replay") is None
+                assert await page.evaluate("__app.simulation.state.phase") == "limited"
                 await dock.locator('[data-sim-action="restart"]').click()
                 await expect(dock).to_contain_text(baseline+" → "+baseline)
                 assert await page.evaluate("__app.simulation.state.step") == 0
@@ -86,6 +101,7 @@ async def run(browser, url, ok, errors, out):
                 await expect(dock).to_contain_text(baseline+" → "+limited)
             await dock.locator("select").first.select_option("s04-hirtshals-ferries")
             await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
+            assert await page.evaluate("__app.simulation.state.phase") == "limited"
             network = dock.locator(".simulation-network").first
             await network.locator("summary").first.click()
             await network.locator('[data-network-field="threshold"]').fill("210")
@@ -105,6 +121,41 @@ async def run(browser, url, ok, errors, out):
             await allocation.locator('[data-network-field="source_budget"]').fill("0")
             await allocation.get_by_role("button", name="Load allocation").click()
             await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("15")
+            # Keep unapplied values, including blank inputs, and calculated outcomes separate.
+            await allocation.locator('[data-network-field="source_budget"]').fill("12")
+            await network.locator('[data-network-field="threshold"]').fill("199")
+            before = await page.evaluate("__app.simulation.allocation")
+            edge = dock.locator('[data-sim-focus^="edge:"]').first
+            await edge.click()
+            await expect(edge).to_be_focused()
+            await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("12")
+            assert await page.evaluate("__app.simulation.allocation") == before
+            await dock.locator('[data-sim-action="restore"]').click()
+            await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("12")
+            await expect(network.locator('[data-network-field="threshold"]')).to_have_value("199")
+            assert await page.evaluate("__app.simulation.allocation") == before
+            chooser = dock.locator("header select")
+            await chooser.select_option(ids[0][0])
+            await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ids[0][0])
+            assert await page.evaluate("__app.simulation.state.phase") == "baseline"
+            first_exp = dock.locator(".simulation-experiment")
+            await first_exp.locator("summary").click()
+            await first_exp.locator('[data-experiment-field="demand"]').fill("")
+            await chooser.select_option("s04-hirtshals-ferries")
+            await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
+            assert await page.evaluate("__app.simulation.state.phase") == "restored"
+            await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("12")
+            await dock.get_by_role("button", name="Return to Explore").click()
+            await expect(dock).not_to_be_visible()
+            await opener.click()
+            await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
+            await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("12")
+            await chooser.select_option(ids[0][0])
+            await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ids[0][0])
+            await expect(first_exp.locator('[data-experiment-field="demand"]')).to_have_value("")
+            await chooser.select_option("s04-hirtshals-ferries")
+            await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
+            await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("12")
             await page.screenshot(path=str(out / ("allocation-mobile.png" if mobile else "allocation-desktop.png")))
             timed = dock.locator(".simulation-timed")
             await timed.locator("summary").first.click()
@@ -122,6 +173,18 @@ async def run(browser, url, ok, errors, out):
             await timed.get_by_text("Published reference context and calibration limits", exact=True).click()
             await expect(timed).to_contain_text("729,000 tonnes")
             await page.screenshot(path=str(out / ("timed-mobile.png" if mobile else "timed-desktop.png")))
+            await timed.locator('[data-timed-field="source_budget"]').fill("13")
+            await chooser.select_option(ids[0][0])
+            await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ids[0][0])
+            await chooser.select_option("s04-hirtshals-ferries")
+            await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
+            await expect(timed.locator('[data-timed-field="source_budget"]')).to_have_value("13")
+            page.once("dialog", lambda dialog: dialog.accept())
+            await dock.get_by_role("button", name="Discard exercise draft").click()
+            await page.wait_for_function("() => __app.simulation.state?.phase === 'baseline'")
+            await allocation.locator("summary").first.click()
+            await allocation.get_by_role("button", name="Load allocation").click()
+            await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("15")
             await dock.get_by_role("button", name="Return to Explore").click()
             await expect(dock).not_to_be_visible()
             assert await page.evaluate("!__app.simulation.active")

@@ -13,7 +13,7 @@ async function context(host,s){
   if(!box.open||loaded)return;loaded=true;const content=el("div","Loading reference records…",box);
   try{
    receiptPromise??=fetch(new URL("reference-context.json",import.meta.url)).then(r=>{if(!r.ok)throw Error("Reference data unavailable");return r.json();}).catch(e=>{receiptPromise=null;throw e;});
-   const receipt=await receiptPromise;if(!box.isConnected)return;content.replaceChildren();
+   const receipt=await receiptPromise;content.replaceChildren();
    el("p","Published annual flows are historical movements, not capacity, spare capacity, demand per period or a measure of the hypothetical commodity. No conversion to experimental units is made.",content);
    for(const e of s.edges){const row=receipt.observations.find(o=>o.passenger.id===e.source_flow_id);if(!row)continue;
     const p=el("p",row.passenger.value.toLocaleString("en")+" passenger movements · "+row.freight.value.toLocaleString("en")+" tonnes · "+row.source.period+" · "+row.source.direction,content);
@@ -68,7 +68,7 @@ export function mountTimed(host,s,identity,state){
   btn(actions,"Save timed experiment",()=>{try{const next=read();draw(next);localStorage.setItem(key,canonical(timedDefinition(s,identity,next)));status.textContent="Timed experiment saved.";}catch(e){status.textContent=e.message;}});
   btn(actions,"Load timed experiment",()=>{try{const raw=localStorage.getItem(key);if(!raw||raw.length>32768)throw Error("No compatible timed experiment");apply(readTimedDefinition(s,identity,JSON.parse(raw)));status.textContent="Timed experiment loaded.";}catch(e){status.textContent=e.message;}});
   btn(actions,"Export timed experiment",()=>{try{const next=read();draw(next);const url=URL.createObjectURL(new Blob([canonical(timedDefinition(s,identity,next))],{type:"application/json"}));const a=el("a",null,document.body);a.href=url;a.download=s.id+"-timed.json";a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){status.textContent=e.message;}});
-  const il=el("label","Import timed experiment",root),input=el("input",null,il);input.type="file";input.accept=".json,application/json";input.addEventListener("change",async()=>{try{const f=input.files[0];if(!f||f.size>32768)throw Error("Invalid or oversized experiment");const next=readTimedDefinition(s,identity,JSON.parse(await f.text()));if(!root.isConnected)return;apply(next);status.textContent="Timed experiment imported.";}catch(e){if(root.isConnected)status.textContent=e.message;}});
+  const il=el("label","Import timed experiment",root),input=el("input",null,il);input.type="file";input.accept=".json,application/json";input.addEventListener("change",async()=>{const epoch=state.viewEpoch;try{const f=input.files[0];if(!f||f.size>32768)throw Error("Invalid or oversized experiment");const next=readTimedDefinition(s,identity,JSON.parse(await f.text()));if(!root.isConnected||state.viewEpoch!==epoch||root.closest('[hidden]'))return;apply(next);status.textContent="Timed experiment imported.";}catch(e){if(root.isConnected)status.textContent=e.message;}});
   draw(c);context(root,s);
  }
  root.addEventListener("toggle",()=>{if(root.isConnected){state.timedOpen=root.open;if(root.open)mount();}});if(root.open)mount();

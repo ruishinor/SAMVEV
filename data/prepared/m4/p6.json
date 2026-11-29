@@ -1,0 +1,592 @@
+{
+  "period": "2024",
+  "receipts": [
+    {
+      "file": "skib31-p6-2024.csv",
+      "url": "https://api.statbank.dk/v1/data/SKIB31/CSV?lang=en&delimiter=Semicolon&valuePresentation=Code&F%C3%86RGE=10015%2C10020%2C10030%2C10050%2C10085%2C10100%2C10150%2C10157%2C10160%2C10128%2C10130%2C10090&ENHED=8005%2C8065&Tid=2024",
+      "bytes": 518,
+      "sha256": "c601634d1ac8ac4b8acb161ce69347e2d8e75b889fb45cb2a00c223bc8cd75ec",
+      "run": 46210276466
+    },
+    {
+      "file": "ssb04225-meta.json",
+      "url": "https://data.ssb.no/api/v0/en/table/04225",
+      "bytes": 4267,
+      "sha256": "3829c7fc4dbbca1b4658b6b9177e4d1882fb7b60cb61012364dbdd2348ae816b",
+      "run": 46210216520
+    },
+    {
+      "file": "ssb04225-2024.json",
+      "url": "https://data.ssb.no/api/v0/en/table/04225",
+      "request": {
+        "query": [
+          {
+            "code": "Havn",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "NOTRF",
+                "NOOSL",
+                "NOLAR",
+                "NOKRS",
+                "NOBGO",
+                "NOSVG"
+              ]
+            }
+          },
+          {
+            "code": "LastetypFerge",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "83"
+              ]
+            }
+          },
+          {
+            "code": "Retning",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "1",
+                "2"
+              ]
+            }
+          },
+          {
+            "code": "ForbindFerge",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "SE02",
+                "SE01"
+              ]
+            }
+          },
+          {
+            "code": "ContentsCode",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "Passasjerer"
+              ]
+            }
+          },
+          {
+            "code": "Tid",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "2024K1",
+                "2024K2",
+                "2024K3",
+                "2024K4"
+              ]
+            }
+          }
+        ],
+        "response": {
+          "format": "json-stat2"
+        }
+      },
+      "bytes": 3413,
+      "sha256": "5eba66bcf823cc8aaa5f34a8bdf594381bf06215153dae695e62ec1da3260ecb",
+      "run": 46210276466
+    },
+    {
+      "file": "ssb-crossborder-article.html",
+      "url": "https://www.ssb.no/arbeid-og-lonn/sysselsetting/artikler/flest-grensependlere-fra-stromstad",
+      "bytes": 256415,
+      "sha256": "c7a0d09f7fdda41bb97a3873f2b04e18f8fd90e967fc74d0cbbbb00b1e4e4907",
+      "run": 46210276466
+    }
+  ],
+  "danish_metadata_sha256": "fdf2a4acad673f71667b2283e6d08ab5c41dab8f1fcb0ee0692c3f20221d0cca",
+  "danish": {
+    "rows": [
+      [
+        "10015",
+        "Sjællands Odde-Ebeltoft",
+        "ODDEN",
+        "EBELTOFT",
+        140,
+        2
+      ],
+      [
+        "10020",
+        "Sjællands Odde-Aarhus",
+        "ODDEN",
+        "AARHUS",
+        3166,
+        102
+      ],
+      [
+        "10030",
+        "Hundested-Rørvig",
+        "HUNDESTED",
+        "RORVIG",
+        269,
+        5
+      ],
+      [
+        "10050",
+        "Kalundborg-Samsø",
+        "KALUNDBORG",
+        "SAMSO",
+        203,
+        3
+      ],
+      [
+        "10085",
+        "Tårs-Spodsbjerg",
+        "TAARS",
+        "SPODSBJERG",
+        532,
+        535
+      ],
+      [
+        "10100",
+        "Svendborg-Ærøskøbing",
+        "SVENDBORG",
+        "AEROSKOBING",
+        436,
+        136
+      ],
+      [
+        "10150",
+        "Hov-Samsø",
+        "HOV",
+        "SAMSO",
+        453,
+        145
+      ],
+      [
+        "10157",
+        "Sælvig-Aarhus",
+        "SAELVIG",
+        "AARHUS",
+        84,
+        0
+      ],
+      [
+        "10160",
+        "Grenaa-Anholt",
+        "GRENAA",
+        "ANHOLT",
+        31,
+        5
+      ],
+      [
+        "10128",
+        "Søby-Fynshav",
+        "SOBY",
+        "FYNSHAV",
+        110,
+        31
+      ],
+      [
+        "10130",
+        "Bøjden-Fynshav",
+        "BOJDEN",
+        "FYNSHAV",
+        331,
+        24
+      ],
+      [
+        "10090",
+        "Fåborg-Søby",
+        "FAABORG",
+        "SOBY",
+        52,
+        51
+      ]
+    ],
+    "ports": {
+      "ODDEN": [
+        "port:DK-ODDEN",
+        "Sjællands Odde",
+        "DK-306"
+      ],
+      "EBELTOFT": [
+        "port:DK_0DKEBT",
+        "Ebeltoft",
+        "DK-706"
+      ],
+      "AARHUS": [
+        "port:DK-AARHUS",
+        "Aarhus",
+        "DK-751"
+      ],
+      "HUNDESTED": [
+        "port:DK-HUNDESTED",
+        "Hundested",
+        "DK-260"
+      ],
+      "RORVIG": [
+        "port:DK-RORVIG",
+        "Rørvig",
+        "DK-306"
+      ],
+      "KALUNDBORG": [
+        "port:DK_0DKKAL",
+        "Kalundborg",
+        "DK-326"
+      ],
+      "SAMSO": [
+        "municipality:DK-741",
+        "Samsø (source island endpoint)",
+        "DK-741"
+      ],
+      "TAARS": [
+        "port:DK-TAARS",
+        "Tårs",
+        "DK-360"
+      ],
+      "SPODSBJERG": [
+        "port:DK-SPODSBJERG",
+        "Spodsbjerg",
+        "DK-482"
+      ],
+      "SVENDBORG": [
+        "port:DK_0DKSVE",
+        "Svendborg",
+        "DK-479"
+      ],
+      "AEROSKOBING": [
+        "port:DK-AEROSKOBING",
+        "Ærøskøbing",
+        "DK-492"
+      ],
+      "HOV": [
+        "port:DK-HOV",
+        "Hov (Hou)",
+        "DK-727"
+      ],
+      "SAELVIG": [
+        "port:DK-SAELVIG",
+        "Sælvig",
+        "DK-741"
+      ],
+      "GRENAA": [
+        "port:DK-GRENAA",
+        "Grenå",
+        "DK-707"
+      ],
+      "ANHOLT": [
+        "port:DK_0DKANH",
+        "Anholt",
+        "DK-707"
+      ],
+      "SOBY": [
+        "port:DK_0DKSOB",
+        "Søby",
+        "DK-492"
+      ],
+      "FYNSHAV": [
+        "port:DK-FYNSHAV",
+        "Fynshav",
+        "DK-540"
+      ],
+      "BOJDEN": [
+        "port:DK-BOJDEN",
+        "Bøjden",
+        "DK-430"
+      ],
+      "FAABORG": [
+        "port:DK-FAABORG",
+        "Fåborg",
+        "DK-430"
+      ]
+    },
+    "location_sources": [
+      "https://www.molslinjen.com/timetable/aarhus-to-odden",
+      "https://hundested-roervig.dk/",
+      "https://sundogbaelt.dk/forbindelser/faergehavn-ved-tars/",
+      "https://www.tilsamsoe.dk/sejlplan-hou-saelvig/",
+      "https://norddjurs.dk/borger-og-selvbetjening/trafik-og-veje/transport/kollektiv-trafik-og-skolebusser/busser-letbane-og-faerger",
+      "https://www.vejdirektoratet.dk/viden-og-data/planlaegning-og-drift/statshavne"
+    ]
+  },
+  "norwegian": {
+    "id": [
+      "Havn",
+      "LastetypFerge",
+      "Retning",
+      "ForbindFerge",
+      "ContentsCode",
+      "Tid"
+    ],
+    "size": [
+      6,
+      1,
+      2,
+      2,
+      1,
+      4
+    ],
+    "indices": {
+      "Havn": {
+        "NOOSL": 0,
+        "NOTRF": 1,
+        "NOLAR": 2,
+        "NOKRS": 3,
+        "NOSVG": 4,
+        "NOBGO": 5
+      },
+      "LastetypFerge": {
+        "83": 0
+      },
+      "Retning": {
+        "1": 0,
+        "2": 1
+      },
+      "ForbindFerge": {
+        "SE02": 0,
+        "SE01": 1
+      },
+      "ContentsCode": {
+        "Passasjerer": 0
+      },
+      "Tid": {
+        "2024K1": 0,
+        "2024K2": 1,
+        "2024K3": 2,
+        "2024K4": 3
+      }
+    },
+    "values": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      72042,
+      87601,
+      145031,
+      89351,
+      0,
+      0,
+      0,
+      0,
+      127803,
+      161632,
+      206200,
+      168203,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "tables": {
+    "SKIB31-P6": {
+      "publisher": "Statistics Denmark",
+      "title": "Domestic transport by ferry (SKIB31)",
+      "url": "https://www.statbank.dk/SKIB31",
+      "period": "2024",
+      "unit_scale": 1000,
+      "direction": "combined",
+      "license": "CC BY 4.0",
+      "source_file": "skib31-p6-2024.csv",
+      "note": "Twelve additional named services. Passengers and freight are separate measures. Samsø is an island endpoint in the source; no specific port is inferred. An ambiguous zero freight cell is omitted."
+    },
+    "SSB-04225-SE": {
+      "publisher": "Statistics Norway",
+      "title": "Ferry transport between Norway and foreign countries (04225)",
+      "url": "https://www.ssb.no/en/statbank1/table/04225/",
+      "period": "2024",
+      "unit_scale": 1,
+      "direction": "directed",
+      "license": "CC BY 4.0",
+      "source_file": "ssb04225-2024.json",
+      "note": "Sum of four 2024 quarterly embarking/disembarking passenger counts. The Swedish endpoint is the source's North Sea port area, not a named port. Transit passengers and freight are excluded."
+    }
+  },
+  "commuting": {
+    "period": "2023 Q4",
+    "publisher": "Statistics Norway",
+    "title": "Flest grensependlere fra Strömstad · Figure 1",
+    "url": "https://www.ssb.no/arbeid-og-lonn/sysselsetting/artikler/flest-grensependlere-fra-stromstad",
+    "license": "CC BY 4.0",
+    "license_url": "https://www.ssb.no/en/diverse/lisens",
+    "unit": "estimated wage earners aged 15–74",
+    "note": "People with Swedish residence and Norwegian workplace. About one fifth of Swedish addresses were missing or unclassifiable; SSB estimated their residential distribution within Norwegian workplace municipalities. These are regional estimates, not measured journeys or municipal pairs. Viken is the former 2023 county; broader groupings and residuals retain the source labels.",
+    "residence": [
+      "Västra Götaland",
+      "Värmland",
+      "Östra Mellansverige",
+      "Norra Sverige",
+      "Stockholm",
+      "Skåne",
+      "Dalarna",
+      "Övriga Sverige"
+    ],
+    "work": [
+      "Oslo",
+      "Viken",
+      "Innlandet",
+      "Trøndelag",
+      "Nord-Norge",
+      "Øvrige arbeidssteder"
+    ],
+    "matrix": [
+      [
+        709,
+        670,
+        286,
+        167,
+        246,
+        192,
+        193,
+        296
+      ],
+      [
+        1688,
+        1247,
+        348,
+        129,
+        254,
+        173,
+        212,
+        292
+      ],
+      [
+        95,
+        560,
+        55,
+        58,
+        45,
+        22,
+        159,
+        60
+      ],
+      [
+        71,
+        25,
+        73,
+        271,
+        61,
+        34,
+        39,
+        66
+      ],
+      [
+        141,
+        22,
+        134,
+        311,
+        96,
+        105,
+        32,
+        123
+      ],
+      [
+        894,
+        315,
+        438,
+        397,
+        311,
+        404,
+        188,
+        556
+      ]
+    ],
+    "residence_links": {
+      "SE-14": 0,
+      "SE-17": 1,
+      "SE-01": 4,
+      "SE-12": 5,
+      "SE-20": 6
+    },
+    "work_links": {
+      "NO-03": 0,
+      "NO-34": 2,
+      "NO-50": 3
+    },
+    "total": 13263
+  },
+  "commuting_access": {
+    "oepen4kd": "HTTP 400 via ordinary StatBank API",
+    "oepen4ks": "HTTP 400 via ordinary StatBank API",
+    "annual_candidates": [
+      "OEPEN4AD",
+      "OEPEN4AS"
+    ],
+    "note": "Workplace municipality margins, not municipal OD; current response and reuse terms not established."
+  }
+}

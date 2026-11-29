@@ -1,1 +1,128 @@
-{"schema":1,"period":"2023","region":"Øresund","source":{"publisher":"Nordic Statistics / Örestat","table":"COMP53","url":"https://pxweb.nordicstatistics.org/pxweb/en/Nordic%20Statistics/Nordic%20Statistics__Nordic%20Indicators%20for%20our%20Vision%202030__Area%202%20A%20competitive%20Nordic%20region/COMP53.px/","sha256":"755d31232048fb10f6df70848f725594d051b922792dd9dc8d7dd96663e81c1a","metadata_sha256":"e46e98df7ec54564eb37a18d8f3bcc964c4f41131243aafe928d6e9bc004edc2","note":"People living in Sweden and working in eastern Denmark, or living in Denmark and working in Skåne. The figures cover the Øresund labour market."},"flows":[{"residence":"DK","work":"SE","value":1391},{"residence":"SE","work":"DK","value":20038}]}
+{
+  "schema": 1,
+  "period": "2023",
+  "region": "Øresund",
+  "source": {
+    "publisher": "Nordic Statistics / Örestat",
+    "table": "COMP53",
+    "url": "https://pxweb.nordicstatistics.org/pxweb/en/Nordic%20Statistics/Nordic%20Statistics__Nordic%20Indicators%20for%20our%20Vision%202030__Area%202%20A%20competitive%20Nordic%20region/COMP53.px/",
+    "sha256": "755d31232048fb10f6df70848f725594d051b922792dd9dc8d7dd96663e81c1a",
+    "metadata_sha256": "e46e98df7ec54564eb37a18d8f3bcc964c4f41131243aafe928d6e9bc004edc2",
+    "note": "People living in Sweden and working in eastern Denmark, or living in Denmark and working in Skåne. The figures cover the Øresund labour market."
+  },
+  "flows": [
+    {
+      "residence": "DK",
+      "work": "SE",
+      "value": 1391
+    },
+    {
+      "residence": "SE",
+      "work": "DK",
+      "value": 20038
+    }
+  ],
+  "estimated_se_no": {
+    "period": "2023 Q4",
+    "publisher": "Statistics Norway",
+    "title": "Flest grensependlere fra Strömstad · Figure 1",
+    "url": "https://www.ssb.no/arbeid-og-lonn/sysselsetting/artikler/flest-grensependlere-fra-stromstad",
+    "license": "CC BY 4.0",
+    "license_url": "https://www.ssb.no/en/diverse/lisens",
+    "unit": "estimated wage earners aged 15–74",
+    "note": "People with Swedish residence and Norwegian workplace. About one fifth of Swedish addresses were missing or unclassifiable; SSB estimated their residential distribution within Norwegian workplace municipalities. These are regional estimates, not measured journeys or municipal pairs. Viken is the former 2023 county; broader groupings and residuals retain the source labels.",
+    "residence": [
+      "Västra Götaland",
+      "Värmland",
+      "Östra Mellansverige",
+      "Norra Sverige",
+      "Stockholm",
+      "Skåne",
+      "Dalarna",
+      "Övriga Sverige"
+    ],
+    "work": [
+      "Oslo",
+      "Viken",
+      "Innlandet",
+      "Trøndelag",
+      "Nord-Norge",
+      "Øvrige arbeidssteder"
+    ],
+    "matrix": [
+      [
+        709,
+        670,
+        286,
+        167,
+        246,
+        192,
+        193,
+        296
+      ],
+      [
+        1688,
+        1247,
+        348,
+        129,
+        254,
+        173,
+        212,
+        292
+      ],
+      [
+        95,
+        560,
+        55,
+        58,
+        45,
+        22,
+        159,
+        60
+      ],
+      [
+        71,
+        25,
+        73,
+        271,
+        61,
+        34,
+        39,
+        66
+      ],
+      [
+        141,
+        22,
+        134,
+        311,
+        96,
+        105,
+        32,
+        123
+      ],
+      [
+        894,
+        315,
+        438,
+        397,
+        311,
+        404,
+        188,
+        556
+      ]
+    ],
+    "residence_links": {
+      "SE-14": 0,
+      "SE-17": 1,
+      "SE-01": 4,
+      "SE-12": 5,
+      "SE-20": 6
+    },
+    "work_links": {
+      "NO-03": 0,
+      "NO-34": 2,
+      "NO-50": 3
+    },
+    "total": 13263
+  }
+}

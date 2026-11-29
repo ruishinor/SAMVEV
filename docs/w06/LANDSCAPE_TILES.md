@@ -1,0 +1,9 @@
+# D05/W06 runtime landscape boundaries
+
+The 80 compiled tiles were generated offline in run [46207100731](https://github.com/ruishinor/nordicciv/actions/runs/46207100731) at asset checkpoint `7dc3d19802af52a2eb2d5e3555eaa3c4a4ead1a2`. They use 13,241,715 compressed bytes. See the landscape index for per-pilot counts, licences, hashes and water exclusion metrics.
+
+The existing cached static layer registration draws source boundaries under the rivers, borders and buildings. It reuses the shared terrain projection, effective land classification and existing TerrainTiles cache; no material or shader rewrite. Forest/cultivated/marsh boundaries appear at 10 km or less; open-land boundaries at 2 km or less; Herning Marker fields at 3 km or less. Source classes and dates are kept distinct. A 10 m grid-edge subdivision excludes non-land cells. Herning additionally omits lines on observed WorldCover permanent-water cells; this is not a claim of complete Danish water coverage. The 5 cm Norwegian water/pilot edge margin is a conservative processing tolerance.
+
+Only outlines are drawn. No canopy, crop, parcel ownership or current farming claims; underlying WorldCover materials are unchanged. The compiler needs the preserved W06 source assets from PR #34 as well as W02 and D04 already on main. No reacquisition. No acquisition/write-back workflow is part of the runtime candidate.
+
+The runtime exposes `app.terrain.landscapeStats()` for decoded cache accounting, active tile bytes, drawn source fragments, water-guard skips, draw cost and budget truncation. The 180,000-piece budget is a safety cap, not a performance result. Browser journey measures all three pilots at 0/45 degree pitch and checks lens/scale transitions. Visual and performance acceptance depends on measured results, not just compiling.

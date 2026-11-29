@@ -8,10 +8,11 @@ Coverage varies by location. The source records show the published outline geome
 ground perimeters, completeness and building heights have not been verified.
 
 At map widths up to 2.1 km, Aurland displays the R02 footprints automatically. Oslo–Lillestrøm
-uses N50 by default. The Terrain pilot checkbox selects Overture in loaded tiles that contain
-footprints. Both sources use the same 3.84 km grid, so the renderer can choose one source per
-tile. Empty, unavailable and out-of-view Overture tiles leave N50 in use. Where adjacent tiles
-use different sources, a structure crossing the boundary can change shape at the seam.
+uses N50 by default. The checkbox in **3D terrain** enables Overture up to 2.1 km across
+Oslo–Lillestrøm and up to 10 km around Lillestrøm. The wider view uses the 16 tiles in the
+15.36 × 15.36 km Lillestrøm area and draws larger outlines first as the map zooms out.
+Only drawn outlines replace overlapping N50 buildings.
+N50 fills gaps and stays available when an outline tile fails.
 
 Kartverket N50 has building points, generalized areas and roof-edge lines. The map draws the
 areas and, closer in, the points. Roof edges remain available in the data. Herning uses mapped
@@ -61,9 +62,31 @@ requests except Aurlandsvangen, which used one. Cache bytes are the loader's est
 | Herning OSM | 30° | 3,488,992 | 2,513,819 | 15,685 / 150,106 | 15,725,782 |
 
 The Oslo option retains N50 as a fallback, so its cold view requests both providers. Steep camera
-angles can request more N50 tiles. Overture retains at most four tiles per area and loads one at a
-time. Low-end device and slow-network interaction timings were not measured.
+angles can request more N50 tiles. Overture retains at most four tiles per area at 2.1 km and at
+most 16 in the wider Lillestrøm view. It loads one tile at a time. The 16 Lillestrøm tiles total
+7,036,341 compressed bytes. Low-end device and slow-network interaction timings were not measured.
 
 Browser journey 77 checks Overture in Aurlandsvangen, original footprint IDs in Oslo and Lillestrøm,
-attribution, failed-tile recovery, municipality clicks and zoom fallback. The existing Herning and
-D07 journeys cover their own source and interaction checks.
+attribution, failed-tile recovery, municipality clicks and zoom fallback. The 10 km Lillestrøm check
+also picks an NVDB bridge over the Nitelva river. The existing Herning and D07 journeys cover
+their own source and interaction checks.
+
+## Lillestrøm interaction
+
+The 10 km view keeps the 16 pilot tiles warm during a drag. It releases the extra tiles on leaving
+that view. The drag profiles showed repeated tile decoding and expensive Canvas composition.
+Batching the fills, skipping smaller shapes at 10 km and keeping the pilot tiles warm reduced the
+95th-percentile frame interval from 283.4 ms on the first candidate to 16.8 ms.
+
+Each row is one matched 10-second drag at 1440 × 900 and 24° tilt in Chromium with SwiftShader.
+The baseline was main at `4ddb1925d8e3aa5e1af707c72410565813f5ce3f`. Overture was enabled in
+both runs. The baseline supports Overture at 2 km. Values are milliseconds.
+
+| Map width | Main p95 / slowest frame | Pilot p95 / slowest frame | Main / pilot median warm redraw |
+| --- | ---: | ---: | ---: |
+| 10 km | 16.8 / 266.7 | 16.8 / 233.4 | 60.6 / 67.4 |
+| 2 km | 16.8 / 183.4 | 16.8 / 100.1 | 69.4 / 51.2 |
+
+Run `python tests/terrain_review.py BASE_URL OUT_DIR --surface --case lillestrom --profile --overture`
+to repeat the comparison. Hardware-accelerated desktop and physical phone runs are still needed
+before changing the default renderer.
