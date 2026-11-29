@@ -1,6 +1,6 @@
-"""Build only the three close-up terrain pilots; municipal data is never read or changed.
+"""Build bounded close-up elevation pilots.
 
-Install requirements-terrain.txt, then: python -m pipeline.terrain_pilot [--offline]
+Install requirements-terrain.txt, then: python -m pipeline.terrain_pilot [--region ID] [--offline]
 Source windows are cached under data/raw/terrain-pilot. --check verifies shipped assets
 and shared edges without requiring Rasterio or network access.
 """
@@ -27,6 +27,9 @@ REGIONS = [
     ("oslo-lillestrom", "Oslo–Lillestrøm", 10.94, 59.94, 8, 6),
     ("aurland", "Aurland mountains", 7.236, 60.909, 4, 4),
     ("herning", "Herning", 8.973, 56.139, 4, 4),
+    ("stockholm-nacka", "Stockholm–Nacka", 18.13, 59.32, 4, 4),
+    ("bergen", "Bergen", 5.3221, 60.393, 4, 4),
+    ("mons-klint", "Møns Klint", 12.5346, 54.9667, 4, 4),
 ]
 LICENSE_URL = "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf"
 ATTRIBUTION = "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
@@ -35,6 +38,11 @@ LIABILITY = "The organisations in charge of the Copernicus programme by law or b
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def tile_origin(frame, lon, lat, nx, ny):
+    x, y = frame.from_ll(lon, lat)
+    return math.floor(float(x) / SPAN) - nx // 2, math.floor(float(y) / SPAN) - ny // 2
 
 
 def write_json(path, value):
@@ -115,7 +123,7 @@ def sample_region(frame, x, y, offline):
     return np.rint(result * 4).astype("<i2"), sources
 
 
-def build(offline=False):
+def build(offline=False, region_id=None):
     projection = json.loads((ROOT / "web/data/world.json").read_text(encoding="utf-8"))["projection"]
     frame = Frame(projection["x0_km"], projection["y1_km"])
     manifest = {"version": 1, "projection": projection, "tileSpanKm": SPAN, "heightUnitM": 0.25,
@@ -129,11 +137,20 @@ def build(offline=False):
                            for level, stride in LEVELS], "regions": [], "tiles": []}
     provenance = {"source": manifest["source"], "processing": "Native-resolution HTTP-range windows; bilinear reprojection to the existing Nordic LAEA frame; quarter-metre quantisation; nested grids share samples. No statistical data is rebuilt.",
                   "regions": []}
+    if region_id:
+        current = json.loads((OUT / "index.json").read_text(encoding="utf-8"))
+        provenance = json.loads((OUT / "provenance.json").read_text(encoding="utf-8"))
+        if any(current[key] != value for key, value in manifest.items() if key not in ("regions", "tiles")):
+            raise ValueError("The shipped elevation format or source has changed")
+        for document in (current, provenance):
+            document["regions"] = [r for r in document["regions"] if r["id"] not in region_id]
+        manifest = current
     tiles_dir = OUT / "tiles"
     tiles_dir.mkdir(parents=True, exist_ok=True)
     for rid, name, lon, lat, nx, ny in REGIONS:
-        cx, cy = frame.from_ll(lon, lat)
-        tx, ty = math.floor(float(cx) / SPAN) - nx // 2, math.floor(float(cy) / SPAN) - ny // 2
+        if region_id and rid not in region_id:
+            continue
+        tx, ty = tile_origin(frame, lon, lat, nx, ny)
         # The coarsest halo is 16 base samples, so every exported level has actual neighbours for its normals.
         xs = (np.arange(nx * 128 + 33) + tx * 128 - 16) * CELL
         ys = (np.arange(ny * 128 + 33) + ty * 128 - 16) * CELL
@@ -142,6 +159,11 @@ def build(offline=False):
         region = {"id": rid, "name": name, "bounds": [tx * SPAN, ty * SPAN, (tx + nx) * SPAN, (ty + ny) * SPAN],
                   "heightRangeM": [float(heights.min()) / 4, float(heights.max()) / 4],
                   "center": {"lon": lon, "lat": lat}}
+        if any(l < region["bounds"][2] and t < region["bounds"][3] and r > region["bounds"][0] and b > region["bounds"][1]
+               for l, t, r, b in (item["bounds"] for item in manifest["regions"])):
+            raise ValueError(f"Elevation pilot overlaps existing coverage: {rid}")
+        manifest["tiles"] = [tile for tile in manifest["tiles"]
+                             if not (tx <= tile["x"] < tx + nx and ty <= tile["y"] < ty + ny)]
         manifest["regions"].append(region)
         provenance["regions"].append({**region, "windows": sources})
         for level, stride in LEVELS:
@@ -169,8 +191,16 @@ def check(root=OUT):
     doc = json.loads((root / "index.json").read_text(encoding="utf-8"))
     projection = json.loads((ROOT / "web/data/world.json").read_text(encoding="utf-8"))["projection"]
     assert doc["projection"] == projection, "Terrain must use the existing map frame"
-    assert len(doc["regions"]) == 3
+    assert {r["id"] for r in doc["regions"]} == {r[0] for r in REGIONS}
     levels = {d["id"]: d for d in doc["levels"]}
+    frame = Frame(projection["x0_km"], projection["y1_km"])
+    regions = {r["id"]: r for r in doc["regions"]}
+    expected_keys = set()
+    for rid, _, lon, lat, nx, ny in REGIONS:
+        tx, ty = tile_origin(frame, lon, lat, nx, ny)
+        assert regions[rid]["bounds"] == [tx * SPAN, ty * SPAN, (tx + nx) * SPAN, (ty + ny) * SPAN]
+        expected_keys.update(f"{level}-{tx + dx}-{ty + dy}"
+                             for level in levels for dy in range(ny) for dx in range(nx))
     arrays = {}
     for t in doc["tiles"]:
         path = root / t["path"]
@@ -181,6 +211,7 @@ def check(root=OUT):
         a = np.frombuffer(data, dtype="<i2").reshape(n, n)
         assert a.min() > -32768 and a.min() >= -800 and a.max() <= 16000
         arrays[t["key"]] = a
+    assert len(arrays) == len(doc["tiles"]) and arrays.keys() == expected_keys
     seams = nesting = 0
     for t in doc["tiles"]:
         level, x, y = t["level"], t["x"], t["y"]
@@ -206,5 +237,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--offline", action="store_true", help="Use verified cached source windows only")
     parser.add_argument("--check", action="store_true", help="Check the shipped terrain without downloads")
+    parser.add_argument("--region", action="append", choices=[r[0] for r in REGIONS],
+                        help="Refresh a pilot and keep the other shipped tiles. Repeat to refresh several.")
     args = parser.parse_args()
-    check() if args.check else build(args.offline)
+    check() if args.check else build(args.offline, args.region)

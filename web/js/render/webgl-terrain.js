@@ -369,6 +369,7 @@ export class WebGLTerrainRenderer {
     this.uploadedMaterial = null;
     this.surfaceTextures = null;
     this.waterAtlas = this.landCoverAtlas = null;
+    this.worldCoverWater = false;
     this.onUnavailable?.(error);
   }
 
@@ -416,7 +417,8 @@ export class WebGLTerrainRenderer {
     const material = this.materialAt(x, y);
     const raster = material?.rasterAt(cell, x, y);
     const code = this.waterCodeAt(x, y);
-    const classificationSource = code ? "kartverket-n50" : raster ? "relief-mask" : "world-hex";
+    const waterSource = this.worldCoverWater ? "esa-worldcover" : "kartverket-n50";
+    const classificationSource = code ? waterSource : raster ? "relief-mask" : "world-hex";
     const classificationResolutionM = code ? 10 : raster ? 1000 : null;
     const coverObservation = this.coverAt(x, y);
     if (kind === SURFACE_KIND.WATER && !code) {
@@ -448,7 +450,7 @@ export class WebGLTerrainRenderer {
       elevationSource,
       geometry: detailed ? "terrain-grid" : "hex-mesh",
       meshResolutionM: detailed ? detailed.meshResolutionM : this.world.grid.R * 1000,
-      material: code >= 2 ? "n50-water" : usesWorldCover ? "worldcover" :
+      material: code >= 2 ? (this.worldCoverWater ? "worldcover-water" : "n50-water") : usesWorldCover ? "worldcover" :
         raster ? "shaded-relief" : "hex-color",
       reliefResolutionM: raster ? material.resolutionAt(x, y) : null,
     };
@@ -518,6 +520,13 @@ export class WebGLTerrainRenderer {
     const widthKm = vp.widthKm ?? (vp.cssW / vp.s);
     this.waterAtlas = useRelief ? this.waterTiles.atlas() : null;
     this.landCoverAtlas = useRelief ? this.landCoverTiles.atlas() : null;
+    this.worldCoverWater = false;
+    // These WorldCover pilots are away from the national water tiles. When national
+    // hydrography is present, it supplies the water classification for the viewport.
+    if (this.landCoverAtlas && !this.waterAtlas) {
+      this.waterAtlas = this.landCoverTiles.permanentWaterAtlas();
+      this.worldCoverWater = Boolean(this.waterAtlas);
+    }
     const material = useRelief ? reliefTerrainMaterial(this.world, vp, pitch, widthKm, this.waterAtlas, this.landCoverAtlas) : null;
     this.material = material;
     const signature = material ? `${vp.x0},${vp.y0},${vp.x1},${vp.y1},${vp.s},${widthKm},${pitch},${this.tiles.revision},${material.key}` : null;
@@ -681,6 +690,7 @@ export class WebGLTerrainRenderer {
       available: this.available, error: this.error?.message || null,
       waterTiles: this.waterTiles?.stats() ?? null,
       landCoverTiles: this.landCoverTiles?.stats() ?? null,
+      worldCoverWaterBytes: this.worldCoverWater ? this.waterAtlas.values.byteLength : 0,
       device: this.device ?? null,
       hexRadiusKm: this.mesh?.hexRadiusKm ?? null, verticalExaggeration: VERTICAL_EXAGGERATION, cells: this.mesh?.cells ?? 0,
       triangles: this.mesh?.triangles ?? 0, uploadMs: +this.uploadMs.toFixed(2),

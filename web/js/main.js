@@ -22,7 +22,7 @@ import { initShare } from "./app/share.js";
 import { initHelp } from "./app/help.js";
 import { initMaps } from "./app/maps.js";
 import { opening } from "./opening.js";
-import { installTerrainControls } from "./ui/terrain-controls.js";
+import { installTerrainControls, installTerrainLauncher } from "./ui/terrain-controls.js";
 import { SURFACE_CONTRACT_VERSION } from "./render/surface-contract.js";
 import { BuildingLayers } from "./render/building-tiles.js";
 import { TransportLayers, transportTooltip } from "./render/transport-tiles.js";
@@ -142,11 +142,8 @@ async function main() {
     },
     onUnavailable: (error) => {
       restoreCanvasCamera();
-      if (terrainStatus) {
-        terrainStatus.hidden = false;
-        terrainStatus.textContent = "3D terrain is unavailable. Showing the standard map.";
-      }
       if (window.__app) {
+        installTerrainLauncher(window.__app, terrainStatus, true);
         console.warn("WebGL terrain unavailable; showing the standard map.", error);
       }
     },
@@ -1492,6 +1489,8 @@ async function main() {
   if (terrainRenderer?.available) {
     url.register("pitch", { get: () => String(cam.pitch), set: () => {} });
     installTerrainControls(app, terrainRenderer, terrainStatus, buildingTiles?.n50, buildingTiles?.osm, transportTiles);
+  } else {
+    installTerrainLauncher(app, terrainStatus, rendererRequested);
   }
   // Rendering timings for tests and profiling: medians (ms) of the last static renders, frames and warm-up strips.
   const med = (a) => { const v = [...a].sort((x, y) => x - y); return v.length ? +v[v.length >> 1].toFixed(1) : null; };
