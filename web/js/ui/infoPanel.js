@@ -115,21 +115,22 @@ export function showPanel(spec) {
   currentKey=key;
   const oldScroll=same?panel.scrollTop:0;
   panel.dataset.kind = spec.kind;
-  panel.setAttribute("aria-label", `${spec.kind === "state" ? "Region" : "Municipality"}: ${spec.title}`);
+  const kindLabel=spec.kind==="territory"?"Territory":spec.kind==="state"?"Region":"Municipality";
+  panel.setAttribute("aria-label", `${kindLabel}: ${spec.title}`);
   panel.innerHTML = `
     <div class="sheet-grip" aria-hidden="true"></div>
     <div class="cp-head">
       <div class="stripe" style="background:${spec.stripe}"></div>
       <button class="icon-btn cp-collapse" type="button" aria-label="Collapse details" aria-expanded="true" aria-controls="city-panel" title="Collapse details">›</button>
       <button class="icon-btn cp-close" aria-label="Close panel (Esc)" title="Close (Esc)">${icon("close", "✕", { size: 13 })}</button>
-      <div class="cp-kind">${spec.kind === "state" ? "Region" : "Municipality"}</div>
+      <div class="cp-kind">${kindLabel}</div>
       <h2 class="cp-name">${spec.titleHtml ?? esc(spec.title)}</h2>
       ${spec.sub ? `<div class="cp-full">${spec.sub}</div>` : ""}
       ${spec.headExtra || ""}
     </div>
     ${tabBar(spec)}
     ${spec.sections.filter(Boolean).map((s) => `<section class="cp-section" ${s.tab ? `data-tab="${esc(s.tab)}" role="tabpanel"` : ""} ${s.tab && s.tab !== activeTab(spec) ? "hidden" : ""}>${s.title ? `<h3>${s.title}</h3>` : ""}${s.html}</section>`).join("")}
-    <div class="cp-foot">${spec.foot || ""} <button type="button" class="link" data-pedia>About yields</button></div>`;
+    <div class="cp-foot">${spec.foot || ""} ${spec.kind === "territory" ? "" : `<button type="button" class="link" data-pedia>About yields</button>`}</div>`;
   restoreEl().textContent="‹ "+spec.title;
   restoreEl().setAttribute("aria-label","Expand details for "+spec.title);
   restoreEl().onclick=()=>setPanelCollapsed(false,{focus:true});
@@ -139,7 +140,8 @@ export function showPanel(spec) {
   panel.classList.remove("dragging-sheet");
   panel.style.transform = "";
   panel.querySelector(".cp-close").onclick = spec.onClose;
-  panel.querySelector("[data-pedia]").onclick = (e) => {
+  const pediaButton=panel.querySelector("[data-pedia]");
+  if(pediaButton) pediaButton.onclick = (e) => {
     e.preventDefault();
     spec.onPedia?.();
   };

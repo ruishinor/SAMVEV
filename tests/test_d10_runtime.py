@@ -11,6 +11,8 @@ class TerritorialRuntime(unittest.TestCase):
         for path,content in expected.items():
             self.assertEqual(json.loads(path.read_text(encoding="utf-8")),content)
         p=json.loads((ROOT/"web/data/north-atlantic.json").read_text(encoding="utf-8"))
+        bounds=p["bounds"]
+        place_index=p["place_index"]
         for key in ("land","places","environment","population","unavailable"):
             p[key]=[]
         for entity_id in p["coverage"]:
@@ -26,6 +28,8 @@ class TerritorialRuntime(unittest.TestCase):
         land={r["entity_id"]:shape(r["geometry"]) for r in p["land"]}
         self.assertEqual(set(land),{"territory:NO-SV","territory:NO-JM","territory:GL","territory:FO"})
         self.assertTrue(all(g.is_valid and g.area>0 for g in land.values()))
+        self.assertEqual(bounds,{r["entity_id"]:r["bbox"] for r in p["land"]})
+        self.assertEqual(place_index,p["places"])
         self.assertEqual(len(p["places"]),25)
         self.assertEqual(len(p["population"]),26)
         self.assertEqual(len(p["environment"]),66)

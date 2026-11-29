@@ -55,6 +55,8 @@ def split_packets(packet):
     ids=[r["entity_id"] for r in packet["land"]]
     manifest={k:v for k,v in packet.items() if k not in keys}
     manifest["coverage"]=ids
+    manifest["bounds"]={r["entity_id"]:r["bbox"] for r in packet["land"]}
+    manifest["place_index"]=[p for entity_id in ids for p in packet["places"] if p["entity_id"]==entity_id]
     files={OUT:manifest}
     for entity_id in ids:
         files[OUT.parent/"territories"/(entity_id.split(":")[1]+".json")]={

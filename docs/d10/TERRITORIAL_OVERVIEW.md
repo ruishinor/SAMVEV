@@ -1,4 +1,8 @@
-# D10 North Atlantic companion map
+# D10 North Atlantic integration
+
+Owner direction 2026-11-29: shared map is the primary experience. This candidate adds the four source-backed territories as a sparse static layer in the existing Canvas/WebGL composition, shared camera, search, profile panel, URL state and minimap. Mainland dimensions, IDs and home fit remain unchanged. Camera bounds extend independently; packet requests are viewport-driven or explicit selection-driven and reuse cached packets. Territorial geometry is overview-only, flat, and not a new hex grid. No territorial mainland-lens values or simulation are implied. The legacy companion remains temporarily for compatibility and existing validation; redirect/migration, detailed elevation/land cover, infrastructure, source fidelity and complete performance acceptance remain follow-up work. The manifest carries bounds and named-place index derived from the same source packets, checked in the compiler and unit test.
+
+## Original companion implementation (retained)
 
 A bounded navigable overview linked from the mainland Almanac. Four territories use their existing source-backed Nordic LAEA geometry, with separate view boxes to preserve the current mainland camera, hex IDs and simulation. Actual source coordinates and 25 named places, pan/zoom, keyboard and touch controls, a shareable territory/place URL, and per-territory population/source tables. Three other dependency/claim records remain listed without map geometry. No changes to national totals.
 
