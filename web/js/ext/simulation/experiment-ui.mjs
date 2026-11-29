@@ -40,7 +40,7 @@ export function mountExperiment(host,s,identity,state,redraw){
   el("p","Unmet units: "+b.unmet+" baseline → "+i.unmet+" intervention. End stock: "+b.end_stock+" → "+i.end_stock+". Delivered: "+b.delivered+" → "+i.delivered+".",output);
   table(["Period","Service","Delivered","Unmet","Stock"],i.rows.map(x=>[x.period,phaseName[x.phase],x.delivered,x.unmet,x.end_stock]));
   const previewLabel=el("label","Preview period on map",output),preview=el("select",null,previewLabel);preview.dataset.experimentPreview="";
-  const normal=el("option","Show exercise state",preview);normal.value="";for(const row of i.rows){const o=el("option","Period "+row.period+" · "+phaseName[row.phase],preview);o.value=String(row.period);}
+  const exerciseOption=el("option","Show exercise state",preview);exerciseOption.value="";for(const row of i.rows){const o=el("option","Period "+row.period+" · "+phaseName[row.phase],preview);o.value=String(row.period);}
   preview.value=state.preview?String(state.preview.period):"";
   preview.addEventListener("change",()=>{const row=i.rows.find(x=>String(x.period)===preview.value);state.preview=row?{period:row.period,phase:row.phase,destination:c.destination,path:result.comparison[row.phase].path_edge_ids}:null;redraw();});
   el("p","Map preview changes only the overlay; the exercise actions and history are unchanged.",output);

@@ -105,3 +105,8 @@ class TransportReferenceTests(unittest.TestCase):
     def test_network_and_shared_capacity(self):
         result = subprocess.run(["node", str(Path(__file__).with_name("s05_s06_network.mjs"))], capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_simulation_extension_module_syntax(self):
+        for path in sorted(ASSETS.glob("*.js")) + sorted(ASSETS.glob("*.mjs")):
+            result = subprocess.run(["node", "--input-type=module", "--check"], input=path.read_text(encoding="utf-8"), capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, path.name + ": " + result.stderr)
