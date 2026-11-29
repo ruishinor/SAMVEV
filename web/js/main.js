@@ -1,4 +1,5 @@
 import { Camera } from "./camera.js";
+import { territoryIndex, installTerritories } from "./app/territories.js";
 import { prepareWorld, applyLens, stateIndex } from "./world.js";
 import * as mapRender from "./render/map.js";
 import { drawBanners } from "./render/banners.js";
@@ -46,7 +47,7 @@ async function loadJSON(name, optional = false, { track = false } = {}) {
 }
 
 // The files the first map needs (world, cities, nation) and the ones it uses if present; the opening screen follows them.
-const START_DATA = [["world", false], ["cities", false], ["nation", false], ["lenses", true], ["sources", true], ["resources", true], ["states", true]];
+const START_DATA = [["world", false], ["cities", false], ["nation", false], ["lenses", true], ["sources", true], ["resources", true], ["states", true], ["north-atlantic", true]];
 
 // Optional data files (docs/DATA_CONTRACTS.md). Small map-layer files are fetched right after the first frame; the
 // others only when something asks for them (app.loadData(name)). A missing file (404) loads as null.
@@ -66,7 +67,7 @@ const isMobile = () => matchMedia("(max-width: 700px)").matches;
 
 async function main() {
   opening.begin(START_DATA.map(([n]) => n));
-  const [world, cities, nation, lenses, sources, resources, statesData] = await Promise.all(
+  const [world, cities, nation, lenses, sources, resources, statesData, northAtlantic] = await Promise.all(
     START_DATA.map(([n, optional]) => loadJSON(n, optional, { track: true })));
   await opening.preparing();
   initMaps(world);
@@ -83,8 +84,10 @@ async function main() {
     }
   }
   const w = prepareWorld(world, cities, { resources });
+  const territoryData=territoryIndex(northAtlantic,world);
+  let territories=null;
   const state = {
-    cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, showResources: !!w.resources,
+    cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, selectedTerritory: null, showResources: !!w.resources,
     highlight: null, // {cells?, cities?, states?, resources?, dimOthers?, color?} (render/overlays.js)
     resourceFilter: null, // {types?: Set<typeId>, minValue?: number}
   };
@@ -105,6 +108,7 @@ async function main() {
   const canvas = document.getElementById("map");
   const ctx = canvas.getContext("2d");
   const cam = new Camera(world.width, world.height);
+  if(territoryData) cam.setBounds(territoryData.bounds);
   const canvasMaxScale = cam.maxScale;
   const terrainStatus = document.getElementById("terrain-status");
   const params = new URLSearchParams(location.search);
@@ -250,7 +254,7 @@ async function main() {
     const timings = {};
     drawStatic(cctx, vp, w, {
       lens: state.lens, showResources: state.showResources, resourceFilter: state.resourceFilter, selectedCity: state.selectedCity, hits: hitsOut,
-      layers: staticLayers, app, terrainRenderer: terrainRenderer?.available ? terrainRenderer : null, pitch: cam.pitch, timings, buildingTiles, transportTiles,
+      edgeFog: !territoryData, layers: staticLayers, app, terrainRenderer: terrainRenderer?.available ? terrainRenderer : null, pitch: cam.pitch, timings, buildingTiles, transportTiles,
     });
     perf.sections = timings;
     cam.surfaceRevision = terrainRenderer?.surfaceRevision ?? 0;
@@ -451,7 +455,8 @@ async function main() {
     const base = fs * (isPortraitPhone() ? 0.9 : 0.6);
     const d = dockState();
     const docked = d.open ? fitIn(visibleArea(false, d), 0.08) * 0.9 : Infinity;
-    cam.minScale = Math.min(base, docked);
+    const coverageScale=territoryData?Math.min(cam.w/(cam.bounds.x1-cam.bounds.x0),cam.h/((cam.bounds.y1-cam.bounds.y0)*cam.pitchCos))*0.65:Infinity;
+    cam.minScale=Math.min(base,docked,coverageScale);
   }
   // Centre and scale of the home view.
   function homeView() {
@@ -677,9 +682,10 @@ async function main() {
   const stateName = (idx) => states?.[idx]?.name || w.raw.states[idx]?.name || "State";
 
   function describeCanvas() {
-    const parts = ["Hex map of Norway, Sweden and Denmark", state.lens ? `coloured by the ${state.lens.name} lens` : "showing terrain"];
+    const parts = [territoryData ? "Map of Scandinavia and North Atlantic territories" : "Hex map of Norway, Sweden and Denmark", state.lens ? `coloured by the ${state.lens.name} lens` : "showing terrain"];
     if (state.selectedCity) parts.push(`${state.selectedCity.name} selected`);
     else if (state.selectedState != null) parts.push(`${stateName(state.selectedState)} selected`);
+    else if(state.selectedTerritory) parts.push(`${state.selectedTerritory.name} selected`);
     canvas.setAttribute("aria-label", parts.join(", "));
   }
 
@@ -696,6 +702,7 @@ async function main() {
 
   function selectCity(city, { fly = true } = {}) {
     if (!city) return clearSelection();
+    territories?.clear();
     if (fly) expandPanel();
     state.selectedCity = city;
     state.selectedState = null;
@@ -707,6 +714,7 @@ async function main() {
 
   function selectState(idx, { fly = false } = {}) {
     if (idx == null || !w.raw.states[idx]) return clearSelection();
+    territories?.clear();
     if (fly) expandPanel();
     state.selectedCity = null;
     state.selectedState = idx;
@@ -717,7 +725,8 @@ async function main() {
   }
 
   function clearSelection() {
-    const had = state.selectedCity || state.selectedState != null;
+    const had = state.selectedCity || state.selectedState != null || state.selectedTerritory;
+    territories?.clear();
     state.selectedCity = null;
     state.selectedState = null;
     app.panels.close();
@@ -786,7 +795,7 @@ async function main() {
         if (city !== state.selectedCity) selectCity(city, { fly: !p.at });
       } else if (sIdx >= 0) {
         if (sIdx !== state.selectedState) selectState(sIdx, { fly: !p.at });
-      } else if (state.selectedCity || state.selectedState != null) clearSelection();
+      } else if (state.selectedCity || state.selectedState != null || state.selectedTerritory) clearSelection();
       if (p.at) {
         const [x, y, z] = p.at;
         const s = cam.clampScale(fitScale() * 2 ** z);
@@ -822,9 +831,11 @@ async function main() {
 
   const search = initSearch({
     cities,
+    territories: territoryData?.search || [],
     states: w.raw.states.map((s, i) => ({ name: states?.[i]?.name || s.name, abbr: s.abbr, population: states?.[i]?.population })),
     onPick(r) {
-      if (r.kind === "city") selectCity(r.city, { fly: true });
+      if(r.kind==="territory") territories?.select(r.entry.entity,r.entry.place);
+      else if (r.kind === "city") selectCity(r.city, { fly: true });
       else selectState(r.index, { fly: true });
     },
   });
@@ -1241,7 +1252,7 @@ async function main() {
       else if (owner >= 0) {
         // On phones the bottom sheet would hide the state, so bring it into the visible part of the map.
         if (owner !== state.selectedState) selectState(owner, { fly: isMobile() });
-      } else if (state.selectedCity || state.selectedState != null) clearSelection();
+      } else if (state.selectedCity || state.selectedState != null || state.selectedTerritory) clearSelection();
     }, DOUBLE_MS);
     // A click changes what is on screen (a panel, a mode, a flight), so drop the tooltip until the pointer moves again.
     hideTooltip();
@@ -1297,7 +1308,7 @@ async function main() {
     if (pedia.isOpen) return pedia.close();
     if (modes.escape()) return; // the active mode (e.g. the City view) goes before the panels
     if (events.emit("escape", {})) return;
-    if (state.selectedCity || state.selectedState != null) return clearSelection();
+    if (state.selectedCity || state.selectedState != null || state.selectedTerritory) return clearSelection();
   }
 
   window.addEventListener("keydown", (e) => {
@@ -1499,6 +1510,10 @@ async function main() {
     modeParams: { get: () => modes.modeParams, enumerable: true },
   });
   window.__app = app;
+  if(territoryData){
+    territories=installTerritories(app,territoryData,{onSelect:describeCanvas});
+    app.territories=territories;minimap.territories=territories;
+  }
   if (terrainRenderer?.available) {
     url.register("pitch", { get: () => String(cam.pitch), set: () => {} });
     installTerrainControls(app, terrainRenderer, terrainStatus, buildingTiles, transportTiles);

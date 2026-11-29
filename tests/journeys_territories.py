@@ -1,0 +1,68 @@
+from pathlib import Path
+import json
+from playwright.async_api import expect
+
+async def run(browser,url,ok,errors,out):
+    observations=[]
+    costs=[]
+    try:
+        root=url.split("?")[0].split("#")[0].rstrip("/")+"/"
+        for mobile in (False,True):
+            ctx=await browser.new_context(viewport={"width":390 if mobile else 1440,"height":844 if mobile else 900},is_mobile=mobile,has_touch=mobile)
+            page=await ctx.new_page()
+            requests=[]
+            page.on("request",lambda r:requests.append(r.url) if "/data/territories/" in r.url else None)
+            page.on("pageerror",lambda e:errors.append("Territory map: "+str(e)))
+            panel=page.locator("#city-panel")
+            title=panel.locator(".cp-name")
+            async def settle():
+                await page.wait_for_function("()=>window.__app?.territories && !window.__app.cam.moving")
+            async def select(id,expected,place=None):
+                assert await page.evaluate("([id,place])=>window.__app.territories.select(id,place)",[id,place])
+                await expect(title).to_contain_text(expected)
+                await settle()
+            try:
+                # Historical links now resolve to the same app; preserve entity and place identity.
+                await page.goto(root+"territories/?entity=territory%3AFO&place=ne-place%3A1159146943")
+                await expect(title).to_have_text("Tórshavn",timeout=30000)
+                await settle()
+                assert "/territories/" not in page.url
+                assert await page.evaluate("""()=>{const a=window.__app;return a.w.grid.size===173*236 && a.cam.bounds.x0<0 && a.staticLayers().some(l=>l.id==='north-atlantic-territories')}""")
+                await expect(panel).to_contain_text("54,981")
+                await page.wait_for_function("()=>location.hash.includes('at=')")
+                await page.reload()
+                await expect(title).to_have_text("Tórshavn",timeout=30000)
+                await settle()
+                await select("territory:FO","Faroe Islands")
+                await expect(panel).to_contain_text("54,981")
+                # Block a previously unloaded packet; retry must not erase the old successful profile.
+                await page.route("**/data/territories/NO-JM.json",lambda route:route.fulfill(status=503,body="unavailable"))
+                if not await page.evaluate("()=>window.__app.territories.loaded().includes('territory:NO-JM')"):
+                    assert not await page.evaluate("()=>window.__app.territories.select('territory:NO-JM')")
+                    await expect(title).to_contain_text("Faroe Islands")
+                await page.unroute("**/data/territories/NO-JM.json")
+                await select("territory:NO-JM","Jan Mayen")
+                await expect(panel).to_contain_text("No published population")
+                await select("territory:NO-SV","Svalbard")
+                await expect(panel).to_contain_text("2,904")
+                await select("territory:GL","Greenland")
+                await expect(panel).to_contain_text("56,740")
+                await select("territory:GL","Nuuk","ne-place:1159150939")
+                await page.wait_for_function("()=>new URLSearchParams(location.hash.slice(1)).get('territory')?.includes('1159150939')")
+                await expect(panel).to_contain_text("Greenland")
+                await expect(panel).to_contain_text("Not included in mainland totals")
+                if not mobile:
+                    await page.locator("#search-input").fill("Tórshavn")
+                    await page.locator("#search-results").get_by_role("option").filter(has_text="Tórshavn").click()
+                    await expect(title).to_have_text("Tórshavn")
+                    await settle()
+                await page.screenshot(path=str(Path(out)/("territories-main-phone.png" if mobile else "territories-main-desktop.png")))
+                assert await page.evaluate("()=>document.documentElement.scrollWidth<=innerWidth")
+                costs.append({"viewport":"phone" if mobile else "desktop","requests":requests,"resources":await page.evaluate("""()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/data/territories/')||e.name.endsWith('/data/north-atlantic.json')).map(e=>({name:e.name,decodedBodySize:e.decodedBodySize,encodedBodySize:e.encodedBodySize,transferSize:e.transferSize,durationMs:e.duration}))""")})
+                observations.append("phone" if mobile else "desktop")
+            finally:
+                await ctx.close()
+        (Path(out)/"territorial-load-costs.json").write_text(json.dumps(costs,indent=2))
+        ok("86 North Atlantic navigation, independent population domains and shareable location",len(observations)==2,observations)
+    except Exception as e:
+        ok("86 North Atlantic navigation, independent population domains and shareable location",False,{"completed":observations,"error":str(e)})
