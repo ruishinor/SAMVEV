@@ -1,0 +1,33 @@
+name: D10 territorial overview raster acquisition
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - tools/d10_overview_rasters.py
+      - .github/workflows/d10-overview-rasters.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  overview:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        entity: ["territory:FO", "territory:NO-JM", "territory:NO-SV", "territory:GL"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-terrain.txt
+      - name: Prepare independently scoped territory overview
+        run: python -m tools.d10_overview_rasters --entity "${{ matrix.entity }}" --out tests/results/d10-overview
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d10-overview-${{ matrix.entity == 'territory:FO' && 'FO' || matrix.entity == 'territory:NO-JM' && 'NO-JM' || matrix.entity == 'territory:NO-SV' && 'NO-SV' || 'GL' }}
+          path: tests/results/d10-overview/
+          if-no-files-found: warn
