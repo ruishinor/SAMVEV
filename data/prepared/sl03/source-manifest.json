@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "status": "source-acquisition-candidate",
+  "baseline_revision": "b4e0a5f2d6c0a526a22267425c272e1377f6c5ee",
+  "exercise_id": "s02a2-oslo-bergen-rail",
+  "existing_connection_ids": [
+    "rail:oslo-geilo",
+    "rail:geilo-bergen"
+  ],
+  "scenario_mutated": false,
+  "geometry_kind": "schematic_service_link",
+  "source_date_checked": "2026-11-29",
+  "candidate": {
+    "label": "VY450",
+    "mode": "coach",
+    "service_date": "2026-12-01",
+    "native_ids": null,
+    "shape_id": null,
+    "geometry": null,
+    "graph_eligibility": false,
+    "reason": "Public operator service family verified; native trip, calendar, terminal mapping, stop order, shape and transfer semantics not yet verified."
+  },
+  "sources": [
+    {
+      "publisher": "Entur",
+      "url": "https://developer.entur.no/open-data/timetable",
+      "terms": "https://developer.entur.no/terms-of-service",
+      "licence": "NLOD",
+      "feed_candidate": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_vyx-aggregated-gtfs.zip",
+      "attribution": "Contains data made available by Entur AS under NLOD; filtered to selected public scheduled service records.",
+      "snapshot_sha256": null,
+      "scope": "Vy express operator subset; no nationwide export"
+    },
+    {
+      "publisher": "Vy",
+      "url": "https://www.vy.no/buss/oslo-bergen",
+      "use": "Reference only; service family VY450"
+    },
+    {
+      "publisher": "Vy",
+      "url": "https://www.vy.no/buss/vy-express/vy450",
+      "use": "Reference only; different route patterns"
+    },
+    {
+      "publisher": "Vy",
+      "url": "https://www.vy.no/en/conditions-and-privacy/transfer-rules",
+      "use": "Reference only; transfer rules may apply at Fagernes"
+    },
+    {
+      "publisher": "Bane NOR",
+      "url": "https://data.norge.no/en/datasets/5b43a7f6-297b-3d6e-aef7-1def52938093/jernbane-banenettverk",
+      "licence": "NLOD 1.0",
+      "use": "Physical infrastructure only; not acquired"
+    },
+    {
+      "publisher": "Trafiklab",
+      "url": "https://www.trafiklab.se/docs/using-trafiklab-data/frequently-asked-questions/",
+      "use": "Deferred; national train shapes not guaranteed; regional source rights and coverage must be checked"
+    }
+  ],
+  "retained": {
+    "s02a2": "22331cb118ac4b3d4267957ebec3d0e8e6c8b788",
+    "s02a": "c03199953f00efe503f7004e460c3eda1b94fc49",
+    "d07": "docs/d07/TRANSPORT.md",
+    "m4": "data/prepared/m4/p6.json",
+    "reason": "Staging includes scenario references and fixtures, not GTFS archives; local D07 pilots do not cover the full corridor; M4 annual observations are not service schedules or capacity."
+  },
+  "gates": [
+    "Keep all seven frozen scenario packets and save identities unchanged.",
+    "Require dated native trip/route/service/shape IDs and ordered public stops; same route_id does not imply through service.",
+    "Verify rail and coach terminals independently; do not merge by proximity or name.",
+    "No graph or cost change until SL-02 identity contract and explicit transfer semantics are available.",
+    "Shape, if provided, is a scheduled service pattern, not recorded travel; missing shapes use existing schematic links.",
+    "No runtime network access, live positions, actual capacity or new public dependency claims."
+  ]
+}

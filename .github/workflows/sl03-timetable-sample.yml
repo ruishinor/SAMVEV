@@ -1,0 +1,23 @@
+name: SL03 bounded timetable acquisition
+on:
+  push:
+    branches: [staging/sl03-bergen-service]
+    paths:
+      - 'tools/sl03_timetable_sample.py'
+      - '.github/workflows/sl03-timetable-sample.yml'
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire and extract selected static timetable
+        run: python3 tools/sl03_timetable_sample.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sl03-timetable-receipt
+          path: sl03-receipt.json
+          if-no-files-found: error
+          retention-days: 7
