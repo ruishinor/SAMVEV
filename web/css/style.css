@@ -986,7 +986,15 @@ body.minimap-collapsed #lens-area { left:calc(104px + var(--dock-left, 0px)); }
 /* D10: camera reset beside the compact minimap toggle; never covers the thumbnail centre. */
 .minimap-reset { left:calc(58px + var(--dock-left, 0px)); }
 .minimap-reset:focus-visible { outline:2px solid var(--gold-bright); outline-offset:2px; }
-@media(max-width:700px){ .minimap-reset{left:54px;} }
+@media(max-width:700px){
+  /* Reserve one row above the persistent mobile navigation for all map controls. */
+  #btn-minimap, #btn-reset-view {
+    top:auto; bottom:calc(64px + env(safe-area-inset-bottom)) !important;
+  }
+  #btn-reset-view { left:54px; }
+  .maplayers-mobile { left:100px; }
+  #minimap-wrap { bottom:calc(112px + env(safe-area-inset-bottom)); }
+}
 
 /* The desktop national statistics row yields space before primary navigation.
    Phones retain the established horizontal bar behavior. */

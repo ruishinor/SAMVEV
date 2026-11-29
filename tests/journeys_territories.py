@@ -83,6 +83,8 @@ async def run(browser,url,ok,errors,out):
                 await expect(reset).to_be_visible()
                 if not mobile:
                     assert await reset.evaluate("""el=>{const a=el.getBoundingClientRect(),b=document.getElementById('lens-area').getBoundingClientRect();return a.right<=b.left}""")
+                else:
+                    assert await reset.evaluate("""el=>{const a=el.getBoundingClientRect(),n=document.getElementById('mobile-nav').getBoundingClientRect(),l=document.getElementById('btn-maplayers-mobile'),t=document.getElementById('btn-minimap').getBoundingClientRect();return a.bottom<=n.top&&t.right<=a.left&&(!l.getClientRects().length||a.right<=l.getBoundingClientRect().left)}"""), "Mobile map controls overlap navigation or each other"
                 await reset.click()
                 await settle()
                 assert await page.evaluate("()=>__app.cam.x>=0 && __app.cam.y>=0 && __app.cam.pitch===0")
