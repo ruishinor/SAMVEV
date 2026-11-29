@@ -1,7 +1,10 @@
 name: D10 environmental acquisition
 on:
-  push:
-    branches: [staging/d10-environment-10m]
+  pull_request:
+    branches: [staging/d10-north-atlantic-overview, main]
+    paths:
+      - tools/d10_environment_10m.py
+      - .github/workflows/d10-environment-10m.yml
   workflow_dispatch:
 permissions:
   contents: read
