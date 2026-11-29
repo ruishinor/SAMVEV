@@ -13,9 +13,9 @@ samples. They are surface-model heights, including vegetation and buildings, in 
 bare-earth lidar. At local views, the shaded relief and ground-cover patterns follow the elevation mesh. The relief
 uses the 500 m colour tiles where available and keeps the 1 km image until those tiles arrive.
 
-At widths of 10 km or less, the three pilots use ESA WorldCover 2021 for 10 m terrain colours. In closer views,
-illustrated tree crowns appear only over the mapped tree-cover class, and cultivated ground gets a light texture
-within the cropland class. Tree positions and field shapes are illustrative. The app keeps the existing ground
+At widths of 10 km or less, the three pilots use ESA WorldCover 2021 for 10 m terrain colours. As you zoom in,
+mapped woodland gains a canopy texture and mapped cropland gains a ground texture. Seasonal landscape artwork
+changes the colours of those two classes. The app keeps the existing ground
 patterns where WorldCover has no samples or the detailed tiles have yet to load. N50 and the existing map decide
 where water draws and can be picked. The WorldCover water class is kept as a source observation.
 
@@ -23,6 +23,7 @@ At widths of 10 km or less, the WebGL preview loads Kartverket N50 water and lan
 The 3.84 km tiles contain 10 m land and water samples and the mapped stream lines visible outside water polygons.
 The preview uses the same samples for drawing, feature placement and picking. Sea uses the map plane. Inland water is
 drawn on the terrain grid at the Copernicus surface height, which varies with source and interpolation.
+Blue tones distinguish sea from inland water. A narrow highlight follows the mapped water edge beside land.
 The relief mask and hex map cover wider views, places outside the pilot and gaps in the N50 data, including Herning.
 
 Terrain detail follows the visible map width: wider than 100 km uses the fallback; at 100 km the 480 m tiles are
@@ -35,6 +36,7 @@ elevations. Coverage fades at pilot and tile edges. The land material carries th
 The WebGL surface is drawn into the existing cached map. Municipality and regional borders, coastlines, city markers,
 resource icons and selection outlines follow the sampled surface. At close zoom, settlement markers remain visible as
 small map symbols at their settlement coordinates, with an 18 CSS-pixel radius cap. Symbols are drawn at land locations.
+Mapped building outlines share the ground's daylight shading. Boundaries, routes and settlement symbols stay visible above them.
 Existing roads and rail lines follow hex links and stop at water. Future crossings can supply a deck height to
 `surface.project(x, y, heightM)`.
 City banners, navigation, lenses and the minimap keep their existing paths.

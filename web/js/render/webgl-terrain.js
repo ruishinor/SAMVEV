@@ -1,11 +1,11 @@
 // Optional WebGL surface: Existing hex elevations plus bounded Copernicus elevation tiles.
 import { ElevationTiles } from "./elevation-tiles.js";
 import { LAND_COVER, LAND_COVER_NODATA, SurfaceTiles, atlasValueAt, waterType } from "./surface-tiles.js";
-import { LAND_COVER_MATERIAL } from "./landcover-material.js";
+import { COVER_SEASON_TINTS, LAND_COVER_MATERIAL } from "./landcover-material.js";
 import { buildSurfaceMesh, sampleMesh, surfaceHeight, surfaceNormal, intersectSurface } from "./terrain-surface.js";
 import { canPlaceLegacySettlement, createSurfaceContract, physicalLodForWidth, surfaceSample, SURFACE_KIND } from "./surface-contract.js";
 import { reliefDryAt, reliefTerrainMaterial } from "./art/relief.js";
-import { illustratedCoverAt } from "./art/illustrate.js";
+import { illustratedCoverAt, illustrationSeason } from "./art/illustrate.js";
 export const TERRAIN_LAYER_TYPES = Object.freeze([
   "elevation", "vegetation", "buildings", "agriculture", "infrastructure",
 ]);
@@ -52,32 +52,50 @@ uniform sampler2D u_landCover;
 uniform ivec2 u_landCoverOrigin;
 uniform bool u_hasLandCover;
 uniform float u_coverDetail;
+uniform vec3 u_woodTint;
+uniform vec3 u_cropTint;
 uniform bool u_hasMaterial;
 out vec4 out_color;
 
-int tileCode(sampler2D atlas, ivec2 origin) {
-  ivec2 at = ivec2(floor(v_world * 100.0)) - origin;
+int tileCode(sampler2D atlas, ivec2 at) {
   if (any(lessThan(at, ivec2(0))) || any(greaterThanEqual(at, textureSize(atlas, 0)))) return 0;
   return int(round(texelFetch(atlas, at, 0).r * 255.0));
 }
 
 ${LAND_COVER_MATERIAL}
 
+vec3 waterMaterial(int code, ivec2 at, vec2 fraction) {
+  vec3 sea = vec3(0.14, 0.32, 0.41);
+  vec3 fresh = vec3(0.19, 0.42, 0.51);
+  // A small highlight inside the mapped water edge. Tile gaps return 0.
+  vec2 fromCenter = fraction - 0.5;
+  vec2 edge = smoothstep(vec2(0.26), vec2(0.5), abs(fromCenter));
+  float bank = 0.0;
+  if (edge.x > 0.0 && tileCode(u_water, at + ivec2(sign(fromCenter.x), 0)) == 1) bank = edge.x;
+  if (edge.y > bank && tileCode(u_water, at + ivec2(0, sign(fromCenter.y))) == 1) bank = edge.y;
+  return (code == 2 ? sea : fresh) + bank * vec3(0.06, 0.075, 0.065);
+}
+
 void main() {
   if (u_hasMaterial) {
     vec2 uv = (v_world - u_materialBounds.xy) / u_materialBounds.zw;
-    int water = u_hasWater ? tileCode(u_water, u_waterOrigin) : 0;
+    vec2 grid = v_world * 100.0;
+    ivec2 cell = ivec2(floor(grid));
+    ivec2 waterCell = cell - u_waterOrigin;
+    int water = u_hasWater ? tileCode(u_water, waterCell) : 0;
     if (water == 0 && texture(u_dryMask, uv).r < 0.5) discard;
     if (water >= 2) {
-      vec3 sea = vec3(0.15, 0.35, 0.46);
-      vec3 fresh = vec3(0.22, 0.48, 0.61);
-      out_color = vec4(water == 2 ? sea : fresh, 1.0);
+      out_color = vec4(waterMaterial(water, waterCell, fract(grid)), 1.0);
       return;
     }
     vec4 relief = texture(u_reliefColor, uv);
     vec3 ground = mix(v_color, relief.rgb, relief.a);
-    if (u_hasLandCover) ground = coverMaterial(tileCode(u_landCover, u_landCoverOrigin), ground, u_coverDetail);
-    out_color = vec4(ground * v_shade, 1.0);
+    int cover = u_hasLandCover ? tileCode(u_landCover, cell - u_landCoverOrigin) : 0;
+    if (cover > 0) ground = coverMaterial(cover, ground, u_coverDetail);
+    // The elevation is a surface model. Keep small rises in built-up cells
+    // subdued so the mapped building outlines remain legible.
+    float shade = cover == 50 ? mix(1.0, v_shade, 0.55) : v_shade;
+    out_color = vec4(ground * shade, 1.0);
   } else {
     out_color = vec4(v_color * v_shade, ${BASE_SURFACE_OPACITY.toFixed(2)});
   }
@@ -325,6 +343,8 @@ export class WebGLTerrainRenderer {
         landCoverOrigin: gl.getUniformLocation(this.program, "u_landCoverOrigin"),
         hasLandCover: gl.getUniformLocation(this.program, "u_hasLandCover"),
         coverDetail: gl.getUniformLocation(this.program, "u_coverDetail"),
+        woodTint: gl.getUniformLocation(this.program, "u_woodTint"),
+        cropTint: gl.getUniformLocation(this.program, "u_cropTint"),
       };
       this.detailBuffers = Object.fromEntries(["position", "color", "shade", "index"].map(k => [k, gl.createBuffer()]));
       if (Object.values(this.detailBuffers).some(b => !b)) throw new Error("Could not create terrain detail buffers");
@@ -612,6 +632,11 @@ export class WebGLTerrainRenderer {
       }
       this.bindSurfaceTextures(detail);
       gl.uniform1f(this.locations.coverDetail, Math.max(0, Math.min(1, (8 - (vp.widthKm ?? vp.cssW / vp.s)) / 6)));
+      if (detail && this.landCoverAtlas) {
+        const { wood, crop } = COVER_SEASON_TINTS[illustrationSeason()];
+        gl.uniform3fv(this.locations.woodTint, wood);
+        gl.uniform3fv(this.locations.cropTint, crop);
+      }
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, detail ? this.detailBuffers.index : this.indexBuffer);
       gl.uniform2f(this.locations.origin, detail?.x0 ?? 0, detail?.y0 ?? 0);
       gl.uniform1i(this.locations.hasMaterial, detail ? 1 : 0);
