@@ -24,11 +24,11 @@ def query(q,variables):
 def main():
     # Native line ID verified by the first bounded lookup (run 46302776175).
     for mode,line_id in (("rail","VYG:Line:F4"),("coach","VYX:Line:31")):
-        dated=query("""query($lines:[String]!,$days:[String]!){datedServiceJourneys(first:50,lines:$lines,operatingDays:$days){nodes{id operatingDay tripAlteration serviceJourney{id publicCode} journeyPattern{id quays(first:150){nodes{id name latitude longitude timeZone stopPlace{id name}} pageInfo{hasNextPage}}}} pageInfo{hasNextPage endCursor}}}""",{"lines":[line_id],"days":[DATE]})["datedServiceJourneys"]
+        dated=query("""query($lines:[String]!,$days:[String]!){datedServiceJourneys(first:50,lines:$lines,operatingDays:$days){edges{node{id operatingDay tripAlteration serviceJourney{id publicCode} journeyPattern{id quays(first:150){nodes{id name latitude longitude timeZone stopPlace{id name}} pageInfo{hasNextPage}}}}} pageInfo{hasNextPage endCursor}}}""",{"lines":[line_id],"days":[DATE]})["datedServiceJourneys"]
         if dated["pageInfo"]["hasNextPage"]: raise ValueError("dated query truncated")
         candidates=[]
         wanted=[("oslo s","oslo sentralstasjon"),("geilo","geilo stasjon"),("bergen","bergen stasjon")] if mode=="rail" else [("oslo bussterminal",),("bergen busstasjon",)]
-        for d in dated["nodes"]:
+        for d in [e["node"] for e in dated["edges"]]:
             if d["operatingDay"]!=DATE or d["tripAlteration"] not in (None,"planned"): continue
             p=d["journeyPattern"]
             if not p or p["quays"]["pageInfo"]["hasNextPage"]: continue
