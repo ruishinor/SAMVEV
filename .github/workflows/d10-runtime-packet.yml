@@ -1,0 +1,38 @@
+name: D10 runtime packet preparation
+on:
+  push:
+    branches: [feat/d10-territorial-overview]
+    paths:
+      - tools/d10_runtime.py
+      - .github/workflows/d10-runtime-packet.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: d10-runtime-packet
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/feat/d10-territorial-overview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements-lock.txt
+      - run: python -m tools.d10_runtime
+      - run: python -m tools.d10_runtime --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d10-runtime-packet
+          path: web/data/north-atlantic.json
+          if-no-files-found: error
+      - name: Preserve validated packet on feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- web/data/north-atlantic.json
+          git diff --cached --check
+          git diff --cached --quiet || git commit -m "D10: preserve compiled North Atlantic runtime packet"
+          git push origin HEAD:refs/heads/feat/d10-territorial-overview
