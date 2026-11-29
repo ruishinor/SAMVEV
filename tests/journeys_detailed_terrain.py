@@ -2,6 +2,7 @@
 import asyncio
 import json
 from pathlib import Path
+from statistics import median
 
 CASES = json.loads(Path(__file__).with_name("terrain_cases.json").read_text(encoding="utf-8"))
 POSITION = """async ({lon,lat,scale=720}) => {
@@ -28,6 +29,48 @@ async def settle(page):
         return t.tiles.pending === 0 && !t.waterTiles?.pending && !t.landCoverTiles?.pending;
     }""", timeout=30000)
     await page.wait_for_timeout(180)
+
+
+async def seasonal_cover(page):
+    await page.evaluate("() => __app.setPitch(0)")
+    await page.evaluate(POSITION, {"lon": 8.96, "lat": 56.165, "scale": 360})
+    await settle(page)
+    await page.locator("#btn-daylight").click()
+    await page.locator(".daylight-seasons summary").click()
+    await page.get_by_role("button", name="Winter", exact=True).click()
+    artwork = page.get_by_label("Seasonal landscape artwork")
+    sample = """async () => {
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const {cam, terrain} = __app, canvas = document.getElementById("map");
+        const {width, height} = canvas;
+        const pixels = canvas.getContext("2d").getImageData(0, 0, width, height).data;
+        const colors = {10: [], 30: [], 40: []};
+        for (let y = 200; y < cam.h - 100; y += 32) {
+            for (let x = 320; x < cam.w - 100; x += 32) {
+                const {kind, coverObservation} = terrain.surfaceAt(...cam.toWorld(x, y));
+                const code = coverObservation?.code;
+                if (kind !== "land" || !colors[code]) continue;
+                const i = (Math.floor(y * height / cam.h) * width + Math.floor(x * width / cam.w)) * 4;
+                colors[code].push(...pixels.slice(i, i + 3));
+            }
+        }
+        return colors;
+    }"""
+    off = await page.evaluate(sample)
+    await artwork.check()
+    winter = await page.evaluate(sample)
+    await artwork.uncheck()
+    restored = await page.evaluate(sample)
+    await page.get_by_role("button", name="Turn off").click()
+    await page.evaluate("() => __app.setPitch(30)")
+    return {
+        code: {
+            "samples": len(off[code]) // 3,
+            "winter_rgb_delta": median(abs(a - b) for a, b in zip(off[code], winter[code])),
+            "restored": restored[code] == off[code],
+        }
+        for code in ("10", "30", "40") if off[code] and len(off[code]) == len(winter[code])
+    }
 
 
 async def run(browser, url, ok, errors, out):
@@ -128,6 +171,12 @@ async def run(browser, url, ok, errors, out):
         ok("74 Herning building outlines use the separate ODbL database and close-view fallback",
            all(b["buildings"]["drawn"]>0 and b["buildings"]["bytes"]<=64*1024*1024 and b["norway"]["active"]==0 for b in herning),herning)
         (Path(out)/"d06-herning.json").write_text(json.dumps(herning,indent=2),encoding="utf-8")
+
+        cover = await seasonal_cover(page)
+        ok("82 Seasonal artwork changes mapped woodland and cropland at detailed zoom",
+           len(cover) == 3 and all(row["samples"] >= 5 and row["restored"] for row in cover.values())
+           and cover["10"]["winter_rgb_delta"] >= 4 and cover["40"]["winter_rgb_delta"] >= 4
+           and cover["30"]["winter_rgb_delta"] == 0, cover)
 
         # Both points lie in coarse land hexes. The coast and lake masks must override them.
         water = []

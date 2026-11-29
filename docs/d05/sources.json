@@ -43,6 +43,32 @@
         1850.8799999999999
       ],
       "country": "DK"
+    },
+    {
+      "id": "stockholm-nacka",
+      "name": "Stockholm–Nacka",
+      "bounds": [
+        1006.0799999999999,
+        1497.6,
+        1021.4399999999999,
+        1512.96
+      ],
+      "country": "SE",
+      "usePermanentWater": true
+    },
+    {
+      "id": "bergen",
+      "name": "Bergen",
+      "bounds": [295.68, 1340.1599999999999, 311.03999999999996, 1355.52],
+      "country": "NO",
+      "usePermanentWater": true
+    },
+    {
+      "id": "mons-klint",
+      "name": "Møns Klint",
+      "bounds": [668.16, 1981.4399999999998, 683.52, 1996.8],
+      "country": "DK",
+      "usePermanentWater": true
     }
   ],
   "sources": {
@@ -50,7 +76,7 @@
       "name": "ESA WorldCover 2021 v200",
       "publisher": "ESA WorldCover consortium",
       "year": 2021,
-      "coverage": "Global, all three pilots",
+      "coverage": "Global, including all listed pilots",
       "nativeResolution": "1/12000 degree; nominal 10 m, native pixels vary with latitude",
       "nativeCRS": "EPSG:4326",
       "format": "3 by 3 degree COG map tiles",
