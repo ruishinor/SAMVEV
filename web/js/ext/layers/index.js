@@ -9,6 +9,7 @@
 import { createModel } from "./model.js";
 import { makeLayers } from "./layers.js";
 import { tips } from "./tips.js";
+import { installSiteDetails } from "./site-details.js";
 
 const TOGGLES = [
   { id: "roads", label: "Roads", icon: "t-road", def: true, title: "Major roads and mapped local detail where available", layers: ["roads"] },
@@ -44,5 +45,5 @@ export function install(app) {
   }
 
   // For debugging and the gallery: the model and switches.
-  app.mapArt = { model, on, layers };
+  app.mapArt = { model, on, layers, siteDetails: installSiteDetails(app, on) };
 }

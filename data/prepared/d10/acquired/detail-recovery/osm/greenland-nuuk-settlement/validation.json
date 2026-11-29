@@ -1,0 +1,34 @@
+{
+  "features": 2718,
+  "classes": {
+    "crossing-point": 83,
+    "named-place": 2,
+    "station-point": 1,
+    "road-or-path": 1012,
+    "aeroway-line": 15,
+    "pier": 27,
+    "bridge": 1,
+    "ferry-way": 3,
+    "industrial-area": 11,
+    "aeroway-area": 3,
+    "building-area": 1538,
+    "residential-area": 19,
+    "pier-area": 2,
+    "commercial-area": 1
+  },
+  "repaired": {},
+  "rejected": {},
+  "output": {
+    "file": "features.geojson.gz",
+    "bytes": 196751,
+    "sha256": "fe44ff2ce3dce7bd83d91db620379c0a4f7bf02084fc6ab36bb9e2fb7ceda964"
+  },
+  "source": {
+    "file": "source.json",
+    "bytes": 2980,
+    "sha256": "6ca1d4d10b6082e6674465d00ba37a652097e13482b000683ec9cb46a434daba"
+  },
+  "pyosmium": "4.3.2",
+  "status": "validated-selected-features",
+  "limitations": "No routing, no bridge deck heights, no coverage claim. Source IDs are OSM element IDs; part suffixes snapshot-specific."
+}

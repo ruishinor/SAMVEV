@@ -404,7 +404,11 @@ export const airportTier = (a) => (a?.hub && HUB_ORDER[a.hub] != null ? HUB_ORDE
  * An airfield: a diagonal runway with threshold bars and centre dashes, a terminal and tower for hubs, a hangar for
  * small and cargo fields, a parked plane for large and medium hubs.
  */
-export function drawAirport(ctx, x, y, size, { tier = 2 } = {}) {
+export function drawAirport(ctx, x, y, size, { tier = 2, mapped = false } = {}) {
+  if (mapped) {
+    stamp(ctx, "imp:air:point", x, y, size, BOX, (g, upx) => plane(g, upx, 0, 0, 0.66, 0));
+    return;
+  }
   stamp(ctx, `imp:air:${tier}`, x, y, size, BOX, (g, upx) => paintAirport(g, upx, tier));
 }
 

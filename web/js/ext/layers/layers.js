@@ -52,6 +52,7 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
   const grid = () => m.w.grid;
   // While a lens colours the map, roads and rail fade so the data stays readable.
   const lensAlpha = (o) => (o.lens ? 0.55 : 1);
+  const mappedAirport = (it, scale) => app?.mapArt?.siteDetails?.showsGeometry(it.data, scale);
 
   const roads = {
     id: "roads", z: 55, minRpx: ROAD_MIN_RPX,
@@ -104,12 +105,13 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     draw(ctx, vp, w, o) {
       drawSites(ctx, vp, o, hubs.list(o.Rpx), (it, size, x, y) => {
         if (it.kind === "port") drawPort(ctx, x, y, size, { tier: it.tier, type: it.data.type });
-        else drawAirport(ctx, x, y, size, { tier: it.tier });
+        else drawAirport(ctx, x, y, size, { tier: it.tier, mapped: !o.lens && !o.snapshot && mappedAirport(it, o.s) });
       });
     },
     warm(ctx, vp, w, o) { hubs.draw(ctx, vp, w, o); },
     hit: (x, y, Rpx) => hitSites(hubs.list(Rpx), x, y, Rpx, grid(), app?.cam),
-    tooltip: (it) => moved(it, (it.kind === "port" ? tips.port?.(it.data, m) : tips.airport?.(it.data, m)) ?? null),
+    tooltip: (it) => moved(it, (it.kind === "port" ? tips.port?.(it.data, m)
+      : tips.airport?.(it.data, m, !app?.state.lens && mappedAirport(it, app?.cam.scale))) ?? null),
   };
   const forts = {
     id: "forts", z: 66, minRpx: 8,

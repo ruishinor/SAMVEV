@@ -1,0 +1,92 @@
+{
+  "archive_sha256": "4d60cb3e4b19f81d87302b968942d906582fecef4113020c09e097ce4108ae73",
+  "artifact_id": 15290893078,
+  "files": [
+    {
+      "bytes": 7036,
+      "path": "manifest.json",
+      "sha256": "13f88ba3c5cc17e0b38b5de60706854a1b64ddffefec1fb70027123e015c6ccf"
+    },
+    {
+      "bytes": 127569,
+      "path": "osm/faroe-klaksvik-settlement/features.geojson.gz",
+      "sha256": "4fa876d684f8e3772f326ae5a0bda5beea0af9ff7e41d49cbd44dc670ab2ae17"
+    },
+    {
+      "bytes": 2934,
+      "path": "osm/faroe-klaksvik-settlement/source.json",
+      "sha256": "222e25550abe05ae628dcda36c23ade970a129a7224b8903298d185ec6f93fc1"
+    },
+    {
+      "bytes": 280932,
+      "path": "osm/faroe-klaksvik-settlement/source.osm.gz",
+      "sha256": "252c7272907f41b2d2ebab494938e75cb33ccc1444e29ab8f047d8ccd9d038f6"
+    },
+    {
+      "bytes": 793,
+      "path": "osm/faroe-klaksvik-settlement/validation.json",
+      "sha256": "9cd0d67365d59533a9de908de88b6b777ed1d3158b36f568f4995a2ac1ae91d1"
+    },
+    {
+      "bytes": 196751,
+      "path": "osm/greenland-nuuk-settlement/features.geojson.gz",
+      "sha256": "fe44ff2ce3dce7bd83d91db620379c0a4f7bf02084fc6ab36bb9e2fb7ceda964"
+    },
+    {
+      "bytes": 2980,
+      "path": "osm/greenland-nuuk-settlement/source.json",
+      "sha256": "6ca1d4d10b6082e6674465d00ba37a652097e13482b000683ec9cb46a434daba"
+    },
+    {
+      "bytes": 457437,
+      "path": "osm/greenland-nuuk-settlement/source.osm.gz",
+      "sha256": "6a4c893a0f22e4a8497f44b9709915a03a73c37a39cc0d44ca0a3a1812239cc0"
+    },
+    {
+      "bytes": 912,
+      "path": "osm/greenland-nuuk-settlement/validation.json",
+      "sha256": "e134375d3023a3ed05eada0987abdfcf6ec8fb07e9f2d183958cffa36f403e67"
+    },
+    {
+      "bytes": 23317,
+      "path": "osm/greenland-nuuk-water/features.geojson.gz",
+      "sha256": "4c980a3a78f3534af148324063c31d0c311dd6fe2e55d93065a2992e9eafafa0"
+    },
+    {
+      "bytes": 2098,
+      "path": "osm/greenland-nuuk-water/source.json",
+      "sha256": "771454ee01533d1a78f953c8f491b1a507e3f1d3a73127c88634ce34ba916307"
+    },
+    {
+      "bytes": 77468,
+      "path": "osm/greenland-nuuk-water/source.osm.gz",
+      "sha256": "2c7c25e8f06504107fd6cf014d1cdb78e98ec34bd93715d9e1aea06dcf9ad404"
+    },
+    {
+      "bytes": 656,
+      "path": "osm/greenland-nuuk-water/validation.json",
+      "sha256": "ae732e8b1c4589d13de9675da0bb50f35bfac7c5e6964db0f0b100cf138940f3"
+    },
+    {
+      "bytes": 9747,
+      "path": "osm/svalbard-longyearbyen-water/features.geojson.gz",
+      "sha256": "f23ec5fef3d6caddc2332d9f0208befe5fe62557646d7fd9ecfe51f82bc56987"
+    },
+    {
+      "bytes": 2091,
+      "path": "osm/svalbard-longyearbyen-water/source.json",
+      "sha256": "4f135256ef4800e17be5948f512c2cc989916a7f3464198135196a9868d162a4"
+    },
+    {
+      "bytes": 47346,
+      "path": "osm/svalbard-longyearbyen-water/source.osm.gz",
+      "sha256": "cf9d4459e7db25fcdaa8f05a3620dee36c9a2cb0c2455813cf4f9e2603f62ee0"
+    },
+    {
+      "bytes": 653,
+      "path": "osm/svalbard-longyearbyen-water/validation.json",
+      "sha256": "932a1b9eb183e4de1dfdaf1d1c7c6a50e229536755e7942b16c68303518b6978"
+    }
+  ],
+  "run_id": 46213720185
+}

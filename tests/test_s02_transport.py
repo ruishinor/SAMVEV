@@ -110,3 +110,21 @@ class TransportReferenceTests(unittest.TestCase):
         for path in sorted(ASSETS.glob("*.js")) + sorted(ASSETS.glob("*.mjs")):
             result = subprocess.run(["node", "--input-type=module", "--check"], input=path.read_text(encoding="utf-8"), capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, path.name + ": " + result.stderr)
+
+    def test_timed_experiments_and_reference_context(self):
+        result = subprocess.run(["node", str(Path(__file__).with_name("s07_s08_timed.mjs"))], capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        context = json.loads((ASSETS / "reference-context.json").read_text(encoding="utf-8"))
+        data = json.loads((ROOT / context["source_path"]).read_text(encoding="utf-8"))
+        flows = {f["id"]: f for f in data["flows"]}
+        self.assertEqual(len(context["observations"]), 6)
+        for row in context["observations"]:
+            for k in ("passenger", "freight"):
+                self.assertEqual(row[k], flows[row[k]["id"]])
+            self.assertEqual(row["source"], data["tables"][row["passenger"]["table"]])
+            self.assertEqual(row["passenger"]["origin"], row["freight"]["origin"])
+            self.assertEqual(row["passenger"]["destination"], row["freight"]["destination"])
+        for x in context["comparisons"]:
+            scenario = json.loads((ASSETS / (x["scenario"] + ".json")).read_text(encoding="utf-8"))
+            source = next(s for s in scenario["provenance"]["sources"] if s["id"] == x["source_id"])
+            self.assertEqual(source["url"], x["source_url"])

@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "status": "dated rail scheduled pattern compiled as visual sidecar; no eligible complete alternative verified",
+  "baseline_revision": "b4e0a5f2d6c0a526a22267425c272e1377f6c5ee",
+  "exercise_id": "s02a2-oslo-bergen-rail",
+  "existing_connection_ids": [
+    "rail:oslo-geilo",
+    "rail:geilo-bergen"
+  ],
+  "scenario_mutated": false,
+  "geometry_kind": "published_scheduled_service_pattern (optional visual only)",
+  "source_date_checked": "2026-11-29",
+  "candidate": {
+    "label": "VY450",
+    "mode": "coach",
+    "service_date": "2026-12-01",
+    "native_ids": null,
+    "shape_id": null,
+    "geometry": null,
+    "graph_eligibility": false,
+    "reason": "Eight candidate VY450 trips with five native shapes on the same 2026-12-01 service date. Filtered sample contains Oslo–Beitostølen, Oslo–Årdalstangen and Fagernes–Oslo patterns only; no Bergen terminal in retained sample. Does not establish absence of other services or valid transfer. Do not map these shapes to rail edges."
+  },
+  "sources": [
+    {
+      "publisher": "Entur",
+      "url": "https://developer.entur.no/open-data/timetable",
+      "terms": "https://developer.entur.no/terms-of-service",
+      "licence": "NLOD 2.0",
+      "feed_candidate": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_vyx-aggregated-gtfs.zip",
+      "attribution": "Contains data made available by Entur AS under NLOD; filtered to selected public scheduled service records.",
+      "snapshot_sha256": "e0fdc14b07c865f1becf3df7b8fb69126db6d839f9cab8d010cfb636a5df95b5",
+      "scope": "Vy express operator subset; no nationwide export",
+      "licence_url": "https://data.norge.no/nlod/en/2.0"
+    },
+    {
+      "publisher": "Vy",
+      "url": "https://www.vy.no/buss/oslo-bergen",
+      "use": "Reference only; service family VY450"
+    },
+    {
+      "publisher": "Vy",
+      "url": "https://www.vy.no/buss/vy-express/vy450",
+      "use": "Reference only; different route patterns"
+    },
+    {
+      "publisher": "Vy",
+      "url": "https://www.vy.no/en/conditions-and-privacy/transfer-rules",
+      "use": "Reference only; transfer rules may apply at Fagernes"
+    },
+    {
+      "publisher": "Bane NOR",
+      "url": "https://data.norge.no/en/datasets/5b43a7f6-297b-3d6e-aef7-1def52938093/jernbane-banenettverk",
+      "licence": "NLOD 1.0",
+      "use": "Physical infrastructure only; not acquired"
+    },
+    {
+      "publisher": "Trafiklab",
+      "url": "https://www.trafiklab.se/docs/using-trafiklab-data/frequently-asked-questions/",
+      "use": "Deferred; national train shapes not guaranteed; regional source rights and coverage must be checked"
+    }
+  ],
+  "retained": {
+    "s02a2": "22331cb118ac4b3d4267957ebec3d0e8e6c8b788",
+    "s02a": "c03199953f00efe503f7004e460c3eda1b94fc49",
+    "d07": "docs/d07/TRANSPORT.md",
+    "m4": "data/prepared/m4/p6.json",
+    "reason": "Staging includes scenario references and fixtures, not GTFS archives; local D07 pilots do not cover the full corridor; M4 annual observations are not service schedules or capacity."
+  },
+  "gates": [
+    "Keep all seven frozen scenario packets and save identities unchanged.",
+    "Require dated native trip/route/service/shape IDs and ordered public stops; same route_id does not imply through service.",
+    "Verify rail and coach terminals independently; do not merge by proximity or name.",
+    "No graph or cost change until SL-02 identity contract and explicit transfer semantics are available.",
+    "Shape, if provided, is a scheduled service pattern, not recorded travel; missing shapes use existing schematic links.",
+    "No runtime network access, live positions, actual capacity or new public dependency claims."
+  ],
+  "acquisition": {
+    "head": "3c04362484f30bb53ba949fbbb2c6b72e60db678",
+    "run": 46299779097,
+    "artifact": 15325088591,
+    "source_bytes": 18580006,
+    "source_last_modified": "2026-11-29T16:20:33Z",
+    "receipt_sha256": "2e2314fb7a6ddb7f7ed8bfc2262ee12f61804d4c115bfe1de347b38b1efcaf32",
+    "candidate_count": 8,
+    "sample_count": 4,
+    "limitations": "Initial cap retained four of eight matched trips; corrected extraction of identical source hash retained all eight. Neither sample established a Bergen-side service. No service or graph claim.",
+    "local_checks": "Receipt checksum verified; WGS84 geodesic lengths 225.738,224.080,311.018,185.718 km; EPSG:3035 point-to-shape distances 0.0m at all retained stop coordinates, zero order reversals >100m, zero endpoint gaps. Internal consistency only; no independent control points or app rendering.",
+    "corrected": {
+      "head": "0694cc2b7062a16ec7f5beeffd22680ef12d40b9",
+      "run": 46300050138,
+      "job": 141462651374,
+      "artifact": 15325357294,
+      "source_sha256": "e0fdc14b07c865f1becf3df7b8fb69126db6d839f9cab8d010cfb636a5df95b5",
+      "receipt_sha256": "66732e95628739ab8ab4b7e52c0e265771d52c083fefb77bb73c06849610069d",
+      "receipt_bytes": 1488521,
+      "source_bytes": 18580006,
+      "service_date": "2026-12-01",
+      "timezone": "Europe/Oslo",
+      "native_route_id": "VYX:Line:31",
+      "sample_count": 8,
+      "shape_count": 5,
+      "geometry_kind": "published_scheduled_service_pattern",
+      "raw_coordinates": "EPSG:4326 longitude/latitude",
+      "retention_path": "data/prepared/sl03/coach-receipt.json.gz",
+      "retention_status": "Retained and decompressed checksum verified",
+      "local_validation": {
+        "calendar_active": 8,
+        "nondecreasing_stop_times": 8,
+        "shape_lengths_km": [
+          225.738,
+          224.08,
+          311.018,
+          185.718,
+          312.353
+        ],
+        "max_stop_to_shape_distance_m": 0,
+        "order_reversals_over_100m": 0,
+        "method": "Python pyproj WGS84 geodesic lengths and repository LAEA parameters, Shapely projected stop distances and along-line ordering. Internal source consistency, not independent alignment validation."
+      },
+      "retention_commit": "3b744c60acb5df73c4844929cd3191120df247cf",
+      "retention_run": 46300262633,
+      "compressed_bytes": 191906,
+      "compressed_sha256": "05bcc5577435f1fb0e6cefb1d4360b7bb40d33d327260793da6af01ea785c7f3"
+    },
+    "rail_attempt": {
+      "run": 46300050138,
+      "job": 141462650967,
+      "url": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_vyg-aggregated-gtfs.zip",
+      "result": "download exceeds 64 MiB bound; no receipt, no rail geometry acquired",
+      "decision": "Do not increase the bound or retry the broad feed. Seek a genuinely narrower static route export or appropriately scoped licensed infrastructure geometry and verified service membership."
+    },
+    "rail_pattern": {
+      "source": "https://api.entur.io/transit-data/v1beta/graphql",
+      "licence": "NLOD 2.0",
+      "service_date": "2026-12-01",
+      "native_line_id": "VYG:Line:F4",
+      "native_pattern_id": "VYG:JourneyPattern:F4-648",
+      "run": 46302985626,
+      "artifact": 15326264585,
+      "receipt_sha256": "5d8e405ad948715d8968e782ee41fa13da7a6b566cb846791b86bf51bac353d7",
+      "retention_commit": "a6c2ea82d4411b73ec0e49537591ae7831b03b79",
+      "retention_run": 46303255460,
+      "compressed_sha256": "f26f7aaea17624db2b7cb6809d0c8fa82486b8ffae0c0bbf8ec797d82167be93",
+      "packet_sha256": "c80efcec012a054888bd4f7996069731f2561589dbb399e32dc9a707e8cc72a2",
+      "packet_bytes": 13356,
+      "source_points": 12832,
+      "render_points": 608,
+      "stops": 21,
+      "max_stop_offset_m": 3.82,
+      "anchor_offsets_m": {
+        "oslo": 197.62,
+        "geilo": 37.15,
+        "bergen": 47.45
+      },
+      "source_length_m": 483546.3,
+      "compiler": "tools/sl03_rail_geometry.py",
+      "packet": "web/js/ext/simulation/geometry-oslo-bergen-rail.json",
+      "receipt": "data/prepared/sl03/rail-api-receipt.json.gz",
+      "limitations": "One scheduled east-to-west service sample; no reverse service or observed movement claim. No eligible coach alternative from date query; no graph changes."
+    }
+  },
+  "gaps": [
+    "No complete Oslo–Bergen alternative or independently verified rail-to-coach terminal transfer.",
+    "Rail geometry is a single dated scheduled pattern, not infrastructure topology or recorded movement.",
+    "No graph or simulation cost changes; all original scenario packets unchanged.",
+    "No historical trajectory or service capacity claim.",
+    "No external control-point validation of coach shapes."
+  ]
+}

@@ -1,4 +1,6 @@
 import { Camera } from "./camera.js";
+import { territoryIndex, installTerritories } from "./app/territories.js";
+import { installExtendedGeography } from "./app/extended-geography.js";
 import { prepareWorld, applyLens, stateIndex } from "./world.js";
 import * as mapRender from "./render/map.js";
 import { drawBanners } from "./render/banners.js";
@@ -46,7 +48,7 @@ async function loadJSON(name, optional = false, { track = false } = {}) {
 }
 
 // The files the first map needs (world, cities, nation) and the ones it uses if present; the opening screen follows them.
-const START_DATA = [["world", false], ["cities", false], ["nation", false], ["lenses", true], ["sources", true], ["resources", true], ["states", true]];
+const START_DATA = [["world", false], ["cities", false], ["nation", false], ["lenses", true], ["sources", true], ["resources", true], ["states", true], ["north-atlantic", true]];
 
 // Optional data files (docs/DATA_CONTRACTS.md). Small map-layer files are fetched right after the first frame; the
 // others only when something asks for them (app.loadData(name)). A missing file (404) loads as null.
@@ -66,7 +68,7 @@ const isMobile = () => matchMedia("(max-width: 700px)").matches;
 
 async function main() {
   opening.begin(START_DATA.map(([n]) => n));
-  const [world, cities, nation, lenses, sources, resources, statesData] = await Promise.all(
+  const [world, cities, nation, lenses, sources, resources, statesData, northAtlantic] = await Promise.all(
     START_DATA.map(([n, optional]) => loadJSON(n, optional, { track: true })));
   await opening.preparing();
   initMaps(world);
@@ -83,8 +85,10 @@ async function main() {
     }
   }
   const w = prepareWorld(world, cities, { resources });
+  const territoryData=territoryIndex(northAtlantic,world);
+  let territories=null;
   const state = {
-    cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, showResources: !!w.resources,
+    cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, selectedTerritory: null, showResources: !!w.resources,
     highlight: null, // {cells?, cities?, states?, resources?, dimOthers?, color?} (render/overlays.js)
     resourceFilter: null, // {types?: Set<typeId>, minValue?: number}
   };
@@ -105,6 +109,7 @@ async function main() {
   const canvas = document.getElementById("map");
   const ctx = canvas.getContext("2d");
   const cam = new Camera(world.width, world.height);
+  if(territoryData) cam.setBounds(territoryData.bounds);
   const canvasMaxScale = cam.maxScale;
   const terrainStatus = document.getElementById("terrain-status");
   const params = new URLSearchParams(location.search);
@@ -250,7 +255,7 @@ async function main() {
     const timings = {};
     drawStatic(cctx, vp, w, {
       lens: state.lens, showResources: state.showResources, resourceFilter: state.resourceFilter, selectedCity: state.selectedCity, hits: hitsOut,
-      layers: staticLayers, app, terrainRenderer: terrainRenderer?.available ? terrainRenderer : null, pitch: cam.pitch, timings, buildingTiles, transportTiles,
+      edgeFog: !territoryData, layers: staticLayers, app, terrainRenderer: terrainRenderer?.available ? terrainRenderer : null, pitch: cam.pitch, timings, buildingTiles, transportTiles,
     });
     perf.sections = timings;
     cam.surfaceRevision = terrainRenderer?.surfaceRevision ?? 0;
@@ -451,7 +456,8 @@ async function main() {
     const base = fs * (isPortraitPhone() ? 0.9 : 0.6);
     const d = dockState();
     const docked = d.open ? fitIn(visibleArea(false, d), 0.08) * 0.9 : Infinity;
-    cam.minScale = Math.min(base, docked);
+    const coverageScale=territoryData?Math.min(cam.w/(cam.bounds.x1-cam.bounds.x0),cam.h/((cam.bounds.y1-cam.bounds.y0)*cam.pitchCos))*0.65:Infinity;
+    cam.minScale=Math.min(base,docked,coverageScale);
   }
   // Centre and scale of the home view.
   function homeView() {
@@ -677,9 +683,10 @@ async function main() {
   const stateName = (idx) => states?.[idx]?.name || w.raw.states[idx]?.name || "State";
 
   function describeCanvas() {
-    const parts = ["Hex map of Norway, Sweden and Denmark", state.lens ? `coloured by the ${state.lens.name} lens` : "showing terrain"];
+    const parts = [territoryData ? "Map of Scandinavia and North Atlantic territories" : "Hex map of Norway, Sweden and Denmark", state.lens ? `coloured by the ${state.lens.name} lens` : "showing terrain"];
     if (state.selectedCity) parts.push(`${state.selectedCity.name} selected`);
     else if (state.selectedState != null) parts.push(`${stateName(state.selectedState)} selected`);
+    else if(state.selectedTerritory) parts.push(`${state.selectedTerritory.name} selected`);
     canvas.setAttribute("aria-label", parts.join(", "));
   }
 
@@ -696,6 +703,7 @@ async function main() {
 
   function selectCity(city, { fly = true } = {}) {
     if (!city) return clearSelection();
+    territories?.clear();
     if (fly) expandPanel();
     state.selectedCity = city;
     state.selectedState = null;
@@ -707,6 +715,7 @@ async function main() {
 
   function selectState(idx, { fly = false } = {}) {
     if (idx == null || !w.raw.states[idx]) return clearSelection();
+    territories?.clear();
     if (fly) expandPanel();
     state.selectedCity = null;
     state.selectedState = idx;
@@ -717,7 +726,8 @@ async function main() {
   }
 
   function clearSelection() {
-    const had = state.selectedCity || state.selectedState != null;
+    const had = state.selectedCity || state.selectedState != null || state.selectedTerritory;
+    territories?.clear();
     state.selectedCity = null;
     state.selectedState = null;
     app.panels.close();
@@ -786,7 +796,7 @@ async function main() {
         if (city !== state.selectedCity) selectCity(city, { fly: !p.at });
       } else if (sIdx >= 0) {
         if (sIdx !== state.selectedState) selectState(sIdx, { fly: !p.at });
-      } else if (state.selectedCity || state.selectedState != null) clearSelection();
+      } else if (state.selectedCity || state.selectedState != null || state.selectedTerritory) clearSelection();
       if (p.at) {
         const [x, y, z] = p.at;
         const s = cam.clampScale(fitScale() * 2 ** z);
@@ -822,9 +832,11 @@ async function main() {
 
   const search = initSearch({
     cities,
+    territories: territoryData?.search || [],
     states: w.raw.states.map((s, i) => ({ name: states?.[i]?.name || s.name, abbr: s.abbr, population: states?.[i]?.population })),
     onPick(r) {
-      if (r.kind === "city") selectCity(r.city, { fly: true });
+      if(r.kind==="territory") territories?.select(r.entry.entity,r.entry.place);
+      else if (r.kind === "city") selectCity(r.city, { fly: true });
       else selectState(r.index, { fly: true });
     },
   });
@@ -867,7 +879,7 @@ async function main() {
     const sCover = Math.max(cssW / vw, cssH / (vh * snap.pitchCos));
     // ...and, zoomed out, keep the whole height of the land (with the northern banners) in the frame.
     const sNoFog = Math.min(cssW / (world.width * 1.2), (cssH - 16) / ((landBox.y1 - landBox.y0) * snap.pitchCos));
-    snap.scale = Math.min(sCover, Math.max(sContain, sNoFog));
+    snap.scale = territoryData ? sContain : Math.min(sCover, Math.max(sContain, sNoFog));
     // Keep the frame (nearly) inside the world rectangle: it may overhang by a tenth of its size, which the
     // vignette turns into open water, so a coastal selection is not shoved against the image edge.
     const fw = cssW / snap.scale, fh = cssH / (snap.scale * snap.pitchCos);
@@ -875,8 +887,8 @@ async function main() {
       const m = f * 0.1;
       return f >= W + 2 * m ? W / 2 : Math.min(W - f / 2 + m, Math.max(f / 2 - m, c));
     };
-    snap.x = inside(cx, fw, world.width);
-    snap.y = inside(cy - 14 / (snap.scale * snap.pitchCos), fh, world.height); // nudged up: banners stand above their cities
+    snap.x = territoryData ? cx : inside(cx, fw, world.width);
+    snap.y = territoryData ? cy : inside(cy - 14 / (snap.scale * snap.pitchCos), fh, world.height);
     const shot = { ...state, hoverCell: -1 };
     const c = target.getContext("2d");
     c.fillStyle = OCEAN_BG;
@@ -893,14 +905,14 @@ async function main() {
       const v = snap.view();
       drawStatic(c, { x0: v.x0, y0: v.y0, x1: v.x1, y1: v.y1, s, yScale: snap.yScale, dpr: k, cssW, cssH,
         surfaceY: terrainRenderer?.available && !state.lens ? (x, y) => snap.toSurfaceY(x, y) : null }, w, {
-        lens: state.lens, showResources: state.showResources, layers: staticLayers.filter((l) => l.snapshot !== false), app, snapshot: true,
+        lens: state.lens, showResources: state.showResources, layers: staticLayers.filter((l) => l.snapshot !== false), app, snapshot: true, edgeFog: !territoryData,
         terrainRenderer: terrainRenderer?.available ? terrainRenderer : null, pitch: snap.pitch,
       });
       c.setTransform(k * s, 0, 0, k * snap.yScale, k * (cssW / 2 - snap.x * s), k * (cssH / 2 - snap.y * snap.yScale));
       drawOverlay(c, snap, w, shot, 0);
     }
     c.setTransform(1, 0, 0, 1, 0, 0);
-    shareVignette(c, W, H, snap, k);
+    if(!territoryData)shareVignette(c, W, H, snap, k);
     c.setTransform(k, 0, 0, k, 0, 0);
     drawBanners(c, snap, w, shot, nation.yields, nation);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -932,13 +944,18 @@ async function main() {
     c.fillRect(0, 0, W, H);
   }
 
-  const shareInfo = () => ({
-    renderMap: renderShareMap,
-    lens: state.lens,
-    formatValue: (lens, t) => formatLensValue(lens, lensValueAt(lens, t)),
-    selection: state.selectedCity ? { kind: "city", name: state.selectedCity.name }
-      : state.selectedState != null ? { kind: "state", name: stateName(state.selectedState) } : null,
-  });
+  const shareInfo = () => {
+    const territory = state.selectedTerritory;
+    return {
+      renderMap: renderShareMap,
+      lens: state.lens,
+      formatValue: (lens, t) => formatLensValue(lens, lensValueAt(lens, t)),
+      selection: territory?.placeName ? { kind: "place", name: territory.placeName, sub: territory.name }
+        : territory ? { kind: "territory", name: territory.name }
+        : state.selectedCity ? { kind: "city", name: state.selectedCity.name }
+        : state.selectedState != null ? { kind: "state", name: stateName(state.selectedState) } : null,
+    };
+  };
   const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const share = initShare({
     button: document.getElementById("btn-share"),
@@ -1004,6 +1021,12 @@ async function main() {
     mmBtn.onclick=()=>{on=!on;try{localStorage.setItem(isMobile()?"nc-minimap-mobile":"nc-minimap-desktop",on?"1":"0");}catch{}sync();};
     sync();
   }
+  const resetView=document.getElementById("btn-reset-view");
+  if(resetView)resetView.onclick=()=>{
+    if(terrainRenderer?.available)cam.setPitch(0);
+    userMoved=false;dockFramed=false;
+    home();cache.key=null;requestDraw();url.schedule();
+  };
   document.addEventListener("nc-panel-layout", requestDraw);
 
   // Map layer switches (app.ui.addMapToggle), in a menu next to the Resources toggle; kept in the hash (layers=).
@@ -1046,7 +1069,7 @@ async function main() {
       xy ??= cam.toWorld(mx, my);
       let item = null;
       try {
-        item = l.hit(xy[0], xy[1], Rpx);
+        item = l.hit(xy[0], xy[1], Rpx, mx, my);
       } catch (err) {
         layerError(l, "hit", err);
       }
@@ -1241,7 +1264,7 @@ async function main() {
       else if (owner >= 0) {
         // On phones the bottom sheet would hide the state, so bring it into the visible part of the map.
         if (owner !== state.selectedState) selectState(owner, { fly: isMobile() });
-      } else if (state.selectedCity || state.selectedState != null) clearSelection();
+      } else if (state.selectedCity || state.selectedState != null || state.selectedTerritory) clearSelection();
     }, DOUBLE_MS);
     // A click changes what is on screen (a panel, a mode, a flight), so drop the tooltip until the pointer moves again.
     hideTooltip();
@@ -1297,7 +1320,7 @@ async function main() {
     if (pedia.isOpen) return pedia.close();
     if (modes.escape()) return; // the active mode (e.g. the City view) goes before the panels
     if (events.emit("escape", {})) return;
-    if (state.selectedCity || state.selectedState != null) return clearSelection();
+    if (state.selectedCity || state.selectedState != null || state.selectedTerritory) return clearSelection();
   }
 
   window.addEventListener("keydown", (e) => {
@@ -1499,6 +1522,11 @@ async function main() {
     modeParams: { get: () => modes.modeParams, enumerable: true },
   });
   window.__app = app;
+  if(territoryData){
+    territories=installTerritories(app,territoryData,{onSelect:describeCanvas});
+    app.territories=territories;minimap.territories=territories;
+    void installExtendedGeography(app).then(geography=>{app.extendedGeography=geography;});
+  }
   if (terrainRenderer?.available) {
     url.register("pitch", { get: () => String(cam.pitch), set: () => {} });
     installTerrainControls(app, terrainRenderer, terrainStatus, buildingTiles, transportTiles);

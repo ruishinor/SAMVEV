@@ -25,9 +25,25 @@ export function activeEdges(s,phase){
 
 export function shortestPaths(s,phase,origin=s.geography.origin){
  validate(s);
+ return solvePaths(s,activeEdges(s,phase),origin);
+}
+
+// Same solver, restricted to existing connection IDs with explicit positive costs.
+export function shortestPathsWithCosts(s,costs,origin=s.geography.origin){
+ validate(s);if(!(costs instanceof Map)||[...costs].some(([id,cost])=>!s.edges.some(e=>e.id===id)||!Number.isSafeInteger(cost)||cost<=0||cost>1000000))throw Error("Invalid connection costs");
+ return solvePaths(s,s.edges.filter(e=>costs.has(e.id)).map(e=>({...e,cost_min:costs.get(e.id)})),origin);
+}
+// Direction-specific effective costs reuse the same graph solver. null means unavailable.
+export function shortestPathsWithDirectionalCosts(s,costs,origin=s.geography.origin){
+ validate(s);
+ const good=v=>v===null||Number.isSafeInteger(v)&&v>0&&v<=1000000;
+ if(!(costs instanceof Map)||[...costs].some(([id,c])=>{const e=s.edges.find(x=>x.id===id);return !e||!c||!good(c.forward)||!good(c.reverse)||!e.bidirectional&&c.reverse!==null;}))throw Error("Invalid directional connection costs");
+ return solvePaths(s,s.edges.filter(e=>costs.has(e.id)).map(e=>({...e,cost_min:costs.get(e.id).forward,reverse_cost_min:costs.get(e.id).reverse})),origin);
+}
+function solvePaths(s,edges,origin){
  const ids=s.nodes.map(n=>n.id).sort();if(!ids.includes(origin))throw Error("unknown origin");
  const distances=new Map(ids.map(id=>[id,Infinity])),previous=new Map(),remaining=new Set(ids),arcs=new Map(ids.map(id=>[id,[]]));
- for(const e of activeEdges(s,phase)){arcs.get(e.from).push({to:e.to,id:e.id,cost:e.cost_min});if(e.bidirectional)arcs.get(e.to).push({to:e.from,id:e.id,cost:e.cost_min});}
+ for(const e of edges){if(e.cost_min!==null)arcs.get(e.from).push({to:e.to,id:e.id,cost:e.cost_min});const reverse=Object.hasOwn(e,"reverse_cost_min")?e.reverse_cost_min:e.cost_min;if(e.bidirectional&&reverse!==null)arcs.get(e.to).push({to:e.from,id:e.id,cost:reverse});}
  for(const list of arcs.values())list.sort((a,b)=>a.to<b.to?-1:a.to>b.to?1:a.id<b.id?-1:a.id>b.id?1:0);
  distances.set(origin,0);
  while(remaining.size){const u=[...remaining].sort((a,b)=>distances.get(a)-distances.get(b)||(a<b?-1:a>b?1:0))[0];if(!Number.isFinite(distances.get(u)))break;remaining.delete(u);
