@@ -72,3 +72,8 @@ class TransportReferenceTests(unittest.TestCase):
                     self.assertEqual({flow["origin"], flow["destination"]}, {e["from"], e["to"]})
                 for source in e.get("source_ids", []):
                     self.assertIn(source, sources)
+
+    def test_simulation_extension_module_syntax(self):
+        for path in sorted(ASSETS.glob("*.js")) + sorted(ASSETS.glob("*.mjs")):
+            result = subprocess.run(["node", "--input-type=module", "--check"], input=path.read_text(encoding="utf-8"), capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, path.name + ": " + result.stderr)

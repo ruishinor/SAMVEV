@@ -1,3 +1,4 @@
+import "../web/js/ext/simulation/experiment-ui.mjs";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {defaults,experiment,compare,validateConfig,definition,readDefinition,sourceRecord,edgeSources} from "../web/js/ext/simulation/experiments.mjs";
