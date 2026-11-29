@@ -41,7 +41,7 @@ URL = _pos[0] if _pos else "http://127.0.0.1:8765/"
 CANDIDATE = Path(_arg("--candidate", str(ROOT))).resolve()
 OUT = Path(_arg("--out", str(ROOT / "tests" / "results"))).resolve()
 # every journey must run and pass for a release (journey ids are the leading numbers of the names below)
-MANDATORY = [str(i) for i in range(0, 73)]  # Includes terrain fallback, pitched lenses and the bounded terrain pilot.
+MANDATORY = [str(i) for i in range(0, 75)] + ["76"]  # D07 reserves 76; D08 reserves 75 independently.
 AXE = ROOT / "tests" / ".node" / "node_modules" / "axe-core" / "axe.min.js"
 AXE_ALT = Path(os.environ.get("NORDICCIV_AXE", "/nonexistent"))
 
@@ -181,12 +181,14 @@ async def main():
         meas = await pg.evaluate("[...document.querySelectorAll('#city-panel .yield-tile .yield-unit')].map(x => x.innerText).join('|')")
         await pg.click("#city-panel [data-cptab='Economy']")
         econ = await pg.inner_text("#city-panel")
+        economy_sources = await pg.evaluate("[...document.querySelectorAll('#city-panel .metric-source a')].map(a => a.href)")
         await pg.click("#city-panel [data-cptab='Sources']")
         src = await pg.inner_text("#city-panel")
         await pg.click("#city-panel [data-cptab='Overview']")
         ok("4 Bergen inspector: 5 tabs, yields name their measures, output is an estimate",
-           tabs == ["Overview", "Economy", "Society", "Sources", "Daylight"] and "jobs" in meas.lower() and "estimate" in econ.lower() and "Estimate" in src,
-           f"tabs={tabs}")
+           tabs == ["Overview", "Economy", "Society", "Sources", "Daylight"] and "jobs" in meas.lower() and "estimate" in econ.lower() and "Estimate" in src
+           and any("/11713/" in u for u in economy_sources) and any("ert_bil_eur_a" in u for u in economy_sources),
+           f"tabs={tabs}; economic sources={economy_sources}")
 
         # 5. compare the three capitals: neutral emphasis
         await pg.evaluate("""(() => { const s = __app.nordic.compareSet; s.splice(0, s.length, 'NO-0301', 'SE-0180', 'DK-101'); __app.nordic.toggle(true); })()""")
@@ -422,7 +424,8 @@ async def main():
         await pg3.wait_for_function("() => window.__app && __app.explore", timeout=30000)
         intro_after = await pg3.evaluate("!!document.getElementById('intro')")
         await pg3.evaluate("__app.selectCity('NO-1856', {fly: false})")
-        await pg3.wait_for_timeout(600)
+        # The inspector preserves its last tab, including across selection changes.
+        await pg3.locator("#city-panel [data-cptab='Overview']").click()
         st = await pg3.locator("#city-panel .standout li").filter(
             has=pg3.locator("[data-facet='growth']")).inner_text()
         await pg3.click("#city-panel .standout [data-facet='growth']")
@@ -744,6 +747,8 @@ async def main():
         await run_terrain(b, URL, ok, errors, OUT)
         from journeys_detailed_terrain import run as run_detailed_terrain
         await run_detailed_terrain(b, URL, ok, errors, OUT)
+        from journeys_transport_detail import run as run_transport_detail
+        await run_transport_detail(b, URL, ok, errors, OUT)
 
         from journeys_atlas_ui import run as run_atlas_ui
         await run_atlas_ui(b, URL, ok, errors, OUT)

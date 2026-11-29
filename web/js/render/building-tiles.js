@@ -1,0 +1,236 @@
+// D06: mapped N50 building areas and points; separately licensed OSM building outlines. No measured heights.
+import { TerrainTiles } from "./elevation-tiles.js";
+
+const SPAN = 3.84, MAX_RAW = 8 * 1024 * 1024;
+const LIMITS = Object.freeze({ entries: 16, bytes: 32 * 1024 * 1024, requests: 2 });
+const KINDS = new Map([["building-area","Polygon"],["building-point","Point"],["roof-edge","LineString"]]);
+export function validateBuildingIndex(doc, projection) {
+  if (doc?.version !== 1 || doc.source !== "Kartverket N50 Kartdata" ||
+      doc.licence !== "CC BY 4.0" || doc.tileSpanKm !== SPAN ||
+      JSON.stringify(doc.projection) !== JSON.stringify(projection) ||
+      !Array.isArray(doc.tiles) || doc.tiles.length > 48) throw Error("Invalid N50 building index");
+  const keys = new Set();
+  for (const t of doc.tiles) {
+    if (!Number.isInteger(t.x) || !Number.isInteger(t.y) || t.x < 154 || t.x > 161 ||
+        t.y < 370 || t.y > 375 || t.level !== 0 || t.key !== `0-${t.x}-${t.y}` ||
+        keys.has(t.key) || !Number.isInteger(t.features) || t.features < 0 || t.features > 12000 ||
+        !Number.isInteger(t.bytes) || t.bytes < 20 || t.bytes > 512 * 1024 ||
+        !/^[a-f0-9]{64}$/.test(t.sha256) || t.path !== `tiles/${t.key}-${t.sha256.slice(0,12)}.bin`)
+      throw Error("Invalid building tile descriptor");
+    keys.add(t.key);
+  }
+  return doc;
+}
+
+export async function boundedGunzip(buffer, cap = MAX_RAW) {
+  const reader = new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > cap) throw Error("Oversized building tile");
+      chunks.push(value);
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+  const raw = new Uint8Array(size);
+  let pos = 0;
+  for (const chunk of chunks) { raw.set(chunk, pos); pos += chunk.byteLength; }
+  return raw;
+}
+
+export async function decodeBuildingTile(buffer, t, index) {
+  const osm = index.source === "OpenStreetMap contributors";
+  if (buffer.byteLength !== t.bytes) throw Error("Incomplete building tile");
+  const raw = await boundedGunzip(buffer, osm ? 16 * 1024 * 1024 : MAX_RAW);
+  const doc = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(raw));
+  if (doc.version !== 1 || doc.key !== t.key || !Array.isArray(doc.features) || doc.features.length !== t.features)
+    throw Error("Invalid building tile payload");
+  const features = [];
+  const p = index.projection;
+  let vertices = 0;
+  for (const f of doc.features) {
+    if (osm ? f.kind !== "building-area" : !KINDS.has(f.kind)) continue;
+    const g = f.geometry;
+    if (g?.type !== KINDS.get(f.kind) || typeof f.id !== "string" || !f.id ||
+        !Number.isInteger(f.part) || f.part < 0 || (osm ? !f.id.startsWith("osm:") || f.attrs?.kind !== "building-area" || typeof f.attrs?.building !== "string" : f.sourceClass !== (f.kind === "roof-edge" ? "Takkant" : "Bygning")))
+      throw Error("Invalid building feature");
+    const paths = g.type === "Point" ? [[g.coordinates]] : g.type === "LineString" ? [g.coordinates] : g.coordinates;
+    if (!Array.isArray(paths) || !paths.length) throw Error("Missing building coordinates");
+    const bounds = [Infinity,Infinity,-Infinity,-Infinity];
+    const rings = paths.map(path => {
+      if (!Array.isArray(path) || path.length < (g.type === "Polygon" ? 4 : g.type === "LineString" ? 2 : 1))
+        throw Error("Incomplete building geometry");
+      const out = new Float64Array(path.length * 2);
+      for (let i=0;i<path.length;i++) {
+        const xy = path[i];
+        if (!Array.isArray(xy) || xy.length !== 2 || !xy.every(Number.isFinite)) throw Error("Invalid building coordinate");
+        const x = xy[0]/1000-p.x0_km, y = p.y1_km-xy[1]/1000;
+        if (x<t.x*SPAN-1e-6 || x>(t.x+1)*SPAN+1e-6 || y<t.y*SPAN-1e-6 || y>(t.y+1)*SPAN+1e-6)
+          throw Error("Building outside tile");
+        out.set([x,y],i*2);
+        bounds[0]=Math.min(bounds[0],x); bounds[1]=Math.min(bounds[1],y);
+        bounds[2]=Math.max(bounds[2],x); bounds[3]=Math.max(bounds[3],y);
+      }
+      if (g.type==="Polygon" && (out[0]!==out[out.length-2] || out[1]!==out[out.length-1]))
+        throw Error("Unclosed building ring");
+      vertices += path.length;
+      return out;
+    });
+    features.push({id:f.id,part:f.part,kind:f.kind,provider:osm?"osm":"n50",representation:osm?"mapped-outline":f.kind,sourceClass:osm?f.attrs.building:f.sourceClass,rings,bounds,attrs:f.attrs});
+  }
+  // Retained typed-array bytes + conservative allowance for parsed attributes and objects.
+  // This is a cache accounting estimate, not a browser heap measurement.
+  return {features,vertices,byteLength:raw.byteLength+vertices*16+features.length*256};
+}
+
+const FORMAT = {
+  root:"terrain/buildings/n50/", validate:validateBuildingIndex, decode:decodeBuildingTile,
+  levelForWidth:width=>width<=10 ? 0 : -1, spacingM:[null],
+  fallbackMessage:"Building detail could not load. Showing the existing settlements."
+};
+
+function inRing(r,x,y) {
+  let inside=false;
+  for(let i=0,j=r.length-2;i<r.length;j=i,i+=2) {
+    if ((r[i+1]>y)!==(r[j+1]>y) && x<(r[j]-r[i])*(y-r[i+1])/(r[j+1]-r[i+1])+r[i]) inside=!inside;
+  }
+  return inside;
+}
+export function contains(f,x,y) {
+  const [a,b,c,d]=f.bounds;
+  return x>=a&&x<=c&&y>=b&&y<=d&&inRing(f.rings[0],x,y)&&!f.rings.slice(1).some(r=>inRing(r,x,y));
+}
+function nearby(f,x,y,r) {
+  if(f.kind==="building-area" && contains(f,x,y))return true;
+  return f.rings.some(path=>{
+    for(let i=0;i<path.length;i+=2)if(Math.hypot(x-path[i],y-path[i+1])<=r)return true;
+    return false;
+  });
+}
+
+export class BuildingTiles extends TerrainTiles {
+  constructor(projection,onChange,options={},format=FORMAT,limits=LIMITS) {
+    super(projection,onChange,format,{limits,...options});
+    this.rendered=[]; this.started=false;
+  }
+  update(vp,pitch=0) {
+    this.rendered=[];
+    if (!this.started && this.format.levelForWidth(vp.widthKm)>=0) { this.started=true; void this.init(); }
+    super.update(vp,pitch);
+    for(const [key,t] of this.cache) if(!this.wanted.has(key)) {
+      this.bytes-=t.data.byteLength; this.cache.delete(key); this.evictions++;
+    }
+  }
+  draw(ctx,vp) {
+    this.rendered=[];
+    if (vp.widthKm>10 || !vp.surfaceY || !vp.terrainLandAt) return;
+    const tiles=[...this.wanted].map(k=>this.cache.get(k)).filter(Boolean);
+    const points=vp.widthKm<=3;
+    const visible=[];
+    for(const tile of tiles)for(const f of tile.data.features) {
+      const [a,b,c,d]=f.bounds;
+      if(c<vp.x0||a>vp.x1||d<vp.y0-0.2||b>vp.y1+4||f.kind==="roof-edge")continue;
+      if(f.kind==="building-point"&&!points)continue;
+      if(f.kind==="building-area"&&Math.max(c-a,d-b)*vp.s<0.8)continue;
+      const x=f.rings[0][0],y=f.rings[0][1];
+      if(!vp.terrainLandAt(x,y))continue;
+      visible.push(f);
+    }
+    const areas=visible.filter(f=>f.kind==="building-area");
+    const bins = new Map();
+    for (const area of areas) {
+      const [a,b,c,d] = area.bounds;
+      for(let x=Math.floor(a/0.1);x<=Math.floor(c/0.1);x++)for(let y=Math.floor(b/0.1);y<=Math.floor(d/0.1);y++) {
+        const k=x+":"+y;
+        if(!bins.has(k))bins.set(k,[]);
+        bins.get(k).push(area);
+      }
+    }
+    ctx.save();
+    ctx.fillStyle="#b9aa91";
+    for(const f of areas) {
+      ctx.beginPath();
+      for(const ring of f.rings) {
+        ctx.moveTo(ring[0],vp.surfaceY(ring[0],ring[1]));
+        for(let i=2;i<ring.length;i+=2)ctx.lineTo(ring[i],vp.surfaceY(ring[i],ring[i+1]));
+        ctx.closePath();
+      }
+      ctx.fill("evenodd");
+      this.rendered.push(f);
+    }
+    ctx.fillStyle="#8c7761";
+    for(const f of visible)if(f.kind==="building-point") {
+      const [x,y]=f.rings[0];
+      if((bins.get(Math.floor(x/0.1)+":"+Math.floor(y/0.1))||[]).some(a=>contains(a,x,y)))continue; // visual overlap only; source records remain distinct
+      const r=1.6/vp.s;
+      ctx.beginPath();ctx.arc(x,vp.surfaceY(x,y),r,0,Math.PI*2);ctx.fill();
+      this.rendered.push(f);
+    }
+    ctx.restore();
+  }
+  overlapsLegacy(x,y,r) {return this.rendered.some(f=>nearby(f,x,y,r));}
+  hit(x,y,scale) {
+    const r=3/scale;
+    for(let i=this.rendered.length-1;i>=0;i--) {
+      const f=this.rendered[i];
+      if(f.kind==="building-area"?contains(f,x,y):nearby(f,x,y,r))return f;
+    }
+    return null;
+  }
+  stats() {
+    const active=[...this.wanted].map(k=>this.cache.get(k)).filter(Boolean);
+    return {...super.stats(),active:active.length,payloadBytes:active.reduce((n,t)=>n+t.bytes,0),
+      features:active.reduce((n,t)=>n+t.data.features.length,0),vertices:active.reduce((n,t)=>n+t.data.vertices,0),
+      drawn:this.rendered.length};
+  }
+}
+
+const OSM_LIMITS = Object.freeze({entries: 12, bytes: 64 * 1024 * 1024, requests: 2});
+export function validateHerningIndex(doc, projection) {
+  if (doc?.version !== 1 || doc.pilot !== "herning" || doc.source !== "OpenStreetMap contributors" ||
+      doc.licence !== "ODbL 1.0" || doc.tileSpanKm !== SPAN ||
+      JSON.stringify(doc.projection)!==JSON.stringify(projection) ||
+      !Array.isArray(doc.tiles) || doc.tiles.length !== 16) throw Error("Invalid Herning building index");
+  const keys=new Set();
+  for(const t of doc.tiles) {
+    if(!Number.isInteger(t.x)||!Number.isInteger(t.y)||t.x<118||t.x>121||t.y<478||t.y>481||
+      t.level!==0||t.key!==`0-${t.x}-${t.y}`||keys.has(t.key)||
+      !Number.isInteger(t.features)||t.features<0||t.features>12000||
+      !Number.isInteger(t.bytes)||t.bytes<20||t.bytes>2*1024*1024||
+      !/^[a-f0-9]{64}$/.test(t.sha256)||t.path!==`tiles/${t.key}-${t.sha256.slice(0,12)}.bin`)
+      throw Error("Invalid Herning tile descriptor");
+    keys.add(t.key);
+  }
+  return doc;
+}
+const OSM_FORMAT={
+  root:"terrain/buildings/osm/herning/", validate:validateHerningIndex, decode:decodeBuildingTile,
+  levelForWidth:width=>width<=3?0:-1, spacingM:[null],
+  fallbackMessage:"Herning building detail could not load. Showing the existing settlements."
+};
+export class HerningBuildingTiles extends BuildingTiles {
+  constructor(projection,onChange,options={}) {
+    super(projection,onChange,options,OSM_FORMAT,OSM_LIMITS);
+  }
+  update(vp,pitch=0) {
+    // Do not request the separate database outside its known LAEA extent.
+    const inside=vp.x1>=453.12&&vp.x0<=468.48&&vp.y1+4*Math.tan(pitch*Math.PI/180)>=1835.52&&vp.y0-0.2<=1850.88;
+    super.update(inside?vp:{...vp,widthKm:Number.MAX_VALUE},pitch);
+  }
+}
+export class BuildingLayers {
+  constructor(projection,onChange) {
+    this.n50=new BuildingTiles(projection,onChange);
+    this.osm=new HerningBuildingTiles(projection,onChange);
+  }
+  update(vp,pitch) {this.n50.update(vp,pitch);this.osm.update(vp,pitch);}
+  draw(ctx,vp) {this.n50.draw(ctx,vp);this.osm.draw(ctx,vp);}
+  hit(x,y,scale) {return this.osm.hit(x,y,scale)||this.n50.hit(x,y,scale);}
+  overlapsLegacy(x,y,r) {return this.n50.overlapsLegacy(x,y,r)||this.osm.overlapsLegacy(x,y,r);}
+}

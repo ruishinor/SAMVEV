@@ -1,6 +1,6 @@
 import { projectionFrom, lonLatToMap } from "../util/geo.js";
 
-export function installTerrainControls(app, renderer, host) {
+export function installTerrainControls(app, renderer, host, buildings = null, herning = null, transport = null) {
   if (!host) return;
   host.removeAttribute("role");
   host.innerHTML = `<details id="terrain-options"><summary>Terrain pilot</summary>
@@ -12,11 +12,11 @@ export function installTerrainControls(app, renderer, host) {
     <p>Heights include vegetation and buildings. Landscape colours follow height and slope.</p>
     <button id="terrain-retry" type="button" hidden>Retry terrain data</button>
     <a href="terrain/sources.html" target="_blank" rel="noopener">Terrain sources and coverage</a>
-    <a href="?renderer=canvas">Standard map</a></details>`;
+    <a href="?renderer=canvas">Standard map</a></details><a id="terrain-osm-attribution" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>`;
   const pitch = host.querySelector("#terrain-pitch"), description = host.querySelector("#terrain-description");
   pitch.value = app.cam.pitch;
   pitch.addEventListener("input", () => app.setPitch(Number(pitch.value)));
-  const tileSources = [renderer.tiles, renderer.waterTiles, renderer.landCoverTiles];
+  const tileSources = [renderer.tiles, renderer.waterTiles, renderer.landCoverTiles, buildings, herning, transport?.n50, transport?.osm].filter(Boolean);
   host.querySelector("#terrain-retry").addEventListener("click", () => {
     for (const tiles of tileSources) {
       tiles.failed.clear();
@@ -35,9 +35,10 @@ export function installTerrainControls(app, renderer, host) {
     app.hash.flush(); e.currentTarget.href = `?renderer=canvas${location.hash}`;
   });
   const update = () => {
-    const s = renderer.stats(), t = s.tiles, water = s.waterTiles, cover = s.landCoverTiles;
+    const s = renderer.stats(), t = s.tiles, water = s.waterTiles, cover = s.landCoverTiles, building = buildings?.stats(), osm = herning?.stats();
     if (!s.available) return;
     host.querySelector("#terrain-retry").hidden = !tileSources.some(tiles => tiles.error || tiles.failed.size);
+    host.querySelector("#terrain-osm-attribution").hidden = !(!app.state.lens && ((osm?.active > 0 && app.cam.w / app.cam.scale <= 3) || (transport?.osm.stats().active > 0 && app.cam.w / app.cam.scale <= 30)));
     pitch.value = app.cam.pitch;
     const text = t?.error || water?.error || cover?.error || (t?.failed ? "Some elevation tiles could not load. Coarser terrain is shown." :
       t?.pending ? "Loading elevation. Coarser terrain is shown while tiles arrive." :
@@ -45,6 +46,14 @@ export function installTerrainControls(app, renderer, host) {
         water?.pending ? "Loading detailed water." :
         cover?.failed ? "Some land cover tiles could not load. The existing map is shown there." :
         cover?.pending ? "Loading detailed land cover." :
+        building?.error ? building.error :
+        building?.failed ? "Some building tiles could not load. Showing the existing settlements there." :
+        building?.pending ? "Loading mapped buildings." :
+        osm?.error ? osm.error :
+        osm?.failed ? "Some Herning building tiles could not load." :
+        osm?.pending ? "Loading mapped buildings in Herning." :
+        (transport?.n50.error || transport?.osm.error || transport?.n50.failed.size || transport?.osm.failed.size) ? "Some detailed transport could not load. Existing connections remain." :
+        (transport?.n50.stats().pending || transport?.osm.stats().pending) ? "Loading mapped transport." :
         s.detailVertices ? `Elevation grid: ${s.detailSpacingM} m. Vertical scale: 1×.` :
           "Outside the close-up coverage. Showing the existing hex elevations.");
     if (description.textContent !== text) description.textContent = text;

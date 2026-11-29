@@ -93,6 +93,42 @@ async def run(browser, url, ok, errors, out):
                for x in observations)
            and not observations[-1]["stats"]["waterTiles"]["active"], observations)
 
+        # D06: matched camera views with actual source geometry and bounded active tile storage.
+        buildings = []
+        for name, lon, lat in [("oslo",10.7522,59.9139),("lillestrom",11.0492,59.9559)]:
+            for pitch in (0,45):
+                await page.evaluate("(pitch) => __app.setPitch(pitch)", pitch)
+                await page.evaluate(POSITION, {"lon":lon,"lat":lat})
+                await settle(page)
+                await page.wait_for_function("() => {const s=__app.terrain.buildingStats();return s && !s.pending && s.drawn>0;}",timeout=30000)
+                info = await page.evaluate("() => ({buildings:__app.terrain.buildingStats(),perf:__perf(),heap:performance.memory?.usedJSHeapSize??null})")
+                buildings.append({"place":name,"pitch":pitch,**info})
+                await page.screenshot(path=str(Path(out)/f"d06-{name}-{pitch}.png"))
+        await page.evaluate("() => __app.setLens('density')")
+        await page.wait_for_function("() => __app.terrain.buildingStats().entries===0 && __app.terrain.buildingStats().drawn===0")
+        await page.evaluate("() => {__app.setLens(null);__app.setPitch(30)}")
+        ok("73 N50 building geometry loads at close zoom, with bounded storage and lens fallback",
+           all(b["buildings"]["active"]>0 and b["buildings"]["drawn"]>0 and b["buildings"]["bytes"]<=32*1024*1024
+               and b["buildings"]["entries"]<=16 for b in buildings), buildings)
+        (Path(out)/"d06-buildings.json").write_text(json.dumps(buildings,indent=2),encoding="utf-8")
+
+        # Herning uses a separate ODbL database, loaded only at close zoom.
+        herning = []
+        for pitch in (0,45):
+            await page.evaluate("(pitch) => __app.setPitch(pitch)", pitch)
+            await page.evaluate(POSITION, {"lon":8.973,"lat":56.139})
+            await settle(page)
+            await page.wait_for_function("() => {const s=__app.terrain.herningBuildingStats();return s && !s.pending && s.drawn>0 && !document.getElementById('terrain-osm-attribution').hidden;}",timeout=30000)
+            info=await page.evaluate("() => ({buildings:__app.terrain.herningBuildingStats(),norway:__app.terrain.buildingStats(),perf:__perf()})")
+            herning.append({"pitch":pitch,**info})
+            await page.screenshot(path=str(Path(out)/f"d06-herning-{pitch}.png"))
+        await page.evaluate("() => __app.setLens('density')")
+        await page.wait_for_function("() => __app.terrain.herningBuildingStats().entries===0 && __app.terrain.herningBuildingStats().drawn===0")
+        await page.evaluate("() => {__app.setLens(null);__app.setPitch(30)}")
+        ok("74 Herning building outlines use the separate ODbL database and close-view fallback",
+           all(b["buildings"]["drawn"]>0 and b["buildings"]["bytes"]<=64*1024*1024 and b["norway"]["active"]==0 for b in herning),herning)
+        (Path(out)/"d06-herning.json").write_text(json.dumps(herning,indent=2),encoding="utf-8")
+
         # Both points lie in coarse land hexes. The coast and lake masks must override them.
         water = []
         for case, lon, lat in [(CASES[2], 7.161, 60.917), (CASES[1], 11.16, 59.89)]:
@@ -107,7 +143,9 @@ async def run(browser, url, ok, errors, out):
         ok("70 Local coast and lake masks agree with pitched water picking",
            all(item["coarse"] == 0 and item["sample"]["classificationSource"] == "relief-mask"
                and item["sample"]["kind"] == item["picked"]["kind"] == "water"
-               and item["sample"]["elevationResolutionM"] is None and item["outside"] == "outside"
+               and item["sample"]["elevationResolutionM"] is None
+               and item["sample"]["elevationM"] is None and item["sample"]["renderElevationM"] == 0
+               and item["sample"]["elevationSource"] is None and item["outside"] == "outside"
                for item in water), water)
 
         detailed_water = []

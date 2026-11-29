@@ -1,0 +1,279 @@
+{
+  "source": "Kartverket N50 Kartdata",
+  "originalArchiveCount": 15,
+  "originalArchiveBytes": 96850418,
+  "mediumCodes": {
+    "B": "enclosed",
+    "L": "elevated",
+    "T": "ground",
+    "U": "underground"
+  },
+  "typeVegCodes": [
+    "annet",
+    "barmarksløype",
+    "bilferje",
+    "enkelBilveg",
+    "gangOgSykkelveg",
+    "gangveg",
+    "kanalisertVeg",
+    "passasjerferje",
+    "rampe",
+    "rundkjøring",
+    "sti",
+    "traktorveg"
+  ],
+  "pilots": {
+    "oslo-lillestrom": {
+      "outputs": [
+        {
+          "file": "land-cover-linestring.geojson.gz",
+          "features": 13935,
+          "bytes": 4570574,
+          "sha256": "d0915c0f904caf9a2cf3a5a952d96eb5a4a35bcf27688405e82e044860c485e0",
+          "exactDuplicateGeometryParts": {}
+        },
+        {
+          "file": "land-cover-point.geojson.gz",
+          "features": 380,
+          "bytes": 12884,
+          "sha256": "d77be957335fe9e5ae77730940ce0bf40ee73f82ac05f91ffbc05e43a26993c3",
+          "exactDuplicateGeometryParts": {}
+        },
+        {
+          "file": "land-cover-polygon.geojson.gz",
+          "features": 4997,
+          "bytes": 7349362,
+          "sha256": "bed42cf52aa87552fbe12de7b7a2ac215380e0d7d8656ce3d419cb1334efdb2e",
+          "exactDuplicateGeometryParts": {}
+        },
+        {
+          "file": "structures-linestring.geojson.gz",
+          "features": 6580,
+          "bytes": 1188602,
+          "sha256": "585e8409b420feb85c4c2e541752f44374d2650d171b640c8f67da45db4ea76a",
+          "exactDuplicateGeometryParts": {}
+        },
+        {
+          "file": "structures-point.geojson.gz",
+          "features": 6851,
+          "bytes": 227376,
+          "sha256": "a4fa8da9e1bbd56c7d8c02a1695743cdedc779d7ac13df59a76b8a11f668c245",
+          "exactDuplicateGeometryParts": {}
+        },
+        {
+          "file": "structures-polygon.geojson.gz",
+          "features": 5384,
+          "bytes": 909392,
+          "sha256": "74e2daf7a471328306365fe3b0e7a191b7703e5331fb1f95a8b1a072e6bf12fc",
+          "exactDuplicateGeometryParts": {}
+        },
+        {
+          "file": "transport-linestring.geojson.gz",
+          "features": 25984,
+          "bytes": 3722398,
+          "sha256": "2fff50faf873be08c6345a21be7579c57ba060fee8402f09b8f255828357c70a",
+          "exactDuplicateGeometryParts": {
+            "sameArchive": 1
+          }
+        },
+        {
+          "file": "transport-point.geojson.gz",
+          "features": 250,
+          "bytes": 10788,
+          "sha256": "8f114d5f978df524dde2deb85123bf676c0e7b657554a11162bc3d6cd650295c",
+          "exactDuplicateGeometryParts": {}
+        }
+      ],
+      "totalFeatures": 64361,
+      "totalBytes": 17991376,
+      "transportAttributeCounts": {
+        "Bane:anleggstype": {
+          "J": 248,
+          "F": 136
+        },
+        "Bane:banestatus": {
+          "I": 384
+        },
+        "Bane:medium": {
+          "T": 243,
+          "U": 44,
+          "L": 97
+        },
+        "Bane:typeveg": {
+          "None": 384
+        },
+        "Bane:vegfase": {
+          "None": 384
+        },
+        "Bane:vegkategori": {
+          "None": 384
+        },
+        "Veglenke:anleggstype": {
+          "None": 25600
+        },
+        "Veglenke:banestatus": {
+          "None": 25600
+        },
+        "Veglenke:medium": {
+          "T": 25176,
+          "L": 334,
+          "U": 89,
+          "B": 1
+        },
+        "Veglenke:typeveg": {
+          "sti": 3531,
+          "gangOgSykkelveg": 1712,
+          "enkelBilveg": 19876,
+          "traktorveg": 439,
+          "passasjerferje": 42
+        },
+        "Veglenke:vegfase": {
+          "None": 5724,
+          "V": 19875,
+          "P": 1
+        },
+        "Veglenke:vegkategori": {
+          "None": 5724,
+          "K": 11832,
+          "P": 6023,
+          "R": 560,
+          "E": 396,
+          "F": 1065
+        }
+      },
+      "coverage10m": {
+        "total": 7077888,
+        "landPolygon": 6176703,
+        "waterPolygon": 897981,
+        "exposedFreshwaterBed": 3204,
+        "overlappingLandPolygon": 0,
+        "landWaterOverlap": 0,
+        "neitherLandNorWater": 3204,
+        "neitherIncludingExposedBed": 0
+      },
+      "note": "10 m pixel-centre sampling of committed polygons, not a claim of transport or building completeness"
+    },
+    "aurland": {
+      "outputs": [
+        {
+          "file": "land-cover-linestring.geojson.gz",
+          "features": 2894,
+          "bytes": 1975513,
+          "sha256": "04ed7549fab86e7f3e935e7a4dc4e622e7748e28354d148a249bce00bd70f90b",
+          "exactDuplicateGeometryParts": {}
+        },
+        {
+          "file": "land-cover-point.geojson.gz",
+          "features": 51,
+          "bytes": 2110,
+          "sha256": "b7f25dca69ffc7dd7792719fdb1909a3d79922b715349623706a63aa4db6dcf6",
+          "exactDuplicateGeometryParts": {}
+        },
+        {
+          "file": "land-cover-polygon.geojson.gz",
+          "features": 838,
+          "bytes": 3478959,
+          "sha256": "697c553503853914c5c2e93eeca5dfd3a0ba22c8d0cf95208985423ee33efdc0",
+          "exactDuplicateGeometryParts": {}
+        },
+        {
+          "file": "structures-linestring.geojson.gz",
+          "features": 79,
+          "bytes": 33005,
+          "sha256": "d6872daf7c7492a89bdc2b249efe00191ae8dfe35297737b03247c46219bd30d",
+          "exactDuplicateGeometryParts": {}
+        },
+        {
+          "file": "structures-point.geojson.gz",
+          "features": 572,
+          "bytes": 19729,
+          "sha256": "cc2621f10b10f556db038c7acac4e16f134a4c139f86f433c5fb77f783faf45f",
+          "exactDuplicateGeometryParts": {}
+        },
+        {
+          "file": "structures-polygon.geojson.gz",
+          "features": 17,
+          "bytes": 3627,
+          "sha256": "d8e95e3d113b9e11f84c43c552ba9068907acde048f5a3caed981e1ac5aedc35",
+          "exactDuplicateGeometryParts": {}
+        },
+        {
+          "file": "transport-linestring.geojson.gz",
+          "features": 525,
+          "bytes": 214019,
+          "sha256": "060438c87cd50d9bf6f427600fb00c53e6fea162ae643e09ce6705ae2ab59336",
+          "exactDuplicateGeometryParts": {}
+        },
+        {
+          "file": "transport-point.geojson.gz",
+          "features": 1,
+          "bytes": 396,
+          "sha256": "9673864109f662cb72498363128225ac7c2622a9d21f05b12dc12fb07f348fea",
+          "exactDuplicateGeometryParts": {}
+        }
+      ],
+      "totalFeatures": 4977,
+      "totalBytes": 5727358,
+      "transportAttributeCounts": {
+        "Bane:anleggstype": {
+          "J": 1
+        },
+        "Bane:banestatus": {
+          "I": 1
+        },
+        "Bane:medium": {
+          "T": 1
+        },
+        "Bane:typeveg": {
+          "None": 1
+        },
+        "Bane:vegfase": {
+          "None": 1
+        },
+        "Bane:vegkategori": {
+          "None": 1
+        },
+        "Veglenke:anleggstype": {
+          "None": 524
+        },
+        "Veglenke:banestatus": {
+          "None": 524
+        },
+        "Veglenke:medium": {
+          "L": 15,
+          "T": 498,
+          "U": 11
+        },
+        "Veglenke:typeveg": {
+          "sti": 124,
+          "enkelBilveg": 356,
+          "traktorveg": 28,
+          "gangOgSykkelveg": 11,
+          "passasjerferje": 5
+        },
+        "Veglenke:vegfase": {
+          "None": 168,
+          "V": 356
+        },
+        "Veglenke:vegkategori": {
+          "None": 168,
+          "F": 108,
+          "P": 121,
+          "K": 109,
+          "E": 18
+        }
+      },
+      "coverage10m": {
+        "total": 2359296,
+        "landPolygon": 2071769,
+        "waterPolygon": 287527,
+        "exposedFreshwaterBed": 0,
+        "overlappingLandPolygon": 0,
+        "landWaterOverlap": 0,
+        "neitherLandNorWater": 0,
+        "neitherIncludingExposedBed": 0
+      },
+      "note": "10 m pixel-centre sampling of committed polygons, not a claim of transport or building completeness"
+    }
+  }
+}
