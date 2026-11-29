@@ -36,7 +36,7 @@ def main():
             idx=[[i for i,n in enumerate(names) if n in group] for group in wanted]
             if all(len(a)==1 for a in idx) and all(a[0]<b[0] for a,b in zip(idx,idx[1:])):
                 candidates.append(d)
-        print("DATED_MATCHES",mode,len(dated["nodes"]),len(candidates))
+        print("DATED_MATCHES",mode,len(dated["edges"]),len(candidates))
         for d in sorted(candidates,key=lambda d:d["id"])[:1]:
             sid=d["serviceJourney"]["id"]
             result=query("""query($id:String!){serviceJourney(id:$id){id publicCode line{id name publicCode transportMode} operator{id name} journeyPattern{id directionType pointsOnLink{points length}} passingTimes{id arrival{time dayOffset} departure{time dayOffset} forBoarding forAlighting quay{id name latitude longitude timeZone stopPlace{id name}}}}}""",{"id":sid})
