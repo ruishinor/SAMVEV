@@ -1,0 +1,395 @@
+{
+  "schema_version": 1,
+  "status": "staging_only",
+  "retrieved_date": "2026-11-29",
+  "acquisition_method": "Manual transcription of published official tables and release articles; not raw API exports. Publication snapshot, subject to later revisions.",
+  "entity_contract": "D10 territory entity identifiers as proposed in PR #33; no existing national or municipality identifiers changed.",
+  "sources": [
+    {
+      "id": "gl-pop-202601",
+      "publisher": "Statistics Greenland",
+      "title": "Population estimates",
+      "source_table": "BEESTA",
+      "url": "https://stat.gl/publ/EN/BE/202601/contents/Population%20estimates.htm",
+      "table_url": "https://bank.stat.gl/BEESTA",
+      "reuse": "Reuse with attribution; further processing must be identified",
+      "license_url": "https://stat.gl/dialog/topmain.asp?lang=EN&sc=GS&subject=About+Statistics+Greenland",
+      "source_reference": "Table 1, Total"
+    },
+    {
+      "id": "gl-municipal-pop-202601",
+      "publisher": "Statistics Greenland",
+      "title": "Population estimates",
+      "source_table": "BEESTB",
+      "url": "https://stat.gl/publ/EN/BE/202601/contents/Population%20estimates.htm",
+      "table_url": "https://bank.stat.gl/BEESTB",
+      "reuse": "Reuse with attribution; further processing must be identified",
+      "license_url": "https://stat.gl/dialog/topmain.asp?lang=EN&sc=GS&subject=About+Statistics+Greenland",
+      "source_reference": "Table 2, municipality totals and outside municipalities"
+    },
+    {
+      "id": "fo-pop-202601",
+      "publisher": "Statistics Faroe Islands (Hagstova Føroya)",
+      "title": "Knapt 55.000 fólk búðu í Føroyum við ársbyrjan — vøksturin var 0,8%",
+      "url": "https://hagstova.fo/fo/tidindi/knapt-55000-folk-budu-i-foroyum-vid-arsbyrjan-voksturin-var-08",
+      "source_reference": "Opening paragraph",
+      "license": "CC BY 4.0",
+      "license_url": "https://hagstova.fo/en/terms-use"
+    },
+    {
+      "id": "sv-pop-202601",
+      "publisher": "Statistics Norway (SSB)",
+      "title": "Høy befolkningsutskiftning og økende mangfold på Svalbard ved inngangen av 2026",
+      "url": "https://www.ssb.no/befolkning/folketall/statistikk/befolkningen-pa-svalbard/artikler/hoy-befolkningsutskiftning-og-okende-mangfold-pa-svalbard-ved-inngangen-av-2026",
+      "source_table": "07430",
+      "table_url": "https://www.ssb.no/en/statbank1/table/07430/",
+      "published": "2026-03-03",
+      "updated": "2026-03-04",
+      "license": "CC BY 4.0",
+      "license_url": "https://www.ssb.no/en/api",
+      "source_reference": "Opening paragraph and total under Økende mangfold av statsborgerskap"
+    }
+  ],
+  "observations": [
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2017-01-01",
+      "value": 55860,
+      "unit": "persons",
+      "geography": "territory_total",
+      "source_id": "gl-pop-202601",
+      "method": "published"
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2018-01-01",
+      "value": 55877,
+      "unit": "persons",
+      "geography": "territory_total",
+      "source_id": "gl-pop-202601",
+      "method": "published"
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2019-01-01",
+      "value": 55992,
+      "unit": "persons",
+      "geography": "territory_total",
+      "source_id": "gl-pop-202601",
+      "method": "published"
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2020-01-01",
+      "value": 56081,
+      "unit": "persons",
+      "geography": "territory_total",
+      "source_id": "gl-pop-202601",
+      "method": "published"
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2021-01-01",
+      "value": 56421,
+      "unit": "persons",
+      "geography": "territory_total",
+      "source_id": "gl-pop-202601",
+      "method": "published"
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2022-01-01",
+      "value": 56562,
+      "unit": "persons",
+      "geography": "territory_total",
+      "source_id": "gl-pop-202601",
+      "method": "published"
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2023-01-01",
+      "value": 56609,
+      "unit": "persons",
+      "geography": "territory_total",
+      "source_id": "gl-pop-202601",
+      "method": "published"
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2024-01-01",
+      "value": 56699,
+      "unit": "persons",
+      "geography": "territory_total",
+      "source_id": "gl-pop-202601",
+      "method": "published"
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2025-01-01",
+      "value": 56542,
+      "unit": "persons",
+      "geography": "territory_total",
+      "source_id": "gl-pop-202601",
+      "method": "published"
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2026-01-01",
+      "value": 56740,
+      "unit": "persons",
+      "geography": "territory_total",
+      "source_id": "gl-pop-202601",
+      "method": "published"
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2025-01-01",
+      "value": 6110,
+      "unit": "persons",
+      "geography": "municipality",
+      "reporting_area_name": "Kommune Kujalleq",
+      "source_id": "gl-municipal-pop-202601",
+      "method": "published",
+      "geometry_link": null
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2026-01-01",
+      "value": 6089,
+      "unit": "persons",
+      "geography": "municipality",
+      "reporting_area_name": "Kommune Kujalleq",
+      "source_id": "gl-municipal-pop-202601",
+      "method": "published",
+      "geometry_link": null
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2025-01-01",
+      "value": 24229,
+      "unit": "persons",
+      "geography": "municipality",
+      "reporting_area_name": "Kommuneqarfik Sermersooq",
+      "source_id": "gl-municipal-pop-202601",
+      "method": "published",
+      "geometry_link": null
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2026-01-01",
+      "value": 24643,
+      "unit": "persons",
+      "geography": "municipality",
+      "reporting_area_name": "Kommuneqarfik Sermersooq",
+      "source_id": "gl-municipal-pop-202601",
+      "method": "published",
+      "geometry_link": null
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2025-01-01",
+      "value": 9179,
+      "unit": "persons",
+      "geography": "municipality",
+      "reporting_area_name": "Qeqqata Kommunia",
+      "source_id": "gl-municipal-pop-202601",
+      "method": "published",
+      "geometry_link": null
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2026-01-01",
+      "value": 9107,
+      "unit": "persons",
+      "geography": "municipality",
+      "reporting_area_name": "Qeqqata Kommunia",
+      "source_id": "gl-municipal-pop-202601",
+      "method": "published",
+      "geometry_link": null
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2025-01-01",
+      "value": 5969,
+      "unit": "persons",
+      "geography": "municipality",
+      "reporting_area_name": "Kommune Qeqertalik",
+      "source_id": "gl-municipal-pop-202601",
+      "method": "published",
+      "geometry_link": null
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2026-01-01",
+      "value": 5882,
+      "unit": "persons",
+      "geography": "municipality",
+      "reporting_area_name": "Kommune Qeqertalik",
+      "source_id": "gl-municipal-pop-202601",
+      "method": "published",
+      "geometry_link": null
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2025-01-01",
+      "value": 10989,
+      "unit": "persons",
+      "geography": "municipality",
+      "reporting_area_name": "Avannaata Kommunia",
+      "source_id": "gl-municipal-pop-202601",
+      "method": "published",
+      "geometry_link": null
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2026-01-01",
+      "value": 10951,
+      "unit": "persons",
+      "geography": "municipality",
+      "reporting_area_name": "Avannaata Kommunia",
+      "source_id": "gl-municipal-pop-202601",
+      "method": "published",
+      "geometry_link": null
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2025-01-01",
+      "value": 66,
+      "unit": "persons",
+      "geography": "outside_municipalities",
+      "reporting_area_name": "Outside municipalities",
+      "source_id": "gl-municipal-pop-202601",
+      "method": "published",
+      "geometry_link": null
+    },
+    {
+      "entity_id": "territory:GL",
+      "domain": "Greenland",
+      "metric": "population",
+      "reference_date": "2026-01-01",
+      "value": 68,
+      "unit": "persons",
+      "geography": "outside_municipalities",
+      "reporting_area_name": "Outside municipalities",
+      "source_id": "gl-municipal-pop-202601",
+      "method": "published",
+      "geometry_link": null
+    },
+    {
+      "entity_id": "territory:FO",
+      "domain": "Faroe Islands",
+      "metric": "population",
+      "reference_date": "2026-01-01",
+      "value": 54981,
+      "unit": "persons",
+      "geography": "territory_total",
+      "source_id": "fo-pop-202601",
+      "method": "published"
+    },
+    {
+      "entity_id": "territory:NO-SV",
+      "domain": "Svalbard",
+      "metric": "population",
+      "reference_date": "2026-01-01",
+      "value": 2904,
+      "unit": "persons",
+      "geography": "territory_total",
+      "source_id": "sv-pop-202601",
+      "method": "published"
+    },
+    {
+      "entity_id": "territory:NO-SV",
+      "domain": "Svalbard",
+      "metric": "population",
+      "reference_date": "2026-01-01",
+      "value": 2512,
+      "unit": "persons",
+      "geography": "combined_settlement_reporting_group",
+      "reporting_area_name": "Longyearbyen and Ny-Ålesund",
+      "source_id": "sv-pop-202601",
+      "method": "published",
+      "geometry_link": null
+    },
+    {
+      "entity_id": "territory:NO-SV",
+      "domain": "Svalbard",
+      "metric": "population",
+      "reference_date": "2026-01-01",
+      "value": 392,
+      "unit": "persons",
+      "geography": "combined_settlement_reporting_group",
+      "reporting_area_name": "Barentsburg and Pyramiden",
+      "source_id": "sv-pop-202601",
+      "method": "published",
+      "geometry_link": null
+    }
+  ],
+  "unavailable": [
+    {
+      "entity_id": "territory:NO-JM",
+      "metric": "population",
+      "value": null,
+      "reason": "No conventional resident population series acquired; no zero or staffing estimate inferred."
+    }
+  ],
+  "coverage_rules": [
+    "Do not aggregate into existing Norway, Denmark or Scandinavia statistical totals.",
+    "Do not use settlement-group observations as individual settlement populations.",
+    "Do not distribute municipality totals across territory geometry or ice.",
+    "Only the specific reference periods and areas listed are covered; all other observations are unavailable."
+  ],
+  "validation": {
+    "checks": [
+      "Greenland 2025 and 2026 municipal and outside-municipality totals reconcile with published territory total.",
+      "Svalbard published grouped observations reconcile with published total.",
+      "Source dates, reporting scope and units recorded."
+    ],
+    "limitations": [
+      "No raw API response hashes; manually transcribed source publication snapshot.",
+      "Greenland municipal boundary geometries and source identifiers not acquired; joins by reporting area name are not authorized for runtime until verified.",
+      "No cross-domain harmonization or ranking."
+    ]
+  }
+}
