@@ -143,6 +143,17 @@ async def run(browser,url,ok,errors,out):
                 assert len([r for r in detail["resources"] if r["name"].endswith("/nuuk.json")])==1,detail
                 costs.append({"viewport":"phone" if mobile else "desktop","phase":"nuuk-2km",**detail})
                 await page.screenshot(path=str(Path(out)/("nuuk-detail-phone.png" if mobile else "nuuk-detail-desktop.png")))
+                if not mobile:
+                    selection=await page.evaluate("()=>__app.shareInfo().selection")
+                    assert selection["kind"]=="place" and selection["name"]=="Nuuk" and "Greenland" in selection["sub"],selection
+                    share=page.get_by_role("button",name="Share this view",exact=True)
+                    await share.click()
+                    async with page.expect_download() as pending_download:
+                        await page.get_by_role("button",name="Download image",exact=False).click()
+                    download=await pending_download.value
+                    assert download.suggested_filename=="nordicciv-terrain-nuuk.png"
+                    await download.save_as(Path(out)/"nuuk-export.png")
+                    await share.click()
                 await select("territory:FO","Tórshavn","ne-place:1159146943")
                 await expect(panel).to_contain_text("selected ponds and streams")
                 await activate(panel.get_by_role("button",name="Explore detailed 2 km view"))

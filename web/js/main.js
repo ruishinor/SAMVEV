@@ -944,13 +944,18 @@ async function main() {
     c.fillRect(0, 0, W, H);
   }
 
-  const shareInfo = () => ({
-    renderMap: renderShareMap,
-    lens: state.lens,
-    formatValue: (lens, t) => formatLensValue(lens, lensValueAt(lens, t)),
-    selection: state.selectedCity ? { kind: "city", name: state.selectedCity.name }
-      : state.selectedState != null ? { kind: "state", name: stateName(state.selectedState) } : null,
-  });
+  const shareInfo = () => {
+    const territory = state.selectedTerritory;
+    return {
+      renderMap: renderShareMap,
+      lens: state.lens,
+      formatValue: (lens, t) => formatLensValue(lens, lensValueAt(lens, t)),
+      selection: territory?.placeName ? { kind: "place", name: territory.placeName, sub: territory.name }
+        : territory ? { kind: "territory", name: territory.name }
+        : state.selectedCity ? { kind: "city", name: state.selectedCity.name }
+        : state.selectedState != null ? { kind: "state", name: stateName(state.selectedState) } : null,
+    };
+  };
   const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const share = initShare({
     button: document.getElementById("btn-share"),

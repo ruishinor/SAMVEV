@@ -109,7 +109,7 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
     const populationRows=p.population.slice().sort((a,b)=>b.reference_date.localeCompare(a.reference_date)||a.geography.localeCompare(b.geography))
       .map(r=>"<tr><td>"+esc(r.reporting_area_name||"Territory total")+"</td><td>"+esc(r.reference_date)+"</td><td>"+r.value.toLocaleString("en-GB")+"</td></tr>").join("");
     const affiliation=entity.affiliation==="DK"?"Self-governing territory within the Kingdom of Denmark.":"Norwegian territory.";
-    app.state.selectedTerritory={id,name,placeId:place?.id||null};
+    app.state.selectedTerritory={id,name,placeId:place?.id||null,placeName:place?.name||null};
     showPanel({kind:"territory",id:place?.id||id,stripe:"#547d88",title:place?.name||name,sub:esc(place?name:affiliation),
       sections:[
         {title:"Geography",html:"<p>"+esc(affiliation)+" "+safeLink(entity.legal_source,"Legal status")+"</p><p>"+(place?esc(place.lat.toFixed(4)+"°, "+place.lon.toFixed(4)+"° (approximate place coordinates from Natural Earth)"):(p.land[0].source_publisher==="Norsk Polarinstitutt"?"Jan Mayen coastline from the Norwegian Polar Institute’s J50 map data (1:50,000).":"Generalized Natural Earth coastlines and mapped glaciated areas."))+"</p>"},

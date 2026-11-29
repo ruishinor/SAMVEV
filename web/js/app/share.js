@@ -2,8 +2,7 @@
 import { drawIcon, hasIcon } from "../icons.js";
 import { icon } from "../ui/icon.js";
 
-// The address printed on shared images. Set it to the published site (e.g. "example.com/us-atlas"); when left
-// empty, the page's own host and path are used, except on a local dev server, where SITE_FALLBACK is printed.
+// Use the published map address on shared images and the product name on local previews.
 export const SITE_URL = "";
 const SITE_FALLBACK = "NordicCiv";
 
@@ -25,7 +24,12 @@ export const IMG_H = 900;
 export const CAPTION_H = 118;
 const SERIF = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
 const SANS = '-apple-system, "Segoe UI", system-ui, sans-serif';
-const CREDIT = "Data: Census ACS, BEA, NOAA, USGS/MRLC, EIA, Natural Earth";
+const CREDIT = "Natural Earth, NOAA ETOPO, Norwegian Polar Institute and OpenStreetMap";
+const INK = "#d4e9df";
+const DIM = "#b6c5c5";
+const ACCENT = "#87b4b1";
+const compass = new Image(64, 64);
+compass.src = new URL("../../logo.svg", import.meta.url).href;
 
 async function copyText(text) {
   try {
@@ -87,39 +91,26 @@ export function composeImage(info, { height = IMG_H } = {}) {
   g.addColorStop(1, "#111a25");
   ctx.fillStyle = g;
   ctx.fillRect(0, y0, IMG_W, CAPTION_H);
-  ctx.fillStyle = "#c9a45c";
+  ctx.fillStyle = ACCENT;
   ctx.fillRect(0, y0, IMG_W, 3);
   ctx.fillStyle = "rgba(0,0,0,.6)";
   ctx.fillRect(0, y0 + 3, IMG_W, 1);
-  ctx.fillStyle = "rgba(236,208,142,.25)";
+  ctx.fillStyle = "rgba(135,180,177,.25)";
   ctx.fillRect(0, y0 + 7, IMG_W, 1);
   const cy = y0 + CAPTION_H / 2 + 3;
 
   // Emblem + title
-  const ex = 64;
-  ctx.beginPath();
-  ctx.arc(ex, cy, 30, 0, Math.PI * 2);
-  ctx.fillStyle = "#120d06";
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(ex, cy, 28, 0, Math.PI * 2);
-  ctx.fillStyle = "#c9a45c";
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(ex, cy, 24.5, 0, Math.PI * 2);
-  ctx.fillStyle = "#2a4d8f";
-  ctx.fill();
-  star(ctx, ex, cy + 1, 14, 6, "#f8f0d8");
+  if (compass.complete && compass.naturalWidth) ctx.drawImage(compass, 32, cy - 32, 64, 64);
 
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = "#ecd08e";
+  ctx.fillStyle = INK;
   ctx.font = `bold 36px ${SERIF}`;
   spaced(ctx, 5);
-  ctx.fillText("UNITED STATES", 112, cy + 2);
+  ctx.fillText("NORDICCIV", 112, cy + 2);
   spaced(ctx, 0);
-  ctx.fillStyle = "#b9ab88";
-  ctx.font = `italic 17px ${SERIF}`;
-  ctx.fillText("A strategy-map atlas of the real economy", 114, cy + 28);
+  ctx.fillStyle = DIM;
+  ctx.font = `17px ${SANS}`;
+  ctx.fillText("Scandinavia and the North Atlantic", 114, cy + 28);
 
   // Lens + legend ramp
   const mx = 640;
@@ -127,7 +118,7 @@ export function composeImage(info, { height = IMG_H } = {}) {
   const iconOk = (id) => id && hasIcon(id);
   const lensIcon = lens ? (iconOk(lens.icon) ? lens.icon : null) : "terrain";
   if (lensIcon) drawIcon(ctx, lensIcon, mx + 20, cy - 16, 40, { shadow: true });
-  ctx.fillStyle = "#ecd08e";
+  ctx.fillStyle = INK;
   ctx.font = `24px ${SERIF}`;
   spaced(ctx, 1.5);
   ctx.fillText((lens ? lens.name : "Terrain").toUpperCase() + (lens ? " LENS" : ""), mx + 50, cy - 8);
@@ -141,7 +132,7 @@ export function composeImage(info, { height = IMG_H } = {}) {
     ctx.fillStyle = rg;
     ctx.fillRect(rx, ry, rw, rh);
     ctx.font = `14px ${SANS}`;
-    ctx.fillStyle = "#d8cba8";
+    ctx.fillStyle = INK;
     ctx.textAlign = "left";
     ctx.fillText("≤ " + info.formatValue(lens, 0), rx, ry + rh + 18);
     ctx.textAlign = "right";
@@ -149,8 +140,8 @@ export function composeImage(info, { height = IMG_H } = {}) {
     ctx.textAlign = "left";
   } else {
     ctx.font = `15px ${SANS}`;
-    ctx.fillStyle = "#b9ab88";
-    ctx.fillText("Land cover, relief, rivers and resources", mx + 50, cy + 16);
+    ctx.fillStyle = DIM;
+    ctx.fillText("Land, water and selected local detail", mx + 50, cy + 16);
   }
 
   // Selection, credits, site
@@ -159,26 +150,24 @@ export function composeImage(info, { height = IMG_H } = {}) {
   const sel = info.selection;
   if (sel?.name) {
     ctx.font = `13px ${SANS}`;
-    ctx.fillStyle = "#b9ab88";
-    spaced(ctx, 2);
-    ctx.fillText(sel.kind === "state" ? "STATE" : "CITY", rx, cy - 30);
-    spaced(ctx, 0);
+    ctx.fillStyle = DIM;
+    const kind = { state: "Region", city: "Municipality", territory: "Territory", place: "Place" }[sel.kind];
+    ctx.fillText(fit(ctx, sel.sub || kind || "Selection", 460), rx, cy - 30);
     ctx.font = `bold 24px ${SERIF}`;
-    ctx.fillStyle = "#f3e6c4";
+    ctx.fillStyle = INK;
     ctx.fillText(fit(ctx, sel.name, 460), rx, cy - 6);
   }
   ctx.font = `14px ${SANS}`;
-  ctx.fillStyle = "#b9ab88";
+  ctx.fillStyle = DIM;
   ctx.fillText(CREDIT, rx, cy + 20);
   ctx.font = `bold 17px ${SERIF}`;
-  ctx.fillStyle = "#c9a45c";
+  ctx.fillStyle = ACCENT;
   spaced(ctx, 1);
   ctx.fillText(siteLabel(), rx, cy + 42);
   spaced(ctx, 0);
   ctx.textAlign = "left";
 
-  // Thin gold frame around the whole picture
-  ctx.strokeStyle = "rgba(201,164,92,.85)";
+  ctx.strokeStyle = ACCENT;
   ctx.lineWidth = 2;
   ctx.strokeRect(1, 1, IMG_W - 2, imgH - 2);
   return cv;
@@ -189,18 +178,6 @@ function fit(ctx, text, maxW) {
   let t = text;
   while (t.length > 3 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1);
   return t + "…";
-}
-
-function star(ctx, x, y, R, r, color) {
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const rr = i % 2 ? r : R;
-    ctx[i ? "lineTo" : "moveTo"](x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-  }
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
 }
 
 /**
