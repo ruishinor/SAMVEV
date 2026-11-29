@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "pilot": "lillestrom",
+  "source": "Statens vegvesen, Nasjonal vegdatabank",
+  "licence": "NLOD 1.0",
+  "licenceUrl": "https://data.norge.no/nlod/no/1.0",
+  "attribution": "Statens vegvesen, NVDB",
+  "snapshot": "live NVDB query at retrieval timestamp",
+  "sourceRevision": "5aa06cb38533efe6a274b46d449d092a66bba01f",
+  "sourceTileIndexSha256": "7b812e391d28ec4db7e492bd09caa21569cc4cd5202c66dcf155d1862f0024e6",
+  "sourceManifest": {
+    "file": "source.json",
+    "bytes": 3663,
+    "sha256": "d279497eeeaacab759a5607b92f24ffd22bf110a94894a28db9bbb1779f8439f"
+  },
+  "sourceProjection": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+  "projection": {
+    "proj4": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=km +no_defs",
+    "x0_km": -835.7163238994208,
+    "y1_km": 1100.1781580587192,
+    "note": "map x = projected x - x0_km; map y = y1_km - projected y (km, y down)"
+  },
+  "tileSpanKm": 3.84,
+  "boundsMapKm": [
+    606.72,
+    1424.64,
+    622.08,
+    1440.0
+  ],
+  "tileCount": 16,
+  "tileBytes": 40413,
+  "sourceParts": 306,
+  "fragments": 311,
+  "vertexCount": 1649,
+  "maxUncompressedTileBytes": 41655,
+  "coverage": "Mapped features in the selected Lillestrøm tiles. Coverage varies by source.",
+  "tiles": [
+    {
+      "key": "0-158-371",
+      "x": 158,
+      "y": 371,
+      "path": "tiles/0-158-371-7d992911ca9c.bin",
+      "boundsProjectedM": [
+        -228996.32389942076,
+        -328301.84194128076,
+        -225156.32389942076,
+        -324461.84194128076
+      ],
+      "features": 17,
+      "bytes": 1833,
+      "sha256": "7d992911ca9c6684927e16c38a10a68dc7a1744859ceca68732c956a621e9ad6",
+      "level": 0
+    },
+    {
+      "key": "0-159-371",
+      "x": 159,
+      "y": 371,
+      "path": "tiles/0-159-371-04c81338fc54.bin",
+      "boundsProjectedM": [
+        -225156.32389942076,
+        -328301.84194128076,
+        -221316.32389942076,
+        -324461.84194128076
+      ],
+      "features": 1,
+      "bytes": 290,
+      "sha256": "04c81338fc54ab7c162379740039d3a5fa6555f5a060bd792eb133afb1e1337e",
+      "level": 0
+    },
+    {
+      "key": "0-160-371",
+      "x": 160,
+      "y": 371,
+      "path": "tiles/0-160-371-67ffeb52f53f.bin",
+      "boundsProjectedM": [
+        -221316.32389942076,
+        -328301.84194128076,
+        -217476.32389942076,
+        -324461.84194128076
+      ],
+      "features": 14,
+      "bytes": 1750,
+      "sha256": "67ffeb52f53f5338f87b633435fee46463b0e0e449f8121d753c659e2261c967",
+      "level": 0
+    },
+    {
+      "key": "0-161-371",
+      "x": 161,
+      "y": 371,
+      "path": "tiles/0-161-371-883bfdfaecb4.bin",
+      "boundsProjectedM": [
+        -217476.32389942076,
+        -328301.84194128076,
+        -213636.32389942076,
+        -324461.84194128076
+      ],
+      "features": 7,
+      "bytes": 892,
+      "sha256": "883bfdfaecb46c044cc31a11289407019d475df7687d9545d9362d90be16760b",
+      "level": 0
+    },
+    {
+      "key": "0-158-372",
+      "x": 158,
+      "y": 372,
+      "path": "tiles/0-158-372-a37bb8423e2e.bin",
+      "boundsProjectedM": [
+        -228996.32389942076,
+        -332141.84194128076,
+        -225156.32389942076,
+        -328301.84194128076
+      ],
+      "features": 39,
+      "bytes": 3797,
+      "sha256": "a37bb8423e2ec4e2157123a3b321bbea849a10c42d628f094b83c73b9f8f4a83",
+      "level": 0
+    },
+    {
+      "key": "0-159-372",
+      "x": 159,
+      "y": 372,
+      "path": "tiles/0-159-372-9f4051bbbfeb.bin",
+      "boundsProjectedM": [
+        -225156.32389942076,
+        -332141.84194128076,
+        -221316.32389942076,
+        -328301.84194128076
+      ],
+      "features": 28,
+      "bytes": 3784,
+      "sha256": "9f4051bbbfeb4439797058c0d767ea4937eed34e4953c8cb70d553d9827979a4",
+      "level": 0
+    },
+    {
+      "key": "0-160-372",
+      "x": 160,
+      "y": 372,
+      "path": "tiles/0-160-372-7d709e30c78e.bin",
+      "boundsProjectedM": [
+        -221316.32389942076,
+        -332141.84194128076,
+        -217476.32389942076,
+        -328301.84194128076
+      ],
+      "features": 12,
+      "bytes": 1322,
+      "sha256": "7d709e30c78ede890663a2bb213b3e77031a243715d259ab1944a1880faed78d",
+      "level": 0
+    },
+    {
+      "key": "0-161-372",
+      "x": 161,
+      "y": 372,
+      "path": "tiles/0-161-372-adb78c118628.bin",
+      "boundsProjectedM": [
+        -217476.32389942076,
+        -332141.84194128076,
+        -213636.32389942076,
+        -328301.84194128076
+      ],
+      "features": 0,
+      "bytes": 65,
+      "sha256": "adb78c118628d6cd461c68d6f065b0f5ef01b899533ca4e0a1004fd00a531274",
+      "level": 0
+    },
+    {
+      "key": "0-158-373",
+      "x": 158,
+      "y": 373,
+      "path": "tiles/0-158-373-59bd90b9fe54.bin",
+      "boundsProjectedM": [
+        -228996.32389942076,
+        -335981.84194128076,
+        -225156.32389942076,
+        -332141.84194128076
+      ],
+      "features": 78,
+      "bytes": 10725,
+      "sha256": "59bd90b9fe54cf128cb9fbc5fe5c3941fca04d81f6ab3b39c9f4b326da3baa2e",
+      "level": 0
+    },
+    {
+      "key": "0-159-373",
+      "x": 159,
+      "y": 373,
+      "path": "tiles/0-159-373-2ed26eb5b7eb.bin",
+      "boundsProjectedM": [
+        -225156.32389942076,
+        -335981.84194128076,
+        -221316.32389942076,
+        -332141.84194128076
+      ],
+      "features": 60,
+      "bytes": 6471,
+      "sha256": "2ed26eb5b7eb11f6503c6f3ac6b5e3f52006ddd6197eb77ea73fa2bf9ac09909",
+      "level": 0
+    },
+    {
+      "key": "0-160-373",
+      "x": 160,
+      "y": 373,
+      "path": "tiles/0-160-373-632f1af0cc47.bin",
+      "boundsProjectedM": [
+        -221316.32389942076,
+        -335981.84194128076,
+        -217476.32389942076,
+        -332141.84194128076
+      ],
+      "features": 22,
+      "bytes": 3703,
+      "sha256": "632f1af0cc47fa130bf22d9362ea80853910bdefbcf06292cb34c992fc6b06be",
+      "level": 0
+    },
+    {
+      "key": "0-161-373",
+      "x": 161,
+      "y": 373,
+      "path": "tiles/0-161-373-35dd167e6735.bin",
+      "boundsProjectedM": [
+        -217476.32389942076,
+        -335981.84194128076,
+        -213636.32389942076,
+        -332141.84194128076
+      ],
+      "features": 14,
+      "bytes": 2408,
+      "sha256": "35dd167e673584d5ffd6d01a41fdadc41da43554d82c69920df1dea4cd233b51",
+      "level": 0
+    },
+    {
+      "key": "0-158-374",
+      "x": 158,
+      "y": 374,
+      "path": "tiles/0-158-374-ab71cf83c948.bin",
+      "boundsProjectedM": [
+        -228996.32389942076,
+        -339821.84194128076,
+        -225156.32389942076,
+        -335981.84194128076
+      ],
+      "features": 6,
+      "bytes": 619,
+      "sha256": "ab71cf83c948861c19bfff22d03ab40451231c2b854516754af49d949cdfc3f6",
+      "level": 0
+    },
+    {
+      "key": "0-159-374",
+      "x": 159,
+      "y": 374,
+      "path": "tiles/0-159-374-ce44aa97ae24.bin",
+      "boundsProjectedM": [
+        -225156.32389942076,
+        -339821.84194128076,
+        -221316.32389942076,
+        -335981.84194128076
+      ],
+      "features": 3,
+      "bytes": 440,
+      "sha256": "ce44aa97ae245aefe56ee1cc6b38e48a9c768e1fb5112ba604431f956f680f11",
+      "level": 0
+    },
+    {
+      "key": "0-160-374",
+      "x": 160,
+      "y": 374,
+      "path": "tiles/0-160-374-87dea93d2212.bin",
+      "boundsProjectedM": [
+        -221316.32389942076,
+        -339821.84194128076,
+        -217476.32389942076,
+        -335981.84194128076
+      ],
+      "features": 4,
+      "bytes": 730,
+      "sha256": "87dea93d2212b5d3f8a3990702ea8eb693b0dfc1878d89ae385e012263807d5b",
+      "level": 0
+    },
+    {
+      "key": "0-161-374",
+      "x": 161,
+      "y": 374,
+      "path": "tiles/0-161-374-71b0c7e81fa1.bin",
+      "boundsProjectedM": [
+        -217476.32389942076,
+        -339821.84194128076,
+        -213636.32389942076,
+        -335981.84194128076
+      ],
+      "features": 6,
+      "bytes": 1584,
+      "sha256": "71b0c7e81fa131d998761f82a8918d4d90a4ce98b7f98bd8c28d72b8122e05c6",
+      "level": 0
+    }
+  ]
+}
