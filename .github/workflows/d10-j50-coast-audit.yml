@@ -1,0 +1,83 @@
+name: D10 J50 coastline source audit
+on:
+  push:
+    branches: [fix/d10-geographical-continuity]
+    paths: [.github/workflows/d10-j50-coast-audit.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'ruishinor/nordicciv' && github.ref == 'refs/heads/fix/d10-geographical-continuity'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install 'shapely>=2,<3' 'pyproj>=3.6,<4'
+      - name: Acquire complete NPI J50 land polygons and audit projected area
+        run: |
+          python - <<'PY'
+          import datetime, hashlib, json, math, urllib.parse, urllib.request
+          from pathlib import Path
+          from pyproj import Transformer
+          from shapely.geometry import shape, mapping
+          from shapely.ops import transform
+          from shapely import union_all
+          base = 'https://geodata.npolar.no/arcgis/rest/services/Basisdata/NP_Basiskart_JanMayen_WMTS_25829/MapServer/368'
+          out = Path('tests/results/d10-j50')
+          out.mkdir(parents=True, exist_ok=True)
+          def request(url, **params):
+              with urllib.request.urlopen(url+'?'+urllib.parse.urlencode(params), timeout=45) as response:
+                  data = response.read(20_000_001)
+              if len(data)>20_000_000: raise ValueError('source response exceeds budget')
+              result=json.loads(data)
+              if 'error' in result: raise ValueError(result['error'])
+              return result, data
+          metadata, raw = request(base, f='json')
+          (out/'layer.json').write_bytes(raw)
+          assert metadata['name']=='J50_Land_f' and metadata['geometryType']=='esriGeometryPolygon'
+          ids, raw = request(base+'/query', where='1=1', returnIdsOnly='true', f='json')
+          (out/'ids.json').write_bytes(raw)
+          keys=sorted(set(ids['objectIds']))
+          assert len(keys)==len(ids['objectIds']) and 0<len(keys)<=2000
+          features=[]
+          parts=[]
+          for start in range(0,len(keys),100):
+              batch=keys[start:start+100]
+              doc, raw=request(base+'/query', objectIds=','.join(map(str,batch)), outFields='*', returnGeometry='true', outSR='4326', f='geojson')
+              path=out/f'raw-{start:04}.geojson'
+              path.write_bytes(raw)
+              assert not doc.get('exceededTransferLimit')
+              assert len(doc['features'])==len(batch)
+              returned=[int(f['properties'][ids['objectIdFieldName']]) for f in doc['features']]
+              assert sorted(returned)==batch, (returned,batch)
+              features.extend(doc['features'])
+              parts.append({'file':path.name,'sha256':hashlib.sha256(raw).hexdigest()})
+          assert len(features)==len(keys)
+          world=json.loads(Path('web/data/world.json').read_text())
+          p=world['projection']
+          tr=Transformer.from_crs('EPSG:4326',p['proj4'],always_xy=True)
+          def frame(x,y,z=None):
+              px,py=tr.transform(x,y)
+              return px-p['x0_km'],p['y1_km']-py
+          geoms=[shape(f['geometry']) for f in features]
+          assert all(g.is_valid and not g.is_empty and g.geom_type in ('Polygon','MultiPolygon') for g in geoms)
+          assert all(-10.0<g.bounds[0]<g.bounds[2]<-6.0 and 70.0<g.bounds[1]<g.bounds[3]<72.0 for g in geoms)
+          projected=union_all([transform(frame,g) for g in geoms])
+          assert projected.is_valid and projected.geom_type in ('Polygon','MultiPolygon') and 300<projected.area<500
+          old=json.loads(Path('web/data/territories/NO-JM.json').read_text())
+          oldgeom=shape(old['land'][0]['geometry'])
+          assert oldgeom.intersects(projected)
+          report={'publisher':'Norsk Polarinstitutt','dataset':'J50 Kartdata / J50_Land_f','license':'CC BY 4.0','source':base,'catalog':'https://data.norge.no/en/datasets/85dc32c0-b3bd-329c-aa85-270c6d689f6d/j50-kartdata','retrieved_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'source_feature_count':len(features),'raw_parts':parts,'projection':{k:p[k] for k in ('proj4','x0_km','y1_km')},'area_km2':projected.area,'prior_area_km2':oldgeom.area,'symmetric_difference_km2':oldgeom.symmetric_difference(projected).area,'bbox':list(projected.bounds),'status':'staged_only'}
+          (out/'projected-land.json').write_text(json.dumps({'type':'Feature','properties':{'entity_id':'territory:NO-JM'},'geometry':mapping(projected)},allow_nan=False))
+          (out/'audit.json').write_text(json.dumps(report,indent=2,allow_nan=False))
+          print(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d10-j50-coast-audit
+          path: tests/results/d10-j50/
+          if-no-files-found: warn
