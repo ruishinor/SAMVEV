@@ -111,7 +111,9 @@ class Transport(Source):
                 raise ValueError("Ferry units changed")
             if table.startswith("FLYV") and not meta["unit"].startswith("1,000"):
                 raise ValueError("Aviation units changed")
-            tables[table] = {"url": "https://www.statbank.dk/"+table, "note": NOTES[table], "updated": meta["updated"], "unit_scale": 1000}
+            tables[table] = {"url": "https://www.statbank.dk/"+table, "note": NOTES[table], "updated": meta["updated"], "unit_scale": 1000,
+                             "publisher": self.info.publisher, "period": YEAR,
+                             "direction": "directed" if table.startswith("FLYV") else "combined"}
             cells = read_cells(self.path(table+".csv").read_text(encoding="utf-8-sig"), selection)
             audit[table] = {"requested": len(cells), "unavailable_or_zero": 0, "same_airport": 0, "published": 0}
             for key, value in cells.items():

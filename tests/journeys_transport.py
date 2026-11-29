@@ -20,6 +20,21 @@ async def run(browser, url, ok, errors):
             await expect(section).to_contain_text("1,146,000")
             await expect(section).to_contain_text("1,127,000")
             await expect(section).to_contain_text("no map line")
+            await expect(section).to_contain_text("Statistics Denmark")
+            await expect(section).to_contain_text("published in thousands")
+            # Exercise the additive contract without introducing fictitious production observations.
+            assert await page.evaluate("""async () => {
+              const {describeFlow, relatedFlows, mapped} = await import('/js/ext/transport/index.js');
+              const f = {origin:'region:A',destination:'region:B',directed:false,category:'rail',table:'example',unit:'passengers'};
+              const p = {period:'2024',tables:{example:{publisher:'Example publisher',period:'2023',unit_scale:1}},
+                nodes:{'region:A':{kind:'region',state:'NO-03',x:1,y:2},'region:B':{kind:'region',state:'NO-11',x:3,y:4}},
+                flows:[f]};
+              const d=describeFlow(p,f);
+              return d.publisher==='Example publisher' && d.period==='2023' &&
+                d.directionLabel==='direction not specified' && d.precision==='' &&
+                relatedFlows(p,'NO-03','region').length===1 && relatedFlows(p,'NO-03').length===0 &&
+                mapped(p,'rail').length===0;
+            }""")
             assert await page.evaluate("() => __app.transport.mapped().every(f => f.table !== 'FLYV34' && !f.id.startsWith('SKIB31:10205:'))")
             await section.locator("select").select_option("freight")
             await expect(section.locator("li:visible")).to_have_count(0)
