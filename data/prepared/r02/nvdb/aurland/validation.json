@@ -1,0 +1,21 @@
+{
+  "features": 42,
+  "classes": {
+    "bridge": 38,
+    "tunnel": 4
+  },
+  "missingGeometry": {},
+  "repaired": {},
+  "sourceObjects": 42,
+  "output": {
+    "file": "features.geojson.gz",
+    "bytes": 4993,
+    "sha256": "1440b79c538629ae63f24b0fa6d7ab1f4da9eecf9862eeb272f903a34c6b41fe"
+  },
+  "source": {
+    "file": "source.json",
+    "bytes": 2825,
+    "sha256": "eac3b3019cc7c4352269af39ea59cf584e0ebf95e918dc0555b0079caa9dc92e"
+  },
+  "limitations": "No inferred heights, surveyed accuracy, or routing; NVDB geometry may be road-centreline-derived."
+}
