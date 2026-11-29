@@ -1,0 +1,26 @@
+name: D10 environmental acquisition
+on:
+  push:
+    branches: [staging/d10-environment-10m]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Acquire and compile pinned environmental geography
+        run: |
+          python -m tools.d10_environment_10m --output tests/results/d10-environment-10m.json
+          sha256sum tests/results/d10-environment-10m.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d10-environment-10m
+          path: tests/results/d10-environment-10m.json
+          if-no-files-found: error
