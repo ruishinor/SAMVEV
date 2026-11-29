@@ -1,27 +1,35 @@
-name: SL03 bounded timetable acquisition
+name: SL03 retain pinned source receipt
 on:
   push:
     branches: [staging/sl03-bergen-service]
     paths:
-      - 'tools/sl03_timetable_sample.py'
       - '.github/workflows/sl03-timetable-sample.yml'
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
-  sample:
-    strategy:
-      fail-fast: false
-      matrix:
-        mode: [coach, rail]
+  retain:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Acquire and extract selected static timetable
-        run: python3 tools/sl03_timetable_sample.py ${{ matrix.mode }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: sl03-${{ matrix.mode }}-receipt
-          path: sl03-${{ matrix.mode }}-receipt.json
-          if-no-files-found: error
-          retention-days: 7
+          name: sl03-coach-receipt
+          run-id: 46300050138
+          github-token: ${{ github.token }}
+          path: /tmp/sl03-receipt
+      - name: Verify and retain the exact downloaded receipt
+        run: |
+          set -euo pipefail
+          receipt=/tmp/sl03-receipt/sl03-coach-receipt.json
+          echo "66732e95628739ab8ab4b7e52c0e265771d52c083fefb77bb73c06849610069d  $receipt" | sha256sum -c -
+          test "$(wc -c < "$receipt")" = 1488521
+          gzip -n -9 -c "$receipt" > data/prepared/sl03/coach-receipt.json.gz
+          gzip -dc data/prepared/sl03/coach-receipt.json.gz | sha256sum
+          sha256sum data/prepared/sl03/coach-receipt.json.gz
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/prepared/sl03/coach-receipt.json.gz
+          git commit -m "SL03R: retain exact reviewed public timetable receipt"
+          git push origin HEAD:refs/heads/staging/sl03-bergen-service

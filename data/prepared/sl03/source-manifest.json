@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "partial-source-acquired; graph and runtime gated",
+  "status": "dated partial service packet; no eligible full alternative or existing edge geometry verified",
   "baseline_revision": "b4e0a5f2d6c0a526a22267425c272e1377f6c5ee",
   "exercise_id": "s02a2-oslo-bergen-rail",
   "existing_connection_ids": [
@@ -18,7 +18,7 @@
     "shape_id": null,
     "geometry": null,
     "graph_eligibility": false,
-    "reason": "Native dated eastern VY450 trips and published shapes acquired; full Oslo–Bergen itinerary and transfer still not established; no graph eligibility."
+    "reason": "Eight candidate VY450 trips with five native shapes on the same 2026-12-01 service date. Filtered sample contains Oslo–Beitostølen, Oslo–Årdalstangen and Fagernes–Oslo patterns only; no Bergen terminal in retained sample. Does not establish absence of other services or valid transfer. Do not map these shapes to rail edges."
   },
   "sources": [
     {
@@ -84,6 +84,54 @@
     "candidate_count": 8,
     "sample_count": 4,
     "limitations": "All four sampled patterns are eastern-side patterns; original capped selection did not cover Bergen-side candidates. No direct trip containing both matching terminal names was found by this filter. Re-extract only from the identical raw feed hash once to correct the omission; raw feed was not retained. No service or graph claim.",
-    "local_checks": "Receipt checksum verified; WGS84 geodesic lengths 225.738,224.080,311.018,185.718 km; EPSG:3035 point-to-shape distances 0.0m at all retained stop coordinates, zero order reversals >100m, zero endpoint gaps. Internal consistency only; no independent control points or app rendering."
-  }
+    "local_checks": "Receipt checksum verified; WGS84 geodesic lengths 225.738,224.080,311.018,185.718 km; EPSG:3035 point-to-shape distances 0.0m at all retained stop coordinates, zero order reversals >100m, zero endpoint gaps. Internal consistency only; no independent control points or app rendering.",
+    "corrected": {
+      "head": "0694cc2b7062a16ec7f5beeffd22680ef12d40b9",
+      "run": 46300050138,
+      "job": 141462651374,
+      "artifact": 15325357294,
+      "source_sha256": "e0fdc14b07c865f1becf3df7b8fb69126db6d839f9cab8d010cfb636a5df95b5",
+      "receipt_sha256": "66732e95628739ab8ab4b7e52c0e265771d52c083fefb77bb73c06849610069d",
+      "receipt_bytes": 1488521,
+      "source_bytes": 18580006,
+      "service_date": "2026-12-01",
+      "timezone": "Europe/Oslo",
+      "native_route_id": "VYX:Line:31",
+      "sample_count": 8,
+      "shape_count": 5,
+      "geometry_kind": "published_scheduled_service_pattern",
+      "raw_coordinates": "EPSG:4326 longitude/latitude",
+      "retention_path": "data/prepared/sl03/coach-receipt.json.gz",
+      "retention_status": "Verify branch commit and decompressed SHA before relying on this path",
+      "local_validation": {
+        "calendar_active": 8,
+        "nondecreasing_stop_times": 8,
+        "shape_lengths_km": [
+          225.738,
+          224.08,
+          311.018,
+          185.718,
+          312.353
+        ],
+        "max_stop_to_shape_distance_m": 0,
+        "order_reversals_over_100m": 0,
+        "method": "Python pyproj WGS84 geodesic lengths and repository LAEA parameters, Shapely projected stop distances and along-line ordering. Internal source consistency, not independent alignment validation."
+      }
+    },
+    "rail_attempt": {
+      "run": 46300050138,
+      "job": 141462650967,
+      "url": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_vyg-aggregated-gtfs.zip",
+      "result": "download exceeds 64 MiB bound; no receipt, no rail geometry acquired",
+      "decision": "Do not increase the bound or retry the broad feed. Seek a genuinely narrower static route export or appropriately scoped licensed infrastructure geometry and verified service membership."
+    }
+  },
+  "gaps": [
+    "No complete Oslo–Bergen alternative or independently verified terminal crosswalk.",
+    "No source-linked geometry for either existing rail edge.",
+    "No graph or simulation cost changes; the seven original scenario packets remain unchanged.",
+    "Existing Canvas drawing and hit testing remain schematic; no new rendered route or touch acceptance.",
+    "No historical trajectory or service capacity claim.",
+    "No external control-point validation of coach shapes."
+  ]
 }
