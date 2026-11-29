@@ -28,7 +28,8 @@ class ExtendedGeography(unittest.TestCase):
                 self.assertGreater(n,0);self.assertIn(v,range(5));counts[v]+=n
         self.assertEqual(counts,s["counts"])
         self.assertTrue(all(n>0 for n in counts))
-        self.assertEqual(len(p["sources"]),5)
+        self.assertEqual(len(p["sources"]),6)
+        self.assertTrue(any(r.get("relief_gap") for r in p["context"]["polygons"]))
         self.assertEqual({r["id"] for r in p["outline"]},set(t["coverage"]))
         self.assertGreater(len(p["context"]["polygons"]),100)
         self.assertLess((ROOT/"web/data/extended-geography.json").stat().st_size,800000)

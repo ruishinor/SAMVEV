@@ -85,6 +85,10 @@ export function compileExtended(world, manifest, packets, sources, project, sour
   // Context uses full-world input but clips the far southern cap outside the
   // Nordic camera's navigable region; never project across the LAEA antipode.
   const mapped=new Set(["NOR","SWE","DNK","GRL","FRO","SJM"]);
+  const adjacent=new Set(["BEL","BLR","CZE","DEU","EST","FIN","ISL","LTU","LVA","NLD","POL","RUS","UKR"]);
+  // The legacy relief explicitly omits these countries. The lake-cut source
+  // supplies their context inside the rectangle as well.
+  const reliefGaps=new Set(["BLR","RUS","UKR"]);
   function compact(r,tolerance){
     const q=r.map(([x,y])=>[Math.round(x/tolerance)*tolerance,Math.round(y/tolerance)*tolerance]);
     const out=[];
@@ -93,13 +97,22 @@ export function compileExtended(world, manifest, packets, sources, project, sour
     if(out[0][0]!==out[out.length-1][0]||out[0][1]!==out[out.length-1][1])out.push(out[0]);
     return out.flat();
   }
+  function deltaRing(ring){
+    return ring.map((coordinate,i)=>i<2?coordinate:coordinate-ring[i-2]);
+  }
   const context=[];
-  for(const f of sources[4].features){
-    const code=f.properties.ADM0_A3;
-    if(mapped.has(code))continue;
-    for(const poly of polys(f.geometry)){
-      const rings=poly.map(r=>compact(projected(r,-35),2)).filter(r=>r.length>=8);
-      if(rings.length)context.push({shade:f.properties.CONTINENT==="Europe"?1:0,rings});
+  for(const [features,regional] of [[sources[4].features,false],[sources[5].features,true]]){
+    for(const f of features){
+      const code=f.properties.ADM0_A3;
+      if(mapped.has(code)||adjacent.has(code)!==regional)continue;
+      for(const poly of polys(f.geometry)){
+        const rings=poly.map(r=>compact(projected(r,-35),2)).filter(r=>r.length>=8);
+        if(!rings.length)continue;
+        const record={shade:f.properties.CONTINENT==="Europe"?1:0,rings:regional?rings.map(deltaRing):rings};
+        if(regional)record.delta=true;
+        if(reliefGaps.has(code))record.relief_gap=true;
+        context.push(record);
+      }
     }
   }
   const outline=[];
@@ -149,6 +162,14 @@ const sourceInfo=[
     "name": "context",
     "git_blob_sha1": "1e6ab74c7042f97013be69ceec798be8e1aff27d",
     "path": "geojson/ne_110m_admin_0_countries.geojson",
+    "version": "v5.1.2",
+    "publisher": "Natural Earth",
+    "license": "Public domain"
+  },
+  {
+    "name": "regional_context",
+    "git_blob_sha1": "b1b4126e95fecca261e8e0c198357531df5f5a91",
+    "path": "geojson/ne_10m_admin_0_countries_lakes.geojson",
     "version": "v5.1.2",
     "publisher": "Natural Earth",
     "license": "Public domain"

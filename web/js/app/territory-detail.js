@@ -56,14 +56,19 @@ export function installTerritoryDetail(app,invalidate,projection){
     },packets);
     return packets.get(key)||null;
   }
-  function drawImage(ctx,img,b){ctx.imageSmoothingEnabled=false;ctx.drawImage(img,b[0],b[1],b[2]-b[0],b[3]-b[1]);}
+  function drawImage(ctx,img,b,smooth=false){
+    ctx.imageSmoothingEnabled=smooth;
+    ctx.drawImage(img,b[0],b[1],b[2]-b[0],b[3]-b[1]);
+  }
   function drawOverview(ctx,v,id,land){
     if(!index)return;
+    const opacity=Math.min(1,Math.max(0,(app.cam.w/app.cam.scale-12)/24));
+    if(!opacity)return;
     const desc=index.overview.find(x=>x.entity_id===id);
     if(!desc||!overlaps(desc.bounds,v))return;
     const img=image(desc.image);
     if(!img)return;
-    ctx.save();ctx.clip(land,"evenodd");drawImage(ctx,img,desc.bounds);ctx.restore();
+    ctx.save();ctx.clip(land,"evenodd");ctx.globalAlpha*=opacity;drawImage(ctx,img,desc.bounds);ctx.restore();
   }
   function drawLocal(ctx,v,id,o){
     if(!index||app.cam.w/app.cam.scale>12)return;
@@ -77,7 +82,7 @@ export function installTerritoryDetail(app,invalidate,projection){
         ctx.fillStyle=OCEAN_DEEP_CSS;ctx.fill(m.sea,"evenodd");
         ctx.fillStyle="#789078";ctx.fill(m["coastal-land"],"evenodd");
         const img=image(part.p.image);
-        if(img){ctx.save();ctx.clip(m["coastal-land"],"evenodd");drawImage(ctx,img,desc.bounds);ctx.restore();}
+        if(img){ctx.save();ctx.clip(m["coastal-land"],"evenodd");drawImage(ctx,img,desc.bounds,part.p.image.style==="shaded-relief");ctx.restore();}
         ctx.fillStyle="#527f98";ctx.fill(m["mapped-inland-water"],"evenodd");
       }
       for(const f of part.features){
@@ -104,6 +109,7 @@ export function installTerritoryDetail(app,invalidate,projection){
   }
   return {ready,drawOverview,drawLocal,coastalHit,
     byId:id=>index?.details.find(x=>x.id===id)||null,
-    pilot:(id,xy)=>index?.details.find(x=>x.entity_id===id&&(!xy||contains(x.bounds,xy)))||null,
+    pilot:(id,place)=>index?.details.find(x=>x.entity_id===id&&
+      (!place||x.place_id===place.id||contains(x.bounds,place.xy)))||null,
     stats:()=>({index:!!index,images:[...images.keys()],packets:[...packets.keys()],pending:[...pending.keys()],failed:[...failed],metrics:[...metrics]})};
 }

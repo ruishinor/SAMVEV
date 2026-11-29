@@ -1,5 +1,9 @@
 # D10 owner acceptance correction
 
+## Current checks
+
+The mobile reset correction in `4c280b5` passed [GitHub validation](https://github.com/ruishinor/nordicciv/actions/runs/46291338766). The subsequent candidate moves the desktop minimap above its buttons and separates the mobile inspector restore button from the terrain control. The browser journey covers full and regional minimap views, desktop drag, mobile taps, keyboard reset, inspector restoration and the 2 km Nuuk and Tórshavn views. The [geographical continuity notes](GEOGRAPHICAL_CONTINUITY.md) describe the ocean, land and local detail changes. The findings below refer to earlier builds.
+
 Recording 2026-11-29 (45.67 s) shows legacy map footprint, plain intervening ocean, absent geographic context, generalized territory fills and an intrusive bright minimap viewport cue. Latest Vercel production metadata identifies overview-only commit ee42ac4b, not the consolidated D10 branch. Do not claim fixes are live merely because a development commit exists.
 
 Owner supersedes the previous always-visible viewport indicator: hide until both camera extents are at most 75% of the overview extent, before applying minimum size or clamping. Use a single muted 1 CSS px stroke without a halo or fill. Keep existing navigation and reset. Header compass and favicon now share a small-size static variant of the opening compass. The owner says top right; prior screenshots and recording locate the compass at top left. No arbitrary alteration of unrelated top-right controls.

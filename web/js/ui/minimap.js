@@ -1,3 +1,5 @@
+import { OCEAN_DEEP_CSS } from "../terrain.js";
+
 // Minimap: shared geographic overview; show a quiet viewport hint only at useful zoom.
 export function viewportMarker(view,bounds,width,height,minSize=5,inset=1.5){
   const bw=bounds.x1-bounds.x0,bh=bounds.y1-bounds.y0;
@@ -20,12 +22,9 @@ export class Minimap {
     this.bounds=camera.bounds;
     const bw=this.bounds.x1-this.bounds.x0,bh=this.bounds.y1-this.bounds.y0;
     this.cssW=W;this.cssH=W*bh/bw;
-    const dpr=window.devicePixelRatio||1;
-    canvas.width=Math.max(1,Math.round(this.cssW*dpr));
-    canvas.height=Math.max(1,Math.round(this.cssH*dpr));
     canvas.style.width=this.cssW+"px";canvas.style.height=this.cssH+"px";
-    this.dpr=dpr;this.kx=canvas.width/bw;this.ky=canvas.height/bh;
-    this.base=document.createElement("canvas");this.base.width=canvas.width;this.base.height=canvas.height;
+    this.base=document.createElement("canvas");
+    this.resizeBackingStore();
     let dragging=false;
     const jump=e=>{
       const r=canvas.getBoundingClientRect();
@@ -38,9 +37,20 @@ export class Minimap {
     canvas.addEventListener("pointermove",e=>dragging&&jump(e));
     for(const event of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(event,()=>dragging=false);
   }
+  resizeBackingStore(){
+    const dpr=window.devicePixelRatio||1;
+    if(this.dpr===dpr)return false;
+    this.dpr=dpr;
+    this.base.width=this.canvas.width=Math.max(1,Math.round(this.cssW*dpr));
+    this.base.height=this.canvas.height=Math.max(1,Math.round(this.cssH*dpr));
+    this.kx=this.canvas.width/(this.bounds.x1-this.bounds.x0);
+    this.ky=this.canvas.height/(this.bounds.y1-this.bounds.y0);
+    return true;
+  }
   rebuild(){
+    this.resizeBackingStore();
     const g=this.w.grid,ctx=this.base.getContext("2d"),{kx,ky,bounds}=this;
-    ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle="#0d2a47";ctx.fillRect(0,0,this.base.width,this.base.height);
+    ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=OCEAN_DEEP_CSS;ctx.fillRect(0,0,this.base.width,this.base.height);
     ctx.save();ctx.setTransform(kx,0,0,ky,-bounds.x0*kx,-bounds.y0*ky);
     this.geography?.drawSea(ctx,bounds);this.geography?.drawContext(ctx,bounds);
     ctx.restore();
@@ -55,6 +65,7 @@ export class Minimap {
     ctx.restore();this.sig="";this.draw();
   }
   draw(){
+    if(this.resizeBackingStore()&&this.w.colors){this.rebuild();return;}
     const v=this.cam.surfaceView();
     const sig=`${v.x0},${v.y0},${v.x1},${v.y1}`;
     if(sig===this.sig)return;this.sig=sig;

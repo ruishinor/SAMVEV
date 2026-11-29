@@ -22,6 +22,7 @@ from pipeline.core.geo import Frame
 from tools.d10_coast_mask import compile_coast
 from tools.d10_preserve_artifacts import check as check_acquired
 from tools.d10_preserve_detail import check as check_detail
+from tools.d10_preserve_remaining_water import check as check_water
 from tools.d10_north_atlantic import ROOT, STAGING
 
 OUT=ROOT/"web/data/territory-detail"
@@ -46,7 +47,7 @@ def sha(path):
 
 
 def write(path,value):
-    path.write_text(json.dumps(value,ensure_ascii=False,allow_nan=False,separators=(",",":"),sort_keys=True)+"\n",encoding="utf-8")
+    path.write_text(json.dumps(value,ensure_ascii=False,allow_nan=False,separators=(",",":"),sort_keys=True)+"\n",encoding="utf-8",newline="\n")
     return {"file":path.name,"bytes":path.stat().st_size,"sha256":sha(path)}
 
 
@@ -63,13 +64,16 @@ def aligned(arrays):
         raise ValueError("Raster alignment differs")
 
 
-def paint(path,heights,hvalid,classes,cvalid,dry,palette,water_code,step):
+def paint(path,heights,hvalid,classes,cvalid,dry,palette,water_code,step,*,relief_color=None):
     # Never paint water, unknown classes, negative/missing elevations as dry relief.
     known=np.isin(classes,list(palette))
     valid=dry & cvalid & known & (classes!=water_code) & hvalid & np.isfinite(heights) & (heights>=0)
     rgba=np.zeros((*classes.shape,4),np.uint8)
-    for code,color in palette.items():
-        rgba[valid & (classes==code),:3]=color
+    if relief_color is None:
+        for code,color in palette.items():
+            rgba[valid & (classes==code),:3]=color
+    else:
+        rgba[valid,:3]=relief_color
     z=np.where(valid,heights,0).astype(float)
     gy,gx=np.gradient(z,step,step)
     neighbors=valid.copy()
@@ -122,6 +126,7 @@ def source_features(folder,frame,dry=None):
 
 
 def build():
+    check_water()
     check_acquired();check_detail()
     OUT.mkdir(parents=True,exist_ok=True)
     territorial_overview=read(STAGING/"north-atlantic-overview.json")
@@ -158,12 +163,18 @@ def build():
     masks={f["properties"]["kind"]:make_valid(transform(lambda x,y,z=None:frame.from_ll(x,y),shape(f["geometry"]))) for f in geo["features"]}
     land=masks["coastal-land"];sea=masks["sea"];water=masks["mapped-inland-water"];dry=land.difference(water)
     detail_root=ACQUIRED/"detail-recovery/osm"
+    water_root=ACQUIRED/"remaining-water/osm"
     groups=[("nuuk","territory:GL",["greenland-nuuk-settlement","greenland-nuuk-water"]),
             ("klaksvik","territory:FO",["faroe-klaksvik-settlement"]),
+            ("torshavn","territory:FO",[]),
             ("longyearbyen","territory:NO-SV",["svalbard-longyearbyen-water"]),
             ("jan-mayen","territory:NO-JM",[])]
     for key,eid,names in groups:
-        folders=[detail_root/n for n in names] if names else [ACQUIRED/"infrastructure/osm/jan-mayen"]
+        folders=[detail_root/n for n in names]
+        if key in {"klaksvik","torshavn"}:
+            folders.append(water_root/f"{key}-water")
+        if key=="jan-mayen":
+            folders.append(ACQUIRED/"infrastructure/osm/jan-mayen")
         features=[];sources=[]
         for folder in folders:
             rows,source=source_features(folder,frame,dry if key=="nuuk" else jm_land if key=="jan-mayen" else None)
@@ -171,7 +182,11 @@ def build():
                 rows=[r for r in rows if r["kind"]!="coastline-line"]
             features.extend(rows);sources.append(source)
         bounds=sources[0]["boundsMapKm"]
-        if any(not np.allclose(s["boundsMapKm"],bounds,atol=1e-9,rtol=0) for s in sources): raise ValueError("Detail extents differ")
+        if key=="klaksvik":
+            if not box(*bounds).buffer(1e-9).covers(box(*sources[1]["boundsMapKm"])):
+                raise ValueError("Klaksvík water window exceeds the settlement window")
+        elif any(not np.allclose(s["boundsMapKm"],bounds,atol=1e-9,rtol=0) for s in sources):
+            raise ValueError("Detail extents differ")
         data={"schema_version":1,"id":key,"entity_id":eid,"bounds":bounds,"features":features,
               "attribution":"© OpenStreetMap contributors","license":"https://opendatacommons.org/licenses/odbl/1-0/",
               "snapshots":[s["snapshot"] for s in sources]}
@@ -186,13 +201,18 @@ def build():
             l,t,r,b=bounds
             x,y=np.meshgrid(l+(np.arange(h[0].shape[1])+.5)*(r-l)/h[0].shape[1],t+(np.arange(h[0].shape[0])+.5)*(b-t)/h[0].shape[0])
             dry_cells=contains_xy(dry,x,y)
-            data["image"]=paint(OUT/"nuuk-relief.png",h[0].astype(float)*.25,h[1],c[0],c[1],dry_cells,WC,80,120)
+            data["image"]=paint(OUT/"nuuk-relief.png",h[0].astype(float)*.25,h[1],c[0],c[1],dry_cells,WC,80,120,
+                                relief_color=(120,144,120))
+            data["image"]["style"]="shaded-relief"
             data["coast_validation"]=coast["validation"]
         desc=write(OUT/f"{key}.json",data)
-        idx["details"].append({"id":key,"entity_id":eid,"bounds":bounds,"packet":desc,"features":len(features)})
-    idx["limitations"]=["Generalized CCI/ETOPO overview; ambiguous cells not shaded.",
-                         "Nuuk coastal mask and 120 m sampled relief only in retained pilot; no 3D mesh.",
-                         "Selected source geometries only; missing features are not absence."]
+        entry={"id":key,"entity_id":eid,"bounds":bounds,"packet":desc,"features":len(features)}
+        if key=="torshavn":
+            entry["place_id"]="ne-place:1159146943"
+        idx["details"].append(entry)
+    idx["limitations"]=["The overview uses ESA CCI land cover and NOAA ETOPO. Cells with conflicting data are left unshaded.",
+                         "Nuuk's pilot uses 120 m elevation samples for shading. WorldCover helps screen the samples for water.",
+                         "Roads, buildings and water are mapped only where the selected OpenStreetMap extracts include them."]
     write(OUT/"index.json",idx)
     print(json.dumps(idx,ensure_ascii=False,indent=2))
 

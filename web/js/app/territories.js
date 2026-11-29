@@ -101,7 +101,7 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
     if(token!==generation)return false;
     app.clearSelection();
     const entity=entities.get(id),p=part.data,place=p.places.find(r=>r.id===placeId)||null;
-    const pilot=detail.pilot(id,place?.xy);
+    const pilot=detail.pilot(id,place);
     selection={id,placeId:place?.id||null};
     const name=displayName(entity);
     const population=p.population.filter(r=>r.geography==="territory_total").sort((a,b)=>b.reference_date.localeCompare(a.reference_date))[0];
@@ -112,11 +112,11 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
     app.state.selectedTerritory={id,name,placeId:place?.id||null};
     showPanel({kind:"territory",id:place?.id||id,stripe:"#547d88",title:place?.name||name,sub:esc(place?name:affiliation),
       sections:[
-        {title:"Geography",html:"<p>"+esc(affiliation)+" "+safeLink(entity.legal_source,"Legal status")+"</p><p>"+(place?esc(place.lat.toFixed(4)+"°, "+place.lon.toFixed(4)+"° (source coordinates)"):(p.land[0].source_publisher==="Norsk Polarinstitutt"?"Jan Mayen coastline from the Norwegian Polar Institute’s J50 map data (1:50,000).":"Generalized Natural Earth coastlines and mapped glaciated areas."))+"</p>"},
+        {title:"Geography",html:"<p>"+esc(affiliation)+" "+safeLink(entity.legal_source,"Legal status")+"</p><p>"+(place?esc(place.lat.toFixed(4)+"°, "+place.lon.toFixed(4)+"° (approximate place coordinates from Natural Earth)"):(p.land[0].source_publisher==="Norsk Polarinstitutt"?"Jan Mayen coastline from the Norwegian Polar Institute’s J50 map data (1:50,000).":"Generalized Natural Earth coastlines and mapped glaciated areas."))+"</p>"},
         {title:"Population",html:population?"<p><strong>"+population.value.toLocaleString("en-GB")+"</strong> people · "+esc(population.reference_date)+"</p><p>"+safeLink(source?.url,source?.publisher||"Population source")+"</p><p>Reporting scope: "+esc(entity.statistical_domain||"Separate territory")+". Not included in mainland totals.</p>":"<p>No published population figure in this dataset.</p>"},
         populationRows?{title:"Published figures",html:'<details><summary>Show population observations</summary><table><thead><tr><th scope="col">Area</th><th scope="col">Date</th><th scope="col">People</th></tr></thead><tbody>'+populationRows+'</tbody></table></details>'}:null,
         {title:"Named locations",html:p.places.length?p.places.map(r=>'<button type="button" class="link" data-territory-place="'+esc(r.id)+'">'+esc(r.name)+'</button>').join(" · "):"<p>No named locations in this source subset.</p>"},
-        {title:"Coverage",html:"<p>Source-backed overview relief and selected local detail where available. Elevation is shaded 2D relief, not a terrain mesh. Mainland statistical lenses and hex simulation are unavailable here. Missing observations are not zero.</p>"+(pilot?'<button type="button" class="link" data-territory-detail="true">Explore detailed 2 km view</button>':"") }],
+        {title:"Coverage",html:"<p>The overview shows shaded relief. Local detail covers selected areas. Mainland statistics and simulation cover Norway, Sweden and Denmark separately from these territories.</p>"+(pilot?.id==="nuuk"?"<p>At 2 km, shading shows the shape of the land. Roads, buildings and water come from OpenStreetMap.</p>":pilot?.id==="torshavn"?"<p>The close view shows selected ponds and streams west of the town centre.</p>":"")+(pilot?'<button type="button" class="link" data-territory-detail="true">Explore detailed 2 km view</button>':"") }],
       foot:(p.land[0].source_publisher==="Norsk Polarinstitutt"?safeLink(p.land[0].source_url,"Norwegian Polar Institute · CC BY 4.0")+" · <a href='data/territories/J50-license.txt' target='_blank' rel='noopener noreferrer'>Source license</a> · ":"")+safeLink("https://www.naturalearthdata.com/about/terms-of-use/","Natural Earth · public domain")+" · "+safeLink("https://www.openstreetmap.org/copyright","© OpenStreetMap contributors")+" · "+safeLink("https://www.ncei.noaa.gov/products/etopo-global-relief-model","NOAA ETOPO")+" · "+safeLink("https://cds.climate.copernicus.eu/datasets/satellite-land-cover","ESA CCI/C3S land cover")+" · "+safeLink("https://esa-worldcover.org/en/data-access","ESA WorldCover")+" · "+safeLink("https://copernicus-dem-30m.s3.amazonaws.com/readme.html","Copernicus DEM"),
       onClose:()=>app.clearSelection(),
       wire(panel){panel.querySelectorAll("[data-territory-place]").forEach(b=>b.onclick=()=>select(id,b.dataset.territoryPlace));
@@ -144,7 +144,7 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
   function hit(x,y,Rpx) {
     const tolerance=7*app.w.grid.R/Math.max(Rpx,0.001);
     for(const [id,part] of packets) {
-      if(app.cam.scale>=0.35) for(const p of part.data.places)
+      if(app.cam.scale>=0.35&&app.cam.w/app.cam.scale>12) for(const p of part.data.places)
         if(Math.hypot(x-p.xy[0],y-p.xy[1])<=tolerance) return {id,place:p};
       const localHit=detail.coastalHit(id,x,y,hitCtx);
       if(localHit===true)return {id,place:null};
@@ -177,7 +177,7 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
         ctx.strokeStyle="#203542";ctx.lineWidth=3;ctx.fillStyle="#f5f2e8";
         const label=displayName(entities.get(id));
         ctx.strokeText(label,sx,sy);ctx.fillText(label,sx,sy);
-        if(vp.s>=0.35) for(const p of part.data.places) {
+        if(vp.s>=0.35&&(vp.widthKm??vp.cssW/vp.s)>12) for(const p of part.data.places) {
           const [px,py]=o.toScreen(...p.xy);
           if(px<-50||py<-30||px>vp.cssW+50||py>vp.cssH+30) continue;
           ctx.beginPath();ctx.arc(px,py,3.5,0,Math.PI*2);ctx.fillStyle="#f4d79a";ctx.fill();

@@ -96,6 +96,9 @@ export function drawRelief(ctx, vp, { gray = false } = {}) {
   }
   const devPerKm = vp.s * vp.dpr;
   const [w0, h0] = l0.size;
+  ctx.beginPath();
+  ctx.rect(0, 0, w0 * l0.km_per_px, h0 * l0.km_per_px);
+  ctx.clip();
   // L0 always underneath (no holes while tiles load); L1 on top once one L0 pixel spans more than ~1.3 device px
   ctx.drawImage(state.L0, 0, 0, w0 * l0.km_per_px, h0 * l0.km_per_px);
   if (devPerKm * l0.km_per_px > 1.3) drawReliefTiles(ctx, vp);
@@ -118,9 +121,11 @@ function drawReliefTiles(ctx, vp, replace = false, loaded = null) {
           ctx.clearRect(tx * span, ty * span, w, h);
           ctx.drawImage(t, tx * span, ty * span, w, h);
         } else if (t?._ok) {
-          // overlap by a fraction of a pixel so tile seams never show
+          // Edge tiles can be smaller than the tile span. Keep their native
+          // geographic size and overlap neighbours by a fraction of a pixel.
           const e = 0.5 * l1.km_per_px / l1.tile_px;
-          ctx.drawImage(t, tx * span - e, ty * span - e, span + 2 * e, span + 2 * e);
+          ctx.drawImage(t, tx * span - e, ty * span - e,
+            t.width * l1.km_per_px + 2 * e, t.height * l1.km_per_px + 2 * e);
         }
       }
     }

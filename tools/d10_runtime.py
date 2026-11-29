@@ -65,7 +65,7 @@ def build():
         "land":land,"places":overview["places"],"environment":features,
         "geometry_sources":overview["sources"]+env["sources"],"environment_validation":validation,
         "population":pop["observations"],"population_sources":pop["sources"],"unavailable":pop["unavailable"],
-        "inputs":{str(p.relative_to(STAGING)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (overview_path,pop_path,env_path)},
+        "inputs":{p.relative_to(STAGING).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in (overview_path,pop_path,env_path)},
         "limitations":["Generalized Natural Earth coastlines except Jan Mayen (Norwegian Polar Institute J50); selected named locations.",
                        "1:10m mapped glaciated areas; this source has no retained lake polygons. Not current conditions or complete coverage.",
                        "Population is a manually transcribed publication snapshot with distinct statistical domains.",
@@ -94,7 +94,7 @@ def main():
             assert read(path)==json.loads(json.dumps(packet,allow_nan=False)), f"{path} differs from staged sources"
         else:
             path.parent.mkdir(parents=True,exist_ok=True)
-            path.write_text(json.dumps(packet,ensure_ascii=False,allow_nan=False,separators=(",",":"),sort_keys=True)+"\n",encoding="utf-8")
+            path.write_text(json.dumps(packet,ensure_ascii=False,allow_nan=False,separators=(",",":"),sort_keys=True)+"\n",encoding="utf-8",newline="\n")
         data=path.read_bytes()
         print(path.relative_to(ROOT),len(data),"bytes",hashlib.sha256(data).hexdigest())
 
