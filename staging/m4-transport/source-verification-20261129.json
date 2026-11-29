@@ -9,32 +9,115 @@
           "3.3 p.32"
         ],
         "matches": 12,
-        "method": "Visually checked publisher PDF pages 28 and 32 against staged source rows.",
+        "method": "Publisher PDF visually checked in previous pass; independently extracted PDF pages 28 and 32 in run 46207003393; all 12 rows match.",
         "publication_url": "https://www.trafa.se/globalassets/rapporter/2025/rapport-2025-6-svensk-luftfarts-konkurrenssituation.pdf",
         "terms_url": "https://prod.trafa.se/om-oss/om-webbplatsen/",
         "terms": "Published statistics may be redistributed with Source: Transport Analysis; do not imply official partnership. Underlying Transportstyrelsen (2025c). No images copied.",
-        "raw_bytes": "Direct download failed DNS; no hash."
+        "raw_bytes": {
+          "sha256": "82b6c52e222fe888b6ca23666c9a5b81ed78e97767d9cee97de56b092f7d1b0c",
+          "bytes": 1676342,
+          "run": 46206932903
+        }
       },
       "norwegian": {
         "table": "6 p.29",
         "matches": 11,
-        "method": "Compared with publisher PDF indexed table text. Footnote 14 includes transfers; footnote 15 defines flight movements as arrivals or departures.",
+        "method": "Original PDF page 29 independently extracted in run 46207003393: all 11 rows and footnote 14 match. Footnote 15 wording is not used as a passenger definition.",
         "publication_url": "https://om.avinor.no/siteassets/om-avinor/avinor_luftfartens-samfunnsnytte.pdf",
         "terms": "Not established",
-        "raw_bytes": "PDF retrieval exceeded 25 MB limit (25,028,415 bytes); no screenshot or hash."
+        "raw_bytes": {
+          "sha256": "292ab0ed2c81eb902064cb3429bb2f1b1743b44c697e1d3e83ed43e896fb275d",
+          "bytes": 25028415,
+          "run": 46206932903
+        }
       }
     },
     "ferry": {
       "table": "SKIB32",
-      "url": "https://m.statbank.dk/TableInfo/SKIB32?lang=en",
-      "candidate_routes": [
-        "Hirtshals-Larvik",
-        "Hirtshals-Kristiansand",
-        "Hirtshals-Stavanger-Bergen"
+      "publisher": "Statistics Denmark",
+      "title": "International transport by ferry",
+      "url": "https://www.statbank.dk/SKIB32",
+      "period": "2024",
+      "license": "CC BY 4.0",
+      "unit_scale": 1000,
+      "direction": "combined",
+      "metadata_sha256": "4f3942c76ba3304c8e90bf1fbf0e0464695375f65cbaef0dad397872f231fea7",
+      "data_sha256": "ecbd6b5fe2e6da075dc1a0a092d55298f1469c115587cdfb17a14923c01e26d4",
+      "data_bytes": 356,
+      "run": 46207003393,
+      "artifact": 15287777226,
+      "selection": {
+        "FÆRGE": [
+          "10290",
+          "10285",
+          "10298",
+          "10261",
+          "10286",
+          "10296",
+          "10295",
+          "10297"
+        ],
+        "ENHED": [
+          "8005",
+          "8065"
+        ],
+        "Tid": [
+          "2024"
+        ]
+      },
+      "rows": [
+        [
+          "10290",
+          "Hirtshals-Larvik",
+          "723",
+          "729"
+        ],
+        [
+          "10285",
+          "Hirtshals-Kristiansand",
+          "1289",
+          "356"
+        ],
+        [
+          "10298",
+          "Hirtshals-Stavanger-Bergen",
+          "204",
+          "202"
+        ],
+        [
+          "10261",
+          "Grenå-Halmstad",
+          "100",
+          "488"
+        ],
+        [
+          "10286",
+          "Hirtshals-Kristiansand-Stavanger-Bergen",
+          "57",
+          "96"
+        ],
+        [
+          "10296",
+          "Hirtshals-Langesund",
+          "..",
+          ".."
+        ],
+        [
+          "10295",
+          "Hirtshals-Oslo",
+          "..",
+          ".."
+        ],
+        [
+          "10297",
+          "Hirtshals-Moss",
+          "0",
+          "0"
+        ]
       ],
-      "status": "Route names confirmed; API metadata retrieval inaccessible. Multi-port route cannot be decomposed into pairs."
+      "note": "Passengers and goods tonnes in thousands, separately. Suppression metadata uses 0; six unavailable or ambiguous cells. Multi-port service labels must be retained intact."
     },
-    "runtime_gate": "PR #31 was open and CI run 46206046894 was in progress at inspection; do not merge stale staging or relax Danish source checks. Raw file requirements and exact geography mappings remain unresolved."
+    "runtime_gate": "PR #31 old revision and staging checkpoint 1554292 CI passed. Reconciled PR head 7375613 is undergoing validation; maintain Danish checks and independent source verification. Avinor reuse unresolved."
   },
   "rail": {
     "status": "staging-only",
@@ -150,8 +233,42 @@
       "computed_total": 79642297,
       "positive_cells": 24,
       "zero_cells": 12,
-      "method": "Transcribed from article Table 1; compared with published row and column totals. Primary API data and exact statistical geography codes still required."
+      "method": "All 36 cells and all 13 margins matched the direct SSB JSON-stat2 response in run 46207003393."
     },
-    "publication_gate": "Keep original statistical regions; no county or centroid substitution. Reconcile any marginal differences against primary table before publishing. Do not add total margins to individual cells."
+    "publication_gate": "Exact county membership navigation, no centroid lines, no allocation to individual counties.",
+    "primary_response": {
+      "url": "https://data.ssb.no/api/v0/en/table/13300",
+      "format": "json-stat2",
+      "metadata_sha256": "a57baf49c58820a2ba49e00e7d537a2a4d4a65c05e04c8d0bebb183cd02c2aae",
+      "data_sha256": "fb7d4bac139c0254ec18a0551b48589bfedf6a5b931713879639ddaf277cbbb5",
+      "data_bytes": 2752,
+      "run": 46207003393,
+      "artifact": 15287777226,
+      "origin_codes": [
+        "F0",
+        "FL1",
+        "FL2",
+        "FL3",
+        "FL4",
+        "FL5",
+        "FL6"
+      ],
+      "destination_codes": [
+        "T0",
+        "TL1",
+        "TL2",
+        "TL3",
+        "TL4",
+        "TL5",
+        "TL6"
+      ],
+      "contents": "Interreise",
+      "year": "2024",
+      "classification": "KLASS 106 Region 2020",
+      "classification_url": "https://dataportal.ssb.no/classifications/106/versions/1213/codes",
+      "correspondence_url": "https://dataportal.ssb.no/classifications/106/versions/1213/correspondences",
+      "matches": 36,
+      "margins_match": true
+    }
   }
 }
