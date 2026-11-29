@@ -1,3 +1,4 @@
+import {mountPassenger} from "./passenger-ui.mjs";
 import { projectRouteGeometry, distanceToPolyline } from "./route-geometry.mjs";
 import { projectionFrom, lonLatToMap } from "../../util/geo.js";
 const CATALOG = [{"id":"s02a-bornholm-ferry-closure","title":"Bornholm: a ferry connection closes"},{"id":"s02a2-oslo-tromso-flight","title":"Oslo–Tromsø: direct flight connection closes"},{"id":"s02a2-oslo-bergen-rail","title":"Bergensbanen: through service interrupted"},{"id":"s02a2-oslo-stockholm-rail","title":"Oslo–Stockholm: through service interrupted"},{"id":"s04-hirtshals-ferries","title":"Hirtshals: two Norway ferry connections"},{"id":"s04-frederikshavn-gothenburg","title":"Frederikshavn–Göteborg: ferry closure"},{"id":"s04-oresund-ferry","title":"Helsingør–Helsingborg: ferry closure"}];
@@ -41,7 +42,7 @@ export function install(app) {
   function cancelLoad(){loader?.abort();loader=null;}
   function resetPreview(){if(experimentState)experimentState.preview=null;const input=advanced?.querySelector('[data-experiment-preview]');if(input)input.value='';}
   function attachAdvanced(){
-    if(!advanced){advanced=make('section',null);advanced.className='simulation-advanced';experimentUI.mountExperiment(advanced,scenario,identity,experimentState,previewChanged);networkUI.mountNetwork(advanced,scenario,identity,experimentState);timedUI.mountTimed(advanced,scenario,identity,experimentState);}
+    if(!advanced){advanced=make('section',null);advanced.className='simulation-advanced';experimentUI.mountExperiment(advanced,scenario,identity,experimentState,previewChanged);networkUI.mountNetwork(advanced,scenario,identity,experimentState);timedUI.mountTimed(advanced,scenario,identity,experimentState);mountPassenger(advanced,scenario,experimentState);}
     if(advanced.parentNode!==dock)dock.append(advanced);
     advanced.hidden=!!replay;
   }

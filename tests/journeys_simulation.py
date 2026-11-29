@@ -105,6 +105,17 @@ async def run(browser, url, ok, errors, out):
                 await dock.locator('[data-sim-action="restart"]').click()
                 await expect(dock).to_contain_text(baseline+" → "+baseline)
                 assert await page.evaluate("__app.simulation.state.step") == 0
+                if ident == "s02a2-oslo-stockholm-rail":
+                    passenger = dock.locator(".simulation-passenger")
+                    await passenger.locator("summary").first.click()
+                    await expect(passenger).to_contain_text("No verified aviation alternative")
+                    await expect(passenger.locator("[data-passenger-output]")).to_contain_text("Alternative-path dispatches: 0 → 0")
+                    snapshot = await page.evaluate("__app.simulation.state")
+                    await passenger.locator('[data-passenger-field="demand"]').fill("0")
+                    await passenger.get_by_role("button", name="Apply passenger assumptions").click()
+                    await expect(passenger.locator("[data-passenger-output]")).to_contain_text("New passengers: 0")
+                    assert await page.evaluate("__app.simulation.state") == snapshot
+                    await passenger.locator("summary").first.click()
             exp = dock.locator(".simulation-experiment")
             await exp.locator("summary").click()
             await exp.locator('[data-experiment-field="threshold_min"]').fill("1440")
