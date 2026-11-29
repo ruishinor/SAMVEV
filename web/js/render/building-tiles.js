@@ -148,7 +148,8 @@ function appendOutline(ctx,feature,surfaceY,normalize) {
     for (let i=reverse?ring.length-4:2;i>0&&i<ring.length-2;i+=reverse?-2:2) {
       ctx.lineTo(ring[i],surfaceY(ring[i],ring[i+1]));
     }
-    ctx.closePath();
+    // Canvas closes open subpaths when filling the batch.
+    if (!normalize) ctx.closePath();
   }
 }
 
@@ -162,7 +163,8 @@ export class BuildingTiles extends TerrainTiles {
     this.areaBins.clear();
     if (!this.started && this.format.levelForWidth(vp.widthKm)>=0) { this.started=true; void this.init(); }
     super.update(vp,pitch,tileFilter);
-    for(const [key,t] of this.cache) if(!this.wanted.has(key)) {
+    // Keep tiles inside a bounded pilot warm while a drag moves them off screen.
+    for(const [key,t] of this.cache) if(!this.wanted.has(key) && !tileFilter?.(t)) {
       this.bytes-=t.data.byteLength; this.cache.delete(key); this.evictions++;
     }
   }
@@ -328,7 +330,7 @@ export class OvertureBuildingTiles extends BuildingTiles {
       vp.widthKm<=LILLESTROM_WIDTH_KM && x>=west && x<=east && y>=north && y<=south;
     this.eligible = inside && (vp.widthKm<=OVERTURE_MAX_WIDTH_KM || this.wideLillestrom);
     this.limits = this.wideLillestrom ? LILLESTROM_LIMITS : OVERTURE_LIMITS;
-    this.minOutlinePx = this.wideLillestrom ? Math.max(0.8,0.8+0.23*(vp.widthKm-3)) : 0.8;
+    this.minOutlinePx = this.wideLillestrom ? Math.max(0.8,0.8+0.45*(vp.widthKm-3)) : 0.8;
     this.renderPadKm = 4*Math.tan(pitch*Math.PI/180);
     // The tile loader treats a non-finite width as missing and derives it from the viewport.
     super.update(this.eligible ? vp : {...vp,widthKm:Number.MAX_VALUE},pitch,this.wideLillestrom?isLillestromTile:null);
