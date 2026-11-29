@@ -7,6 +7,7 @@ import { reliefReady, muniFeature } from "../../render/art/relief.js";
 import { comparable, growthBetween, whyNotComparable, popIn, rankBy } from "../../stats.js";
 import { showPanelTab } from "../../ui/infoPanel.js";
 import { norm } from "../../app/search.js";
+import { installLandscapeLayer } from "../../render/landscape-tiles.js";
 import { glacierHistoryHtml, hazardLinksHtml } from "./environment-history.js";
 
 const COUNTRY = { NO: "Norway", SE: "Sweden", DK: "Denmark" };
@@ -919,6 +920,7 @@ export function install(app) {
     },
   };
   app.registerStaticLayer(detailLayer);
+  installLandscapeLayer(app);
 
   app.nordic = { toggle, OBS, compareSet, downloadCsv, csvText, peersOf, neighboursOf };
 }
