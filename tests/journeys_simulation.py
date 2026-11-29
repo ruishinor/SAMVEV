@@ -66,6 +66,23 @@ async def run(browser, url, ok, errors, out):
                     await page.wait_for_function("() => __app.simulation.selection?.id === 'rail:oslo-geilo'")
                     await expect(dock).to_contain_text("Published scheduled service pattern; visual only")
                     await page.screenshot(path=str(out / ("rail-route-mobile.png" if mobile else "rail-route-desktop.png")))
+                    timed_rail = dock.locator(".simulation-timed")
+                    await timed_rail.locator("summary").first.click()
+                    await timed_rail.get_by_role("button", name="Run timed experiment").click()
+                    freight = timed_rail.locator(".simulation-freight")
+                    await freight.locator("summary").first.click()
+                    state_before_freight = await page.evaluate("__app.simulation.state")
+                    timed_before_freight = await page.evaluate("__app.simulation.timedExperiment")
+                    await freight.get_by_role("button", name="Run freight backlog comparison").click()
+                    await expect(freight.locator("[data-freight-output]")).to_contain_text("Conservation:")
+                    await expect(freight.locator("[data-freight-output]")).to_contain_text("Awaiting dispatch at horizon")
+                    assert await page.evaluate("__app.simulation.state") == state_before_freight
+                    assert await page.evaluate("__app.simulation.timedExperiment") == timed_before_freight
+                    await page.screenshot(path=str(out / ("freight-mobile.png" if mobile else "freight-desktop.png")))
+                    await timed_rail.get_by_role("button", name="Run timed experiment").click()
+                    await expect(freight.locator("[data-freight-output]")).to_be_empty()
+                    await freight.locator("summary").first.click()
+                    await timed_rail.locator("summary").first.click()
                 else:
                     assert await page.evaluate("__app.simulation.routeGeometry") is None
                 await dock.locator('[data-sim-action="close"]').click()
@@ -105,6 +122,41 @@ async def run(browser, url, ok, errors, out):
                 await dock.locator('[data-sim-action="restart"]').click()
                 await expect(dock).to_contain_text(baseline+" → "+baseline)
                 assert await page.evaluate("__app.simulation.state.step") == 0
+                if ident == "s02a2-oslo-stockholm-rail":
+                    passenger = dock.locator(".simulation-passenger")
+                    await passenger.locator("summary").first.click()
+                    await expect(passenger).to_contain_text("No verified aviation alternative")
+                    await expect(passenger.locator("[data-passenger-output]")).to_contain_text("Alternative-path dispatches: 0 → 0")
+                    snapshot = await page.evaluate("__app.simulation.state")
+                    await passenger.locator('[data-passenger-field="demand"]').fill("0")
+                    await passenger.get_by_role("button", name="Apply passenger assumptions").click()
+                    await expect(passenger.locator("[data-passenger-output]")).to_contain_text("New passengers: 0")
+                    assert await page.evaluate("__app.simulation.state") == snapshot
+                    async with page.expect_download() as downloaded:
+                        await passenger.get_by_role("button", name="Export passenger assumptions").click()
+                    download = await downloaded.value
+                    saved = await download.path()
+                    await passenger.locator('[data-passenger-field="demand"]').fill("3")
+                    await passenger.get_by_role("button", name="Apply passenger assumptions").click()
+                    await passenger.locator("[data-passenger-import]").set_input_files(str(saved))
+                    await expect(passenger.locator("[data-passenger-status]")).to_contain_text("Passenger assumptions imported")
+                    await expect(passenger.locator('[data-passenger-field="demand"]')).to_have_value("0")
+                    await expect(passenger.locator("[data-passenger-output]")).to_contain_text("imported passenger schedule")
+                    await passenger.locator("[data-passenger-import]").set_input_files({"name":"invalid.json","mimeType":"application/json","buffer":b"{}"})
+                    await expect(passenger.locator("[data-passenger-status]")).to_contain_text("incompatible passenger definition")
+                    await expect(passenger.locator("[data-passenger-output]")).to_contain_text("New passengers: 0")
+                    assert await page.evaluate("__app.simulation.state") == snapshot
+                    await passenger.locator("summary").first.click()
+                    multi = dock.locator(".simulation-passenger-multimodal")
+                    await multi.locator("summary").first.click()
+                    await expect(multi.locator("[data-passenger-output]")).to_contain_text("Normal path: 217 min")
+                    await multi.get_by_text("Inspect shared capacity and competing occupancy", exact=True).click()
+                    await multi.get_by_role("button", name="Show selected period on map").click()
+                    assert (await page.evaluate("__app.simulation.passengerPreview")).get("period") == 1
+                    assert await page.evaluate("__app.simulation.state") == snapshot
+                    await multi.get_by_role("button", name="Return to guided map").click()
+                    assert await page.evaluate("__app.simulation.passengerPreview") is None
+                    await multi.locator("summary").first.click()
             exp = dock.locator(".simulation-experiment")
             await exp.locator("summary").click()
             await exp.locator('[data-experiment-field="threshold_min"]').fill("1440")
