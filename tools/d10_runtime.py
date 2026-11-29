@@ -45,7 +45,7 @@ def build():
         "geometry_sources":overview["sources"]+env["sources"],"environment_validation":env["validation"],
         "population":pop["observations"],"population_sources":pop["sources"],"unavailable":pop["unavailable"],
         "inputs":{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (overview_path,pop_path,env_path)},
-        "limitations":["Generalized Natural Earth coastlines and selected named locations.",
+        "limitations":["Generalized Natural Earth coastlines except Jan Mayen (Norwegian Polar Institute J50); selected named locations.",
                        "Mapped glaciated area and lakes, not current conditions or complete coverage.",
                        "Population is a manually transcribed publication snapshot with distinct statistical domains.",
                        "No territorial elevation, hex grid, municipal polygons or simulation."]}
