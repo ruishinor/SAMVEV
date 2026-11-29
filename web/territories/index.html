@@ -8,24 +8,13 @@
 <link rel="icon" href="../logo.svg">
 <link rel="stylesheet" href="territories.css">
 </head>
-<body>
-<header><a href="../" class="back">← Scandinavia map</a><h1>North Atlantic</h1><span class="tag">NordicCiv</span></header>
-<main>
-  <div class="map-panel">
-    <div class="toolbar"><label for="territory">Territory</label><select id="territory" disabled></select><button id="fit" disabled>Fit map</button><button id="zoom-in" aria-label="Zoom in" disabled>+</button><button id="zoom-out" aria-label="Zoom out" disabled>−</button></div>
-    <div class="map-frame"><svg id="territory-map" tabindex="0" role="img" aria-label="Territory map. Arrow keys pan, plus and minus zoom, Home fits the map. Select named locations in the list."></svg></div>
-    <div class="legend"><span class="key land">Land</span><span class="key ice">Mapped glaciers and ice</span><span class="key location">Named location</span><span id="scale" aria-live="off"></span></div>
-    <p id="status" role="status">Loading territory map…</p><button id="retry" hidden>Retry map</button>
-  </div>
-  <aside>
-    <h2 id="name">Territory overview</h2><p id="affiliation"></p><p id="reporting-scope" class="muted"></p>
-    <section><h3>Population</h3><p id="population"></p><p id="population-source" class="muted"></p><details id="population-detail" hidden><summary>Published population figures</summary><table><thead><tr><th>Area</th><th>Reference date</th><th>People</th></tr></thead><tbody id="population-rows"></tbody></table></details></section>
-    <section><h3>Named locations</h3><label for="place-search">Filter locations</label><input type="search" id="place-search" disabled><div id="places"></div><p id="place-detail" aria-live="polite"></p></section>
-    <section><h3>Map sources</h3><p>Generalized Natural Earth map units and selected named locations. Glaciated areas are mapped source polygons, not live snow, sea ice or ice thickness. This overview does not yet have detailed inland water, elevation or a territorial hex grid.</p><ul id="geometry-sources"></ul></section>
-    <details><summary>Other Norwegian dependencies and Antarctic claims</summary><ul id="dependencies"></ul><p>These entries are not mapped here. Antarctic Treaty provisions apply to the Antarctic claims.</p></details>
-    <p class="muted">Territorial population figures are kept separate from the mainland totals in NordicCiv.</p>
-  </aside>
-</main>
+<body><main><h1>North Atlantic territories</h1>
+<p>The territories are now on the main NordicCiv map.</p>
+<ul>
+<li><a href="../#territory=territory%3ANO-SV">Svalbard</a></li>
+<li><a href="../#territory=territory%3ANO-JM">Jan Mayen</a></li>
+<li><a href="../#territory=territory%3AGL">Greenland</a></li>
+<li><a href="../#territory=territory%3AFO">Faroe Islands</a></li>
+</ul><p><a href="../">Open NordicCiv</a></p></main>
 <script type="module" src="territories.js"></script>
-</body>
-</html>
+</body></html>

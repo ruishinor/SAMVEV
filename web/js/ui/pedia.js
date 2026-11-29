@@ -24,7 +24,9 @@ export function initPedia(data) {
   const pages = {
     "About this map": () => `
       ${h2("pedia", "📖", "About this map")}
-      <p>Explore Svalbard, Jan Mayen, Greenland and the Faroe Islands directly on the world map by searching for a territory or named location. The <a href="territories/">legacy territorial overview</a> remains available during integration.</p>
+      <p>Explore <a href="#territory=territory%3ANO-SV">Svalbard</a>, <a href="#territory=territory%3ANO-JM">Jan Mayen</a>, <a href="#territory=territory%3AGL">Greenland</a> and the <a href="#territory=territory%3AFO">Faroe Islands</a> directly on the world map, or use search for a named location. Territorial figures remain separate from mainland statistics.</p>
+      <h4>Other dependencies and claims</h4>
+      <p>Bouvet Island is a Norwegian dependency. Peter I Island and Queen Maud Land are Norwegian Antarctic claims and dependencies; Antarctic Treaty provisions apply. These records are not mapped or included in mainland totals. <a href="https://www.regjeringen.no/en/topics/foreign-affairs/international-law/continental-shelf--questions-and-answers/id448309/" target="_blank" rel="noopener noreferrer">Legal source</a>.</p>
       <p>Explore Norway, Sweden and Denmark through a strategy-game map. Terrain, population, jobs and resources come
       from public geographical and statistical datasets. See <i>Sources</i> for the datasets and dates.</p>
       <h4>How it's built</h4>
