@@ -70,7 +70,7 @@ def main():
     args=p.parse_args()
     for path,packet in split_packets(build()).items():
         if args.check:
-            assert read(path)==packet, f"{path} differs from staged sources"
+            assert read(path)==json.loads(json.dumps(packet,allow_nan=False)), f"{path} differs from staged sources"
         else:
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_text(json.dumps(packet,ensure_ascii=False,allow_nan=False,separators=(",",":"),sort_keys=True)+"\n",encoding="utf-8")
