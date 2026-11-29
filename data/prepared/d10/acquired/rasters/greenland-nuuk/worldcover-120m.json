@@ -1,0 +1,107 @@
+{
+  "sourceId": "worldcover",
+  "source": {
+    "name": "ESA WorldCover 2021 v200",
+    "publisher": "ESA WorldCover consortium",
+    "year": 2021,
+    "coverage": "Global, all three pilots",
+    "nativeResolution": "1/12000 degree; nominal 10 m, native pixels vary with latitude",
+    "nativeCRS": "EPSG:4326",
+    "format": "3 by 3 degree COG map tiles",
+    "documentation": "https://esa-worldcover.org/en/data-access",
+    "doi": "https://doi.org/10.5281/zenodo.7254221",
+    "urlTemplate": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif",
+    "access": "Public HTTP range windows; no login; object URLs derived from documented distribution, not probed live",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+    "redistribution": "Allowed with attribution, licence and indication of changes",
+    "codes": {
+      "10": "Tree cover",
+      "20": "Shrubland",
+      "30": "Grassland",
+      "40": "Cropland",
+      "50": "Built-up",
+      "60": "Bare or sparse vegetation",
+      "70": "Snow and ice",
+      "80": "Permanent water bodies",
+      "90": "Herbaceous wetland",
+      "95": "Mangroves",
+      "100": "Moss and lichen"
+    },
+    "validCodes": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90,
+      95,
+      100
+    ],
+    "limitations": "2021 classification, not surveyed objects or field boundaries; grassland is not necessarily pasture; wetland class is herbaceous; water class is not detailed hydrology; global overall accuracy 76.7%, not pilot accuracy."
+  },
+  "region": "greenland-nuuk",
+  "boundsMapKm": [
+    -1804.8,
+    -583.68,
+    -1800.96,
+    -579.8399999999999
+  ],
+  "projection": {
+    "proj4": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=km +no_defs",
+    "x0_km": -835.7163238994208,
+    "y1_km": 1100.1781580587192,
+    "note": "map x = projected x - x0_km; map y = y1_km - projected y (km, y down)"
+  },
+  "gridSpacingM": 120,
+  "shape": [
+    32,
+    32
+  ],
+  "nodata": 255,
+  "codeCounts": {
+    "30": 128,
+    "50": 67,
+    "60": 218,
+    "80": 482,
+    "90": 2,
+    "100": 127
+  },
+  "unknownInputCodes": {},
+  "resampling": "nearest",
+  "bytes": 1037,
+  "sha256": "5cf6eee014ee59a9f46e5bd6dee0a43713b3240a00663e157816a9dc249f1b7a",
+  "inputs": [
+    {
+      "url": "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N63W054_Map.tif",
+      "boundsMapKm": [
+        -1804.8,
+        -583.68,
+        -1800.96,
+        -579.8399999999999
+      ],
+      "sourceResolutionDegrees": [
+        8.333333333333333e-05,
+        8.333333333333333e-05
+      ],
+      "window": [
+        26847,
+        21468,
+        1325,
+        551
+      ],
+      "sourceCRS": "EPSG:4326",
+      "sourceHeaders": {
+        "ETag": "\"d88aa3df352dcecf40a64ec0894594f3-5\"",
+        "Last-Modified": "Wed, 26 Oct 2022 12:56:28 GMT",
+        "Content-Range": "bytes 0-15/39026213"
+      },
+      "acquisition": "HTTP range window",
+      "sha256": "4e2f7a7b5340cee5b1e8f446c13bd1078f5bed26f5d729a2aa12bd8f50780a70"
+    }
+  ]
+}
