@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: faroe-pilot-acquisition
   cancel-in-progress: false
@@ -22,7 +23,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install 'numpy>=1.26' 'pyproj>=3.6' 'shapely>=2.0' 'rasterio>=1.4,<2'
-      - run: python tools/faroe_acquire.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: faroe-pilot-source-assets
+          path: data/prepared/faroe/
+          run-id: 46212887248
+          github-token: ${{ github.token }}
+      - run: python tools/faroe_acquire.py --resume
       - uses: actions/upload-artifact@v4
         if: always()
         with:

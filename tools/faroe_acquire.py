@@ -82,6 +82,7 @@ def acquire_layer(key, spec, stamp):
         raise ValueError("empty, duplicate or oversized ID inventory")
     rows, pages, seen = [], [], set()
     invalid = 0
+    excluded = []
     for i in range(0,len(ids),250):
         batch=ids[i:i+250]
         page, h = get_json(url+"/query",{"f":"geojson","objectIds":",".join(map(str,batch)),
@@ -101,22 +102,25 @@ def acquire_layer(key, spec, stamp):
                 invalid+=1
                 continue
             if not g.intersects(box(*BBOX)):
-                raise ValueError("source feature outside query")
+                # ArcGIS selects in native projected space; the WGS84 envelope
+                # can differ slightly. Preserve the inventory and report exclusions.
+                excluded.append(oid)
+                continue
             rows.append({"type":"Feature","id":f"us:{key}:{oid}","properties":p,"geometry":mapping(g)})
         if found!=set(batch):
             raise ValueError("source page lost IDs")
-    if seen!=set(ids) or invalid:
-        raise ValueError(f"inventory mismatch or {invalid} invalid geometries")
+    if seen!=set(ids) or invalid or not rows or len(excluded)>max(20,0.05*len(ids)):
+        raise ValueError(f"inventory mismatch, {invalid} invalid geometries, {len(excluded)} outside WGS84 envelope of {len(ids)}")
     rows.sort(key=lambda f:f["id"])
     target=OUT/key
     payload=store(target/"features.geojson.gz",gzip.compress(canonical({"type":"FeatureCollection","features":rows}),mtime=0))
-    if len(json.loads(gzip.decompress((target/"features.geojson.gz").read_bytes()))["features"])!=len(ids):
+    if len(json.loads(gzip.decompress((target/"features.geojson.gz").read_bytes()))["features"])!=len(rows):
         raise ValueError("readback mismatch")
     report={"source":"Umhvørvisstovan","dataset":meta["name"],"endpoint":url,
         "terms":TERMS,"downloadedUtc":stamp,"bboxWgs84":BBOX,"sourceSpatialReference":meta.get("extent",{}).get("spatialReference"),
         "outputCRS":"EPSG:4326","fields":definitions,"sourceMetadataResponseSha256":meta_hash,
         "inventoryResponseSha256":inv_hash,"pageResponseSha256":pages,
-        "sourceIds":len(ids),"payload":payload,"snapshotConsistency":"Live service; ID inventory checked, not transactionally frozen.",
+        "queryObjectIds":len(ids),"sourceIds":len(rows),"excludedOutsideWgs84ObjectIds":sorted(excluded),"payload":payload,"snapshotConsistency":"Live service; ID inventory checked, not transactionally frozen.",
         "coverage":"Intersecting source features; not a complete transport network. Object IDs are layer/snapshot scoped.",
         "replacementCoverage":False}
     store(target/"manifest.json",canonical(report))
@@ -134,8 +138,8 @@ def acquire_dtm(stamp):
             if src.count!=1 or not src.crs:
                 raise ValueError("unexpected DTM format")
             w,h=round((R-L)/30),round((N-B)/30)
-            if w*h>2_000_000:
-                raise ValueError("pilot raster exceeds pixel cap")
+            if w*h>4_000_000 or max(w,h)*30>60_000:
+                raise ValueError(f"pilot raster exceeds cap: {w} x {h} pixels")
             tr=from_origin(L,N,30,30)
             nodata=-9999.0
             dst=np.full((h,w),nodata,dtype=np.float32)
@@ -164,13 +168,30 @@ def acquire_dtm(stamp):
             return report["payload"]
 
 def main():
-    if OUT.exists():
-        raise ValueError("pilot already exists; use a fresh checkout; do not overwrite snapshots")
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--resume",action="store_true")
+    args=parser.parse_args()
+    if OUT.exists() and not args.resume:
+        raise ValueError("pilot already exists; use --resume for validated existing layers")
     stamp=dt.datetime.now(dt.timezone.utc).isoformat()
     report={"status":"staging-only","bboxWgs84":BBOX,"downloadedUtc":stamp,"layers":{},"blockers":{}}
     for key,fn in [(k,lambda k=k:acquire_layer(k,LAYERS[k],stamp)) for k in LAYERS]+[("elevation",lambda:acquire_dtm(stamp))]:
         try:
-            report["layers"][key]=fn()
+            manifest=OUT/key/"manifest.json"
+            if args.resume and manifest.exists():
+                prior=json.loads(manifest.read_text())
+                payload=prior["payload"]
+                path=manifest.parent/payload["file"]
+                if hashlib.sha256(path.read_bytes()).hexdigest()!=payload["sha256"] or path.stat().st_size!=payload["bytes"]:
+                    raise ValueError("prior artifact hash mismatch")
+                if key in LAYERS and tuple(prior["bboxWgs84"])!=BBOX:
+                    raise ValueError("prior artifact extent mismatch")
+                report["layers"][key]={"reused":True, "originalDownloadUtc":prior["downloadedUtc"], **payload}
+                if key in LAYERS:
+                    report["layers"][key]["features"]=prior["sourceIds"]
+            else:
+                report["layers"][key]=fn()
         except Exception as exc:
             report["blockers"][key]=f"{type(exc).__name__}: {exc}"
     store(OUT/"acquisition.json",canonical(report))
