@@ -8,65 +8,31 @@ permissions:
 jobs:
   acquire:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 866da53717b7c7a370a45892c984715ade0f8765
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - name: Verify exact original-source receipts and normalized source cells
-        run: python -m pipeline.sources.transport_expansion
-      - name: Reconcile runtime candidate against verified prepared source rows
+      - name: Acquire bounded P6 metadata and source candidates
         run: |
+          mkdir -p /tmp/p6
           python - <<'PY'
-          from pipeline.sources.transport_expansion import extend, danish_only, load, verify_originals
-          from pipeline.core.paths import WEB_DATA
-          p=load(WEB_DATA/'transport.json')
-          assert verify_originals()
-          assert extend(danish_only(p)) == p
-          print('Original source bytes and 58 supplemental observations reconciled; original Danish 40 retained')
-          PY
-      - name: Probe separately reusable Norwegian aviation data (Eurostat)
-        run: |
-          python - <<'PY'
-          import json, urllib.request, hashlib
-          url='https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_par_no?lang=EN&freq=A&time=2024'
-          with urllib.request.urlopen(url,timeout=60) as f:
-              raw=f.read(2000001)
-          assert len(raw)<=2000000
-          data=json.loads(raw)
-          print('EUROSTAT_RECEIPT',len(raw),hashlib.sha256(raw).hexdigest(),url)
-          print('DIMENSIONS',data.get('id'),data.get('size'))
-          for name in data.get('id',[]):
-              dim=data['dimension'][name]['category']
-              if name != 'airp_pr': print(name,dim.get('label'))
-              else: print('ROUTE_COUNT',len(dim.get('index',{})))
-          ids=data['id']; sizes=data['size']; dims=data['dimension']
-          values=data.get('value',{}); statuses=data.get('status',{})
-          if isinstance(values,list): values={str(i):v for i,v in enumerate(values) if v is not None}
-          if isinstance(statuses,list): statuses={str(i):v for i,v in enumerate(statuses) if v}
-          def decode(pos):
-              coords={}
-              for name,size in reversed(list(zip(ids,sizes))):
-                  ix=pos%size; pos//=size
-                  cat=dims[name]['category']['index']
-                  coords[name]=next(k for k,v in cat.items() if v==ix) if isinstance(cat,dict) else cat[ix]
-              return coords
-          rows=[]
-          for k,v in values.items():
-              c=decode(int(k))
-              route=c.get('airp_pr','')
-              if route.startswith('NO_') and '_NO_' in route and c.get('tra_meas')=='PAS_CRD' and c.get('unit')=='PAS':
-                  rows.append([route,v,statuses.get(k)])
-          print('DOMESTIC_OFOD',len(rows),json.dumps(rows[:60],ensure_ascii=False))
-          open('eurostat-avia-par-no-2024.json','wb').write(raw)
+          import urllib.request as u, json, hashlib, pathlib
+          urls={
+            'ssb04225':'https://data.ssb.no/api/v0/en/table/04225',
+            'skib31':'https://api.statbank.dk/v1/tableinfo/SKIB31?lang=en&format=JSON',
+            'oepen4kd':'https://api.statbank.dk/v1/tableinfo/OEPEN4KD?lang=en&format=JSON',
+            'oepen4ks':'https://api.statbank.dk/v1/tableinfo/OEPEN4KS?lang=en&format=JSON',
+            'ssb-crossborder-article':'https://www.ssb.no/arbeid-og-lonn/sysselsetting/artikler/flest-grensependlere-fra-stromstad'
+          }
+          for name,url in urls.items():
+              try:
+                  with u.urlopen(u.Request(url,headers={'User-Agent':'NordicCiv public statistical verification'}),timeout=25) as f: b=f.read(2000001)
+                  assert len(b)<=2000000
+                  pathlib.Path('/tmp/p6/'+name).write_bytes(b)
+                  print('RECEIPT',name,len(b),hashlib.sha256(b).hexdigest(),flush=True)
+                  if name!='ssb-crossborder-article': print(name,b.decode(),flush=True)
+              except Exception as e: print('FAILED',name,str(e),flush=True)
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: eurostat-aviation-probe
-          path: eurostat-avia-par-no-2024.json
+          name: p6-source-metadata
+          path: /tmp/p6/
           retention-days: 7
