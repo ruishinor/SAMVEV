@@ -62,13 +62,17 @@ async def run(browser,url,ok,errors,out):
                     await settle()
                 await page.screenshot(path=str(Path(out)/("territories-main-phone.png" if mobile else "territories-main-desktop.png")))
                 # Collapse details without clearing the selected territory; use real pointer activation.
-                selected_title=await title.inner_text()
+                selected_title=(await title.text_content()).strip()  # DOM text, not CSS-transformed uppercase
                 await panel.locator(".cp-collapse").click()
                 toggle=page.locator("#btn-minimap")
                 if await toggle.get_attribute("aria-expanded")=="false":
                     await toggle.click()
                 await page.evaluate("()=>{const a=__app,b=a.cam.bounds;a.fitBounds(b.x0,b.y0,b.x1,b.y1)}")
                 await settle()
+                # The viewport cue is absent at coverage-wide zoom, and present only
+                # when both linear extents have shrunk by at least 25%.
+                assert await page.evaluate("""async()=>{const {viewportMarker}=await import('./js/ui/minimap.js');const b={x0:0,y0:0,x1:100,y1:100};const v=(w,h)=>({x0:0,y0:0,x1:w,y1:h});return viewportMarker(v(100,100),b,230,230)===null&&viewportMarker(v(76,50),b,230,230)===null&&viewportMarker(v(50,76),b,230,230)===null&&viewportMarker(v(75,75),b,230,230)!==null&&viewportMarker(v(1,1),b,230,230)!==null}""")
+                assert await page.evaluate("""()=>{const m=__app.minimap; m.draw();return m.canvas.toDataURL()===m.base.toDataURL()}"""), "Viewport marker visible at full coverage"
                 await page.screenshot(path=str(Path(out)/("territories-full-phone.png" if mobile else "territories-full-desktop.png")))
                 await toggle.click()
                 await expect(toggle).to_have_attribute("aria-expanded","false")

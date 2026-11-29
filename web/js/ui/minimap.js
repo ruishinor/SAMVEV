@@ -1,11 +1,17 @@
-// Minimap: pre-rendered thumbnail in the shared coordinate frame; current camera extent stays visible.
+// Minimap: shared geographic overview; show a quiet viewport hint only at useful zoom.
 export function viewportMarker(view,bounds,width,height,minSize=5,inset=1.5){
-  const kx=width/(bounds.x1-bounds.x0),ky=height/(bounds.y1-bounds.y0);
-  const edge=(a,b,min,max)=>Math.max(min,Math.min(max,a));
+  const bw=bounds.x1-bounds.x0,bh=bounds.y1-bounds.y0;
+  const vw=view.x1-view.x0,vh=view.y1-view.y0;
+  // Both linear extents must be at least 25% smaller than the overview.
+  // Test the actual camera extent before clamping/minimum-size adjustment.
+  if(![bw,bh,vw,vh,width,height].every(n=>Number.isFinite(n)&&n>0) ||
+     width<=2*inset||height<=2*inset||Math.max(vw/bw,vh/bh)>.75)return null;
+  const kx=width/bw,ky=height/bh;
+  const edge=(a,min,max)=>Math.max(min,Math.min(max,a));
   const cx=((view.x0+view.x1)/2-bounds.x0)*kx,cy=((view.y0+view.y1)/2-bounds.y0)*ky;
   const w=Math.min(width-2*inset,Math.max(minSize,(view.x1-view.x0)*kx));
   const h=Math.min(height-2*inset,Math.max(minSize,(view.y1-view.y0)*ky));
-  return [edge(cx-w/2,0,inset,width-inset-w),edge(cy-h/2,0,inset,height-inset-h),w,h];
+  return [edge(cx-w/2,inset,width-inset-w),edge(cy-h/2,inset,height-inset-h),w,h];
 }
 export class Minimap {
   constructor(canvas,world,camera,onJump){
@@ -55,8 +61,9 @@ export class Minimap {
     const ctx=this.canvas.getContext("2d");
     ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(this.base,0,0);
     const mark=viewportMarker(v,this.bounds,this.canvas.width,this.canvas.height,5*this.dpr,1.5*this.dpr);
-    // Two very thin strokes keep the frame legible on ice, water and land.
-    ctx.strokeStyle="rgba(8,22,36,.85)";ctx.lineWidth=2.5*this.dpr;ctx.strokeRect(...mark);
-    ctx.strokeStyle="#e6d9a6";ctx.lineWidth=1*this.dpr;ctx.strokeRect(...mark);
+    if(!mark)return;
+    // Non-interactive secondary cue; no fill, halo or bright outline.
+    ctx.strokeStyle="rgba(92,129,139,.65)";
+    ctx.lineWidth=1*this.dpr;ctx.strokeRect(...mark);
   }
 }
