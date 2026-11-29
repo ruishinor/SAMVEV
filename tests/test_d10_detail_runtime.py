@@ -41,6 +41,26 @@ class TerritorialDetailTest(unittest.TestCase):
                 self.assertLess(m["sea"].intersection(m["coastal-land"]).area,1e-6)
                 self.assertLess(m["mapped-inland-water"].difference(m["coastal-land"]).area,1e-6)
                 self.assertAlmostEqual(m["sea"].area+m["coastal-land"].area,14.7456,places=4)
+            if r["id"]=="longyearbyen":
+                from collections import Counter
+                source=ROOT.parents[2]/"data/prepared/d10/acquired/longyearbyen-settlement"
+                receipt=json.loads((source/"retention.json").read_text())
+                self.assertEqual(receipt["source_counts"],{"building-area":653,"road-or-path":320})
+                for item in receipt["files"]:
+                    raw=(source/item["file"]).read_bytes()
+                    self.assertEqual(len(raw),item["bytes"])
+                    self.assertEqual(hashlib.sha256(raw).hexdigest(),item["sha256"])
+                settlement=[f for f in p["features"] if f["kind"] in {"building-area","road-or-path"}]
+                self.assertEqual(len(p["features"])-len(settlement),32)
+                self.assertEqual(dict(Counter(f["kind"] for f in settlement)),receipt["runtime_counts"])
+                self.assertEqual(p["settlement_source"]["runtime_counts"],receipt["runtime_counts"])
+                self.assertEqual(r["packet"],receipt["packet"])
+                dry=m["coastal-land"].difference(m["mapped-inland-water"]).buffer(1e-8)
+                self.assertTrue(all(dry.covers(shape(f["geometry"])) for f in settlement))
+                old={**p,"features":[f for f in p["features"] if f["kind"] not in {"building-area","road-or-path"}],"snapshots":p["snapshots"][:-1]}
+                del old["settlement_source"]
+                raw=(json.dumps(old,ensure_ascii=False,allow_nan=False,separators=(",",":"),sort_keys=True)+"\n").encode()
+                self.assertEqual(hashlib.sha256(raw).hexdigest(),receipt["water_only_packet_sha256"])
             if r["id"]=="nuuk":
                 self.assertGreater(p["image"]["valid_painted_cells"],0)
                 self.assertGreater(p["image"]["missing_or_disputed_cells"],0)
