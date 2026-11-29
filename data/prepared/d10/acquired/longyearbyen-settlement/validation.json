@@ -1,0 +1,22 @@
+{
+  "features": 973,
+  "classes": {
+    "road-or-path": 320,
+    "building-area": 653
+  },
+  "repaired": {},
+  "rejected": {},
+  "output": {
+    "file": "features.geojson.gz",
+    "bytes": 70295,
+    "sha256": "ad6ed43299e02dd4616a8bd7e6ef75c6b1d92970766be5778e053a51ba36ee3e"
+  },
+  "source": {
+    "file": "source.json",
+    "bytes": 1586,
+    "sha256": "7bd45f6c92a91521e5c41f2dd1251bb0096fb3d61d6a947ddec14f396924b700"
+  },
+  "pyosmium": "4.3.2",
+  "status": "validated-selected-features",
+  "limitations": "No routing, no bridge deck heights, no coverage claim. Source IDs are OSM element IDs; part suffixes snapshot-specific."
+}
