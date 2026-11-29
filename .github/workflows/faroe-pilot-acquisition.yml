@@ -1,0 +1,31 @@
+name: Faroe geographic pilot acquisition
+on:
+  push:
+    branches: [staging/faroe-geography-pilot]
+    paths:
+      - tools/faroe_acquire.py
+      - .github/workflows/faroe-pilot-acquisition.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: faroe-pilot-acquisition
+  cancel-in-progress: false
+jobs:
+  acquire:
+    if: github.ref == 'refs/heads/staging/faroe-geography-pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy>=1.26' 'pyproj>=3.6' 'shapely>=2.0' 'rasterio>=1.4,<2'
+      - run: python tools/faroe_acquire.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: faroe-pilot-source-assets
+          path: data/prepared/faroe/
+          if-no-files-found: error
