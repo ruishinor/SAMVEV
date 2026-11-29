@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: pip install -r requirements.txt
       - name: Verify exact original-source receipts and normalized source cells
         run: python -m pipeline.sources.transport_expansion
       - name: Reconcile runtime candidate against verified prepared source rows
