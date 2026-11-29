@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "id": "s02a2-oslo-tromso-flight",
+  "title": "Oslo–Tromsø: direct flight connection closes",
+  "model_kind": "bounded_simplified_connectivity",
+  "result_kind": "simulation",
+  "baseline_source_revision": "2eee055931cefbb5d435f59f46192f6b09648791",
+  "geography": {
+    "coordinate_system": "NordicCiv map-frame kilometres, x/y as infrastructure.json",
+    "bounds_xy": [
+      600,
+      330,
+      1010,
+      1430
+    ],
+    "geometry_kind": "schematic_endpoint_links",
+    "origin": "airport:ENGM",
+    "destinations": [
+      "airport:ENTC",
+      "airport:ENVA"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "airport:ENGM",
+      "name": "Oslo-Gardermoen International Airport",
+      "kind": "airport",
+      "municipality_id": "NO-3209",
+      "country": "NO",
+      "x": 619.5,
+      "y": 1406.4,
+      "source_entity": {
+        "path": "web/data/infrastructure.json",
+        "id": "ENGM",
+        "iata": "OSL"
+      }
+    },
+    {
+      "id": "airport:ENTC",
+      "name": "Tromsø Airport",
+      "kind": "airport",
+      "municipality_id": "NO-5501",
+      "country": "NO",
+      "x": 987.8,
+      "y": 350.7,
+      "source_entity": {
+        "path": "web/data/infrastructure.json",
+        "id": "ENTC",
+        "iata": "TOS"
+      }
+    },
+    {
+      "id": "airport:ENVA",
+      "name": "Trondheim Airport, Værnes",
+      "kind": "airport",
+      "municipality_id": "NO-5035",
+      "country": "NO",
+      "x": 632.6,
+      "y": 1042.7,
+      "source_entity": {
+        "path": "web/data/infrastructure.json",
+        "id": "ENVA",
+        "iata": "TRD"
+      }
+    },
+    {
+      "id": "transfer:ENVA:northbound-leg",
+      "name": "Trondheim Airport, Værnes (Tromsø-side flight leg)",
+      "kind": "airport_transfer_state",
+      "municipality_id": "NO-5035",
+      "country": "NO",
+      "x": 632.6,
+      "y": 1042.7,
+      "source_entity": {
+        "path": "web/data/infrastructure.json",
+        "id": "ENVA",
+        "iata": "TRD"
+      },
+      "physical_node_id": "airport:ENVA",
+      "role": "Tromsø-side flight leg"
+    }
+  ],
+  "edges": [
+    {
+      "id": "flight:osl-tos",
+      "from": "airport:ENGM",
+      "to": "airport:ENTC",
+      "connection_type": "flight",
+      "bidirectional": true,
+      "baseline_cost_min": 120,
+      "source_ids": [
+        "avinor-osl",
+        "avinor-tos",
+        "flight-osl-tos"
+      ],
+      "cost_basis": "representative published duration",
+      "geometry_kind": "schematic_service_link"
+    },
+    {
+      "id": "flight:osl-trd",
+      "from": "airport:ENGM",
+      "to": "airport:ENVA",
+      "connection_type": "flight",
+      "bidirectional": true,
+      "baseline_cost_min": 70,
+      "source_ids": [
+        "avinor-osl",
+        "flight-osl-trd"
+      ],
+      "cost_basis": "representative published duration",
+      "geometry_kind": "schematic_service_link"
+    },
+    {
+      "id": "transfer:trd",
+      "from": "airport:ENVA",
+      "to": "transfer:ENVA:northbound-leg",
+      "connection_type": "transfer",
+      "bidirectional": true,
+      "baseline_cost_min": 60,
+      "source_ids": [],
+      "cost_basis": "explicit hypothetical transfer allowance",
+      "geometry_kind": "coincident_state_transition"
+    },
+    {
+      "id": "flight:trd-tos",
+      "from": "transfer:ENVA:northbound-leg",
+      "to": "airport:ENTC",
+      "connection_type": "flight",
+      "bidirectional": true,
+      "baseline_cost_min": 105,
+      "source_ids": [
+        "avinor-tos",
+        "flight-trd-tos"
+      ],
+      "cost_basis": "representative published duration",
+      "geometry_kind": "schematic_service_link"
+    }
+  ],
+  "event": {
+    "id": "event:s02a2-oslo-tromso-flight",
+    "hypothetical": true,
+    "type": "bidirectional_closure",
+    "edge_id": "flight:osl-tos",
+    "duration": "until a restoration action; no clock",
+    "limited_service_extra_min": 30,
+    "description": "All modelled nonstop Oslo–Tromsø flights unavailable; both airports remain available and connecting flights via Trondheim remain modelled."
+  },
+  "metrics": {
+    "thresholds_min": [
+      120,
+      240
+    ],
+    "denominator": "two selected destinations; origin and transfer state excluded",
+    "cost_unit": "minutes",
+    "cost_meaning": "representative service travel minutes plus explicit modelled transfer or recovery penalty; not predicted end-to-end journey duration"
+  },
+  "initial_phase": "baseline",
+  "transitions": {
+    "baseline": {
+      "close": "closed",
+      "restart": "baseline"
+    },
+    "closed": {
+      "hold": "closed",
+      "limited_service": "limited",
+      "restore": "restored",
+      "restart": "baseline"
+    },
+    "limited": {
+      "hold": "limited",
+      "close": "closed",
+      "restore": "restored",
+      "restart": "baseline"
+    },
+    "restored": {
+      "close": "closed",
+      "restart": "baseline"
+    }
+  },
+  "actions": {
+    "close": "Apply hypothetical closure",
+    "hold": "Maintain current service condition",
+    "limited_service": "Assume limited service resumes with additional traversal time",
+    "restore": "Assume normal service resumes",
+    "restart": "Restart"
+  },
+  "provenance": {
+    "repository": {
+      "revision": "2eee055931cefbb5d435f59f46192f6b09648791",
+      "infrastructure_path": "web/data/infrastructure.json",
+      "infrastructure_blob_sha": "ba26a42a0b733b5abfa9c7777c42f17fbd2f5988",
+      "contract_path": "docs/DATA_CONTRACTS.md"
+    },
+    "sources": [
+      {
+        "id": "avinor-osl",
+        "publisher": "Avinor",
+        "url": "https://www.avinor.no/en/airport/oslo/direct-routes/",
+        "accessed": "2026-11-29",
+        "description": "Direct destinations include Tromsø and Trondheim."
+      },
+      {
+        "id": "avinor-tos",
+        "publisher": "Avinor",
+        "url": "https://www.avinor.no/en/airport/Tromso/direct-flights/",
+        "accessed": "2026-11-29",
+        "description": "Direct destinations include Oslo and Trondheim."
+      },
+      {
+        "id": "flight-osl-tos",
+        "publisher": "FlightsFrom",
+        "url": "https://www.flightsfrom.com/OSL-TOS",
+        "accessed": "2026-11-29",
+        "description": "Published representative flight time 120 minutes."
+      },
+      {
+        "id": "flight-osl-trd",
+        "publisher": "FlightsFrom",
+        "url": "https://www.flightsfrom.com/OSL-TRD",
+        "accessed": "2026-11-29",
+        "description": "Published representative flight time 70 minutes."
+      },
+      {
+        "id": "flight-trd-tos",
+        "publisher": "FlightsFrom",
+        "url": "https://www.flightsfrom.com/TRD-TOS",
+        "accessed": "2026-11-29",
+        "description": "Published representative flight time 105 minutes."
+      }
+    ]
+  },
+  "assumptions": [
+    "Connection via Trondheim uses independently documented flight legs; a specific bookable itinerary or transfer feasibility is not verified.",
+    "The co-located Trondheim leg-state exists only to charge a 60-minute transfer; render a single airport marker, not two airports.",
+    "No check-in, airport access or other hubs modelled; recovery penalty 30 minutes is assumed.",
+    "Costs symmetric as model simplification; no live schedule, frequency, capacity, congestion or demand inference.",
+    "Closure and restoration states are hypothetical; no actual incident or operational advice.",
+    "Unreachable means no available path in this bounded model, not all real-world transport options.",
+    "Published traffic and commuting counts are not inputs or outputs."
+  ]
+}

@@ -91,6 +91,7 @@ export function install(app) {
   const btn = app.ui.addTopButton({ id: "council", icon: "🏛️", label: "Council", title: "Advisors, comparison and data explorer (C)", onClick: () => toggle() });
 
   function toggle(open) {
+    if (app.mode === "simulation" && open !== false) { app.setMode(null); open = true; }
     const want = open ?? !(app.ui.isDockOpen?.("left"));
     if (!want) { app.ui.undock("left"); dockEl = null; app.setHighlight(null); syncNav(); return; }
     // Map-centred workspace (§18.2): the Council takes about a quarter of a wide screen, and below 1200 px only one
@@ -125,7 +126,7 @@ export function install(app) {
   }
   nav?.querySelectorAll("[data-mnav]").forEach((b) => (b.onclick = () => {
     const k = b.dataset.mnav;
-    if (k === "explore") { if (dockEl) toggle(false); if (app.state.lens) app.setLens(null); else app.home(); }
+    if (k === "explore") { if (app.mode === "simulation") app.setMode(null); if (dockEl) toggle(false); if (app.state.lens) app.setLens(null); else app.home(); }
     else if (k === "lenses") document.getElementById("btn-lenses")?.click();
     else if (k === "council") toggle();
     else if (k === "almanac") document.getElementById("btn-pedia")?.click();
