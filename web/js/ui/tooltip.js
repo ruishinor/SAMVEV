@@ -72,8 +72,13 @@ export function showHtmlTooltip(mx, my, content) {
 
 export function showResourceTooltip(mx, my, w, item) {
   const t = w.resources?.typeById.get(item.type);
-  const value = item.value == null ? "" : ` · ${esc(int(item.value))} ${esc(t?.unit || "")}`;
-  show(mx, my, `<b>${esc(item.name || t?.name || "Resource")}</b><br>${esc(t?.name || "")}${value}`);
+  const capacity = t?.unit === "MW";
+  const production = item.type === "oil_gas";
+  const value = Number.isFinite(item.value)
+    ? ` · ${esc(item.value.toLocaleString("en", { maximumFractionDigits: production ? 2 : 0 }))} ${esc(t?.unit || "")}${capacity ? " installed capacity" : production ? ` production${item.year ? ` (${esc(item.year)})` : ""}` : ""}`
+    : "";
+  const position = production ? "Field reference point, not a platform." : "Site symbol, not a facility layout.";
+  show(mx, my, `<b>${esc(item.name || t?.name || "Resource")}</b><br>${esc(t?.name || "")}${value}<br><span class="muted">${position}</span>`);
 }
 
 export function showCityTooltip(mx, my, city) {

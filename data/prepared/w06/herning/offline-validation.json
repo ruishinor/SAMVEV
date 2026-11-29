@@ -1,0 +1,36 @@
+{
+  "status": "passed",
+  "sourceRevision": "c622bb81302edcb5da63fd4206904c917f4e78b8",
+  "networkAcquisition": false,
+  "sourceSnapshotSha256": "607889d52a0133893a1577188abfda7897ba6e3d64da929f7ccad46a3a7cd0b5",
+  "assets": {
+    "fields-laea.json.gz": {
+      "originalBytes": 3740393,
+      "regeneratedBytes": 3740393,
+      "originalSha256": "b9e2258803cb5d2c1ba25e41d374faf32a6241c5b0981472f310aac0a9b5d3c2",
+      "regeneratedSha256": "b9e2258803cb5d2c1ba25e41d374faf32a6241c5b0981472f310aac0a9b5d3c2",
+      "compressedByteIdentical": true,
+      "uncompressedByteIdentical": true,
+      "uncompressedSha256": "4a7c89201d622ee448fba363fcb5d5ccac0bac807c5dbc2432dfeafd951946d5"
+    },
+    "source-sanitized.json.gz": {
+      "originalBytes": 2045652,
+      "regeneratedBytes": 2045652,
+      "originalSha256": "607889d52a0133893a1577188abfda7897ba6e3d64da929f7ccad46a3a7cd0b5",
+      "regeneratedSha256": "607889d52a0133893a1577188abfda7897ba6e3d64da929f7ccad46a3a7cd0b5",
+      "compressedByteIdentical": true,
+      "uncompressedByteIdentical": true,
+      "uncompressedSha256": "5c82e2926d34e99e3e4726252fa320c0855b793ee2e8b515d4ec51a9828d2f82"
+    }
+  },
+  "metricsCompared": 19,
+  "metricsIdentical": true,
+  "fieldCount": 3639,
+  "worldcoverSha256": "1c40df4b3968a7fba67c0f0b07230fc76d5cd83f2736a68d864b8cdf6b295ae2",
+  "dependencies": {
+    "numpy": "2.5.5",
+    "pyproj": "3.8.0",
+    "rasterio": "1.5.2",
+    "shapely": "2.2.0"
+  }
+}

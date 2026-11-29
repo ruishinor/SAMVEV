@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "baseline": {
+    "id": "nordicciv/world+cities/v1",
+    "sha256": "65f1ee165f8177a7df8f471347c75cd6ec46b398ec4be8efb1c85e5ffad8f1b5"
+  },
+  "scenario": {
+    "id": "municipality-review",
+    "sha256": "dd6ef2b3bf0de107cef05efff7e7418d5036fd47e55b3634046ddc56b9209d02"
+  },
+  "seed": 42,
+  "commands": [
+    {"type": "mark_reviewed", "municipality": "DK-101"},
+    {"type": "advance"},
+    {"type": "mark_reviewed", "municipality": "NO-0301"}
+  ],
+  "state_sha256": "daf8362aa779fc54913b3781d0436a6714e537e79ac9d10d5025e49d0bdc2e6c"
+}

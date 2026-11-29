@@ -1,0 +1,104 @@
+{
+  "source": "SGAV / LandbrugsGIS Marker",
+  "layer": "Marker:Marker_2026",
+  "year": 2026,
+  "acquiredUTC": "2026-11-28T23:05:39.216889+00:00",
+  "boundsMapKm": [
+    453.12,
+    1835.52,
+    468.47999999999996,
+    1850.8799999999999
+  ],
+  "sourceCRS": "EPSG:25832",
+  "outputCRS": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+  "catalogue": "https://arealdata.miljoeportal.dk/datasets/urn:dmp:ds:marker-2026",
+  "licence": "CC0 1.0",
+  "redistribution": "Permitted; official catalogue record recorded in licence-verification.json",
+  "sourceMeaning": "Declared agricultural fields, not ownership or cadastral parcels",
+  "cropCodeMeaning": "Declared crop or land-use code for application year; not interpreted across years",
+  "schemaResponse": {
+    "url": "https://geodata.fvm.dk/geoserver/Marker/wfs?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=Marker%3AMarker_2026",
+    "status": 200,
+    "bytes": 1811,
+    "sha256": "f56a7d9370cde501a762daa5586d5ed757ef9750eb69bffe825c58f286e43a6b",
+    "etag": null,
+    "lastModified": null,
+    "contentType": "application/gml+xml; version=3.2"
+  },
+  "schema": {
+    "geometry": "the_geom",
+    "cropCode": "Afgkode"
+  },
+  "queryBounds25832": [
+    489530.65772238537,
+    6216787.639597846,
+    506164.291889145,
+    6233508.801488205
+  ],
+  "hitsResponse": {
+    "url": "https://geodata.fvm.dk/geoserver/Marker/wfs?service=WFS&version=2.0.0&request=GetFeature&resultType=hits&typeNames=Marker%3AMarker_2026&bbox=489530.65772238537%2C6216787.639597846%2C506164.291889145%2C6233508.801488205%2CEPSG%3A25832&srsName=EPSG%3A25832",
+    "status": 200,
+    "bytes": 858,
+    "sha256": "8d1db929f7143ab92b2db36ad6d35770977c805af90501c1e9b0db6a296fd046",
+    "etag": null,
+    "lastModified": null,
+    "contentType": "text/xml"
+  },
+  "matched": 4293,
+  "featureResponse": {
+    "url": "https://geodata.fvm.dk/geoserver/Marker/wfs?service=WFS&version=2.0.0&request=GetFeature&count=4293&propertyName=the_geom%2CAfgkode&outputFormat=application%2Fjson&typeNames=Marker%3AMarker_2026&bbox=489530.65772238537%2C6216787.639597846%2C506164.291889145%2C6233508.801488205%2CEPSG%3A25832&srsName=EPSG%3A25832",
+    "status": 200,
+    "bytes": 7206782,
+    "sha256": "0000d16b49a4a885579800c2f904930bdcb3a7829523ae884a42db389bb1e9fc",
+    "etag": null,
+    "lastModified": null,
+    "contentType": "application/json;charset=ISO-8859-1"
+  },
+  "sourceFeatureCount": 4293,
+  "stagedFeatures": 3639,
+  "outsideOrBoundaryOnly": 654,
+  "clippedFeatures": 278,
+  "invalidProjectedInputs": 0,
+  "repairAbsoluteAreaDeltaM2": 0.0,
+  "maxCoordinateRoundtripM": 4.656976656748357e-09,
+  "unionAreaM2": 139655171.0065139,
+  "pilotAreaM2": 235929599.99999732,
+  "fieldFraction": 0.5919357766321627,
+  "sumAreaM2": 139655173.29464027,
+  "overlapExcessAreaM2": 2.28812637925148,
+  "overlapPairsOver0_01M2": 35,
+  "worldcoverSha256": "1c40df4b3968a7fba67c0f0b07230fc76d5cd83f2736a68d864b8cdf6b295ae2",
+  "fieldPixelCount": 1396721,
+  "croplandPixelCount": 1069671,
+  "bothPixelCount": 988801,
+  "fieldNotCroplandPixelCount": 407920,
+  "croplandNotFieldPixelCount": 80870,
+  "worldcoverClassesWithinFields": {
+    "10": 76092,
+    "30": 330188,
+    "40": 988801,
+    "50": 941,
+    "60": 1,
+    "80": 188,
+    "90": 510
+  },
+  "comparisonMethod": "10 m pixel-centre rasterization; 2026 declared fields versus 2021 observed land cover; not accuracy assessment",
+  "assets": {
+    "fields-laea.json.gz": {
+      "bytes": 3740393,
+      "uncompressedBytes": 9442320,
+      "sha256": "b9e2258803cb5d2c1ba25e41d374faf32a6241c5b0981472f310aac0a9b5d3c2"
+    },
+    "source-sanitized.json.gz": {
+      "bytes": 2045652,
+      "uncompressedBytes": 6846801,
+      "sha256": "607889d52a0133893a1577188abfda7897ba6e3d64da929f7ccad46a3a7cd0b5"
+    }
+  },
+  "status": "processed",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "SGAV / LandbrugsGIS Marker 2026; clipped and reprojected by NordicCiv",
+  "firstAcquisitionResponseSha256": "1661965fc288cee2710e073c0c38a7c50ffa7b1cb8e270820ac16b6eb5d8848c",
+  "sameResponseAsFirstAcquisition": false,
+  "reacquisitionReason": "Initial validated polygons were withheld from public storage until official licence was confirmed."
+}
