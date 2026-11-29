@@ -101,3 +101,7 @@ class TransportReferenceTests(unittest.TestCase):
                 self.assertEqual(f["category"], "ferry")
             commands = [{"type":"close"}, {"type":"limited_service"}, {"type":"restore"}]
             self.assertEqual(transport.load(raw, canonical_bytes(transport.save(raw, commands))), transport.replay(raw, commands))
+
+    def test_network_and_shared_capacity(self):
+        result = subprocess.run(["node", str(Path(__file__).with_name("s05_s06_network.mjs"))], capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
