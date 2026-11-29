@@ -37,7 +37,7 @@ class TerritorialRuntime(unittest.TestCase):
         self.assertEqual(place_index,p["places"])
         self.assertEqual(len(p["places"]),25)
         self.assertEqual(len(p["population"]),26)
-        self.assertEqual(len(p["environment"]),66)
+        self.assertEqual(len(p["environment"]),314)
         for mask in land.values(): prepare(mask)
         for r in p["environment"]:
             g=shape(r["geometry"])

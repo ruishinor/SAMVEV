@@ -1,0 +1,32 @@
+name: D10 territorial infrastructure acquisition
+on:
+  pull_request:
+    branches: [staging/d10-north-atlantic-overview, main]
+    paths:
+      - tools/d10_territorial_infrastructure.py
+      - tools/r02_geographic_detail.py
+      - .github/workflows/d10-territorial-infrastructure.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-terrain.txt osmium==4.3.2
+      - name: Verify extended source roles and existing role defaults
+        run: |
+          PYTHONPATH=tools python -c "from r02_geographic_detail import osm_role, osm_node_role; assert osm_role({'building':'yes'}, True)=='building-area'; assert osm_role({'natural':'water'}, True) is None; assert osm_role({'natural':'water'},True,True)=='water-area'; assert osm_role({'natural':'coastline'},False,True)=='coastline-line'; assert osm_node_role({'place':'town'},True)=='named-place'"
+      - name: Prepare selected geographical features
+        run: python tools/d10_territorial_infrastructure.py --out tests/results/d10-infrastructure --narrow
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d10-infrastructure
+          path: tests/results/d10-infrastructure/
+          if-no-files-found: warn

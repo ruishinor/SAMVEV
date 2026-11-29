@@ -1,0 +1,247 @@
+{
+  "status": "bounded_staging_only",
+  "pilots": [
+    {
+      "id": "faroe-torshavn-water",
+      "entity_id": "territory:FO",
+      "bounds_map_km": [
+        -284.15999999999997,
+        1013.76,
+        -280.32,
+        1017.6
+      ],
+      "anchor": {
+        "name": "Tórshavn",
+        "place_id": "ne-place:1159146943"
+      },
+      "feature_group": "water",
+      "status": "unavailable",
+      "error": "HTTP Error 504: Gateway Timeout"
+    },
+    {
+      "id": "faroe-torshavn-settlement",
+      "entity_id": "territory:FO",
+      "bounds_map_km": [
+        -284.15999999999997,
+        1013.76,
+        -280.32,
+        1017.6
+      ],
+      "anchor": {
+        "name": "Tórshavn",
+        "place_id": "ne-place:1159146943"
+      },
+      "feature_group": "settlement",
+      "status": "unavailable",
+      "error": "HTTP Error 502: Bad Gateway"
+    },
+    {
+      "id": "faroe-klaksvik-water",
+      "entity_id": "territory:FO",
+      "bounds_map_km": [
+        -264.96,
+        998.4,
+        -261.12,
+        1002.24
+      ],
+      "anchor": {
+        "name": "Klaksvík",
+        "place_id": "ne-place:1159122417"
+      },
+      "feature_group": "water",
+      "status": "unavailable",
+      "error": "HTTP Error 502: Bad Gateway"
+    },
+    {
+      "id": "faroe-klaksvik-settlement",
+      "entity_id": "territory:FO",
+      "bounds_map_km": [
+        -264.96,
+        998.4,
+        -261.12,
+        1002.24
+      ],
+      "anchor": {
+        "name": "Klaksvík",
+        "place_id": "ne-place:1159122417"
+      },
+      "feature_group": "settlement",
+      "status": "prepared",
+      "validation": {
+        "features": 1874,
+        "classes": {
+          "named-place": 36,
+          "crossing-point": 42,
+          "station-point": 1,
+          "road-or-path": 383,
+          "pier": 8,
+          "ferry-way": 1,
+          "building-area": 1395,
+          "residential-area": 7,
+          "pier-area": 1
+        },
+        "repaired": {},
+        "rejected": {},
+        "output": {
+          "file": "features.geojson.gz",
+          "bytes": 127569,
+          "sha256": "4fa876d684f8e3772f326ae5a0bda5beea0af9ff7e41d49cbd44dc670ab2ae17"
+        },
+        "source": {
+          "file": "source.json",
+          "bytes": 2934,
+          "sha256": "222e25550abe05ae628dcda36c23ade970a129a7224b8903298d185ec6f93fc1"
+        },
+        "pyosmium": "4.3.2",
+        "status": "validated-selected-features",
+        "limitations": "No routing, no bridge deck heights, no coverage claim. Source IDs are OSM element IDs; part suffixes snapshot-specific."
+      }
+    },
+    {
+      "id": "greenland-nuuk-water",
+      "entity_id": "territory:GL",
+      "bounds_map_km": [
+        -1804.8,
+        -583.68,
+        -1800.96,
+        -579.8399999999999
+      ],
+      "anchor": {
+        "name": "Nuuk",
+        "place_id": "ne-place:1159150939"
+      },
+      "feature_group": "water",
+      "status": "prepared",
+      "validation": {
+        "features": 74,
+        "classes": {
+          "coastline-line": 15,
+          "waterway-line": 40,
+          "water-area": 19
+        },
+        "repaired": {},
+        "rejected": {},
+        "output": {
+          "file": "features.geojson.gz",
+          "bytes": 23317,
+          "sha256": "4c980a3a78f3534af148324063c31d0c311dd6fe2e55d93065a2992e9eafafa0"
+        },
+        "source": {
+          "file": "source.json",
+          "bytes": 2098,
+          "sha256": "771454ee01533d1a78f953c8f491b1a507e3f1d3a73127c88634ce34ba916307"
+        },
+        "pyosmium": "4.3.2",
+        "status": "validated-selected-features",
+        "limitations": "No routing, no bridge deck heights, no coverage claim. Source IDs are OSM element IDs; part suffixes snapshot-specific."
+      }
+    },
+    {
+      "id": "greenland-nuuk-settlement",
+      "entity_id": "territory:GL",
+      "bounds_map_km": [
+        -1804.8,
+        -583.68,
+        -1800.96,
+        -579.8399999999999
+      ],
+      "anchor": {
+        "name": "Nuuk",
+        "place_id": "ne-place:1159150939"
+      },
+      "feature_group": "settlement",
+      "status": "prepared",
+      "validation": {
+        "features": 2718,
+        "classes": {
+          "crossing-point": 83,
+          "named-place": 2,
+          "station-point": 1,
+          "road-or-path": 1012,
+          "aeroway-line": 15,
+          "pier": 27,
+          "bridge": 1,
+          "ferry-way": 3,
+          "industrial-area": 11,
+          "aeroway-area": 3,
+          "building-area": 1538,
+          "residential-area": 19,
+          "pier-area": 2,
+          "commercial-area": 1
+        },
+        "repaired": {},
+        "rejected": {},
+        "output": {
+          "file": "features.geojson.gz",
+          "bytes": 196751,
+          "sha256": "fe44ff2ce3dce7bd83d91db620379c0a4f7bf02084fc6ab36bb9e2fb7ceda964"
+        },
+        "source": {
+          "file": "source.json",
+          "bytes": 2980,
+          "sha256": "6ca1d4d10b6082e6674465d00ba37a652097e13482b000683ec9cb46a434daba"
+        },
+        "pyosmium": "4.3.2",
+        "status": "validated-selected-features",
+        "limitations": "No routing, no bridge deck heights, no coverage claim. Source IDs are OSM element IDs; part suffixes snapshot-specific."
+      }
+    },
+    {
+      "id": "svalbard-longyearbyen-water",
+      "entity_id": "territory:NO-SV",
+      "bounds_map_km": [
+        848.64,
+        -595.1999999999999,
+        852.48,
+        -591.3599999999999
+      ],
+      "anchor": {
+        "name": "Longyearbyen",
+        "place_id": "ne-place:1159146433"
+      },
+      "feature_group": "water",
+      "status": "prepared",
+      "validation": {
+        "features": 32,
+        "classes": {
+          "coastline-line": 2,
+          "waterway-line": 21,
+          "water-area": 9
+        },
+        "repaired": {},
+        "rejected": {},
+        "output": {
+          "file": "features.geojson.gz",
+          "bytes": 9747,
+          "sha256": "f23ec5fef3d6caddc2332d9f0208befe5fe62557646d7fd9ecfe51f82bc56987"
+        },
+        "source": {
+          "file": "source.json",
+          "bytes": 2091,
+          "sha256": "4f135256ef4800e17be5948f512c2cc989916a7f3464198135196a9868d162a4"
+        },
+        "pyosmium": "4.3.2",
+        "status": "validated-selected-features",
+        "limitations": "No routing, no bridge deck heights, no coverage claim. Source IDs are OSM element IDs; part suffixes snapshot-specific."
+      }
+    },
+    {
+      "id": "svalbard-longyearbyen-settlement",
+      "entity_id": "territory:NO-SV",
+      "bounds_map_km": [
+        848.64,
+        -595.1999999999999,
+        852.48,
+        -591.3599999999999
+      ],
+      "anchor": {
+        "name": "Longyearbyen",
+        "place_id": "ne-place:1159146433"
+      },
+      "feature_group": "settlement",
+      "status": "unavailable",
+      "error": "HTTP Error 502: Bad Gateway"
+    }
+  ],
+  "coverage": "Four 3.84 km settlement pilots with separate water and infrastructure requests; no Jan Mayen reacquisition, ferry relation assembly or complete coast polygons."
+}
