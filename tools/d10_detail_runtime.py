@@ -136,6 +136,30 @@ def source_features(folder,frame,dry=None,*,focus_name=None):
     return result,source,focus
 
 
+def extend_longyearbyen(base,frame,folder):
+    """Recompile the retained settlement against this packet's existing dry-land mask."""
+    from collections import Counter
+    source=read(folder/"source.json");v=read(folder/"validation.json")
+    for name,d in [("source.osm.gz",source["retainedSource"]),("features.geojson.gz",v["output"]),("source.json",v["source"])]:
+        p=folder/name
+        if p.stat().st_size!=d["bytes"] or sha(p)!=d["sha256"]: raise ValueError("Settlement source hash differs")
+    if source["source"]!="OpenStreetMap contributors" or source["licence"]!="ODbL 1.0":
+        raise ValueError("Settlement source contract differs")
+    if base["bounds"]!=source["boundsMapKm"] or len(base["features"])!=32: raise ValueError("Pilot extent or water inventory differs")
+    dry=shape(base["masks"]["coastal-land"]).difference(shape(base["masks"]["mapped-inland-water"]))
+    features,_,_=source_features(folder,frame,dry)
+    if not features or {f["kind"] for f in features}!={"building-area","road-or-path"}: raise ValueError("Settlement classes missing")
+    extent=box(*base["bounds"])
+    for f in features:
+        g=shape(f["geometry"])
+        if not g.is_valid or not extent.buffer(1e-8).covers(g) or not dry.buffer(1e-8).covers(g): raise ValueError("Settlement escapes retained dry-land mask")
+    all_features=base["features"]+features
+    if len({f["id"] for f in all_features})!=len(all_features): raise ValueError("Duplicate runtime ID")
+    data={**base,"features":all_features,"snapshots":base["snapshots"]+[source["snapshot"]],
+          "settlement_source":{"retrieved_utc":source["snapshot"],"time_basis":source["snapshotBasis"],"source_sha256":v["output"]["sha256"],"source_counts":v["classes"],"runtime_counts":dict(Counter(f["kind"] for f in features)),"limitations":"Selected mapped buildings and ordinary surface roads/paths; clipped to retained dry land; not a complete inventory, routing or operational status."}}
+    return data
+
+
 def build(out=OUT):
     check_water()
     check_acquired();check_detail()
@@ -221,6 +245,9 @@ def build(out=OUT):
             data["image"]=paint(out/"nuuk-relief.png",h[0].astype(float)*.25,h[1],c[0],c[1],dry_cells,WC,80,120,
                                 relief_color=(120,144,120))
             data["image"]["style"]="shaded-relief"
+        if key=="longyearbyen":
+            data=extend_longyearbyen(data,frame,ACQUIRED/"longyearbyen-settlement")
+            features=data["features"]
         desc=write(out/f"{key}.json",data)
         entry={"id":key,"entity_id":eid,"bounds":bounds,"packet":desc,"features":len(features)}
         if key=="torshavn":

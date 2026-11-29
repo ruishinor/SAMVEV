@@ -1,0 +1,48 @@
+{
+  "source": "OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors",
+  "attributionUrl": "https://www.openstreetmap.org/copyright",
+  "endpoint": "https://api.openstreetmap.org/api/0.6/map",
+  "query": "bbox=15.5501994%2C78.2052802%2C15.7409893%2C78.2449124",
+  "snapshot": "2026-11-29T22:22:45.779751+00:00",
+  "queryBboxSWNE": [
+    78.20528022741308,
+    15.550199390573773,
+    78.24491237400875,
+    15.740989255778695
+  ],
+  "boundsMapKm": [
+    848.64,
+    -595.1999999999999,
+    852.48,
+    -591.3599999999999
+  ],
+  "boundsProjectedM": [
+    12923.6761005792,
+    1691538.158058719,
+    16763.676100579232,
+    1695378.1580587192
+  ],
+  "projection": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+  "originalResponseSha256": "c98e6dd5a9eddb01fdf74bc8aef0ecb1a365fc3bd002e7225b832f75f212b1fc",
+  "originalResponseBytes": 3141846,
+  "retainedSource": {
+    "file": "source.osm.gz",
+    "bytes": 217433,
+    "sha256": "29cd67ae27050f168279f6c343e5b9c1434a03e99a8069fedf4ea1dc93ff0b1e"
+  },
+  "retainedTags": [
+    "area",
+    "bridge",
+    "building",
+    "highway",
+    "layer",
+    "tunnel",
+    "type"
+  ],
+  "coverage": "OSM bbox selection and 250 m projected buffer; objects enclosing the bbox without selected members may be missed; not complete coverage.",
+  "snapshotBasis": "UTC retrieval time; map API has no global database timestamp",
+  "queryMethod": "GET map API bbox; incomplete relation geometry may be omitted"
+}
