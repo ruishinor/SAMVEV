@@ -1,0 +1,52 @@
+{
+  "source": "Overture Maps Foundation buildings",
+  "release": "2026-11-18.0",
+  "licence": "ODbL 1.0",
+  "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors, Overture Maps Foundation",
+  "attributionUrl": "https://docs.overturemaps.org/attribution/",
+  "command": [
+    "overturemaps",
+    "download",
+    "--release",
+    "2026-11-18.0",
+    "--bbox=10.61214924204116,59.84198536090734,11.18647373021064,60.06584031674801",
+    "--type=building",
+    "-f",
+    "geojsonseq",
+    "-o",
+    "input.geojsonseq"
+  ],
+  "downloaded": {
+    "file": "input.geojsonseq",
+    "bytes": 162594204,
+    "sha256": "2769e833c3616f028b2e7768a5761f63bc8b3df793c1f9ee52cac405aa610ca3"
+  },
+  "retrievedUTC": "2026-11-28T23:24:01.855912+00:00",
+  "snapshot": "2026-11-18.0",
+  "queryBboxWSEN": [
+    10.61214924204116,
+    59.84198536090734,
+    11.18647373021064,
+    60.06584031674801
+  ],
+  "boundsMapKm": [
+    591.36,
+    1420.8,
+    622.0799999999999,
+    1443.84
+  ],
+  "projection": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+  "boundsProjectedM": [
+    -244356.32389942076,
+    -343661.84194128076,
+    -213636.32389942085,
+    -320621.84194128076
+  ],
+  "retainedSource": {
+    "file": "source-records.json.gz",
+    "bytes": 21273190,
+    "sha256": "04b46b7cf70d5ae359d4235bf8a8930b0655be8da2547ea9835bc7a81ea73067"
+  },
+  "coverage": "Bounded source observations; not a completeness guarantee."
+}

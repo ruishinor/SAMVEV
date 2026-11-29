@@ -1,0 +1,291 @@
+{
+  "version": 1,
+  "pilot": "aurland",
+  "source": "Overture Maps Foundation buildings",
+  "licence": "ODbL 1.0",
+  "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "attribution": "© OpenStreetMap contributors, Overture Maps Foundation",
+  "snapshot": "2026-11-18.0",
+  "input": {
+    "file": "features.geojson.gz",
+    "bytes": 306036,
+    "sha256": "035c8377d492c97fb721573d8a748a7ecaa4566ca956465270001a93898c38df"
+  },
+  "sourceManifest": {
+    "file": "source.json",
+    "bytes": 1500,
+    "sha256": "423e9472a812585e1e558a4585a5ddc10b304115744da9e9c33b3687f74739f5"
+  },
+  "boundsMapKm": [
+    407.03999999999996,
+    1297.9199999999998,
+    422.4,
+    1313.28
+  ],
+  "boundsProjectedM": [
+    -428676.3238994208,
+    -213101.84194128079,
+    -413316.3238994208,
+    -197741.84194128064
+  ],
+  "projection": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs",
+  "coordinateUnits": "absolute LAEA metres east/north",
+  "tileSpanKm": 3.84,
+  "uniqueSourceParts": {
+    "building-area": 2800
+  },
+  "tileFragments": {
+    "building-area": 2801
+  },
+  "measures": {
+    "building-area": 269200.0857259211
+  },
+  "measureUnits": "polygon m2, line m, point count",
+  "tileCount": 16,
+  "tileBytes": 477635,
+  "maxTileBytes": 194079,
+  "tiles": [
+    {
+      "key": "0-106-338",
+      "x": 106,
+      "y": 338,
+      "path": "tiles/0-106-338-4522b53f09ca.json.gz",
+      "boundsProjectedM": [
+        -428676.3238994208,
+        -201581.84194128064,
+        -424836.3238994208,
+        -197741.84194128064
+      ],
+      "features": 23,
+      "bytes": 3612,
+      "sha256": "4522b53f09ca0b87d4beaf6372a78556c640cfc37980e1c94631ce710272cf4b"
+    },
+    {
+      "key": "0-107-338",
+      "x": 107,
+      "y": 338,
+      "path": "tiles/0-107-338-41d28e8e1865.json.gz",
+      "boundsProjectedM": [
+        -424836.3238994208,
+        -201581.84194128064,
+        -420996.3238994208,
+        -197741.84194128064
+      ],
+      "features": 3,
+      "bytes": 780,
+      "sha256": "41d28e8e18650bf796162467f38738e07c3b12d7fca98bb217754489342b5edf"
+    },
+    {
+      "key": "0-108-338",
+      "x": 108,
+      "y": 338,
+      "path": "tiles/0-108-338-2f57c506bd9a.json.gz",
+      "boundsProjectedM": [
+        -420996.3238994208,
+        -201581.84194128064,
+        -417156.3238994208,
+        -197741.84194128064
+      ],
+      "features": 9,
+      "bytes": 1560,
+      "sha256": "2f57c506bd9a50b5492908e2b107600654702cae7158cb994c65efaadcd177f7"
+    },
+    {
+      "key": "0-109-338",
+      "x": 109,
+      "y": 338,
+      "path": "tiles/0-109-338-18d20d0842e9.json.gz",
+      "boundsProjectedM": [
+        -417156.3238994208,
+        -201581.84194128064,
+        -413316.3238994208,
+        -197741.84194128064
+      ],
+      "features": 3,
+      "bytes": 690,
+      "sha256": "18d20d0842e92a5e1e3fa1a18284d7d07391af1a3059410b75b7d32a8df1e9f4"
+    },
+    {
+      "key": "0-106-339",
+      "x": 106,
+      "y": 339,
+      "path": "tiles/0-106-339-8d24442490a0.json.gz",
+      "boundsProjectedM": [
+        -428676.3238994208,
+        -205421.84194128064,
+        -424836.3238994208,
+        -201581.84194128064
+      ],
+      "features": 217,
+      "bytes": 37339,
+      "sha256": "8d24442490a01ac0e719b30d140dc13cd07c30540c17d21e75861a66060ab448"
+    },
+    {
+      "key": "0-107-339",
+      "x": 107,
+      "y": 339,
+      "path": "tiles/0-107-339-277187a226b6.json.gz",
+      "boundsProjectedM": [
+        -424836.3238994208,
+        -205421.84194128064,
+        -420996.3238994208,
+        -201581.84194128064
+      ],
+      "features": 76,
+      "bytes": 12548,
+      "sha256": "277187a226b67c2dbdb8d34462668e8338330a560eae1ea5ec49c9890f1638a9"
+    },
+    {
+      "key": "0-108-339",
+      "x": 108,
+      "y": 339,
+      "path": "tiles/0-108-339-0323fd0399de.json.gz",
+      "boundsProjectedM": [
+        -420996.3238994208,
+        -205421.84194128064,
+        -417156.3238994208,
+        -201581.84194128064
+      ],
+      "features": 3,
+      "bytes": 696,
+      "sha256": "0323fd0399de9f1c13d3d52d597398028576f80b31dca945d798d333b585bd13"
+    },
+    {
+      "key": "0-109-339",
+      "x": 109,
+      "y": 339,
+      "path": "tiles/0-109-339-83c966fa82e9.json.gz",
+      "boundsProjectedM": [
+        -417156.3238994208,
+        -205421.84194128064,
+        -413316.3238994208,
+        -201581.84194128064
+      ],
+      "features": 10,
+      "bytes": 1589,
+      "sha256": "83c966fa82e98c3ae3e4fef5e89e9d4020c9531721356aa967f599a488503e74"
+    },
+    {
+      "key": "0-106-340",
+      "x": 106,
+      "y": 340,
+      "path": "tiles/0-106-340-5f72e5469388.json.gz",
+      "boundsProjectedM": [
+        -428676.3238994208,
+        -209261.84194128064,
+        -424836.3238994208,
+        -205421.84194128064
+      ],
+      "features": 2,
+      "bytes": 647,
+      "sha256": "5f72e546938891cf4a5bdd98c9b244a5f326516ad6918926cc91b1e243c106d3"
+    },
+    {
+      "key": "0-107-340",
+      "x": 107,
+      "y": 340,
+      "path": "tiles/0-107-340-66d3bff632d8.json.gz",
+      "boundsProjectedM": [
+        -424836.3238994208,
+        -209261.84194128064,
+        -420996.3238994208,
+        -205421.84194128064
+      ],
+      "features": 1067,
+      "bytes": 194079,
+      "sha256": "66d3bff632d85e1d8eb8761637fa26275a977a1277fd14c6aab67ea2cfff4171"
+    },
+    {
+      "key": "0-108-340",
+      "x": 108,
+      "y": 340,
+      "path": "tiles/0-108-340-704b519bce99.json.gz",
+      "boundsProjectedM": [
+        -420996.3238994208,
+        -209261.84194128064,
+        -417156.3238994208,
+        -205421.84194128064
+      ],
+      "features": 98,
+      "bytes": 15217,
+      "sha256": "704b519bce99c6a010cfb26a980e2d387ce8cd23643fe18d4cafa2ef039a448e"
+    },
+    {
+      "key": "0-109-340",
+      "x": 109,
+      "y": 340,
+      "path": "tiles/0-109-340-2385299952ca.json.gz",
+      "boundsProjectedM": [
+        -417156.3238994208,
+        -209261.84194128064,
+        -413316.3238994208,
+        -205421.84194128064
+      ],
+      "features": 20,
+      "bytes": 2977,
+      "sha256": "2385299952ca767a708cacbaaa61eb90cca7742bc72ab22f25336b75d29d1c1d"
+    },
+    {
+      "key": "0-106-341",
+      "x": 106,
+      "y": 341,
+      "path": "tiles/0-106-341-d7e591392a85.json.gz",
+      "boundsProjectedM": [
+        -428676.3238994208,
+        -213101.84194128064,
+        -424836.3238994208,
+        -209261.84194128064
+      ],
+      "features": 526,
+      "bytes": 87036,
+      "sha256": "d7e591392a85a2ca47132f818890ca9fb87c497fcdf4efeeb36b6dafa0892460"
+    },
+    {
+      "key": "0-107-341",
+      "x": 107,
+      "y": 341,
+      "path": "tiles/0-107-341-77f68d6f71fa.json.gz",
+      "boundsProjectedM": [
+        -424836.3238994208,
+        -213101.84194128064,
+        -420996.3238994208,
+        -209261.84194128064
+      ],
+      "features": 52,
+      "bytes": 8405,
+      "sha256": "77f68d6f71fa11e840c5fa985c6a2d0464c93460c13ae8a76b3fe7bcaad92fb9"
+    },
+    {
+      "key": "0-108-341",
+      "x": 108,
+      "y": 341,
+      "path": "tiles/0-108-341-6088a0fa81be.json.gz",
+      "boundsProjectedM": [
+        -420996.3238994208,
+        -213101.84194128064,
+        -417156.3238994208,
+        -209261.84194128064
+      ],
+      "features": 344,
+      "bytes": 55135,
+      "sha256": "6088a0fa81be473d473cb3378f0299e11786b5d32854b940910ce44c8a24fa7a"
+    },
+    {
+      "key": "0-109-341",
+      "x": 109,
+      "y": 341,
+      "path": "tiles/0-109-341-d91136f53a07.json.gz",
+      "boundsProjectedM": [
+        -417156.3238994208,
+        -213101.84194128064,
+        -413316.3238994208,
+        -209261.84194128064
+      ],
+      "features": 348,
+      "bytes": 55325,
+      "sha256": "d91136f53a071448cdd54f42d038980d947d3628af48b586b8daf0d805182895"
+    }
+  ],
+  "coverage": "Mapped source only; no blanket suppression of existing layers.",
+  "validation": "Input hash, class count, grid, per-feature measure conservation, readback geometry and source IDs checked."
+}
