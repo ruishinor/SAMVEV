@@ -15,7 +15,7 @@ jobs:
           mkdir -p /tmp/m4
           python - <<'PY'
           import urllib.request, hashlib, json, pathlib
-          url='https://data.ssb.no/api/klass/v1/classifications/106/corresponds?targetClassificationId=104&date=2024-12-31'
+          url='https://data.ssb.no/api/klass/v1/classifications/106/correspondsAt?targetClassificationId=104&date=2024-12-31'
           req=urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'NordicCiv public statistical verification'})
           with urllib.request.urlopen(req,timeout=45) as r:
               b=r.read(1000001)
