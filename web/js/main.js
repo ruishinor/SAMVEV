@@ -25,6 +25,7 @@ import { opening } from "./opening.js";
 import { installTerrainControls } from "./ui/terrain-controls.js";
 import { SURFACE_CONTRACT_VERSION } from "./render/surface-contract.js";
 import { BuildingLayers } from "./render/building-tiles.js";
+import { TransportLayers, transportTooltip } from "./render/transport-tiles.js";
 import {
   TERRAIN_LAYER_TYPES, VERTICAL_EXAGGERATION, WebGLTerrainRenderer, terrainElevationAt,
 } from "./render/webgl-terrain.js";
@@ -195,6 +196,7 @@ async function main() {
   const cache = { cv: document.createElement("canvas"), key: null, vp: null, hits: { resources: [] } };
   const cctx = cache.cv.getContext("2d");
   const buildingTiles = terrainRenderer?.available ? new BuildingLayers(w.raw.projection, () => window.__app?.invalidate()) : null;
+  const transportTiles = terrainRenderer?.available ? new TransportLayers(w.raw.projection, () => window.__app?.invalidate()) : null;
   // Continuous relief, municipal polygons and borders load after the first frame; the map redraws as each arrives.
   initRelief(loadJSON, () => { cache.key = null; requestDraw(); });
   // Each registered layer's id, visibility and own sig() are part of the key, so toggling or restyling a layer
@@ -240,6 +242,8 @@ async function main() {
       }
     }
     buildingTiles?.update(terrainRenderer?.available && !state.lens ? vp : {...vp, widthKm: Number.MAX_VALUE}, cam.pitch);
+    const detailOn=app.mapArt?.on;
+    transportTiles?.update(terrainRenderer?.available && !state.lens && detailOn && (detailOn.roads||detailOn.rail||detailOn.hubs) ? vp : {...vp,widthKm:Number.MAX_VALUE},cam.pitch);
     const W = Math.ceil(vp.cssW * dpr), H = Math.ceil(vp.cssH * dpr);
     if (cache.cv.width !== W || cache.cv.height !== H) {
       cache.cv.width = W;
@@ -249,7 +253,7 @@ async function main() {
     const timings = {};
     drawStatic(cctx, vp, w, {
       lens: state.lens, showResources: state.showResources, resourceFilter: state.resourceFilter, selectedCity: state.selectedCity, hits: hitsOut,
-      layers: staticLayers, app, terrainRenderer: terrainRenderer?.available ? terrainRenderer : null, pitch: cam.pitch, timings, buildingTiles,
+      layers: staticLayers, app, terrainRenderer: terrainRenderer?.available ? terrainRenderer : null, pitch: cam.pitch, timings, buildingTiles, transportTiles,
     });
     perf.sections = timings;
     cam.surfaceRevision = terrainRenderer?.surfaceRevision ?? 0;
@@ -1051,6 +1055,10 @@ async function main() {
       }
       if (item != null) return { layer: l, item };
     }
+    if (!state.lens && terrainRenderer?.available && cam.w / cam.scale <= 30 && transportTiles) {
+      const item=transportTiles.hit(mx,my,cam);
+      if(item) return {layer:{id:"detailed-transport",tooltip:transportTooltip},item};
+    }
     if (!state.lens && terrainRenderer?.available && cam.w / cam.scale <= 10 && buildingTiles) {
       xy ??= cam.toWorld(mx, my);
       const item = buildingTiles.hit(xy[0], xy[1], cam.scale);
@@ -1411,6 +1419,8 @@ async function main() {
       buildingStats: () => buildingTiles?.n50.stats() ?? null,
       herningBuildingStats: () => buildingTiles?.osm.stats() ?? null,
       overtureBuildingStats: () => buildingTiles ? {aurland:buildingTiles.overtureAurland.stats(),oslo:buildingTiles.overtureOslo.stats(),osloEnabled:buildingTiles.overtureOsloEnabled}:null,
+      transportStats: () => transportTiles?.stats() ?? null,
+      transportHit: (mx,my) => !state.lens && cam.w/cam.scale<=30 ? transportTiles?.hit(mx,my,cam) ?? null : null,
       registerLayer(layer) {
         if (!terrainRenderer?.available) throw new Error("enable the WebGL renderer with ?renderer=webgl before registering terrain layers");
         const remove = terrainRenderer.registerLayer(layer);
@@ -1482,7 +1492,7 @@ async function main() {
   window.__app = app;
   if (terrainRenderer?.available) {
     url.register("pitch", { get: () => String(cam.pitch), set: () => {} });
-    installTerrainControls(app, terrainRenderer, terrainStatus, buildingTiles?.n50, buildingTiles?.osm, buildingTiles);
+    installTerrainControls(app, terrainRenderer, terrainStatus, buildingTiles?.n50, buildingTiles?.osm, transportTiles, buildingTiles);
   }
   // Rendering timings for tests and profiling: medians (ms) of the last static renders, frames and warm-up strips.
   const med = (a) => { const v = [...a].sort((x, y) => x - y); return v.length ? +v[v.length >> 1].toFixed(1) : null; };

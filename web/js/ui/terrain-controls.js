@@ -1,6 +1,6 @@
 import { projectionFrom, lonLatToMap } from "../util/geo.js";
 
-export function installTerrainControls(app, renderer, host, buildings = null, herning = null, buildingLayers = null) {
+export function installTerrainControls(app, renderer, host, buildings = null, herning = null, transport = null, buildingLayers = null) {
   if (!host) return;
   host.removeAttribute("role");
   host.innerHTML = `<details id="terrain-options"><summary>Terrain pilot</summary>
@@ -13,11 +13,11 @@ export function installTerrainControls(app, renderer, host, buildings = null, he
     <label><input id="terrain-overture-oslo" type="checkbox"> Oslo–Lillestrøm: Overture footprints at about 2 km</label><p>Uses Overture instead of N50 in loaded tiles. Other tiles retain N50.</p>
     <button id="terrain-retry" type="button" hidden>Retry terrain data</button>
     <a href="terrain/sources.html" target="_blank" rel="noopener">Terrain sources and coverage</a>
-    <a href="?renderer=canvas">Standard map</a></details><a id="terrain-osm-attribution" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><a id="terrain-overture-attribution" hidden href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">© OpenStreetMap contributors, Overture Maps Foundation</a>`;
+    <a href="?renderer=canvas">Standard map</a></details><a id="terrain-osm-attribution" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><a id="terrain-nvdb-attribution" hidden href="https://data.norge.no/nlod/no/1.0" target="_blank" rel="noopener">Statens vegvesen, NVDB (NLOD)</a><a id="terrain-overture-attribution" hidden href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">© OpenStreetMap contributors, Overture Maps Foundation</a>`;
   const pitch = host.querySelector("#terrain-pitch"), description = host.querySelector("#terrain-description");
   pitch.value = app.cam.pitch;
   pitch.addEventListener("input", () => app.setPitch(Number(pitch.value)));
-  const tileSources = [renderer.tiles, renderer.waterTiles, renderer.landCoverTiles, buildings, herning, buildingLayers?.overtureAurland, buildingLayers?.overtureOslo].filter(Boolean);
+  const tileSources = [renderer.tiles, renderer.waterTiles, renderer.landCoverTiles, buildings, herning, ...(transport?.sources||[]), buildingLayers?.overtureAurland, buildingLayers?.overtureOslo].filter(Boolean);
   host.querySelector("#terrain-overture-oslo").addEventListener("change",e=>{if(buildingLayers){buildingLayers.overtureOsloEnabled=e.target.checked;app.invalidate();}});
   host.querySelector("#terrain-retry").addEventListener("click", () => {
     for (const tiles of tileSources) {
@@ -40,7 +40,8 @@ export function installTerrainControls(app, renderer, host, buildings = null, he
     const s = renderer.stats(), t = s.tiles, water = s.waterTiles, cover = s.landCoverTiles, building = buildings?.stats(), osm = herning?.stats();
     if (!s.available) return;
     host.querySelector("#terrain-retry").hidden = !tileSources.some(tiles => tiles.error || tiles.failed.size);
-    host.querySelector("#terrain-osm-attribution").hidden = !(osm?.active > 0 && app.cam.w / app.cam.scale <= 3 && !app.state.lens);
+    host.querySelector("#terrain-osm-attribution").hidden = !(!app.state.lens && ((osm?.active > 0 && app.cam.w / app.cam.scale <= 3) || (transport?.osm.stats().active > 0 && app.cam.w / app.cam.scale <= 30)));
+    host.querySelector("#terrain-nvdb-attribution").hidden = !(!app.state.lens && app.cam.w/app.cam.scale<=10 && (transport?.nvdbOslo.stats().active>0 || transport?.nvdbAurland.stats().active>0));
     host.querySelector("#terrain-overture-attribution").hidden = !(!app.state.lens && app.cam.w/app.cam.scale<=2.1 && (buildingLayers?.overtureAurland.stats().active>0 || (buildingLayers?.overtureOsloEnabled && buildingLayers?.overtureOslo.stats().active>0)));
     pitch.value = app.cam.pitch;
     const text = t?.error || water?.error || cover?.error || (t?.failed ? "Some elevation tiles could not load. Coarser terrain is shown." :
@@ -55,6 +56,8 @@ export function installTerrainControls(app, renderer, host, buildings = null, he
         osm?.error ? osm.error :
         osm?.failed ? "Some Herning building tiles could not load." :
         osm?.pending ? "Loading mapped buildings in Herning." :
+        transport?.sources.some(t=>t.error||t.failed.size) ? "Some detailed transport could not load. Existing connections remain." :
+        transport?.sources.some(t=>t.stats().pending) ? "Loading mapped transport." :
         [buildingLayers?.overtureAurland,buildingLayers?.overtureOslo].some(t=>t?.error||t?.failed.size) ? "Some Overture footprints could not load. The existing map remains." :
         [buildingLayers?.overtureAurland,buildingLayers?.overtureOslo].some(t=>t?.stats().pending) ? "Loading Overture footprints." :
         s.detailVertices ? `Elevation grid: ${s.detailSpacingM} m. Vertical scale: 1×.` :
