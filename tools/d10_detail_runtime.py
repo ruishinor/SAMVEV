@@ -1,0 +1,185 @@
+"""Compile source-backed territorial overview relief and bounded detail for the existing map.
+
+No source downloads. Retained OSM records are separately attributed; the Nuuk
+coastal land mask supersedes generalized land only within the validated pilot.
+Elevation is 2D shaded relief, not a pitched mesh. Missing samples remain missing.
+"""
+from __future__ import annotations
+import argparse
+import gzip
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import rasterio
+from PIL import Image
+from shapely import contains_xy, make_valid
+from shapely.geometry import box, mapping, shape
+from shapely.ops import transform, unary_union
+
+from pipeline.core.geo import Frame
+from tools.d10_coast_mask import compile_coast
+from tools.d10_preserve_artifacts import check as check_acquired
+from tools.d10_preserve_detail import check as check_detail
+from tools.d10_north_atlantic import ROOT, STAGING
+
+OUT=ROOT/"web/data/territory-detail"
+ACQUIRED=STAGING/"acquired"
+OVERVIEW=STAGING/"environment-overview"
+CCI={10:(166,170,105),20:(166,170,105),30:(159,165,107),40:(159,165,107),
+     50:(75,112,74),60:(85,119,76),70:(76,104,71),80:(78,110,75),90:(78,110,75),
+     100:(118,141,95),110:(135,152,102),120:(137,151,103),130:(153,165,111),
+     140:(145,152,115),150:(150,150,125),160:(112,148,117),170:(112,148,117),
+     180:(112,148,117),190:(166,155,143),200:(168,162,147),220:(221,232,235)}
+WC={10:(76,115,73),20:(137,151,103),30:(153,165,111),40:(166,170,105),
+    50:(166,155,143),60:(168,162,147),70:(221,232,235),90:(112,148,117),
+    95:(95,132,95),100:(145,152,115)}
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write(path,value):
+    path.write_text(json.dumps(value,ensure_ascii=False,allow_nan=False,separators=(",",":"),sort_keys=True)+"\n",encoding="utf-8")
+    return {"file":path.name,"bytes":path.stat().st_size,"sha256":sha(path)}
+
+
+def raster(path,expected=None):
+    if expected and sha(path)!=expected:
+        raise ValueError(f"Raster hash differs: {path}")
+    with rasterio.open(path) as src:
+        a=src.read(1,masked=True)
+        return np.asarray(a.data),~np.ma.getmaskarray(a),src.transform,src.crs
+
+
+def aligned(arrays):
+    if any(a[0].shape!=arrays[0][0].shape or a[2]!=arrays[0][2] or a[3]!=arrays[0][3] for a in arrays):
+        raise ValueError("Raster alignment differs")
+
+
+def paint(path,heights,hvalid,classes,cvalid,dry,palette,water_code,step):
+    # Never paint water, unknown classes, negative/missing elevations as dry relief.
+    known=np.isin(classes,list(palette))
+    valid=dry & cvalid & known & (classes!=water_code) & hvalid & np.isfinite(heights) & (heights>=0)
+    rgba=np.zeros((*classes.shape,4),np.uint8)
+    for code,color in palette.items():
+        rgba[valid & (classes==code),:3]=color
+    z=np.where(valid,heights,0).astype(float)
+    gy,gx=np.gradient(z,step,step)
+    neighbors=valid.copy()
+    neighbors[1:,:]&=valid[:-1,:]
+    neighbors[:-1,:]&=valid[1:,:]
+    neighbors[:,1:]&=valid[:,:-1]
+    neighbors[:,:-1]&=valid[:,1:]
+    shade=np.where(neighbors,np.clip(1+(.45*gx-.6*gy),.78,1.22),1)
+    rgba[:,:,:3]=np.clip(rgba[:,:,:3]*shade[:,:,None],0,255).astype(np.uint8)
+    rgba[valid,3]=255
+    Image.fromarray(rgba,"RGBA").save(path,optimize=False)
+    return {"file":path.name,"bytes":path.stat().st_size,"sha256":sha(path),
+            "valid_painted_cells":int(valid.sum()),"dry_mask_cells":int(dry.sum()),
+            "missing_or_disputed_cells":int((dry & ~valid).sum())}
+
+
+def parts(g,kinds):
+    if g.is_empty: return
+    if g.geom_type in kinds:
+        yield g
+    elif hasattr(g,"geoms"):
+        for p in g.geoms: yield from parts(p,kinds)
+
+
+def source_features(folder,frame,dry=None):
+    source=read(folder/"source.json")
+    validation=read(folder/"validation.json")
+    path=folder/"features.geojson.gz"
+    if sha(path)!=validation["output"]["sha256"]:
+        raise ValueError("Retained vector hash differs")
+    rows=json.loads(gzip.decompress(path.read_bytes()))["features"]
+    if len(rows)!=validation["features"]: raise ValueError("Vector count differs")
+    result=[]
+    for row in rows:
+        k=row["properties"]["kind"]
+        if k not in {"building-area","road-or-path","rail","water-area","waterway-line","coastline-line","pier","pier-area","quay","quay-area","bridge","bridge-area","ferry-way","aeroway-line","aeroway-area"}:
+            continue
+        g=make_valid(transform(lambda x,y,z=None:frame.from_ll(x,y),shape(row["geometry"])))
+        # Land-only objects must not be drawn on the corrected sea or inland water.
+        # Explicit bridges, tunnels, ferries and piers retain their mapped geometry.
+        tags=row["properties"]
+        crossing=tags.get("bridge") not in (None,"no") or tags.get("tunnel") not in (None,"no")
+        if dry is not None and k in {"building-area","road-or-path","rail","aeroway-area","aeroway-line"} and not crossing:
+            g=g.intersection(dry)
+        allowed={"Polygon"} if k.endswith("-area") else {"LineString"}
+        for i,p in enumerate(parts(g,allowed)):
+            if not p.is_valid: raise ValueError("Invalid projected detail geometry")
+            result.append({"id":row["id"]+":"+str(i),"kind":k,"geometry":mapping(p)})
+    return result,source
+
+
+def build():
+    check_acquired();check_detail()
+    OUT.mkdir(parents=True,exist_ok=True)
+    projection=read(STAGING/"north-atlantic-overview.json")["projection"]
+    frame=Frame(projection["x0_km"],projection["y1_km"])
+    idx={"schema_version":1,"projection":projection,"overview":[],"details":[]}
+    overview=read(OVERVIEW/"manifest.json")
+    for region in overview["regions"]:
+        eid=region["entity_id"];key=eid.split(":")[1];folder=OVERVIEW/key
+        h=raster(folder/"elevation.tif",region["layers"]["elevation"]["sha256"])
+        c=raster(folder/"land_cover.tif",region["layers"]["land_cover"]["sha256"])
+        m=raster(folder/"land-mask.tif")
+        aligned([h,c,m])
+        # CCI subclass codes preserve parent color only for presentation.
+        classes=c[0].copy()
+        for child in (11,12,61,62,71,72,81,82,121,122,151,152,153,201,202):
+            classes[c[0]==child]=child//10*10
+        img=paint(OUT/f"overview-{key}.png",h[0],h[1],classes,c[1],m[1]&(m[0]==1),CCI,210,region["spacing_km"]*1000)
+        idx["overview"].append({"entity_id":eid,"bounds":region["bounds_map_km"],"image":img})
+    geo,coast=compile_coast()
+    masks={f["properties"]["kind"]:make_valid(transform(lambda x,y,z=None:frame.from_ll(x,y),shape(f["geometry"]))) for f in geo["features"]}
+    land=masks["coastal-land"];sea=masks["sea"];water=masks["mapped-inland-water"];dry=land.difference(water)
+    detail_root=ACQUIRED/"detail-recovery/osm"
+    groups=[("nuuk","territory:GL",["greenland-nuuk-settlement","greenland-nuuk-water"]),
+            ("klaksvik","territory:FO",["faroe-klaksvik-settlement"]),
+            ("longyearbyen","territory:NO-SV",["svalbard-longyearbyen-water"]),
+            ("jan-mayen","territory:NO-JM",[])]
+    for key,eid,names in groups:
+        folders=[detail_root/n for n in names] if names else [ACQUIRED/"infrastructure/osm/jan-mayen"]
+        features=[];sources=[]
+        for folder in folders:
+            rows,source=source_features(folder,frame,dry if key=="nuuk" else None)
+            features.extend(rows);sources.append(source)
+        bounds=sources[0]["boundsMapKm"]
+        if any(not np.allclose(s["boundsMapKm"],bounds,atol=1e-9,rtol=0) for s in sources): raise ValueError("Detail extents differ")
+        data={"schema_version":1,"id":key,"entity_id":eid,"bounds":bounds,"features":features,
+              "attribution":"© OpenStreetMap contributors","license":"https://opendatacommons.org/licenses/odbl/1-0/",
+              "snapshots":[s["snapshot"] for s in sources]}
+        if key=="nuuk":
+            data["masks"]={k:mapping(g) for k,g in masks.items()}
+            region=next(r for r in read(ACQUIRED/"rasters/manifest.json")["regions"] if r["id"]=="greenland-nuuk")
+            if not np.allclose(region["bounds_map_km"],bounds,atol=1e-9,rtol=0):raise ValueError("Nuuk raster and coast extent differ")
+            folder=ACQUIRED/"rasters/greenland-nuuk"
+            h=raster(folder/"elevation-120m.tif",region["sources"]["elevation"]["sha256"])
+            c=raster(folder/"worldcover-120m.tif",region["sources"]["land_cover"]["sha256"])
+            aligned([h,c])
+            l,t,r,b=bounds
+            x,y=np.meshgrid(l+(np.arange(h[0].shape[1])+.5)*(r-l)/h[0].shape[1],t+(np.arange(h[0].shape[0])+.5)*(b-t)/h[0].shape[0])
+            dry_cells=contains_xy(dry,x,y)
+            data["image"]=paint(OUT/"nuuk-relief.png",h[0].astype(float)*.25,h[1],c[0],c[1],dry_cells,WC,80,120)
+            data["coast_validation"]=coast["validation"]
+        desc=write(OUT/f"{key}.json",data)
+        idx["details"].append({"id":key,"entity_id":eid,"bounds":bounds,"packet":desc,"features":len(features)})
+    idx["limitations"]=["Generalized CCI/ETOPO overview; ambiguous cells not shaded.",
+                         "Nuuk coastal mask and 120 m sampled relief only in retained pilot; no 3D mesh.",
+                         "Selected source geometries only; missing features are not absence."]
+    write(OUT/"index.json",idx)
+    print(json.dumps(idx,ensure_ascii=False,indent=2))
+
+
+if __name__=="__main__":
+    build()

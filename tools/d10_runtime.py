@@ -14,10 +14,12 @@ OUT = ROOT / "web/data/north-atlantic.json"
 def build():
     overview_path=STAGING/"north-atlantic-overview.json"
     pop_path=STAGING/"north-atlantic-population.json"
-    env_path=STAGING/"north-atlantic-environment-candidates.json"
+    env_path=STAGING/"acquired/environment/d10-environment-10m.json"
     overview=read(overview_path)
     pop=read(pop_path)
-    env=compile_staging()
+    env=read(env_path)
+    assert env["status"]=="clipped_staging_only" and len(env["features"])==314
+    assert all(f["entity_id"] in EXPECTED for f in env["features"])
     assert pop["schema_version"]==1 and len(pop["observations"])==26
     entities={e["id"]:e for e in overview["entities"]}
     sources={s["id"]:s for s in pop["sources"]}
@@ -44,11 +46,11 @@ def build():
         "land":land,"places":overview["places"],"environment":env["features"],
         "geometry_sources":overview["sources"]+env["sources"],"environment_validation":env["validation"],
         "population":pop["observations"],"population_sources":pop["sources"],"unavailable":pop["unavailable"],
-        "inputs":{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (overview_path,pop_path,env_path)},
+        "inputs":{str(p.relative_to(STAGING)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (overview_path,pop_path,env_path)},
         "limitations":["Generalized Natural Earth coastlines and selected named locations.",
-                       "Mapped glaciated area and lakes, not current conditions or complete coverage.",
+                       "1:10m mapped glaciated areas; this source has no retained lake polygons. Not current conditions or complete coverage.",
                        "Population is a manually transcribed publication snapshot with distinct statistical domains.",
-                       "No territorial elevation, hex grid, municipal polygons or simulation."]}
+                       "Separate overview raster and detailed pilot layers; no territorial hex grid, municipal polygons or simulation."]}
 
 def split_packets(packet):
     keys=("land","places","environment","population","unavailable")
