@@ -22,33 +22,27 @@ def query(q,variables):
     return response["data"]
 
 def main():
-    # Static line lookup; do not request estimated calls, tracking or live movements.
-    lines=query("""query { lines(publicCodes:["F4"],transportModes:["rail"],first:10){ nodes{id name publicCode transportMode operator{id name}} pageInfo{hasNextPage} } }""",{})["lines"]
-    if lines["pageInfo"]["hasNextPage"]: raise ValueError("line lookup truncated")
-    print("LINE_IDS",json.dumps(lines,ensure_ascii=False))
-    for line in lines["nodes"][:3]:
-        patterns=query("""query($id:String!,$date:String!){line(id:$id){id name publicCode journeyPatterns{id name directionType quays(first:100){nodes{id name latitude longitude timeZone stopPlace{id name}} pageInfo{hasNextPage}} serviceJourneysForDate(date:$date){id publicCode}}}}""",{"id":line["id"],"date":DATE})["line"]["journeyPatterns"]
-        if len(patterns)>60: raise ValueError("too many patterns")
+    # Native line ID verified by the first bounded lookup (run 46302776175).
+    for mode,line_id in (("rail","VYG:Line:F4"),("coach","VYX:Line:31")):
+        dated=query("""query($lines:[String]!,$days:[String]!){datedServiceJourneys(first:50,lines:$lines,operatingDays:$days){nodes{id operatingDay tripAlteration serviceJourney{id publicCode} journeyPattern{id quays(first:150){nodes{id name latitude longitude timeZone stopPlace{id name}} pageInfo{hasNextPage}}}} pageInfo{hasNextPage endCursor}}}""",{"lines":[line_id],"days":[DATE]})["datedServiceJourneys"]
+        if dated["pageInfo"]["hasNextPage"]: raise ValueError("dated query truncated")
         candidates=[]
-        for p in patterns:
-            stops=p["quays"]["nodes"]
-            if p["quays"]["pageInfo"]["hasNextPage"]: continue
-            names=[(s.get("stopPlace") or {}).get("name","").casefold() for s in stops]
-            # Exact names, then separately check against independent retained station anchors.
-            wanted=[("oslo s","oslo sentralstasjon"),("geilo","geilo stasjon"),("bergen","bergen stasjon")]
+        wanted=[("oslo s","oslo sentralstasjon"),("geilo","geilo stasjon"),("bergen","bergen stasjon")] if mode=="rail" else [("oslo bussterminal",),("bergen busstasjon",)]
+        for d in dated["nodes"]:
+            if d["operatingDay"]!=DATE or d["tripAlteration"] not in (None,"planned"): continue
+            p=d["journeyPattern"]
+            if not p or p["quays"]["pageInfo"]["hasNextPage"]: continue
+            names=[((s.get("stopPlace") or {}).get("name") or s.get("name") or "").casefold() for s in p["quays"]["nodes"]]
             idx=[[i for i,n in enumerate(names) if n in group] for group in wanted]
-            if all(len(a)==1 for a in idx) and idx[0][0]<idx[1][0]<idx[2][0] and p["serviceJourneysForDate"]:
-                candidates.append(p)
-        print("MATCHES",json.dumps([{"id":p["id"],"stops":len(p["quays"]["nodes"]),"trips":len(p["serviceJourneysForDate"])} for p in candidates]))
-        for p in sorted(candidates,key=lambda p:p["id"])[:1]:
-            sid=sorted(p["serviceJourneysForDate"],key=lambda j:j["id"])[0]["id"]
+            if all(len(a)==1 for a in idx) and all(a[0]<b[0] for a,b in zip(idx,idx[1:])):
+                candidates.append(d)
+        print("DATED_MATCHES",mode,len(dated["nodes"]),len(candidates))
+        for d in sorted(candidates,key=lambda d:d["id"])[:1]:
+            sid=d["serviceJourney"]["id"]
             result=query("""query($id:String!){serviceJourney(id:$id){id publicCode line{id name publicCode transportMode} operator{id name} journeyPattern{id directionType pointsOnLink{points length}} passingTimes{id arrival{time dayOffset} departure{time dayOffset} forBoarding forAlighting quay{id name latitude longitude timeZone stopPlace{id name}}}}}""",{"id":sid})
             j=result["serviceJourney"]
-            print("RAIL",json.dumps({"id":j["id"],"line":j["line"],"pattern":j["journeyPattern"]["id"],"shape_points":(j["journeyPattern"]["pointsOnLink"] or {}).get("length"),"stops":[(x["quay"]["stopPlace"] or {}).get("name") for x in j["passingTimes"]]},ensure_ascii=False))
-    # Coach: investigate line patterns rather than reacquiring the retained GTFS archive.
-    bus=query("""query($id:String!,$date:String!){line(id:$id){id name publicCode journeyPatterns{id name quays(first:150){nodes{id name stopPlace{id name}} pageInfo{hasNextPage}} serviceJourneysForDate(date:$date){id}}}}""",{"id":"VYX:Line:31","date":DATE})["line"]
-    if bus:
-        print("COACH_PATTERNS",json.dumps([{"id":p["id"],"first":p["quays"]["nodes"][0]["name"] if p["quays"]["nodes"] else None,"last":p["quays"]["nodes"][-1]["name"] if p["quays"]["nodes"] else None,"trips":len(p["serviceJourneysForDate"]),"truncated":p["quays"]["pageInfo"]["hasNextPage"]} for p in bus["journeyPatterns"]],ensure_ascii=False))
+            if not j or j["journeyPattern"]["id"]!=d["journeyPattern"]["id"]: raise ValueError("pattern mismatch")
+            print("SAMPLE",mode,json.dumps({"dated_id":d["id"],"id":j["id"],"line":j["line"],"pattern":j["journeyPattern"]["id"],"shape_points":(j["journeyPattern"]["pointsOnLink"] or {}).get("length"),"stops":[(x["quay"]["stopPlace"] or {}).get("name") for x in j["passingTimes"]]},ensure_ascii=False))
     out={"schema_version":1,"source":URL,"retrieved_utc":dt.datetime.now(dt.timezone.utc).isoformat(),"service_date":DATE,"licence":"NLOD 2.0","licence_url":"https://data.norge.no/nlod/en/2.0","attribution":"Entur AS; bounded static NeTEx-derived query responses extracted, no live data","receipts":receipts}
     payload=json.dumps(out,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
     if len(payload)>8*1024*1024: raise ValueError("receipt exceeds bound")
