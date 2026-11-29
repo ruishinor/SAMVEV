@@ -66,6 +66,23 @@ async def run(browser, url, ok, errors, out):
                     await page.wait_for_function("() => __app.simulation.selection?.id === 'rail:oslo-geilo'")
                     await expect(dock).to_contain_text("Published scheduled service pattern; visual only")
                     await page.screenshot(path=str(out / ("rail-route-mobile.png" if mobile else "rail-route-desktop.png")))
+                    timed_rail = dock.locator(".simulation-timed")
+                    await timed_rail.locator("summary").first.click()
+                    await timed_rail.get_by_role("button", name="Run timed experiment").click()
+                    freight = timed_rail.locator(".simulation-freight")
+                    await freight.locator("summary").first.click()
+                    state_before_freight = await page.evaluate("__app.simulation.state")
+                    timed_before_freight = await page.evaluate("__app.simulation.timedExperiment")
+                    await freight.get_by_role("button", name="Run freight backlog comparison").click()
+                    await expect(freight.locator("[data-freight-output]")).to_contain_text("Conservation:")
+                    await expect(freight.locator("[data-freight-output]")).to_contain_text("Awaiting dispatch at horizon")
+                    assert await page.evaluate("__app.simulation.state") == state_before_freight
+                    assert await page.evaluate("__app.simulation.timedExperiment") == timed_before_freight
+                    await page.screenshot(path=str(out / ("freight-mobile.png" if mobile else "freight-desktop.png")))
+                    await timed_rail.get_by_role("button", name="Run timed experiment").click()
+                    await expect(freight.locator("[data-freight-output]")).to_be_empty()
+                    await freight.locator("summary").first.click()
+                    await timed_rail.locator("summary").first.click()
                 else:
                     assert await page.evaluate("__app.simulation.routeGeometry") is None
                 await dock.locator('[data-sim-action="close"]').click()

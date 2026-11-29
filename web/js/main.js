@@ -199,8 +199,8 @@ async function main() {
   const cctx = cache.cv.getContext("2d");
   const buildingTiles = terrainRenderer?.available ? new BuildingLayers(w.raw.projection, () => window.__app?.invalidate()) : null;
   const transportTiles = terrainRenderer?.available ? new TransportLayers(w.raw.projection, () => window.__app?.invalidate()) : null;
-  // Continuous relief, municipal polygons and borders load after the first frame; the map redraws as each arrives.
-  initRelief(loadJSON, () => { cache.key = null; requestDraw(); });
+  // Relief, municipal polygons and borders load in the background and share a redraw during the opening fade.
+  initRelief(loadJSON, () => { cache.key = null; requestLayerDraw(); });
   // Each registered layer's id, visibility and own sig() are part of the key, so toggling or restyling a layer
   // re-renders the cache (and nothing else does).
   const layersSig = () => staticLayers.map((l) => {
@@ -417,6 +417,15 @@ async function main() {
       queued = true;
       requestAnimationFrame(frame);
     }
+  }
+
+  let layerDrawAfterOpening = false;
+  function requestLayerDraw() {
+    if (!opening.fading) return requestDraw();
+    if (layerDrawAfterOpening) return;
+    layerDrawAfterOpening = true;
+    // Arriving layers share one redraw after the fade. Camera and input redraws still use requestDraw directly.
+    void opening.dismissed.then(requestDraw);
   }
 
   // --- view ----------------------------------------------------------------------------------------------------
@@ -1381,7 +1390,7 @@ async function main() {
     staticLayers.sort((a, b) => (a.z ?? 0) - (b.z ?? 0));
     cache.key = null;
     scheduleWarm();
-    requestDraw();
+    requestLayerDraw();
     return () => unregisterStaticLayer(l);
   }
   function unregisterStaticLayer(idOrLayer) {
@@ -1400,7 +1409,12 @@ async function main() {
     w, cam, state, cityById, lensById,
     // drawing
     requestDraw,
-    invalidate() { cache.key = null; invalidateHighlight(); requestDraw(); },
+    invalidate({ passive = false } = {}) {
+      cache.key = null;
+      invalidateHighlight();
+      if (passive) requestLayerDraw();
+      else requestDraw();
+    },
     registerOverlay(o) {
       if (!o || typeof o.draw !== "function") throw new Error("registerOverlay({id, z, space, draw})");
       const k = overlays.findIndex((x) => x.id === o.id && o.id != null);
@@ -1561,14 +1575,17 @@ async function main() {
   // The first frame was requested by resize(); this callback runs right after it in the same animation frame, so the
   // opening screen starts fading only once the map is drawn underneath. (In a background tab both wait until it is shown.)
   requestAnimationFrame(() => opening.ready());
-  // Small optional map-layer files load once the first frame is on screen (extensions can await app.loadData).
-  // (A timer backs up the frame callback, which never fires while the page is in a background tab.)
-  let eagerKicked = false;
-  const kickEager = () => { if (!eagerKicked) { eagerKicked = true; EAGER_DATA.forEach((n) => loadData(n)); } };
-  requestAnimationFrame(() => setTimeout(kickEager, 0));
-  setTimeout(kickEager, 400);
-  // Extensions load after the first frame is on its way; a missing extension folder is fine.
-  installExtensions(app);
+  // Optional layers and extensions can trigger expensive redraws. Start them once the opening screen is gone.
+  let optionalStarted = false;
+  const startOptional = () => {
+    if (optionalStarted || opening.state.phase === "failed") return;
+    optionalStarted = true;
+    EAGER_DATA.forEach((name) => loadData(name));
+    void installExtensions(app);
+  };
+  void opening.dismissed.then(startOptional);
+  // A hidden tab may be waiting for its first animation frame.
+  setTimeout(() => { if (document.hidden) startOptional(); }, 400);
 }
 
 main().catch((err) => opening.fail(err));

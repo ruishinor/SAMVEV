@@ -307,8 +307,9 @@ the app's code has arrived and `main.js` drives it through the real start-up:
 
 - **What is waited for.** Only what the first map needs: `world`, `cities` and `nation` (essential) and `lenses`,
   `sources`, `resources`, `states` (used if present), then building the world and drawing the first frame. The screen
-  fades in the animation frame right after that first frame. Relief tiles, municipal outlines, map layers (shelters,
-  uplinks, infrastructure, wonders) and extensions load afterwards, as before (journey 34 checks the order).
+  starts fading in the same animation frame, after the map is drawn. Relief and municipal outlines load in the
+  background. Updates that arrive during the fade share one redraw when the opening screen is gone. Optional map
+  layers and extensions start then, while the standard map can already respond to input.
 - **What the progress line shows.** Bytes received when every file's size is known (`Content-Length`, no compression);
   finished files when it is not; the map preparation is the last 12 % of the line. Until the sizes are known the line
   shows a slow glint instead. It never goes backwards, shows no percentage figure and has no minimum duration.
