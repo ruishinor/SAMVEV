@@ -1,6 +1,6 @@
 import { projectionFrom, lonLatToMap } from "../util/geo.js";
 
-export function installTerrainControls(app, renderer, host, buildings = null, herning = null, buildingLayers = null) {
+export function installTerrainControls(app, renderer, host, buildingLayers, transport) {
   if (!host) return;
   host.removeAttribute("role");
   host.innerHTML = `<details id="terrain-options"><summary>Terrain pilot</summary>
@@ -15,12 +15,17 @@ export function installTerrainControls(app, renderer, host, buildings = null, he
     <p>At map widths up to 2.1 km, tiles with Overture footprints use those outlines. Other tiles show N50.</p>
     <button id="terrain-retry" type="button" hidden>Retry terrain data</button>
     <a href="terrain/sources.html" target="_blank" rel="noopener">Terrain sources and coverage</a>
-    <a href="?renderer=canvas">Standard map</a></details><a id="terrain-osm-attribution" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><a id="terrain-overture-attribution" hidden href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">© OpenStreetMap contributors, Overture Maps Foundation</a>`;
+    <a href="?renderer=canvas">Standard map</a></details>
+    <a id="terrain-osm-attribution" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+    <a id="terrain-nvdb-attribution" hidden href="https://data.norge.no/nlod/no/1.0" target="_blank" rel="noopener">Statens vegvesen, NVDB (NLOD)</a>
+    <a id="terrain-overture-attribution" hidden href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">© OpenStreetMap contributors, Overture Maps Foundation</a>`;
   const pitch = host.querySelector("#terrain-pitch"), description = host.querySelector("#terrain-description");
   pitch.value = app.cam.pitch;
   pitch.addEventListener("input", () => app.setPitch(Number(pitch.value)));
   const overture = [buildingLayers?.overtureAurland, buildingLayers?.overtureOslo].filter(Boolean);
-  const tileSources = [renderer.tiles, renderer.waterTiles, renderer.landCoverTiles, buildings, herning, ...overture].filter(Boolean);
+  const buildings = buildingLayers?.n50, herning = buildingLayers?.osm;
+  const tileSources = [renderer.tiles, renderer.waterTiles, renderer.landCoverTiles, buildings, herning,
+    ...overture, ...(transport?.sources ?? [])].filter(Boolean);
   host.querySelector("#terrain-overture-oslo").addEventListener("change", e => {
     if (!buildingLayers) return;
     buildingLayers.overtureOsloEnabled = e.target.checked;
@@ -48,9 +53,10 @@ export function installTerrainControls(app, renderer, host, buildings = null, he
     const s = renderer.stats(), t = s.tiles, water = s.waterTiles, cover = s.landCoverTiles, building = buildings?.stats(), osm = herning?.stats();
     if (!s.available) return;
     host.querySelector("#terrain-retry").hidden = !tileSources.some(tiles => tiles.error || tiles.failed.size);
-    host.querySelector("#terrain-osm-attribution").hidden = !(osm?.active > 0 && app.cam.w / app.cam.scale <= 3 && !app.state.lens);
     host.querySelector("#terrain-overture-attribution").hidden = app.state.lens ||
       !overture.some(tiles => tiles.eligible && tiles.stats().active > 0);
+    host.querySelector("#terrain-osm-attribution").hidden = !(!app.state.lens && ((osm?.active > 0 && app.cam.w / app.cam.scale <= 3) || (transport?.osm.stats().active > 0 && app.cam.w / app.cam.scale <= 30)));
+    host.querySelector("#terrain-nvdb-attribution").hidden = !(!app.state.lens && app.cam.w/app.cam.scale<=10 && (transport?.nvdbOslo.stats().active>0 || transport?.nvdbAurland.stats().active>0));
     pitch.value = app.cam.pitch;
     const text = t?.error || water?.error || cover?.error || (t?.failed ? "Some elevation tiles could not load. Coarser terrain is shown." :
       t?.pending ? "Loading elevation. Coarser terrain is shown while tiles arrive." :
@@ -67,6 +73,8 @@ export function installTerrainControls(app, renderer, host, buildings = null, he
         overture.some(tiles => tiles.eligible && (tiles.error || [...tiles.wanted].some(key => tiles.failed.has(key)))) ?
           "Some Overture footprints could not load. The existing map is shown there." :
         overture.some(tiles => tiles.eligible && tiles.stats().pending) ? "Loading Overture footprints." :
+        transport?.sources.some(t=>t.error||t.failed.size) ? "Some detailed transport could not load. Existing connections remain." :
+        transport?.sources.some(t=>t.stats().pending) ? "Loading mapped transport." :
         s.detailVertices ? `Elevation grid: ${s.detailSpacingM} m. Vertical scale: 1×.` :
           "Outside the close-up coverage. Showing the existing hex elevations.");
     if (description.textContent !== text) description.textContent = text;

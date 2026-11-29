@@ -81,6 +81,7 @@ async def run(browser, url, ok, errors, out):
         await page.screenshot(path=str(Path(out) / "d06-overture-lillestrom.png"))
         await page.mouse.click(720, 450)
         await page.wait_for_function("() => __app.state.selectedCity?.name === 'Lillestrøm'")
+        await page.evaluate("() => __app.clearSelection()")
 
         await page.evaluate(POSITION, {**LILLESTROM, "scale": 480})
         await page.wait_for_function("""() => __app.terrain.overtureBuildingStats().oslo.active === 0 &&
