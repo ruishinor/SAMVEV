@@ -167,7 +167,8 @@ export function ready() {
   root.classList.add("op-done");
   const remove = () => root.remove();
   root.addEventListener("transitionend", (e) => { if (e.target === root) remove(); }, { once: false });
-  setTimeout(remove, quick ? 400 : 800); // transitions do not run with reduced motion or in background tabs
+  // Keep the cleanup fallback inside the intended sub-700 ms fade window, including when a transition event is delayed.
+  setTimeout(remove, quick ? 300 : 600); // transitions may not run with reduced motion or in background tabs
 }
 
 function explain(err) {
