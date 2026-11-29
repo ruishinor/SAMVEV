@@ -50,11 +50,16 @@ def grid(region, spacing):
     return from_origin(l, t, spacing, spacing), (h, w)
 
 
+def worldcover_tile_name(lat, lon):
+    ns, ew = ('N' if lat >= 0 else 'S'), ('E' if lon >= 0 else 'W')
+    return f'{ns}{abs(lat):02d}{ew}{abs(lon):03d}'
+
+
 def worldcover_urls(region):
     w, s, e, n = transform_bounds(CRS, 'EPSG:4326', *bounds(region), densify_pts=41)
     for lat in range(3*math.floor(s/3), 3*math.floor(n/3)+1, 3):
         for lon in range(3*math.floor(w/3), 3*math.floor(e/3)+1, 3):
-            key = f'N{lat:02d}E{lon:03d}'
+            key = worldcover_tile_name(lat, lon)
             yield SOURCES['worldcover']['urlTemplate'].format(tile=key)
 
 
