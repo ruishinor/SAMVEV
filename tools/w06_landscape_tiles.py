@@ -100,14 +100,14 @@ def pack(obj):
     return gzip.compress(raw, compresslevel=6, mtime=0), len(raw)
 
 
-def compile_pilot(pilot):
+def compile_pilot(pilot, *, load_rows=source_rows, output=OUT):
     region = REGIONS[pilot]
     extent = box(*bounds(region))
     left, bottom, right, top = extent.bounds
     nx, ny = round((right-left)/SIZE), round((top-bottom)/SIZE)
     tx, ty = (round(v/SPAN_KM) for v in region["bounds"][:2])
     require(math.isclose(nx*SIZE,right-left,abs_tol=1e-5) and math.isclose(ny*SIZE,top-bottom,abs_tol=1e-5), "Grid mismatch")
-    rows, source = source_rows(pilot)
+    rows, source = load_rows(pilot)
     water = water_geometry(pilot)
     # A tiny conservative shore margin avoids shared-edge and GEOS overlay roundoff.
     water_clip = water.buffer(0.05) if water is not None else None
@@ -156,7 +156,7 @@ def compile_pilot(pilot):
             payload, raw_bytes=pack(dict(version=1,key=key,features=features))
             require(len(payload)<=2*1024*1024 and raw_bytes<=16*1024*1024, f"Oversized landscape tile {key}")
             sha=hashlib.sha256(payload).hexdigest()
-            path=OUT/"tiles"/f"{key}-{sha[:12]}.bin"
+            path=output/"tiles"/f"{key}-{sha[:12]}.bin"
             path.parent.mkdir(parents=True,exist_ok=True)
             path.write_bytes(payload)
             decoded=load_bytes(path)
