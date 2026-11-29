@@ -8,6 +8,7 @@ import { comparable, growthBetween, whyNotComparable, popIn, rankBy } from "../.
 import { showPanelTab } from "../../ui/infoPanel.js";
 import { norm } from "../../app/search.js";
 import { installLandscapeLayer } from "../../render/landscape-tiles.js";
+import { installEconomicAreas } from "../../render/economic-areas.js";
 import { glacierHistoryHtml, hazardLinksHtml } from "./environment-history.js";
 
 const COUNTRY = { NO: "Norway", SE: "Sweden", DK: "Denmark" };
@@ -921,6 +922,7 @@ export function install(app) {
   };
   app.registerStaticLayer(detailLayer);
   installLandscapeLayer(app);
+  installEconomicAreas(app);
 
   app.nordic = { toggle, OBS, compareSet, downloadCsv, csvText, peersOf, neighboursOf };
 }
