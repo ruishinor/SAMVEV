@@ -1,0 +1,32 @@
+name: D10 retain dated IMS snapshots
+on:
+  push:
+    branches: [staging/d10-dated-snow-sea-ice]
+    paths:
+      - tools/d10_verify_ims.py
+      - .github/workflows/d10-retain-ims.yml
+permissions:
+  contents: write
+  actions: read
+jobs:
+  retain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements-terrain.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: d10-ims-snapshots
+          run-id: 46214105917
+          github-token: ${{ github.token }}
+          path: data/prepared/d10/ims-snapshots
+      - run: python -m tools.d10_verify_ims data/prepared/d10/ims-snapshots
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/prepared/d10/ims-snapshots/
+          git diff --cached --quiet || git commit -m "D10: preserve verified historical IMS source and regional rasters"
+          git push origin HEAD:refs/heads/staging/d10-dated-snow-sea-ice
