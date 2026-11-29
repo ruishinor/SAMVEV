@@ -45,9 +45,9 @@ export async function boundedGunzip(buffer, cap = MAX_RAW) {
 }
 
 export async function decodeBuildingTile(buffer, t, index) {
-  const osm = index.source === "OpenStreetMap contributors";
+  const osm = index.source === "OpenStreetMap contributors", overture=index.source==="Overture Maps Foundation buildings";
   if (buffer.byteLength !== t.bytes) throw Error("Incomplete building tile");
-  const raw = await boundedGunzip(buffer, osm ? 16 * 1024 * 1024 : MAX_RAW);
+  const raw = await boundedGunzip(buffer, overture ? 64 * 1024 * 1024 : osm ? 16 * 1024 * 1024 : MAX_RAW);
   const doc = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(raw));
   if (doc.version !== 1 || doc.key !== t.key || !Array.isArray(doc.features) || doc.features.length !== t.features)
     throw Error("Invalid building tile payload");
@@ -55,10 +55,10 @@ export async function decodeBuildingTile(buffer, t, index) {
   const p = index.projection;
   let vertices = 0;
   for (const f of doc.features) {
-    if (osm ? f.kind !== "building-area" : !KINDS.has(f.kind)) continue;
+    if ((osm||overture) ? f.kind !== "building-area" : !KINDS.has(f.kind)) continue;
     const g = f.geometry;
     if (g?.type !== KINDS.get(f.kind) || typeof f.id !== "string" || !f.id ||
-        !Number.isInteger(f.part) || f.part < 0 || (osm ? !f.id.startsWith("osm:") || f.attrs?.kind !== "building-area" || typeof f.attrs?.building !== "string" : f.sourceClass !== (f.kind === "roof-edge" ? "Takkant" : "Bygning")))
+        !Number.isInteger(f.part) || f.part < 0 || (overture ? f.attrs?.kind !== "building-area" || typeof f.attrs?.sourceId !== "string" || !f.id.startsWith(f.attrs.sourceId+":") : osm ? !f.id.startsWith("osm:") || f.attrs?.kind !== "building-area" || typeof f.attrs?.building !== "string" : f.sourceClass !== (f.kind === "roof-edge" ? "Takkant" : "Bygning")))
       throw Error("Invalid building feature");
     const paths = g.type === "Point" ? [[g.coordinates]] : g.type === "LineString" ? [g.coordinates] : g.coordinates;
     if (!Array.isArray(paths) || !paths.length) throw Error("Missing building coordinates");
@@ -82,7 +82,7 @@ export async function decodeBuildingTile(buffer, t, index) {
       vertices += path.length;
       return out;
     });
-    features.push({id:f.id,part:f.part,kind:f.kind,provider:osm?"osm":"n50",representation:osm?"mapped-outline":f.kind,sourceClass:osm?f.attrs.building:f.sourceClass,rings,bounds,attrs:f.attrs});
+    features.push({id:f.id,part:f.part,kind:f.kind,provider:overture?"overture":osm?"osm":"n50",representation:(osm||overture)?"mapped-outline":f.kind,sourceClass:overture?(f.attrs.class||f.attrs.subtype||"building"):osm?f.attrs.building:f.sourceClass,rings,bounds,attrs:f.attrs});
   }
   // Retained typed-array bytes + conservative allowance for parsed attributes and objects.
   // This is a cache accounting estimate, not a browser heap measurement.
@@ -127,10 +127,10 @@ export class BuildingTiles extends TerrainTiles {
       this.bytes-=t.data.byteLength; this.cache.delete(key); this.evictions++;
     }
   }
-  draw(ctx,vp) {
+  draw(ctx,vp,excludedTiles=null) {
     this.rendered=[];
     if (vp.widthKm>10 || !vp.surfaceY || !vp.terrainLandAt) return;
-    const tiles=[...this.wanted].map(k=>this.cache.get(k)).filter(Boolean);
+    const tiles=[...this.wanted].filter(k=>!excludedTiles?.has(k)).map(k=>this.cache.get(k)).filter(Boolean);
     const points=vp.widthKm<=3;
     const visible=[];
     for(const tile of tiles)for(const f of tile.data.features) {
@@ -224,13 +224,34 @@ export class HerningBuildingTiles extends BuildingTiles {
     super.update(inside?vp:{...vp,widthKm:Number.MAX_VALUE},pitch);
   }
 }
+const OVERTURE_LIMITS=Object.freeze({entries:4,bytes:64*1024*1024,requests:1});
+const OVERTURE_SPECS={aurland:{count:16,bounds:[407.04,1297.92,422.4,1313.28]},"oslo-lillestrom":{count:48,bounds:[591.36,1420.8,622.08,1443.84]}};
+export function validateOvertureIndex(doc,projection,pilot){
+ const s=OVERTURE_SPECS[pilot],keys=new Set();
+ if(!s||doc?.version!==1||doc.source!=="Overture Maps Foundation buildings"||doc.licence!=="ODbL 1.0"||doc.snapshot!=="2026-11-18.0"||doc.pilot!==pilot||doc.tileSpanKm!==SPAN||JSON.stringify(doc.projection)!==JSON.stringify(projection)||!Array.isArray(doc.tiles)||doc.tiles.length!==s.count||doc.tileCount!==s.count||!Array.isArray(doc.boundsMapKm)||doc.boundsMapKm.length!==4||doc.boundsMapKm.some((v,i)=>!Number.isFinite(v)||Math.abs(v-s.bounds[i])>1e-6))throw Error("Invalid Overture index");
+ for(const t of doc.tiles){if(!Number.isInteger(t.x)||!Number.isInteger(t.y)||t.x*SPAN<s.bounds[0]-1e-6||(t.x+1)*SPAN>s.bounds[2]+1e-6||t.y*SPAN<s.bounds[1]-1e-6||(t.y+1)*SPAN>s.bounds[3]+1e-6||t.level!==0||t.key!==`0-${t.x}-${t.y}`||keys.has(t.key)||!Number.isInteger(t.features)||t.features<0||t.features>20000||!Number.isInteger(t.bytes)||t.bytes<20||t.bytes>4*1024*1024||! /^[a-f0-9]{64}$/.test(t.sha256)||t.path!==`tiles/${t.key}-${t.sha256.slice(0,12)}.bin`)throw Error("Invalid Overture tile");keys.add(t.key);}
+ return doc;
+}
+export class OvertureBuildingTiles extends BuildingTiles {
+ constructor(projection,onChange,pilot){super(projection,onChange,{}, {root:`terrain/buildings/overture/${pilot}/`,validate:(d,p)=>validateOvertureIndex(d,p,pilot),decode:decodeBuildingTile,levelForWidth:w=>w<=2.1?0:-1,spacingM:[null],fallbackMessage:"Overture footprints could not load. Showing the existing map."},OVERTURE_LIMITS);this.pilot=pilot;}
+ update(vp,pitch=0){const [a,b,c,d]=OVERTURE_SPECS[this.pilot].bounds;const inside=vp.x1>=a&&vp.x0<=c&&vp.y1+4*Math.tan(pitch*Math.PI/180)>=b&&vp.y0-.2<=d;super.update(inside?vp:{...vp,widthKm:Infinity},pitch);}
+ draw(ctx,vp){if(vp.widthKm>2.1){this.rendered=[];return;}super.draw(ctx,vp);}
+}
 export class BuildingLayers {
   constructor(projection,onChange) {
     this.n50=new BuildingTiles(projection,onChange);
     this.osm=new HerningBuildingTiles(projection,onChange);
+    this.overtureAurland=new OvertureBuildingTiles(projection,onChange,"aurland");
+    this.overtureOslo=new OvertureBuildingTiles(projection,onChange,"oslo-lillestrom");
+    this.overtureOsloEnabled=false;
   }
-  update(vp,pitch) {this.n50.update(vp,pitch);this.osm.update(vp,pitch);}
-  draw(ctx,vp) {this.n50.draw(ctx,vp);this.osm.draw(ctx,vp);}
-  hit(x,y,scale) {return this.osm.hit(x,y,scale)||this.n50.hit(x,y,scale);}
-  overlapsLegacy(x,y,r) {return this.n50.overlapsLegacy(x,y,r)||this.osm.overlapsLegacy(x,y,r);}
+  update(vp,pitch) {this.n50.update(vp,pitch);this.osm.update(vp,pitch);this.overtureAurland.update(vp,pitch);this.overtureOslo.update(this.overtureOsloEnabled?vp:{...vp,widthKm:Infinity},pitch);}
+  draw(ctx,vp) {
+    // Explicit alternate source view, not an assertion that an Overture tile contains every building.
+    const useOslo=this.overtureOsloEnabled&&vp.widthKm<=2.1;
+    const alternative=useOslo?new Set([...this.overtureOslo.wanted].filter(k=>this.overtureOslo.cache.has(k))):null;
+    this.n50.draw(ctx,vp,alternative);this.osm.draw(ctx,vp);this.overtureAurland.draw(ctx,vp);this.overtureOslo.draw(ctx,useOslo?vp:{...vp,widthKm:Infinity});
+  }
+  hit(x,y,scale) {return this.overtureOslo.hit(x,y,scale)||this.overtureAurland.hit(x,y,scale)||this.osm.hit(x,y,scale)||this.n50.hit(x,y,scale);}
+  overlapsLegacy(x,y,r) {return this.n50.overlapsLegacy(x,y,r)||this.osm.overlapsLegacy(x,y,r)||this.overtureAurland.overlapsLegacy(x,y,r)||this.overtureOslo.overlapsLegacy(x,y,r);}
 }

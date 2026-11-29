@@ -1054,7 +1054,7 @@ async function main() {
     if (!state.lens && terrainRenderer?.available && cam.w / cam.scale <= 10 && buildingTiles) {
       xy ??= cam.toWorld(mx, my);
       const item = buildingTiles.hit(xy[0], xy[1], cam.scale);
-      if (item) return {layer:{id:item.provider==="osm"?"osm-buildings":"n50-buildings", tooltip:f=>f.provider==="osm" ? "Mapped building outline · © OpenStreetMap contributors (ODbL)" : f.kind === "building-area" ? "Mapped building area · Kartverket N50 (CC BY 4.0)" : "Mapped building point · Kartverket N50 (CC BY 4.0)"},item};
+      if (item) return {layer:{id:item.provider==="overture"?"overture-buildings":item.provider==="osm"?"osm-buildings":"n50-buildings", tooltip:f=>f.provider==="overture" ? "Mapped Overture footprint · © OpenStreetMap contributors, Overture Maps Foundation (ODbL)" : f.provider==="osm" ? "Mapped building outline · © OpenStreetMap contributors (ODbL)" : f.kind === "building-area" ? "Mapped building area · Kartverket N50 (CC BY 4.0)" : "Mapped building point · Kartverket N50 (CC BY 4.0)"},item};
     }
     return null;
   }
@@ -1410,6 +1410,7 @@ async function main() {
       surfaceContractVersion: SURFACE_CONTRACT_VERSION,
       buildingStats: () => buildingTiles?.n50.stats() ?? null,
       herningBuildingStats: () => buildingTiles?.osm.stats() ?? null,
+      overtureBuildingStats: () => buildingTiles ? {aurland:buildingTiles.overtureAurland.stats(),oslo:buildingTiles.overtureOslo.stats(),osloEnabled:buildingTiles.overtureOsloEnabled}:null,
       registerLayer(layer) {
         if (!terrainRenderer?.available) throw new Error("enable the WebGL renderer with ?renderer=webgl before registering terrain layers");
         const remove = terrainRenderer.registerLayer(layer);
@@ -1481,7 +1482,7 @@ async function main() {
   window.__app = app;
   if (terrainRenderer?.available) {
     url.register("pitch", { get: () => String(cam.pitch), set: () => {} });
-    installTerrainControls(app, terrainRenderer, terrainStatus, buildingTiles?.n50, buildingTiles?.osm);
+    installTerrainControls(app, terrainRenderer, terrainStatus, buildingTiles?.n50, buildingTiles?.osm, buildingTiles);
   }
   // Rendering timings for tests and profiling: medians (ms) of the last static renders, frames and warm-up strips.
   const med = (a) => { const v = [...a].sort((x, y) => x - y); return v.length ? +v[v.length >> 1].toFixed(1) : null; };
