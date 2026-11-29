@@ -18,11 +18,12 @@ float patternSeed(ivec2 p) {
 }
 
 float groundMottle(vec2 p) {
-  ivec2 cell = ivec2(floor(p));
-  vec2 f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
-  float north = mix(patternSeed(cell), patternSeed(cell + ivec2(1, 0)), f.x);
-  float south = mix(patternSeed(cell + ivec2(0, 1)), patternSeed(cell + ivec2(1, 1)), f.x);
-  return mix(north, south, f.y) - 0.5;
+  // Fade each patch to the ground colour at its edges. One seed per patch
+  // gives variation without tracing rows, tree positions or field edges.
+  vec2 gridPoint = vec2(p.x + 0.45 * p.y, p.y - 0.28 * p.x);
+  vec2 f = fract(gridPoint);
+  vec2 fade = 4.0 * f * (1.0 - f);
+  return fade.x * fade.y * (patternSeed(ivec2(floor(gridPoint))) - 0.5);
 }
 
 vec3 coverMaterial(int code, vec3 prior, float detail) {

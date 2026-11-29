@@ -23,7 +23,7 @@ At widths of 10 km or less, the WebGL preview loads Kartverket N50 water and lan
 The 3.84 km tiles contain 10 m land and water samples and the mapped stream lines visible outside water polygons.
 The preview uses the same samples for drawing, feature placement and picking. Sea uses the map plane. Inland water is
 drawn on the terrain grid at the Copernicus surface height, which varies with source and interpolation.
-Blue tones distinguish sea from inland water. A narrow highlight follows the mapped water edge beside land.
+Blue tones distinguish sea from inland water.
 The relief mask and hex map cover wider views, places outside the pilot and gaps in the N50 data, including Herning.
 
 Terrain detail follows the visible map width: wider than 100 km uses the fallback; at 100 km the 480 m tiles are

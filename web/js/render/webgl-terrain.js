@@ -57,44 +57,34 @@ uniform vec3 u_cropTint;
 uniform bool u_hasMaterial;
 out vec4 out_color;
 
-int tileCode(sampler2D atlas, ivec2 at) {
+int tileCode(sampler2D atlas, ivec2 origin) {
+  ivec2 at = ivec2(floor(v_world * 100.0)) - origin;
   if (any(lessThan(at, ivec2(0))) || any(greaterThanEqual(at, textureSize(atlas, 0)))) return 0;
   return int(round(texelFetch(atlas, at, 0).r * 255.0));
 }
 
 ${LAND_COVER_MATERIAL}
 
-vec3 waterMaterial(int code, ivec2 at, vec2 fraction) {
-  vec3 sea = vec3(0.14, 0.32, 0.41);
-  vec3 fresh = vec3(0.19, 0.42, 0.51);
-  // A small highlight inside the mapped water edge. Tile gaps return 0.
-  vec2 fromCenter = fraction - 0.5;
-  vec2 edge = smoothstep(vec2(0.26), vec2(0.5), abs(fromCenter));
-  float bank = 0.0;
-  if (edge.x > 0.0 && tileCode(u_water, at + ivec2(sign(fromCenter.x), 0)) == 1) bank = edge.x;
-  if (edge.y > bank && tileCode(u_water, at + ivec2(0, sign(fromCenter.y))) == 1) bank = edge.y;
-  return (code == 2 ? sea : fresh) + bank * vec3(0.06, 0.075, 0.065);
-}
-
 void main() {
   if (u_hasMaterial) {
     vec2 uv = (v_world - u_materialBounds.xy) / u_materialBounds.zw;
-    vec2 grid = v_world * 100.0;
-    ivec2 cell = ivec2(floor(grid));
-    ivec2 waterCell = cell - u_waterOrigin;
-    int water = u_hasWater ? tileCode(u_water, waterCell) : 0;
+    int water = u_hasWater ? tileCode(u_water, u_waterOrigin) : 0;
     if (water == 0 && texture(u_dryMask, uv).r < 0.5) discard;
     if (water >= 2) {
-      out_color = vec4(waterMaterial(water, waterCell, fract(grid)), 1.0);
+      vec3 sea = vec3(0.14, 0.32, 0.41);
+      vec3 fresh = vec3(0.19, 0.42, 0.51);
+      out_color = vec4(water == 2 ? sea : fresh, 1.0);
       return;
     }
     vec4 relief = texture(u_reliefColor, uv);
     vec3 ground = mix(v_color, relief.rgb, relief.a);
-    int cover = u_hasLandCover ? tileCode(u_landCover, cell - u_landCoverOrigin) : 0;
-    if (cover > 0) ground = coverMaterial(cover, ground, u_coverDetail);
-    // The elevation is a surface model. Keep small rises in built-up cells
-    // subdued so the mapped building outlines remain legible.
-    float shade = cover == 50 ? mix(1.0, v_shade, 0.55) : v_shade;
+    float shade = v_shade;
+    if (u_hasLandCover) {
+      int cover = tileCode(u_landCover, u_landCoverOrigin);
+      ground = coverMaterial(cover, ground, u_coverDetail);
+      // Subdue height variation in built-up areas so building outlines stand out.
+      if (cover == 50) shade = mix(1.0, v_shade, 0.55);
+    }
     out_color = vec4(ground * shade, 1.0);
   } else {
     out_color = vec4(v_color * v_shade, ${BASE_SURFACE_OPACITY.toFixed(2)});
