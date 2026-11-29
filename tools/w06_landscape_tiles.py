@@ -109,6 +109,8 @@ def compile_pilot(pilot):
     require(math.isclose(nx*SIZE,right-left,abs_tol=1e-5) and math.isclose(ny*SIZE,top-bottom,abs_tol=1e-5), "Grid mismatch")
     rows, source = source_rows(pilot)
     water = water_geometry(pilot)
+    # A tiny conservative shore margin avoids shared-edge and GEOS overlay roundoff.
+    water_clip = water.buffer(0.05) if water is not None else None
     # Remove clipped outer edges BEFORE tile splitting. At most 5cm of source edge near pilot perimeter is omitted.
     interior = extent.buffer(-0.05, join_style=2)
     tiles = defaultdict(list)
@@ -123,7 +125,7 @@ def compile_pilot(pilot):
         line = geom.boundary.intersection(interior)
         before = line.length
         if water is not None:
-            line = line.difference(water)
+            line = line.difference(water_clip)
         removed_water_m[cls] += max(0, before-line.length)
         boundary_m[cls] += line.length
         total = 0
@@ -164,13 +166,13 @@ def compile_pilot(pilot):
             for f in decoded["features"]:
                 g=shape(f["geometry"])
                 require(g.is_valid and tilebox.buffer(1e-6).covers(g), "Readback outside tile")
-                require(water is None or g.intersection(water).length < 1e-5, "Readback water overlap")
+                require(water is None or g.intersection(water).length < 1e-5, f"Readback water overlap: {key} {f['id']}")
             records.append(dict(level=0,x=tx+x,y=ty+y,key=key,path="tiles/"+path.name,bytes=len(payload),
                 rawBytes=raw_bytes,sha256=sha,features=len(features),
                 vertices=sum(len(f["geometry"]["coordinates"]) for f in features),pilot=pilot))
     return dict(id=pilot,bounds=region["bounds"],source=source,sourceClassCounts=dict(counts),
         sourceAreaM2=dict(source_area),boundaryLengthM=dict(boundary_m),waterExcludedLengthM=dict(removed_water_m),
-        waterExclusion="D04 N50 staged water polygon subtraction plus runtime land guard" if water is not None else
+        waterExclusion="D04 N50 water polygon subtraction with 5 cm margin plus runtime land guard" if water is not None else
         "Runtime shared surface land guard; no official Danish water coverage claimed",
         tileCount=len(records),tileBytes=sum(t["bytes"] for t in records),
         maxTileBytes=max(t["bytes"] for t in records)),records
