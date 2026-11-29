@@ -43,7 +43,7 @@ export function install(app) {
   function cancelLoad(){loader?.abort();loader=null;}
   function resetPreview(){if(experimentState){experimentState.preview=null;experimentState.passengerPreview=null;}const input=advanced?.querySelector('[data-experiment-preview]');if(input)input.value='';}
   function attachAdvanced(){
-    if(!advanced){advanced=make('section',null);advanced.className='simulation-advanced';experimentUI.mountExperiment(advanced,scenario,identity,experimentState,previewChanged);networkUI.mountNetwork(advanced,scenario,identity,experimentState);timedUI.mountTimed(advanced,scenario,identity,experimentState);mountPassenger(advanced,scenario,identity,experimentState,p=>{if(!active||replay)return;experimentState.passengerPreview=p;app.requestDraw();});}
+    if(!advanced){advanced=make('section',null);advanced.className='simulation-advanced';experimentUI.mountExperiment(advanced,scenario,identity,experimentState,previewChanged);networkUI.mountNetwork(advanced,scenario,identity,experimentState);timedUI.mountTimed(advanced,scenario,identity,experimentState);mountPassenger(advanced,scenario,identity,experimentState,p=>{if(!active||replay)return;if(p){experimentState.preview=null;const input=advanced?.querySelector("[data-experiment-preview]");if(input)input.value="";}experimentState.passengerPreview=p;app.requestDraw();});}
     if(advanced.parentNode!==dock)dock.append(advanced);
     advanced.hidden=!!replay;
   }

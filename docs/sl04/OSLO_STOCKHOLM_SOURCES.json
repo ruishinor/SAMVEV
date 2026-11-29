@@ -81,6 +81,38 @@
       "https://beta-partner.avinor.no/en/airport/oslo/direct-routes/",
       "https://www.arlandaexpress.com/plan-your-journey/stockholm-arlanda-airport"
     ],
-    "limitation": "Representative route membership checked at access date; no dated coordinated itinerary, frequency, occupancy or capacity."
+    "limitation": "Representative route membership checked at access date; no dated coordinated itinerary, frequency, occupancy or capacity.",
+    "airport_anchor_check": {
+      "method": "Inverse existing Nordic LAEA map coordinates to WGS84 using pyproj, rounded to 0.001 degrees; approximate repository airport anchors, not airport stations or gates.",
+      "projection": "+proj=laea +lat_0=63 +lon_0=15 +ellps=GRS80 +units=km",
+      "frame_origin_km": [
+        -835.7163238994208,
+        1100.1781580587192
+      ],
+      "records": [
+        {
+          "id": "ENGM",
+          "map_km": [
+            619.5,
+            1406.4
+          ],
+          "lon_lat": [
+            11.101,
+            60.193
+          ]
+        },
+        {
+          "id": "ESSA",
+          "map_km": [
+            1000.9,
+            1469.9
+          ],
+          "lon_lat": [
+            17.929,
+            59.648
+          ]
+        }
+      ]
+    }
   }
 }

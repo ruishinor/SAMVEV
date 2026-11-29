@@ -13,10 +13,10 @@ export function passengerCrosswalk(rail){
  // Airport anchors use rounded WGS84 equivalents of retained infrastructure map positions;
  // station/terminal states share their airport anchor, not precise gate or platform locations.
  const nodes=[
- {id:"passenger:osl-rail",name:"Oslo Airport rail access",kind:"station",municipality_id:"NO-3209",x:11.100,y:60.194},
- {id:"airport:ENGM",name:"Oslo Airport",kind:"airport",municipality_id:"NO-3209",x:11.100,y:60.194},
- {id:"airport:ESSA",name:"Stockholm Arlanda",kind:"airport",municipality_id:"SE-0191",x:17.919,y:59.652},
- {id:"passenger:arn-rail",name:"Arlanda rail access",kind:"station",municipality_id:"SE-0191",x:17.919,y:59.652}
+ {id:"passenger:osl-rail",name:"Oslo Airport rail access",kind:"station",municipality_id:"NO-3209",x:11.101,y:60.193},
+ {id:"airport:ENGM",name:"Oslo Airport",kind:"airport",municipality_id:"NO-3209",x:11.101,y:60.193},
+ {id:"airport:ESSA",name:"Stockholm Arlanda",kind:"airport",municipality_id:"SE-0191",x:17.929,y:59.648},
+ {id:"passenger:arn-rail",name:"Arlanda rail access",kind:"station",municipality_id:"SE-0191",x:17.929,y:59.648}
  ];
  const edge=(id,from,to,connection_type,baseline_cost_min,cost_basis,source_ids)=>({id,from,to,connection_type,baseline_cost_min,bidirectional:false,cost_basis,source_ids,geometry_kind:connection_type==="transfer"?"coincident_state_transition":"schematic_service_link"});
  const added=[
