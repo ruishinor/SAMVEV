@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "status": "source-checkpoint-only; no runtime graph admission",
+  "accessed": "2026-11-29",
+  "repository": {
+    "revision": "d512d43a3fa3eb8af0547b5684b1da66ba6df449",
+    "infrastructure": {
+      "path": "web/data/infrastructure.json",
+      "blob": "ba26a42a0b733b5abfa9c7777c42f17fbd2f5988",
+      "airport_ids": [
+        "ENGM",
+        "ESSA"
+      ]
+    },
+    "transport": {
+      "path": "web/data/transport.json",
+      "blob": "554545a787efdeede256b952fe25401c56ec91d6",
+      "observation_id": "TRAFIKANALYS-2025-6-T3.3:ESSA:ENGM:2024",
+      "value": 1107867,
+      "unit": "passengers",
+      "period": "2024",
+      "direction": "unspecified",
+      "publisher": "Trafikanalys",
+      "source": "https://www.trafa.se/globalassets/rapporter/2025/rapport-2025-6-svensk-luftfarts-konkurrenssituation.pdf",
+      "limitation": "Annual airport-pair observation, not directional OD demand, available places or hourly flow. Retained repository record; original report not independently revalidated in this pass."
+    }
+  },
+  "sources": [
+    {
+      "publisher": "Norwegian",
+      "url": "https://www.norwegian.com/en/low-fare-calendar/OsloGardermoen-StockholmArlanda",
+      "claim": "Public direct route listing, estimated 60-minute gate-to-gate duration.",
+      "rights": "Link and short factual paraphrase only",
+      "limitation": "Not a dated operating-day or complete door-to-door journey; no frequency, seats or occupancy."
+    },
+    {
+      "publisher": "SAS",
+      "url": "https://www.flysas.com/no-en/flight-routes/oslo/stockholm",
+      "claim": "Public Oslo–Stockholm route listing.",
+      "rights": "Link only",
+      "limitation": "No dated departure or capacity verified."
+    },
+    {
+      "publisher": "Flytoget",
+      "url": "https://flytoget.no/nyheter-og-presse/nyhetsarkiv/det-gar-alltid/",
+      "claim": "Published representative 19-minute Oslo S to airport express train duration.",
+      "rights": "Link and short factual paraphrase only",
+      "limitation": "Historical operator page; dated service membership, transfer and actual waiting not verified."
+    },
+    {
+      "publisher": "Arlanda express",
+      "url": "https://www.arlandaexpress.com/plan-your-journey/stockholm-arlanda-airport",
+      "claim": "Published 18-minute airport to Stockholm Central train duration.",
+      "rights": "Link and short factual paraphrase only",
+      "limitation": "No dated coordinated journey or actual transfer, frequency, seats or occupancy."
+    }
+  ],
+  "gates": [
+    "Verify dated service and terminal membership and explicit direction-specific connections.",
+    "Use existing shared graph/typed restriction contract, not a parallel routing implementation.",
+    "Separate published leg times from explicitly hypothetical waiting/check-in/interchange allowances.",
+    "No empirical demand or capacity conversion from annual aggregate observation.",
+    "Preserve frozen scenario packets and saved identities."
+  ]
+}

@@ -76,3 +76,17 @@ export function passengerRun(s,input){
  }
  return {model:"bounded-passenger/v1",config:c,normal_path:normal,baseline:run(true),intervention:run(false)};
 }
+
+/** Deterministic sensitivity, not probabilities: keep competing occupancy fixed.
+ * Nominal capacities cannot fall below the explicitly reserved normal occupancy.
+ * Typed intervention caps and windows are unchanged across cases.
+ */
+export function passengerSensitivity(s,input){
+ const c=validatePassenger(s,input),cases=[];
+ for(const demand_pct of [50,100,150])for(const capacity_pct of [50,100,150]){
+  const cfg={...c,demand:Math.min(10000,Math.floor(c.demand*demand_pct/100)),edge_caps:c.edge_caps.map(e=>({...e,cap:Math.max(e.occupied_forward+e.occupied_reverse,Math.min(10000,Math.floor(e.cap*capacity_pct/100)))}))};
+  const r=passengerRun(s,cfg),b=r.baseline,i=r.intervention;
+  cases.push({demand_pct,capacity_pct,demand:cfg.demand,edge_caps:cfg.edge_caps.map(e=>({id:e.id,cap:e.cap})),baseline_completed:b.completed,intervention_completed:i.completed,completion_change:i.completed-b.completed,waiting:i.waiting,cancelled:i.cancelled,in_transit:i.in_transit});
+ }
+ return cases;
+}

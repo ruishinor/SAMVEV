@@ -1,4 +1,4 @@
-import {passengerRun} from "./passenger-model.mjs";
+import {passengerRun,passengerSensitivity} from "./passenger-model.mjs";
 import {timedDefaults,upgradeTimed} from "./timed-model.mjs";
 const el=(tag,text,host)=>{const n=document.createElement(tag);if(text!==null)n.textContent=text;host.append(n);return n;};
 export function mountPassenger(host,s,state){
@@ -16,12 +16,14 @@ export function mountPassenger(host,s,state){
   const run=el("button","Apply passenger assumptions",root);run.type="button";run.className="chip";
   const status=el("p","",root);status.setAttribute("role","status");status.dataset.passengerStatus="";
   const out=el("div",null,root);out.dataset.passengerOutput="";
+  const sensitivity=el("button","Run passenger sensitivity grid",root);sensitivity.type="button";sensitivity.className="chip";sensitivity.disabled=true;
+  const sensitivityOut=el("div",null,root);sensitivityOut.dataset.passengerSensitivity="";let applied=null;
   const read=i=>i.value===""||!i.validity.valid?NaN:Number(i.value);
   function draw(){
    try{
     const timed=upgradeTimed(s,state.timedConfig||timedDefaults(s));
     const cfg={version:1,destination:"station:stockholm-c",periods:timed.periods,period_minutes:timed.period_minutes,threshold_min:timed.threshold_min,demand:read(demand),alternative_pct:read(choice),max_wait_periods:read(patience),edge_caps:edges.map(e=>({id:e.id,cap:read(e.cap),occupied_forward:read(e.forward),occupied_reverse:read(e.reverse)})),disruptions:timed.disruptions};
-    const r=passengerRun(s,cfg),b=r.baseline,i=r.intervention;out.replaceChildren();
+    const r=passengerRun(s,cfg),b=r.baseline,i=r.intervention;applied=r.config;sensitivity.disabled=false;sensitivityOut.replaceChildren();out.replaceChildren();
     el("h4","Applied passenger assumptions",out);
     el("p",cfg.periods+" periods of "+cfg.period_minutes+" minutes · "+(state.timedConfig?"applied timed schedule":"default timed schedule")+" · "+cfg.disruptions.length+" restrictions · route cost limit "+cfg.threshold_min+" min.",out);
     el("p","New passengers: "+b.generated+" · Completed journeys: "+b.completed+" baseline → "+i.completed+" intervention.",out);
@@ -32,9 +34,16 @@ export function mountPassenger(host,s,state){
     const body=el("tbody",null,table);
     for(const row of i.rows){const tr=el("tr",null,body);for(const v of [row.period,row.new_demand,row.dispatched,row.arrived,row.waiting,row.cancelled,row.in_transit])el("td",String(v),tr);}
     el("p","Intervention period rows. Passengers count once per journey, not once per leg. Remaining passengers wait until their assumed patience expires; passengers in transit are not counted as completed. Background occupancy is given priority and reported separately by the model. Whole-path capacity is reserved at dispatch, not during later periods. This is not a timetable or forecast.",out);
+    const inspection=el("details",null,out);el("summary","Inspect shared capacity and competing occupancy",inspection);
+    const label=el("label","Intervention period",inspection),pick=el("select",null,label);
+    for(const row of i.rows){const opt=el("option",String(row.period),pick);opt.value=String(row.period);}
+    const detail=el("div",null,inspection);
+    function inspect(){detail.replaceChildren();const row=i.rows.find(r=>String(r.period)===pick.value);for(const e of row.edges){const edge=s.edges.find(x=>x.id===e.id),name=id=>s.nodes.find(n=>n.id===id).name;el("p",name(edge.from)+" – "+name(edge.to)+": shared cap "+e.limit+", competing occupancy served "+e.background+", competing occupancy unserved "+e.background_unserved+", available before focal allocation "+(e.limit-e.background)+", focal places used "+e.used+", remaining "+e.remaining+".",detail);}}
+    pick.addEventListener("change",inspect);inspect();
     status.textContent="Passenger assumptions applied.";
    }catch(e){status.textContent=e.message+" Previous applied results remain unchanged.";}
   }
+  sensitivity.addEventListener("click",()=>{if(!applied)return;try{const cases=passengerSensitivity(s,applied);sensitivityOut.replaceChildren();el("h4","Sensitivity of applied assumptions",sensitivityOut);el("p","Nine combinations: 50%, 100%, 150% of demand and normal shared capacity. Normal capacity stays at least as large as reserved competing occupancy. Intervention caps, preferences and waiting limits stay fixed. Rounded down and bounded to 10,000. These are assumption combinations, not probabilities or confidence intervals.",sensitivityOut);const list=el("ul",null,sensitivityOut);for(const row of cases)el("li",row.demand_pct+"% demand / "+row.capacity_pct+"% capacity: "+row.baseline_completed+" → "+row.intervention_completed+" completed; "+row.waiting+" waiting; "+row.cancelled+" cancelled; "+row.in_transit+" in transit.",list);}catch(e){status.textContent=e.message;}});
   run.addEventListener("click",draw);draw();
  });
 }
