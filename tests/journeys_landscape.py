@@ -11,7 +11,7 @@ async def run(browser,url,ok,errors,out):
     rows=[]
     try:
         await page.goto(target)
-        await page.wait_for_function("() => __app?.terrain?.stats()?.available && !!__app.terrain.landscapeStats && !document.getElementById('opening')",timeout=30000)
+        await page.wait_for_function("() => window.__app?.terrain?.stats()?.available && !!window.__app.terrain.landscapeStats && !document.getElementById('opening')",timeout=30000)
         idx=await page.evaluate("() => fetch('terrain/landscape/index.json').then(r=>r.json())")
         for pilot in ("oslo-lillestrom","aurland","herning"):
             tile=max((t for t in idx["tiles"] if t["pilot"]==pilot),key=lambda t:t["features"])
@@ -35,7 +35,7 @@ async def run(browser,url,ok,errors,out):
                     row={"pilot":pilot,"widthKm":width,"pitch":pitch,"samples":samples,"perf":await page.evaluate("()=>__perf()")}
                     rows.append(row)
                     await page.screenshot(path=str(Path(out)/f"w06-{pilot}-{width}-{pitch}.png"))
-        ok("Landscape source tiles render at bounded scale, with no draw-budget truncation",
+        ok("78 Landscape source tiles render at bounded scale, with no draw-budget truncation",
            all(s["drawn"]>0 and not s["truncated"] and s["bytes"]<=48*1024*1024 and s["failed"]==0
                and s["payloadBytes"]<=16*2*1024*1024
                for row in rows for s in row["samples"]),rows)
@@ -43,9 +43,9 @@ async def run(browser,url,ok,errors,out):
         await page.wait_for_function("()=>{const s=__app.terrain.landscapeStats();return !s.active&&!s.drawn&&!s.entries}",timeout=15000)
         await page.evaluate("()=>{const a=__app;a.setLens(null);a.cam.stop();a.cam.scale=a.cam.clampScale(a.cam.w/20);a.invalidate()}")
         await page.wait_for_function("()=>{const s=__app.terrain.landscapeStats();return !s.active&&!s.drawn&&!s.entries}",timeout=15000)
-        ok("Landscape layer does not draw on statistical lenses or above 10 km",True)
+        ok("79 Landscape layer does not draw on statistical lenses or above 10 km",True)
     except Exception as e:
-        ok("Landscape viewport and scale transitions",False,str(e))
+        ok("78 Landscape viewport and scale transitions",False,str(e))
     finally:
         Path(out).mkdir(parents=True,exist_ok=True)
         (Path(out)/"w06-landscape.json").write_text(json.dumps(rows,indent=2),encoding="utf-8")
