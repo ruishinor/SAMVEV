@@ -16,6 +16,7 @@ import { prepareCellSet, fortKind, isAirfieldName } from "../../render/art/sites
 import { metroSpill } from "../../render/art/city.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const SITE_GEOGRAPHIC_MIN_RPX = 42;
 
 /**
  * What each wonder looks like, by wonders.json id: the motif names a sprite in render/art/sites.js WONDER_MOTIFS.
@@ -273,7 +274,13 @@ export function visibleSites(m, layerId, items, Rpx) {
   let out = m._vis.get(key);
   if (out) return out;
   const s = b / m.w.grid.R; // css px per km
-  const cand = items.filter((it) => b >= it.minRpx).sort((p, q) => p.prio - q.prio);
+  const cand = items.filter((it) => b >= it.minRpx).map((it) => {
+    // Airport and landmark coordinates describe source reference points. Port
+    // positions may instead be settlement anchors; keep their existing layout.
+    if (b < SITE_GEOGRAPHIC_MIN_RPX || (it.kind !== "airport" && it.kind !== "wonder") ||
+        !Number.isFinite(it.data.x) || !Number.isFinite(it.data.y)) return it;
+    return { ...it, x: it.data.x, y: it.data.y, drawCell: it.cell, nudged: false, k: 1, geographicAnchor: true };
+  }).sort((p, q) => p.prio - q.prio);
   out = [];
   const kept = [];
   for (const it of cand) {
@@ -293,12 +300,16 @@ export function visibleSites(m, layerId, items, Rpx) {
 }
 
 /** The topmost item of `list` under (x, y) km at this zoom, or null. */
-export function hitSites(list, x, y, Rpx, grid) {
+export function hitSites(list, x, y, Rpx, grid, camera = null) {
   const s = Rpx / grid.R;
   for (let k = list.length - 1; k >= 0; k--) {
     const it = list[k];
     const r = (siteSize(it, Rpx) / 2) * 0.85 / s;
-    if ((it.x - x) ** 2 + (it.y - y) ** 2 <= r * r) return it;
+    if (it.geographicAnchor && camera) {
+      const [sx, sy] = camera.toScreenSurface(it.x, it.y);
+      const [px, py] = camera.toScreenSurface(x, y);
+      if ((sx - px) ** 2 + (sy - py) ** 2 <= (r * s) ** 2) return it;
+    } else if ((it.x - x) ** 2 + (it.y - y) ** 2 <= r * r) return it;
   }
   return null;
 }

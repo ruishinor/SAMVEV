@@ -1083,6 +1083,19 @@ def check_transport(r, packet, cities, sources, mode):
     if not packet:
         r.add("FAIL", "transport: data missing")
         return
+    from .sources.transport_expansion import danish_only, extend, verify_originals
+    try:
+        original = packet
+        packet = danish_only(original)
+        r.ok(extend(packet, cities=cities) == original, "transport: supplemental source cells, region membership, endpoints and receipt reconciliation")
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        r.add("FAIL", f"transport additions: {error}")
+        return
+    if mode != "built":
+        try:
+            r.ok(verify_originals(), "transport: supplemental original source bytes and API cells verified")
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            r.add("FAIL", f"transport original receipts: {error}")
     source = Transport()
     nodes = packet.get("nodes", {})
     flows = packet.get("flows", [])
