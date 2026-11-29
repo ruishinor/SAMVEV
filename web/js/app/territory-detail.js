@@ -27,7 +27,9 @@ export function installTerritoryDetail(app,invalidate,projection){
     if(doc.schema_version!==1||!["proj4","x0_km","y1_km"].every(k=>doc.projection?.[k]===projection[k])||
        !Array.isArray(doc.overview)||!Array.isArray(doc.details)||
        doc.overview.some(x=>!validBox(x.bounds)||!fileOK(x.image?.file))||
-       doc.details.some(x=>!validBox(x.bounds)||!fileOK(x.packet?.file)))throw Error("invalid detail index");
+       doc.details.some(x=>!validBox(x.bounds)||!fileOK(x.packet?.file)||
+         (x.focus&&(!Array.isArray(x.focus.xy)||x.focus.xy.length!==2||!x.focus.xy.every(Number.isFinite)||
+           !contains(x.bounds,x.focus.xy)))))throw Error("invalid detail index");
     index=doc;invalidate();
   }).catch(()=>{failed.add("index");});
   function acquire(key,load,store){
@@ -79,7 +81,12 @@ export function installTerritoryDetail(app,invalidate,projection){
       ctx.save();
       if(part.masks){
         const m=part.masks;
-        ctx.fillStyle=OCEAN_DEEP_CSS;ctx.fill(m.sea,"evenodd");
+        const [left,top,right,bottom]=desc.bounds;
+        ctx.save();
+        ctx.clip(m.sea,"evenodd");
+        ctx.fillStyle=OCEAN_DEEP_CSS;ctx.fillRect(left,top,right-left,bottom-top);
+        app.extendedGeography?.drawSea(ctx,v);
+        ctx.restore();
         ctx.fillStyle="#789078";ctx.fill(m["coastal-land"],"evenodd");
         const img=image(part.p.image);
         if(img){ctx.save();ctx.clip(m["coastal-land"],"evenodd");drawImage(ctx,img,desc.bounds,part.p.image.style==="shaded-relief");ctx.restore();}
@@ -87,17 +94,23 @@ export function installTerritoryDetail(app,invalidate,projection){
       }
       for(const f of part.features){
         const fill=f.kind.endsWith("-area");
-        if(f.kind==="water-area"&&part.masks)continue;
+        if(part.masks&&(f.kind==="water-area"||f.kind==="coastline-line"))continue;
         if(f.kind==="building-area"&&app.cam.w/app.cam.scale>2.1)continue;
         ctx.fillStyle=ctx.strokeStyle=COLORS[f.kind];ctx.lineWidth=(f.kind==="road-or-path"?1.3:0.9)/v.s;
         if(f.kind==="ferry-way")ctx.setLineDash([4/v.s,3/v.s]);else ctx.setLineDash([]);
+        if(part.masks&&f.kind==="waterway-line"){
+          ctx.save();ctx.clip(part.masks["coastal-land"],"evenodd");ctx.stroke(f.path);ctx.restore();
+          continue;
+        }
         if(fill)ctx.fill(f.path,"evenodd");else ctx.stroke(f.path);
       }
       ctx.restore();
       o.screen();ctx.save();ctx.textAlign="left";ctx.textBaseline="bottom";ctx.font="11px sans-serif";
       ctx.strokeStyle="#26363e";ctx.lineWidth=3;ctx.fillStyle="#fff";
+      const [left,bottom]=o.snapshot?[0,v.cssH]:o.toScreen(visible.x0,visible.y1);
+      const footer=o.snapshot?12:app.cam.w<=700?112:54;
       const text="© OpenStreetMap contributors · selected detail";
-      ctx.strokeText(text,12,v.cssH-12);ctx.fillText(text,12,v.cssH-12);
+      ctx.strokeText(text,left+12,bottom-footer);ctx.fillText(text,left+12,bottom-footer);
       ctx.restore();o.world();
     }
   }

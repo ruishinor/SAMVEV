@@ -137,7 +137,7 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
     if(!pilot)return false;
     if(detailZoomBase===null)detailZoomBase=app.cam.maxScale;
     app.cam.maxScale=Math.max(detailZoomBase,app.cam.w/2);
-    app.flyTo(...center(pilot.bounds),app.cam.w/2);
+    app.flyTo(...(pilot.focus?.xy||center(pilot.bounds)),app.cam.w/2);
     return true;
   }
 

@@ -15,7 +15,7 @@ import numpy as np
 import rasterio
 from PIL import Image
 from shapely import contains_xy, make_valid
-from shapely.geometry import box, mapping, shape
+from shapely.geometry import Point, box, mapping, shape
 from shapely.ops import transform, unary_union
 
 from pipeline.core.geo import Frame
@@ -98,7 +98,7 @@ def parts(g,kinds):
         for p in g.geoms: yield from parts(p,kinds)
 
 
-def source_features(folder,frame,dry=None):
+def source_features(folder,frame,dry=None,*,focus_name=None):
     source=read(folder/"source.json")
     validation=read(folder/"validation.json")
     path=folder/"features.geojson.gz"
@@ -106,6 +106,17 @@ def source_features(folder,frame,dry=None):
         raise ValueError("Retained vector hash differs")
     rows=json.loads(gzip.decompress(path.read_bytes()))["features"]
     if len(rows)!=validation["features"]: raise ValueError("Vector count differs")
+    focus=None
+    if focus_name:
+        points=[r for r in rows if r["properties"].get("name")==focus_name and
+                r["properties"]["kind"]=="named-place" and r["geometry"]["type"]=="Point"]
+        if len(points)!=1:
+            raise ValueError(f"Expected one place point for {focus_name}")
+        row=points[0]
+        xy=frame.from_ll(*row["geometry"]["coordinates"])
+        if not box(*source["boundsMapKm"]).covers(Point(xy)) or not dry.covers(Point(xy)):
+            raise ValueError(f"{focus_name} is outside mapped pilot land")
+        focus={"name":focus_name,"source_id":row["properties"]["sourceId"],"xy":list(xy)}
     result=[]
     for row in rows:
         k=row["properties"]["kind"]
@@ -122,13 +133,13 @@ def source_features(folder,frame,dry=None):
         for i,p in enumerate(parts(g,allowed)):
             if not p.is_valid: raise ValueError("Invalid projected detail geometry")
             result.append({"id":row["id"]+":"+str(i),"kind":k,"geometry":mapping(p)})
-    return result,source
+    return result,source,focus
 
 
-def build():
+def build(out=OUT):
     check_water()
     check_acquired();check_detail()
-    OUT.mkdir(parents=True,exist_ok=True)
+    out.mkdir(parents=True,exist_ok=True)
     territorial_overview=read(STAGING/"north-atlantic-overview.json")
     projection=territorial_overview["projection"]
     jm=next(r for r in territorial_overview["land"] if r["entity_id"]=="territory:NO-JM")
@@ -154,14 +165,11 @@ def build():
             x,y=np.meshgrid(l+(np.arange(h[0].shape[1])+.5)*(r-l)/h[0].shape[1],
                             t+(np.arange(h[0].shape[0])+.5)*(b-t)/h[0].shape[0])
             dry_mask &= contains_xy(jm_land,x,y)
-        img=paint(OUT/f"overview-{key}.png",h[0],h[1],classes,c[1],dry_mask,CCI,210,region["spacing_km"]*1000)
+        img=paint(out/f"overview-{key}.png",h[0],h[1],classes,c[1],dry_mask,CCI,210,region["spacing_km"]*1000)
         if key=="NO-JM":
             img["land_mask_source"]=jm["source_id"]
             img["land_mask_method"]="intersection of retained sample coverage and J50 land at raster cell centres"
         idx["overview"].append({"entity_id":eid,"bounds":region["bounds_map_km"],"image":img})
-    geo,coast=compile_coast()
-    masks={f["properties"]["kind"]:make_valid(transform(lambda x,y,z=None:frame.from_ll(x,y),shape(f["geometry"]))) for f in geo["features"]}
-    land=masks["coastal-land"];sea=masks["sea"];water=masks["mapped-inland-water"];dry=land.difference(water)
     detail_root=ACQUIRED/"detail-recovery/osm"
     water_root=ACQUIRED/"remaining-water/osm"
     groups=[("nuuk","territory:GL",["greenland-nuuk-settlement","greenland-nuuk-water"]),
@@ -175,9 +183,16 @@ def build():
             folders.append(water_root/f"{key}-water")
         if key=="jan-mayen":
             folders.append(ACQUIRED/"infrastructure/osm/jan-mayen")
-        features=[];sources=[]
+        masks=None
+        if key in {"nuuk","longyearbyen"}:
+            geo,coast=compile_coast(folders[-1],entity_id=eid,pilot=names[-1].removesuffix("-water"))
+            masks={f["properties"]["kind"]:make_valid(transform(lambda x,y,z=None:frame.from_ll(x,y),shape(f["geometry"]))) for f in geo["features"]}
+            dry=masks["coastal-land"].difference(masks["mapped-inland-water"])
+        else:
+            dry=jm_land if key=="jan-mayen" else None
+        features=[];sources=[];focus=None
         for folder in folders:
-            rows,source=source_features(folder,frame,dry if key=="nuuk" else jm_land if key=="jan-mayen" else None)
+            rows,source,focus=source_features(folder,frame,dry,focus_name="Olonkinbyen" if key=="jan-mayen" else None)
             if key=="jan-mayen":
                 rows=[r for r in rows if r["kind"]!="coastline-line"]
             features.extend(rows);sources.append(source)
@@ -190,8 +205,10 @@ def build():
         data={"schema_version":1,"id":key,"entity_id":eid,"bounds":bounds,"features":features,
               "attribution":"© OpenStreetMap contributors","license":"https://opendatacommons.org/licenses/odbl/1-0/",
               "snapshots":[s["snapshot"] for s in sources]}
-        if key=="nuuk":
+        if masks:
             data["masks"]={k:mapping(g) for k,g in masks.items()}
+            data["coast_validation"]=coast["validation"]
+        if key=="nuuk":
             region=next(r for r in read(ACQUIRED/"rasters/manifest.json")["regions"] if r["id"]=="greenland-nuuk")
             if not np.allclose(region["bounds_map_km"],bounds,atol=1e-9,rtol=0):raise ValueError("Nuuk raster and coast extent differ")
             folder=ACQUIRED/"rasters/greenland-nuuk"
@@ -201,21 +218,24 @@ def build():
             l,t,r,b=bounds
             x,y=np.meshgrid(l+(np.arange(h[0].shape[1])+.5)*(r-l)/h[0].shape[1],t+(np.arange(h[0].shape[0])+.5)*(b-t)/h[0].shape[0])
             dry_cells=contains_xy(dry,x,y)
-            data["image"]=paint(OUT/"nuuk-relief.png",h[0].astype(float)*.25,h[1],c[0],c[1],dry_cells,WC,80,120,
+            data["image"]=paint(out/"nuuk-relief.png",h[0].astype(float)*.25,h[1],c[0],c[1],dry_cells,WC,80,120,
                                 relief_color=(120,144,120))
             data["image"]["style"]="shaded-relief"
-            data["coast_validation"]=coast["validation"]
-        desc=write(OUT/f"{key}.json",data)
+        desc=write(out/f"{key}.json",data)
         entry={"id":key,"entity_id":eid,"bounds":bounds,"packet":desc,"features":len(features)}
         if key=="torshavn":
             entry["place_id"]="ne-place:1159146943"
+        if focus:
+            entry["focus"]=focus
         idx["details"].append(entry)
     idx["limitations"]=["The overview uses ESA CCI land cover and NOAA ETOPO. Cells with conflicting data are left unshaded.",
                          "Nuuk's pilot uses 120 m elevation samples for shading. WorldCover helps screen the samples for water.",
                          "Roads, buildings and water are mapped only where the selected OpenStreetMap extracts include them."]
-    write(OUT/"index.json",idx)
+    write(out/"index.json",idx)
     print(json.dumps(idx,ensure_ascii=False,indent=2))
 
 
 if __name__=="__main__":
-    build()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out",type=Path,default=OUT)
+    build(parser.parse_args().out)

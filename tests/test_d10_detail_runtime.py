@@ -3,7 +3,7 @@ import hashlib
 import json
 import unittest
 from pathlib import Path
-from shapely.geometry import shape, box
+from shapely.geometry import Point, shape, box
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]/"web/data/territory-detail"
 
@@ -32,11 +32,16 @@ class TerritorialDetailTest(unittest.TestCase):
                 self.assertEqual(r["place_id"],"ne-place:1159146943")
                 self.assertEqual(len(p["features"]),23)
                 self.assertEqual({f["kind"] for f in p["features"]},{"water-area","waterway-line"})
-            if r["id"]=="nuuk":
+            if r["id"]=="jan-mayen":
+                self.assertEqual(r["focus"]["name"],"Olonkinbyen")
+                territory=json.loads((ROOT.parent/"territories/NO-JM.json").read_bytes())
+                self.assertTrue(shape(territory["land"][0]["geometry"]).covers(Point(r["focus"]["xy"])))
+            if r["id"] in {"nuuk","longyearbyen"}:
                 m={k:shape(g) for k,g in p["masks"].items()}
                 self.assertLess(m["sea"].intersection(m["coastal-land"]).area,1e-6)
                 self.assertLess(m["mapped-inland-water"].difference(m["coastal-land"]).area,1e-6)
                 self.assertAlmostEqual(m["sea"].area+m["coastal-land"].area,14.7456,places=4)
+            if r["id"]=="nuuk":
                 self.assertGreater(p["image"]["valid_painted_cells"],0)
                 self.assertGreater(p["image"]["missing_or_disputed_cells"],0)
                 self.assertEqual(p["image"]["style"],"shaded-relief")
