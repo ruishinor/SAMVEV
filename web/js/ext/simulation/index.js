@@ -51,7 +51,7 @@ export function install(app) {
   function frame(){if(!positions?.size)return;const p=[...positions.values()];app.fitBounds(Math.min(...p.map(n=>n.x))-15,Math.min(...p.map(n=>n.y))-15,Math.max(...p.map(n=>n.x))+15,Math.max(...p.map(n=>n.y))+15,{maxScale:6});}
   async function choose(id,frameMap=true) {
     if(!CATALOG.some(c=>c.id===id))return;
-    if(scenario?.id===id&&live){chooser.value=id;return;}
+    if(scenario?.id===id&&live){chooser.value=id;if(frameMap)frame();return;}
     clearReplay();park();cancelLoad();const token=++request;currentId=id;scenario=null;live=null;positions=null;selected=null;experimentState=null;advanced=null;
     body.replaceChildren();chooser.value=id;dock.scrollTop=0;report("Loading exercise…");app.requestDraw();
     const draft=drafts.get(id);
@@ -122,13 +122,13 @@ export function install(app) {
     for(const e of view.events)make("li",e.sequence+" · "+(e.type==="initialized"?"Scenario started":s.actions[e.type]||e.type)+" · "+names[e.phase],log);
     if(!replay){
     const persistence=make("div",null,body);persistence.className="chips";
-    btn(persistence,"Save locally",async()=>{const token=request,snapshot=live;try{const d=await model.save(s,identity,live.commands);if(!isCurrent(token))return;localStorage.setItem(storage+":"+s.id,model.canonical(d));report(live===snapshot?"Exercise saved on this device.":"Earlier exercise state saved; your newer changes are still in the draft.");}catch(e){report("Save failed: "+e.message);}});
-    btn(persistence,"Load saved",async()=>{const token=request,snapshot=live;try{const raw=localStorage.getItem(storage+":"+s.id);if(!raw||raw.length>65536)throw Error("No compatible saved exercise");const restored=await model.load(s,identity,JSON.parse(raw));if(isCurrent(token)&&live===snapshot)update(restored.commands);}catch(e){report("Load failed: "+e.message);}});
+    btn(persistence,"Save locally",async()=>{const token=request,snapshot=live;try{const d=await model.save(s,identity,snapshot.commands);localStorage.setItem(storage+":"+s.id,model.canonical(d));if(isCurrent(token))report(live===snapshot?"Exercise saved on this device.":"Earlier exercise state saved; your newer changes are still in the draft.");}catch(e){if(isCurrent(token))report("Save failed: "+e.message);}}).dataset.simFocus="save";
+    btn(persistence,"Load saved",async()=>{const token=request,snapshot=live;try{const raw=localStorage.getItem(storage+":"+s.id);if(!raw||raw.length>65536)throw Error("No compatible saved exercise");const restored=await model.load(s,identity,JSON.parse(raw));if(isCurrent(token)){if(live===snapshot)update(restored.commands);else report("Exercise changed while loading; your draft was kept.");}}catch(e){if(isCurrent(token))report("Load failed: "+e.message);}}).dataset.simFocus="load";
     const replayButton=btn(persistence,"Replay",beginReplay);replayButton.disabled=!live.commands.length;replayButton.dataset.simFocus="replay-start";
     btn(persistence,"Export save",async()=>{const token=request;try{const d=await model.save(s,identity,live.commands);if(!isCurrent(token))return;const url=URL.createObjectURL(new Blob([model.canonical(d)],{type:"application/json"}));const a=make("a",null,document.body);a.href=url;a.download=s.id+".json";a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){if(isCurrent(token))report("Export failed: "+e.message);}});
-    const importLabel=make("label","Import save",body),input=make("input",null,importLabel);input.type="file";input.accept=".json,application/json";input.addEventListener("change",async()=>{const token=request,snapshot=live;try{const file=input.files[0];if(!file||file.size>65536)throw Error("Invalid or oversized save");const loaded=await model.load(s,identity,JSON.parse(await file.text()));if(isCurrent(token)&&live===snapshot)update(loaded.commands);}catch(e){if(isCurrent(token))report("Import failed: "+e.message);}});
+    const importLabel=make("label","Import save",body),input=make("input",null,importLabel);input.type="file";input.accept=".json,application/json";input.addEventListener("change",async()=>{const token=request,snapshot=live;try{const file=input.files[0];if(!file||file.size>65536)throw Error("Invalid or oversized save");const loaded=await model.load(s,identity,JSON.parse(await file.text()));if(isCurrent(token)){if(live===snapshot)update(loaded.commands);else report("Exercise changed while importing; your draft was kept.");}}catch(e){if(isCurrent(token))report("Import failed: "+e.message);}});
     }
-    btn(body,"Discard exercise draft",discard).dataset.simFocus="discard";
+    if(!replay){make("p","Restart resets exercise actions. Discard also clears unsaved analysis settings; saved copies stay on this device.",body);btn(body,"Discard exercise draft",discard).dataset.simFocus="discard";}
     const details=make("details",null,body);details.open=!!experimentState.sourcesOpen;details.addEventListener("toggle",()=>{if(details.isConnected)experimentState.sourcesOpen=details.open;});make("summary","Sources and assumptions",details);
     for(const a of s.assumptions)make("p",a,details);
     make("p","Source revision: "+s.baseline_source_revision,details);
