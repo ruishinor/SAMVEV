@@ -1,0 +1,488 @@
+{
+  "schema_version": 1,
+  "status": "overview_staging_only",
+  "projection": {
+    "proj4": "+proj=laea +lat_0=63 +lon_0=15 +x_0=0 +y_0=0 +ellps=GRS80 +units=km +no_defs",
+    "x0_km": -835.7163238994208,
+    "y1_km": 1100.1781580587192,
+    "axis": "map km, x right, y down",
+    "rounding_km": 0.001
+  },
+  "legacy_grid": {
+    "cols": 173,
+    "rows": 236,
+    "radius": 6,
+    "unchanged": true
+  },
+  "territorial_source_sha256": "fe6edfed34f522a98289a355be29a693acb25d6a97233284af4b55c74a08d8e7",
+  "sources": {
+    "elevation": {
+      "product": "NOAA ETOPO 2022 v1 60 arc-second ice surface",
+      "url": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.html",
+      "license": "Free use and redistribution; NOAA NCEI attribution",
+      "vertical_datum": "EGM2008",
+      "meaning": "Ice surface height, not ice thickness or bedrock; includes bathymetry outside land."
+    },
+    "land_cover": {
+      "product": "ESA CCI/C3S 2020 v2.1.1, 300 m",
+      "url": "https://data.naturalcapitalalliance.stanford.edu/download/global/esa_CCI/ESA-CCI-LULC-300m-P1Y-2020-v2.1.1.tif",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "ESA Climate Change Initiative and Copernicus Climate Change Service land cover 2020 v2.1.1; subset and reprojected; distributed by Natural Capital Alliance",
+      "catalogue": "https://data.naturalcapitalalliance.stanford.edu/dataset/sts-1fbca90a60162980aa8b3c4fb9881f40ddf1277cc2293ae1e64d9068",
+      "codes": {
+        "10": "Rainfed cropland",
+        "11": "Herbaceous cover",
+        "12": "Tree or shrub cover",
+        "20": "Irrigated or post-flooding cropland",
+        "30": "Mosaic cropland / natural vegetation",
+        "40": "Mosaic natural vegetation / cropland",
+        "50": "Broadleaved evergreen tree cover",
+        "60": "Broadleaved deciduous tree cover",
+        "61": "Closed broadleaved deciduous tree cover",
+        "62": "Open broadleaved deciduous tree cover",
+        "70": "Needleleaved evergreen tree cover",
+        "71": "Closed needleleaved evergreen tree cover",
+        "72": "Open needleleaved evergreen tree cover",
+        "80": "Needleleaved deciduous tree cover",
+        "81": "Closed needleleaved deciduous tree cover",
+        "82": "Open needleleaved deciduous tree cover",
+        "90": "Mixed leaf tree cover",
+        "100": "Mosaic tree and shrub / herbaceous",
+        "110": "Mosaic herbaceous / tree and shrub",
+        "120": "Shrubland",
+        "121": "Evergreen shrubland",
+        "122": "Deciduous shrubland",
+        "130": "Grassland",
+        "140": "Lichens and mosses",
+        "150": "Sparse vegetation",
+        "151": "Sparse tree",
+        "152": "Sparse shrub",
+        "153": "Sparse herbaceous",
+        "160": "Flooded tree cover fresh or brackish",
+        "170": "Flooded tree cover saline",
+        "180": "Flooded shrub or herbaceous cover",
+        "190": "Urban areas",
+        "200": "Bare areas",
+        "201": "Consolidated bare areas",
+        "202": "Unconsolidated bare areas",
+        "210": "Water bodies",
+        "220": "Permanent snow and ice"
+      }
+    },
+    "geometry": {
+      "file": "glaciated-area-and-inland-water.json",
+      "sha256": "a6e270014101bdea5bdb9a13a5228306d8ea57af4df26fc05c2349b73ac6b081",
+      "bytes": 413560
+    }
+  },
+  "semantics": {
+    "permanent_land_ice": "Natural Earth mapped glaciated areas, independent of CCI class 220 permanent snow and ice",
+    "seasonal_snow": "Not acquired; requires date-specific snow product",
+    "sea_ice": "Not acquired; requires separate dated marine observation",
+    "tundra": "Not acquired as biome; CCI vegetation classes are not tundra labels",
+    "exposed_rock": "CCI consolidated bare areas, not proof of rock lithology",
+    "grassland": "CCI 130",
+    "inland_water": "Natural Earth mapped lakes; CCI 210 water bodies includes coastline disagreements"
+  },
+  "regions": [
+    {
+      "entity_id": "territory:NO-JM",
+      "bounds_map_km": [
+        -28,
+        37,
+        26,
+        65
+      ],
+      "spacing_km": 1,
+      "shape": [
+        28,
+        54
+      ],
+      "land_cells": 461,
+      "layers": {
+        "elevation": {
+          "file": "elevation.tif",
+          "bytes": 2512,
+          "sha256": "2c0a999b29fe27cddd6c85757f1c75df9120dafeaac5b85cddc74d9437e65487",
+          "source_window": {
+            "url": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.nc?z%5B(70.606708):1:(71.380365)%5D%5B(350.682579):1:(352.261534)%5D",
+            "sha256": "2fbbd105b88b417f9c653797dc32a5ee3f8f8384936faeba6183ea492a30e774",
+            "bytes": 25348,
+            "headers": {
+              "ETag": null,
+              "Last-Modified": "Sun, 29 Nov 2026 01:50:49 GMT",
+              "Content-Type": "application/x-netcdf"
+            }
+          },
+          "status": "prepared",
+          "valid_land_cells": 461,
+          "missing_land_cells": 0,
+          "nodata": -99999,
+          "resampling": "bilinear",
+          "range_m": [
+            -816.0616455078125,
+            1881.70703125
+          ],
+          "elapsed_seconds": 0.65
+        },
+        "land_cover": {
+          "file": "land_cover.tif",
+          "bytes": 804,
+          "sha256": "fc98543a77f2c0887f857a01520311de690420e9cc7b98c9acf2b8390a3fc508",
+          "source_window": {
+            "file": "cci-window.tif",
+            "bytes": 3166,
+            "sha256": "218bb4239fa4b8c86a8e640fea82cae6c80e8f57a5e995e19b86f0486e05d06a",
+            "url": "https://data.naturalcapitalalliance.stanford.edu/download/global/esa_CCI/ESA-CCI-LULC-300m-P1Y-2020-v2.1.1.tif",
+            "bbox": [
+              -9.317421,
+              70.606708,
+              -7.738466,
+              71.380365
+            ],
+            "spacing_km": 1,
+            "headers": {
+              "Content-Range": null,
+              "ETag": null,
+              "Last-Modified": null
+            },
+            "overview_factor": 1,
+            "native_resolution": [
+              0.002777777777778,
+              0.002777777777778
+            ],
+            "source_window": [
+              61443,
+              6701,
+              572,
+              283
+            ]
+          },
+          "status": "prepared",
+          "valid_land_cells": 461,
+          "missing_land_cells": 0,
+          "nodata": 0,
+          "resampling": "nearest",
+          "class_counts": {
+            "110": 2,
+            "120": 1,
+            "130": 1,
+            "140": 40,
+            "150": 270,
+            "200": 49,
+            "210": 98
+          },
+          "elapsed_seconds": 1.6
+        }
+      },
+      "mask": {
+        "file": "land-mask.tif",
+        "bytes": 699,
+        "sha256": "f29e43ae87305d4132dbd5cb8d786806b302330f976e5866db7cc2110dc509dc"
+      }
+    },
+    {
+      "entity_id": "territory:FO",
+      "bounds_map_km": [
+        -321,
+        980,
+        -246,
+        1087
+      ],
+      "spacing_km": 1,
+      "shape": [
+        107,
+        75
+      ],
+      "land_cells": 1327,
+      "layers": {
+        "elevation": {
+          "file": "elevation.tif",
+          "bytes": 6428,
+          "sha256": "6c6af95cd8969a6881dae0f3d78ef8fcdb71c846bf3ca86ad7a265abd510a9dc",
+          "source_window": {
+            "url": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.nc?z%5B(61.194110):1:(62.598912)%5D%5B(352.155846):1:(353.924213)%5D",
+            "sha256": "32f3ad0da86d898d24f0e14064140fda14b39fe5454e4e2e38f09234a34d23ef",
+            "bytes": 44072,
+            "headers": {
+              "ETag": null,
+              "Last-Modified": "Sun, 29 Nov 2026 01:50:51 GMT",
+              "Content-Type": "application/x-netcdf"
+            }
+          },
+          "status": "prepared",
+          "valid_land_cells": 1327,
+          "missing_land_cells": 0,
+          "nodata": -99999,
+          "resampling": "bilinear",
+          "range_m": [
+            -101.90039825439453,
+            542.1650390625
+          ],
+          "elapsed_seconds": 0.65
+        },
+        "land_cover": {
+          "file": "land_cover.tif",
+          "bytes": 1354,
+          "sha256": "efd5959cefedae051d250d23a4d18415c79ff243d106d2b132c4a66069b7e678",
+          "source_window": {
+            "file": "cci-window.tif",
+            "bytes": 11162,
+            "sha256": "5aa7e620bd705d90e44009ab60bbe50c7f81199238560d65b91d2ec99225a8d2",
+            "url": "https://data.naturalcapitalalliance.stanford.edu/download/global/esa_CCI/ESA-CCI-LULC-300m-P1Y-2020-v2.1.1.tif",
+            "bbox": [
+              -7.8441540000000005,
+              61.194109999999995,
+              -6.075787,
+              62.598912000000006
+            ],
+            "spacing_km": 1,
+            "headers": {
+              "Content-Range": null,
+              "ETag": null,
+              "Last-Modified": null
+            },
+            "overview_factor": 1,
+            "native_resolution": [
+              0.002777777777778,
+              0.002777777777778
+            ],
+            "source_window": [
+              61974,
+              9862,
+              641,
+              510
+            ]
+          },
+          "status": "prepared",
+          "valid_land_cells": 1327,
+          "missing_land_cells": 0,
+          "nodata": 0,
+          "resampling": "nearest",
+          "class_counts": {
+            "10": 1,
+            "11": 22,
+            "30": 4,
+            "70": 67,
+            "100": 16,
+            "110": 26,
+            "120": 56,
+            "130": 751,
+            "150": 47,
+            "180": 4,
+            "200": 2,
+            "210": 331
+          },
+          "elapsed_seconds": 1.4
+        }
+      },
+      "mask": {
+        "file": "land-mask.tif",
+        "bytes": 1015,
+        "sha256": "1b63587c20122d1b88e6e0eabb4ba540e0584eb1f0079d829e50290cc9e72cdc"
+      }
+    },
+    {
+      "entity_id": "territory:NO-SV",
+      "bounds_map_km": [
+        736,
+        -880,
+        1188,
+        -166
+      ],
+      "spacing_km": 2,
+      "shape": [
+        357,
+        226
+      ],
+      "land_cells": 15543,
+      "layers": {
+        "elevation": {
+          "file": "elevation.tif",
+          "bytes": 62681,
+          "sha256": "1ef3708b4f0ea5b1905531d4053ee3ff491fdf2dde7f1c26074637870447eba6",
+          "source_window": {
+            "url": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.nc?z%5B(74.147357):1:(80.970087)%5D%5B(10.284386):1:(33.840391)%5D",
+            "sha256": "76fe36b1039307fe19ca98c7b0163db3808b3d6bbc0fd83c567770a99492aaba",
+            "bytes": 2345368,
+            "headers": {
+              "ETag": null,
+              "Last-Modified": "Sun, 29 Nov 2026 01:50:53 GMT",
+              "Content-Type": "application/x-netcdf"
+            }
+          },
+          "status": "prepared",
+          "valid_land_cells": 15543,
+          "missing_land_cells": 0,
+          "nodata": -99999,
+          "resampling": "bilinear",
+          "range_m": [
+            -195.02621459960938,
+            1341.07568359375
+          ],
+          "elapsed_seconds": 1.11
+        },
+        "land_cover": {
+          "file": "land_cover.tif",
+          "bytes": 5975,
+          "sha256": "30cd284cd2a70f16eabdd97b0751a60d4f37acb72ffe0ea841a2b2f9a32b233f",
+          "source_window": {
+            "file": "cci-window.tif",
+            "bytes": 131591,
+            "sha256": "61ab69c3a8aa94434ca7460c9fb3201bf44fd2d89f54fd2b2bbd0c3b315de62f",
+            "url": "https://data.naturalcapitalalliance.stanford.edu/download/global/esa_CCI/ESA-CCI-LULC-300m-P1Y-2020-v2.1.1.tif",
+            "bbox": [
+              10.284386000000001,
+              74.147357,
+              33.840391000000004,
+              80.970087
+            ],
+            "spacing_km": 2,
+            "headers": {
+              "Content-Range": null,
+              "ETag": null,
+              "Last-Modified": null
+            },
+            "overview_factor": 2,
+            "native_resolution": [
+              0.002777777777778,
+              0.002777777777778
+            ],
+            "source_window": [
+              68500,
+              3248,
+              8484,
+              2460
+            ]
+          },
+          "status": "prepared",
+          "valid_land_cells": 15543,
+          "missing_land_cells": 0,
+          "nodata": 0,
+          "resampling": "nearest",
+          "class_counts": {
+            "60": 2,
+            "70": 2,
+            "90": 3,
+            "110": 5,
+            "120": 145,
+            "130": 10,
+            "140": 331,
+            "150": 969,
+            "180": 264,
+            "200": 4482,
+            "210": 996,
+            "220": 8334
+          },
+          "elapsed_seconds": 0.91
+        }
+      },
+      "mask": {
+        "file": "land-mask.tif",
+        "bytes": 2782,
+        "sha256": "e1fa393fe028c3c610b52d93eb632568aad8053449aeb713e33f0617f95daa4a"
+      }
+    },
+    {
+      "entity_id": "territory:GL",
+      "bounds_map_km": [
+        -2048,
+        -1796,
+        408,
+        64
+      ],
+      "spacing_km": 4,
+      "shape": [
+        465,
+        614
+      ],
+      "land_cells": 134620,
+      "layers": {
+        "elevation": {
+          "file": "elevation.tif",
+          "bytes": 501534,
+          "sha256": "ba834ea6a8235fd0308e9148679fd59858d1755f03c552577a8cb469dfb2791a",
+          "source_window": {
+            "url": "https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.nc?z%5B(59.592629):2:(83.834101)%5D%5B(286.742760):2:(348.823180)%5D",
+            "sha256": "5a529510427a46e8559d0e20a00c0e388bf55972f9b4df4bee4e82a3d423bcc8",
+            "bytes": 5451940,
+            "headers": {
+              "ETag": null,
+              "Last-Modified": "Sun, 29 Nov 2026 01:50:55 GMT",
+              "Content-Type": "application/x-netcdf"
+            }
+          },
+          "status": "prepared",
+          "valid_land_cells": 134620,
+          "missing_land_cells": 0,
+          "nodata": -99999,
+          "resampling": "bilinear",
+          "range_m": [
+            -1100.5770263671875,
+            3227.96826171875
+          ],
+          "elapsed_seconds": 1.85
+        },
+        "land_cover": {
+          "file": "land_cover.tif",
+          "bytes": 16770,
+          "sha256": "cd847da310f7e5e827837947fce32a209f55b70c3dcd7f6d9d45c2645b082bec",
+          "source_window": {
+            "file": "cci-window.tif",
+            "bytes": 156875,
+            "sha256": "5b498dc3836108e8ddb7b4669dbadc12ee7059cbe75e4c57ddb9ee1211d9a589",
+            "url": "https://data.naturalcapitalalliance.stanford.edu/download/global/esa_CCI/ESA-CCI-LULC-300m-P1Y-2020-v2.1.1.tif",
+            "bbox": [
+              -73.25724,
+              59.592628999999995,
+              -11.176820000000001,
+              83.834101
+            ],
+            "spacing_km": 4,
+            "headers": {
+              "Content-Range": null,
+              "ETag": null,
+              "Last-Modified": null
+            },
+            "overview_factor": 8,
+            "native_resolution": [
+              0.002777777777778,
+              0.002777777777778
+            ],
+            "source_window": [
+              38425,
+              2217,
+              22353,
+              8731
+            ]
+          },
+          "status": "prepared",
+          "valid_land_cells": 134620,
+          "missing_land_cells": 0,
+          "nodata": 0,
+          "resampling": "nearest",
+          "class_counts": {
+            "100": 124,
+            "110": 397,
+            "120": 482,
+            "130": 1573,
+            "140": 1712,
+            "150": 16026,
+            "180": 53,
+            "200": 411,
+            "201": 5,
+            "210": 3714,
+            "220": 110123
+          },
+          "elapsed_seconds": 1.35
+        }
+      },
+      "mask": {
+        "file": "land-mask.tif",
+        "bytes": 7734,
+        "sha256": "1ce64f03609a3d9fcad6fd56f45785bd43e105f6a3b7bdfd034bb833af7d20d9"
+      }
+    }
+  ]
+}
