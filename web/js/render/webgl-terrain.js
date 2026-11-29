@@ -48,6 +48,7 @@ uniform sampler2D u_dryMask;
 uniform sampler2D u_water;
 uniform ivec2 u_waterOrigin;
 uniform bool u_hasWater;
+uniform bool u_worldCoverWater;
 uniform sampler2D u_landCover;
 uniform ivec2 u_landCoverOrigin;
 uniform bool u_hasLandCover;
@@ -67,7 +68,10 @@ void main() {
   if (u_hasMaterial) {
     vec2 uv = (v_world - u_materialBounds.xy) / u_materialBounds.zw;
     int water = u_hasWater ? tileCode(u_water, u_waterOrigin) : 0;
-    if (water == 0 && texture(u_dryMask, uv).r < 0.5) discard;
+    bool baseWater = texture(u_dryMask, uv).r < 0.5;
+    // Keep the base water colour where both maps agree. Painting the whole
+    // class-80 tile over open water makes the tile bounds visible at sea.
+    if (baseWater && (water == 0 || (u_worldCoverWater && water == 6))) discard;
     if (water >= 2) {
       vec3 sea = vec3(0.15, 0.35, 0.46);
       vec3 fresh = vec3(0.22, 0.48, 0.61);
@@ -321,6 +325,7 @@ export class WebGLTerrainRenderer {
         water: gl.getUniformLocation(this.program, "u_water"),
         waterOrigin: gl.getUniformLocation(this.program, "u_waterOrigin"),
         hasWater: gl.getUniformLocation(this.program, "u_hasWater"),
+        worldCoverWater: gl.getUniformLocation(this.program, "u_worldCoverWater"),
         landCover: gl.getUniformLocation(this.program, "u_landCover"),
         landCoverOrigin: gl.getUniformLocation(this.program, "u_landCoverOrigin"),
         hasLandCover: gl.getUniformLocation(this.program, "u_hasLandCover"),
@@ -620,6 +625,7 @@ export class WebGLTerrainRenderer {
         gl.uniform1i(this.locations.dryMask, 1);
       }
       this.bindSurfaceTextures(detail);
+      gl.uniform1i(this.locations.worldCoverWater, this.worldCoverWater ? 1 : 0);
       gl.uniform1f(this.locations.coverDetail, Math.max(0, Math.min(1, (8 - (vp.widthKm ?? vp.cssW / vp.s)) / 6)));
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, detail ? this.detailBuffers.index : this.indexBuffer);
       gl.uniform2f(this.locations.origin, detail?.x0 ?? 0, detail?.y0 ?? 0);

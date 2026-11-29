@@ -167,10 +167,11 @@ export class SurfaceTiles extends TerrainTiles {
     const key = "worldcover-water:" + tiles.map(t => t.key).sort().join(",");
     if (this.currentPermanentWater?.key === key) return this.currentPermanentWater;
     // Class 80 has no sea/lake distinction. Preserve missing cells for the fallback map.
-    return this.currentPermanentWater = buildAtlas(tiles, key, code => {
+    const atlas = buildAtlas(tiles, key, code => {
       if (code === 80) return 6;
       return code === LAND_COVER_NODATA ? 0 : 1;
     });
+    return this.currentPermanentWater = { ...atlas, source: "esa-worldcover" };
   }
 
   drawWaterways(ctx, vp) {
