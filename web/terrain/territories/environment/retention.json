@@ -1,0 +1,53 @@
+{
+  "archive_sha256": "0da0ec10b2093098ef44f9ef7a60140cc8dfd759aa2d6564ab82a120abcb9cae",
+  "artifact_id": 15292388456,
+  "files": [
+    {
+      "bytes": 5587,
+      "file": "index.json",
+      "sha256": "890fe439f27c64e1eeba64122ce12a649928d67400d02e0b4becb080c2dcf992"
+    },
+    {
+      "bytes": 10180,
+      "file": "overview-FO.bin",
+      "sha256": "3409421b43d75f99fcf12693dafea234c5b97642e970caf1faa5861416c2b2b6"
+    },
+    {
+      "bytes": 586407,
+      "file": "overview-GL.bin",
+      "sha256": "f33082f66ac52852d7fed1bdc0a2e2b352c8afb5a19ddaf8a7123e2d144e8f40"
+    },
+    {
+      "bytes": 3981,
+      "file": "overview-NO-JM.bin",
+      "sha256": "b6461b61138c72c218e9a559396d1ea7385a0ea09ad2e43a04214fbeed6dd36a"
+    },
+    {
+      "bytes": 82765,
+      "file": "overview-NO-SV.bin",
+      "sha256": "840db14ad3dfacaff23af5c038d1a794f58919f4676dcfc9cb22bd950d2ab8e5"
+    },
+    {
+      "bytes": 2763,
+      "file": "pilot-faroe-torshavn.bin",
+      "sha256": "327aef59426d5c5930af273df1a72f027bfbf9abdf49fd356515c30c2c360574"
+    },
+    {
+      "bytes": 2432,
+      "file": "pilot-greenland-nuuk.bin",
+      "sha256": "318c931c78860627e5718faedd0526cfb54c96077022fa2085a9e34e01711e9a"
+    },
+    {
+      "bytes": 3515,
+      "file": "pilot-jan-mayen-interior.bin",
+      "sha256": "19ad259a632987da4569e458c7d35abbabf01cf1c8282ca81fcae408e71a9849"
+    },
+    {
+      "bytes": 2446,
+      "file": "pilot-svalbard-longyearbyen.bin",
+      "sha256": "1d5f45202ace91cbfc4ab460ae27e4d53a760b9fb10a70f7440c035d01ed6431"
+    }
+  ],
+  "kind": "environment",
+  "run_id": 46218917547
+}

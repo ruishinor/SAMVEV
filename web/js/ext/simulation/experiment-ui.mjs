@@ -56,7 +56,7 @@ export function mountExperiment(host,s,identity,state,redraw){
  button(actions,"Load experiment",()=>{try{const raw=localStorage.getItem(key);if(!raw||raw.length>16384)throw Error("No compatible saved experiment");apply(readDefinition(s,identity,JSON.parse(raw)));status.textContent="Experiment loaded.";}catch(e){status.textContent=e.message;}});
  button(actions,"Export experiment",()=>{try{const c=read();draw(c);const url=URL.createObjectURL(new Blob([canonical(definition(s,identity,c))],{type:"application/json"}));const a=el("a",null,document.body);a.href=url;a.download=s.id+"-experiment.json";a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){status.textContent=e.message;}});
  const label=el("label","Import experiment",details),file=el("input",null,label);file.type="file";file.accept=".json,application/json";
- file.addEventListener("change",async()=>{try{const f=file.files[0];if(!f||f.size>16384)throw Error("Invalid or oversized experiment");const c=readDefinition(s,identity,JSON.parse(await f.text()));if(!details.isConnected)return;apply(c);status.textContent="Experiment imported.";}catch(e){if(details.isConnected)status.textContent=e.message;}});
+ file.addEventListener("change",async()=>{try{const epoch=state.viewEpoch;const f=file.files[0];if(!f||f.size>16384)throw Error("Invalid or oversized experiment");const c=readDefinition(s,identity,JSON.parse(await f.text()));if(!details.isConnected||state.viewEpoch!==epoch)return;apply(c);status.textContent="Experiment imported.";}catch(e){if(details.isConnected)status.textContent=e.message;}});
  for(const input of Object.values(inputs))input.addEventListener("input",()=>{status.textContent="Settings changed. Run experiment to update results.";});
  draw(config,false);
 }

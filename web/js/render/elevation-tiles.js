@@ -74,7 +74,7 @@ export class TerrainTiles {
     } finally { clearTimeout(timeout); }
   }
 
-  update(vp, pitch = 0) {
+  update(vp, pitch = 0, tileFilter = null) {
     if (!this.index || this.disposed) return;
     this.widthKm = Number.isFinite(vp.widthKm) ? vp.widthKm :
       (Number.isFinite(vp.cssW) && vp.s > 0 ? vp.cssW / vp.s : Infinity);
@@ -85,7 +85,7 @@ export class TerrainTiles {
     const yPad = 4 * Math.tan(pitch * Math.PI / 180);
     const desired = [];
     if (this.level >= 0 && vp.s >= 8) for (const t of this.descriptors.values()) {
-      if (t.level > this.level || (t.x + 1) * span < vp.x0 || t.x * span > vp.x1 ||
+      if ((tileFilter && !tileFilter(t)) || t.level > this.level || (t.x + 1) * span < vp.x0 || t.x * span > vp.x1 ||
           (t.y + 1) * span < vp.y0 - 0.2 || t.y * span > vp.y1 + yPad) continue;
       desired.push(t);
     }

@@ -635,8 +635,10 @@ def check_release(r, cities, nation, accept=False, evidence=None, candidate_root
 
 def _mandatory_journeys():
     txt = (ROOT / "tests" / "smoke_browser.py").read_text(encoding="utf-8")
-    m = re.search(r"MANDATORY = \[str\(i\) for i in range\((\d+), (\d+)\)\]", txt)
-    return [str(i) for i in range(int(m.group(1)), int(m.group(2)))] if m else []
+    m = re.search(r"MANDATORY = \[str\(i\) for i in range\((\d+), (\d+)\)\](?: \+ (\[[^\n]*?\]))?", txt)
+    if not m:
+        return []
+    return [str(i) for i in range(int(m.group(1)), int(m.group(2)))] + json.loads(m.group(3) or "[]")
 
 
 def main(argv=None):
@@ -706,6 +708,12 @@ def check_cross_border(r, data):
                  and {f["residence"]: f["value"] for f in rows} == cells
                  and all(type(f["value"]) is int and f["value"] > 0 for f in rows))
         r.ok(valid, "cross-border commuting: both 2023 COMP53 counts match the pinned source response")
+        from .sources.transport_p6 import load as load_p6
+        c = data["estimated_se_no"]
+        r.ok(c == load_p6()["commuting"] and len(c["matrix"]) == 6
+             and all(len(row)==8 and all(type(v) is int and v>0 for v in row) for row in c["matrix"])
+             and sum(map(sum,c["matrix"]))==c["total"]==13263,
+             "cross-border commuting: 48 SSB regional estimates and historical geography")
     except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
         r.add("FAIL", f"cross-border commuting: invalid or missing source response: {error}")
 
