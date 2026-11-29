@@ -8,53 +8,25 @@ permissions:
 jobs:
   acquire:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 4
     steps:
-      - name: Install PDF text extraction
-        run: python -m pip install pypdf==6.9.2
-      - name: Retrieve selected statistical cells and inspect PDF tables
+      - name: Verify 2024 statistical region membership
         run: |
           mkdir -p /tmp/m4
-          cd /tmp/m4
           python - <<'PY'
-          import urllib.request as u, urllib.parse as p, json, hashlib, pathlib
-          def fetch(name,url,body=None):
-              req=u.Request(url,data=None if body is None else json.dumps(body).encode(),headers={'Content-Type':'application/json','User-Agent':'NordicCiv public statistical verification'})
-              with u.urlopen(req,timeout=45) as resp:
-                  data=resp.read(40000001)
-              if len(data)>40000000: raise ValueError('response limit')
-              pathlib.Path(name).write_bytes(data)
-              print(name,len(data),hashlib.sha256(data).hexdigest(),flush=True)
-              return data
-          def attempt(label,fn):
-              try: fn()
-              except Exception as e: print(label,'FAILED',type(e).__name__,str(e),flush=True)
-          def rail():
-              url='https://data.ssb.no/api/v0/en/table/13300'
-              query={'query':[{'code':k,'selection':{'filter':'item','values':v}} for k,v in [('Region1',['F0']+['FL'+str(i) for i in range(1,7)]),('Region2',['T0']+['TL'+str(i) for i in range(1,7)]),('ContentsCode',['Interreise']),('Tid',['2024'])]],'response':{'format':'json-stat2'}}
-              raw=fetch('ssb13300-2024.json',url,query)
-              print(raw.decode(),flush=True)
-          def ferry():
-              url='https://api.statbank.dk/v1/data/SKIB32/CSV?lang=en&delimiter=Semicolon&valuePresentation=Code&'+p.urlencode({'FÆRGE':'10290,10285,10298,10261,10286,10296,10295,10297','ENHED':'8005,8065','Tid':'2024'})
-              raw=fetch('skib32-corridors-2024.csv',url)
-              print(raw.decode('utf-8-sig'),flush=True)
-          def pdf(name,url,pages):
-              from pypdf import PdfReader
-              raw=fetch(name+'.pdf',url)
-              reader=PdfReader(name+'.pdf')
-              for n in pages:
-                  print(name,'PDF page',n,reader.pages[n-1].extract_text(),flush=True)
-              pathlib.Path(name+'.pdf').unlink()
-          attempt('rail',rail)
-          attempt('ferry',ferry)
-          attempt('trafa',lambda:pdf('trafa','https://www.trafa.se/globalassets/rapporter/2025/rapport-2025-6-svensk-luftfarts-konkurrenssituation.pdf',[28,29,32,33]))
-          attempt('avinor',lambda:pdf('avinor','https://om.avinor.no/siteassets/om-avinor/avinor_luftfartens-samfunnsnytte.pdf',[29,30]))
+          import urllib.request, hashlib, json, pathlib
+          url='https://data.ssb.no/api/klass/v1/classifications/106/corresponds?targetClassificationId=104&date=2024-12-31'
+          req=urllib.request.Request(url,headers={'Accept':'application/json','User-Agent':'NordicCiv public statistical verification'})
+          with urllib.request.urlopen(req,timeout=45) as r:
+              b=r.read(1000001)
+          assert len(b)<=1000000
+          pathlib.Path('/tmp/m4/klass106-county2024.json').write_bytes(b)
+          print(len(b),hashlib.sha256(b).hexdigest())
+          print(b.decode())
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: m4-statistical-cells
-          path: |
-            /tmp/m4/ssb13300-2024.json
-            /tmp/m4/skib32-corridors-2024.csv
+          name: m4-region-correspondence
+          path: /tmp/m4/
           retention-days: 7
