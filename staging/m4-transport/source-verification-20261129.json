@@ -1,0 +1,157 @@
+{
+  "aviation_and_ferry": {
+    "retrieved": "2026-11-29",
+    "status": "source-verification-only",
+    "aviation": {
+      "swedish": {
+        "tables": [
+          "3.1 p.28",
+          "3.3 p.32"
+        ],
+        "matches": 12,
+        "method": "Visually checked publisher PDF pages 28 and 32 against staged source rows.",
+        "publication_url": "https://www.trafa.se/globalassets/rapporter/2025/rapport-2025-6-svensk-luftfarts-konkurrenssituation.pdf",
+        "terms_url": "https://prod.trafa.se/om-oss/om-webbplatsen/",
+        "terms": "Published statistics may be redistributed with Source: Transport Analysis; do not imply official partnership. Underlying Transportstyrelsen (2025c). No images copied.",
+        "raw_bytes": "Direct download failed DNS; no hash."
+      },
+      "norwegian": {
+        "table": "6 p.29",
+        "matches": 11,
+        "method": "Compared with publisher PDF indexed table text. Footnote 14 includes transfers; footnote 15 defines flight movements as arrivals or departures.",
+        "publication_url": "https://om.avinor.no/siteassets/om-avinor/avinor_luftfartens-samfunnsnytte.pdf",
+        "terms": "Not established",
+        "raw_bytes": "PDF retrieval exceeded 25 MB limit (25,028,415 bytes); no screenshot or hash."
+      }
+    },
+    "ferry": {
+      "table": "SKIB32",
+      "url": "https://m.statbank.dk/TableInfo/SKIB32?lang=en",
+      "candidate_routes": [
+        "Hirtshals-Larvik",
+        "Hirtshals-Kristiansand",
+        "Hirtshals-Stavanger-Bergen"
+      ],
+      "status": "Route names confirmed; API metadata retrieval inaccessible. Multi-port route cannot be decomposed into pairs."
+    },
+    "runtime_gate": "PR #31 was open and CI run 46206046894 was in progress at inspection; do not merge stale staging or relax Danish source checks. Raw file requirements and exact geography mappings remain unresolved."
+  },
+  "rail": {
+    "status": "staging-only",
+    "retrieved": "2026-11-29",
+    "source": {
+      "publisher": "Statistics Norway",
+      "title": "Passenger transport by rail, by region for embarking and disembarking",
+      "table": "13300",
+      "url": "https://www.ssb.no/en/statbank1/table/13300/",
+      "publication": "Vi kjører tog som aldri før",
+      "publication_url": "https://www.ssb.no/transport-og-reiseliv/landtransport/artikler/vi-kjorer-tog-som-aldri-for",
+      "publication_table": "1",
+      "license": "CC BY 4.0",
+      "license_url": "https://www.ssb.no/en/diverse/lisens",
+      "period": "2024",
+      "unit": "interregional travels (passengers)",
+      "unit_scale": 1,
+      "direction": "directed",
+      "note": "The published article explains that totals differ from boarding statistics because a journey can comprise several boardings. Counts are not distinct individuals. Source transcription, not raw API bytes."
+    },
+    "regions": [
+      "Oslo og Viken",
+      "Innlandet",
+      "Agder og Sør-Østlandet",
+      "Vestlandet",
+      "Trøndelag",
+      "Nord-Norge"
+    ],
+    "matrix": [
+      [
+        58937112,
+        1348293,
+        1523893,
+        516285,
+        289570,
+        0
+      ],
+      [
+        1250530,
+        515448,
+        506,
+        38129,
+        123784,
+        0
+      ],
+      [
+        1482043,
+        618,
+        1115751,
+        95874,
+        0,
+        0
+      ],
+      [
+        458015,
+        40095,
+        97478,
+        8838488,
+        0,
+        0
+      ],
+      [
+        281329,
+        130606,
+        0,
+        0,
+        2048801,
+        143170
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        138155,
+        228324
+      ]
+    ],
+    "published_row_totals": [
+      62615153,
+      1928397,
+      2694286,
+      9434076,
+      2603906,
+      366479
+    ],
+    "published_column_totals": [
+      62409029,
+      2035060,
+      2737628,
+      9488776,
+      2600310,
+      371494
+    ],
+    "published_total": 79642297,
+    "validation": {
+      "computed_row_totals": [
+        62615153,
+        1928397,
+        2694286,
+        9434076,
+        2603906,
+        366479
+      ],
+      "computed_column_totals": [
+        62409029,
+        2035060,
+        2737628,
+        9488776,
+        2600310,
+        371494
+      ],
+      "computed_total": 79642297,
+      "positive_cells": 24,
+      "zero_cells": 12,
+      "method": "Transcribed from article Table 1; compared with published row and column totals. Primary API data and exact statistical geography codes still required."
+    },
+    "publication_gate": "Keep original statistical regions; no county or centroid substitution. Reconcile any marginal differences against primary table before publishing. Do not add total margins to individual cells."
+  }
+}
