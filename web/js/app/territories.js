@@ -86,28 +86,30 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
 
   async function select(id,placeId=null,{fly=true}={}) {
     if(!entities.has(id)) return false;
-    app.clearSelection();
     const token=++generation;
-    selection={id,placeId};
     const part=await load(id,{retry:true});
     if(token!==generation) return false;
     if(!part) {
-      selection=null;
       app.ui.toast("Territory data could not be loaded. Search again to retry.");
       app.hash.update();
       return false;
     }
+    // Preserve the previous successful profile while loading or on failure.
+    app.clearSelection();
     const entity=entities.get(id),p=part.data,place=p.places.find(r=>r.id===placeId)||null;
     selection={id,placeId:place?.id||null};
     const name=displayName(entity);
     const population=p.population.filter(r=>r.geography==="territory_total").sort((a,b)=>b.reference_date.localeCompare(a.reference_date))[0];
     const source=population&&manifest.population_sources.find(r=>r.id===population.source_id);
+    const populationRows=p.population.slice().sort((a,b)=>b.reference_date.localeCompare(a.reference_date)||a.geography.localeCompare(b.geography))
+      .map(r=>"<tr><td>"+esc(r.reporting_area_name||"Territory total")+"</td><td>"+esc(r.reference_date)+"</td><td>"+r.value.toLocaleString("en-GB")+"</td></tr>").join("");
     const affiliation=entity.affiliation==="DK"?"Self-governing territory within the Kingdom of Denmark.":"Norwegian territory.";
     app.state.selectedTerritory={id,name,placeId:place?.id||null};
     showPanel({kind:"territory",id:place?.id||id,stripe:"#547d88",title:place?.name||name,sub:esc(place?name:affiliation),
       sections:[
         {title:"Geography",html:"<p>"+esc(affiliation)+" "+safeLink(entity.legal_source,"Legal status")+"</p><p>"+(place?esc(place.lat.toFixed(4)+"°, "+place.lon.toFixed(4)+"° (source coordinates)"):"Generalized Natural Earth coastlines and mapped glaciated areas.")+"</p>"},
         {title:"Population",html:population?"<p><strong>"+population.value.toLocaleString("en-GB")+"</strong> people · "+esc(population.reference_date)+"</p><p>"+safeLink(source?.url,source?.publisher||"Population source")+"</p><p>Reporting scope: "+esc(entity.statistical_domain||"Separate territory")+". Not included in mainland totals.</p>":"<p>No published population figure in this dataset.</p>"},
+        populationRows?{title:"Published figures",html:'<details><summary>Show population observations</summary><table><thead><tr><th scope="col">Area</th><th scope="col">Date</th><th scope="col">People</th></tr></thead><tbody>'+populationRows+'</tbody></table></details>'}:null,
         {title:"Named locations",html:p.places.length?p.places.map(r=>'<button type="button" class="link" data-territory-place="'+esc(r.id)+'">'+esc(r.name)+'</button>').join(" · "):"<p>No named locations in this source subset.</p>"},
         {title:"Coverage",html:"<p>Territorial overview only. Mainland statistical lenses, terrain elevation, hex simulation and detailed infrastructure are not available here yet. Missing observations are not zero.</p>"}],
       foot:safeLink("https://www.naturalearthdata.com/about/terms-of-use/","Natural Earth · public domain"),
@@ -174,7 +176,7 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
   app.hash.register("territory",{
     get:()=>selection?[selection.id,selection.placeId].filter(Boolean).join("|"):null,
     set:value=>{
-      if(!value){if(selection) app.clearSelection();return;}
+      if(!value){if(selection) app.clearSelection();else generation++;return;}
       const [id,place]=value.split("|");
       void select(id,place,{fly:!new URLSearchParams(location.hash.slice(1)).has("at")});
     }

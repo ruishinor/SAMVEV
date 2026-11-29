@@ -13,3 +13,7 @@ The compiler consumes only the committed D10 source packets, validates source an
 Rebuild from the repository root with `python -m tools.d10_runtime` in the locked environment; `--check` compares every decoded packet with the compiled source data. Runtime has no external API requests. Tests check exact source hashes, land/environment validity, distinct statistical domains and browser interaction on desktop/phone. The branch-only preparation workflow is removed before integration. Mainland journey 80 and territorial journey 82 are retained together. Journey 82 checks independent requests, failure recovery, shareable locations and browser history, and writes measured resource timings and transferred bytes to `territorial-load-costs.json`.
 
 Initial uncompressed payload sizes at revision `7f4fd99`: index 7,001 bytes; Svalbard 89,661; Jan Mayen 1,737; Greenland 553,700; Faroe Islands 10,397. These are stored UTF-8 bytes, not measured browser transfer or rendering times.
+
+## Legacy navigation migration
+
+`/territories/?entity=territory:FO&place=ne-place:1159146943` now opens the equivalent primary-map selection via a same-origin, allowlisted redirect. The bare legacy route opens Svalbard; unknown parameters fall back safely. Descriptive dependency/claim records are retained in the Almanac and population observations in the shared profile. Explicit selection failures retain the last successful profile and may be retried through search. No independent SVG map is required.
