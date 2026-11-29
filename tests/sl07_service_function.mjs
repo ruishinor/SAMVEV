@@ -14,7 +14,7 @@ assert.equal(assessServiceFunction(noDemand).rows[1].demand_coverage,null);
 for(const mutate of [
  x=>x.unit="MW",x=>x.demand.unit="passenger-trips/period",x=>x.baseline.source_id="no-source",
  x=>x.baseline.source_id="dsb-kiks",x=>x.threshold.value=null,x=>x.baseline.value=-1,
- x=>x.baseline.value=Infinity,x=>x.scope.kind="real-facility",x=>x.scope.id="oslo",
+ x=>x.baseline.value=Infinity,x=>x.scope.kind="real-facility",x=>x.scope.id="oslo",x=>x.scope.id=["fictional-region-a"],
  x=>x.provenance[0].date="2026-02-30",x=>x.provenance[0].rights="",x=>x.provenance.push(x.provenance[0]),
  x=>x.scope.coordinates=[0,0],x=>x.version=2
 ]){const x=syntheticServiceExample();mutate(x);assert.throws(()=>validateServiceFunction(x));}

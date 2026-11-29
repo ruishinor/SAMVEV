@@ -12,7 +12,7 @@ export function validateServiceFunction(v){
  if(!exact(v,["version","id","function","scope","unit","period_minutes","threshold","baseline","demand","disruption","recovery","provenance"])||v.version!==1||!id(v.id)||!["transport","supply-continuity"].includes(v.function)||!units.includes(v.unit)||!integer(v.period_minutes,15,1440))fail("invalid contract, function, unit or period");
  // V1 deliberately accepts only fictional regions. Real aggregate context may be cited separately;
  // admission to the public model is a publication decision, not a self-asserted JSON flag.
- if(!exact(v.scope,["kind","id","population"])||v.scope.kind!=="synthetic-region"||!/^fictional-[a-z0-9-]{1,48}$/.test(v.scope.id)||!(v.scope.population===null||integer(v.scope.population,1,10000000)))fail("invalid or non-fictional scope");
+ if(!exact(v.scope,["kind","id","population"])||v.scope.kind!=="synthetic-region"||typeof v.scope.id!=="string"||!/^fictional-[a-z0-9-]{1,48}$/.test(v.scope.id)||!(v.scope.population===null||integer(v.scope.population,1,10000000)))fail("invalid or non-fictional scope");
  if(!Array.isArray(v.provenance)||v.provenance.length<1||v.provenance.length>16)fail("missing provenance");
  const refs=new Map();
  for(const p of v.provenance){
