@@ -248,6 +248,14 @@ export function drawStatic(ctx, vp, w, opts) {
   if (!opts.lens && !relief && Rpx > GLYPHS_MIN_RPX) drawTerrainGlyphs(ctx, cells, w, { Rpx, s, lod, relief });
   lap("glyphs");
 
+  // Mapped footprints share the ground's daylight shading. Borders, roads
+  // and settlement symbols are drawn above them.
+  if (terrainGround && opts.buildingTiles) {
+    opts.buildingTiles.draw(ctx, vp);
+    vp = { ...vp, suppressLegacySettlement: (x, y, r) => opts.buildingTiles.overlapsLegacy(x, y, r) };
+    lap("buildings");
+  }
+
   // 5. Rivers and borders, clipped to the world rectangle.
   upTo(Z.RIVERS_BORDERS);
   ctx.save();
@@ -264,10 +272,6 @@ export function drawStatic(ctx, vp, w, opts) {
   lap("rivers+borders");
   upTo(Z.CITIES);
   if (terrainGround && !opts.lens && opts.transportTiles && opts.app?.mapArt?.on) opts.transportTiles.draw(ctx,vp,opts.app.mapArt.on);
-  if (terrainGround && !opts.lens && opts.buildingTiles) {
-    opts.buildingTiles.draw(ctx, vp);
-    vp = {...vp, suppressLegacySettlement: (x,y,r) => opts.buildingTiles.overlapsLegacy(x,y,r)};
-  }
   if (!terrainGround || (vp.widthKm ?? vp.cssW / s) > 30) drawCityTiles(ctx, w, Rpx, s, lod, opts.selectedCity || null, vp);
   else drawCityTiles(ctx, w, Rpx, s, lod, opts.selectedCity || null, vp, 18);
   lap("cities");

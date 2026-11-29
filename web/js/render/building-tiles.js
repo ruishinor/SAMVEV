@@ -99,7 +99,8 @@ export async function decodeBuildingTile(buffer, t, index) {
       vertices += path.length;
       return out;
     });
-    features.push({id:f.id,part:f.part,kind:f.kind,provider,representation,sourceClass,rings,bounds,attrs:f.attrs});
+    const reverse = overture ? rings.map((ring, i) => (signedArea(ring) > 0) !== (i === 0)) : null;
+    features.push({id:f.id,part:f.part,kind:f.kind,provider,representation,sourceClass,rings,bounds,reverse,attrs:f.attrs});
   }
   // Retained typed-array bytes + conservative allowance for parsed attributes and objects.
   // This is a cache accounting estimate, not a browser heap measurement.
@@ -131,36 +132,60 @@ function nearby(f,x,y,r) {
   });
 }
 
+function signedArea(ring) {
+  const x=ring[0], y=ring[1];
+  let twiceArea=0;
+  for (let i=2;i<ring.length-2;i+=2) {
+    twiceArea+=(ring[i]-x)*(ring[i+3]-y)-(ring[i+2]-x)*(ring[i+1]-y);
+  }
+  return twiceArea;
+}
+
+function appendOutline(ctx,feature,surfaceY,normalize) {
+  for (const [index,ring] of feature.rings.entries()) {
+    const reverse=normalize && feature.reverse?.[index];
+    ctx.moveTo(ring[0],surfaceY(ring[0],ring[1]));
+    for (let i=reverse?ring.length-4:2;i>0&&i<ring.length-2;i+=reverse?-2:2) {
+      ctx.lineTo(ring[i],surfaceY(ring[i],ring[i+1]));
+    }
+    // Canvas closes open subpaths when filling the batch.
+    if (!normalize) ctx.closePath();
+  }
+}
+
 export class BuildingTiles extends TerrainTiles {
   constructor(projection,onChange,options={},format=FORMAT,limits=LIMITS) {
     super(projection,onChange,format,{limits,...options});
-    this.rendered=[]; this.started=false;
+    this.rendered=[]; this.areaBins=new Map(); this.started=false;
   }
-  update(vp,pitch=0) {
+  update(vp,pitch=0,tileFilter=null) {
     this.rendered=[];
+    this.areaBins.clear();
     if (!this.started && this.format.levelForWidth(vp.widthKm)>=0) { this.started=true; void this.init(); }
-    super.update(vp,pitch);
-    for(const [key,t] of this.cache) if(!this.wanted.has(key)) {
+    super.update(vp,pitch,tileFilter);
+    // Keep tiles inside a bounded pilot warm while a drag moves them off screen.
+    for(const [key,t] of this.cache) if(!this.wanted.has(key) && !tileFilter?.(t)) {
       this.bytes-=t.data.byteLength; this.cache.delete(key); this.evictions++;
     }
   }
-  draw(ctx,vp,excludedTiles=null) {
+  draw(ctx,vp,covered=null) {
     this.rendered=[];
+    this.areaBins.clear();
     if (vp.widthKm>10 || !vp.surfaceY || !vp.terrainLandAt) return;
-    const tiles=[...this.wanted].filter(k=>!excludedTiles?.has(k)).map(k=>this.cache.get(k)).filter(Boolean);
+    const tiles=[...this.wanted].map(k=>this.cache.get(k)).filter(Boolean);
     const points=vp.widthKm<=3;
     const visible=[];
     for(const tile of tiles)for(const f of tile.data.features) {
       const [a,b,c,d]=f.bounds;
-      if(c<vp.x0||a>vp.x1||d<vp.y0-0.2||b>vp.y1+4||f.kind==="roof-edge")continue;
+      if(c<vp.x0||a>vp.x1||d<vp.y0-0.2||b>vp.y1+(this.renderPadKm ?? 4)||f.kind==="roof-edge")continue;
       if(f.kind==="building-point"&&!points)continue;
-      if(f.kind==="building-area"&&Math.max(c-a,d-b)*vp.s<0.8)continue;
+      if(f.kind==="building-area"&&Math.max(c-a,d-b)*vp.s<(this.minOutlinePx ?? 0.8))continue;
       const x=f.rings[0][0],y=f.rings[0][1];
-      if(!vp.terrainLandAt(x,y))continue;
+      if(!vp.terrainLandAt(x,y)||covered?.(f))continue;
       visible.push(f);
     }
     const areas=visible.filter(f=>f.kind==="building-area");
-    const bins = new Map();
+    const bins = this.areaBins;
     for (const area of areas) {
       const [a,b,c,d] = area.bounds;
       for(let x=Math.floor(a/0.1);x<=Math.floor(c/0.1);x++)for(let y=Math.floor(b/0.1);y<=Math.floor(d/0.1);y++) {
@@ -171,16 +196,22 @@ export class BuildingTiles extends TerrainTiles {
     }
     ctx.save();
     ctx.fillStyle=this.format.areaFill ?? "#b9aa91";
-    for(const f of areas) {
-      ctx.beginPath();
-      for(const ring of f.rings) {
-        ctx.moveTo(ring[0],vp.surfaceY(ring[0],ring[1]));
-        for(let i=2;i<ring.length;i+=2)ctx.lineTo(ring[i],vp.surfaceY(ring[i],ring[i+1]));
-        ctx.closePath();
+    if (this.format.batchFill) {
+      // Nonzero winding preserves holes and joins overlapping outlines within a batch.
+      for (let start=0; start<areas.length; start+=512) {
+        ctx.beginPath();
+        const end=Math.min(start+512,areas.length);
+        for (let i=start;i<end;i++) appendOutline(ctx,areas[i],vp.surfaceY,true);
+        ctx.fill();
       }
-      ctx.fill("evenodd");
-      this.rendered.push(f);
+    } else {
+      for (const f of areas) {
+        ctx.beginPath();
+        appendOutline(ctx,f,vp.surfaceY,false);
+        ctx.fill("evenodd");
+      }
     }
+    this.rendered = areas;
     ctx.fillStyle="#8c7761";
     for(const f of visible)if(f.kind==="building-point") {
       const [x,y]=f.rings[0];
@@ -192,7 +223,11 @@ export class BuildingTiles extends TerrainTiles {
     ctx.restore();
   }
   overlapsLegacy(x,y,r) {return this.rendered.some(f=>nearby(f,x,y,r));}
+  outlineAt(x,y) {
+    return this.areaBins.get(Math.floor(x/0.1)+":"+Math.floor(y/0.1))?.findLast(f=>contains(f,x,y)) ?? null;
+  }
   hit(x,y,scale) {
+    if (this.format.batchFill) return this.outlineAt(x,y);
     const r=3/scale;
     for(let i=this.rendered.length-1;i>=0;i--) {
       const f=this.rendered[i];
@@ -243,6 +278,10 @@ export class HerningBuildingTiles extends BuildingTiles {
 }
 export const OVERTURE_MAX_WIDTH_KM = 2.1;
 const OVERTURE_LIMITS = Object.freeze({entries:4, bytes:64*1024*1024, requests:1});
+const LILLESTROM_LIMITS = Object.freeze({...OVERTURE_LIMITS, entries:16});
+const LILLESTROM_WIDTH_KM = 10;
+const LILLESTROM_BOUNDS = [606.72, 1424.64, 622.08, 1440];
+const isLillestromTile = ({x,y}) => x>=158 && x<=161 && y>=371 && y<=374;
 const OVERTURE_SPECS = {
   aurland: {count:16, bounds:[407.04,1297.92,422.4,1313.28]},
   "oslo-lillestrom": {count:48, bounds:[591.36,1420.8,622.08,1443.84]}
@@ -276,7 +315,8 @@ export class OvertureBuildingTiles extends BuildingTiles {
   constructor(projection,onChange,pilot) {
     super(projection,onChange,{}, {
       root:`terrain/buildings/overture/${pilot}/`, validate:(d,p)=>validateOvertureIndex(d,p,pilot),
-      decode:decodeBuildingTile, levelForWidth:w=>w<=OVERTURE_MAX_WIDTH_KM?0:-1, spacingM:[null],
+      decode:decodeBuildingTile, levelForWidth:w=>w<=(pilot==="oslo-lillestrom"?LILLESTROM_WIDTH_KM:OVERTURE_MAX_WIDTH_KM)?0:-1,
+      spacingM:[null], batchFill:pilot==="oslo-lillestrom",
       areaFill:"#dfcdb1", fallbackMessage:"Overture footprints could not load. Showing the existing map."
     },OVERTURE_LIMITS);
     this.pilot = pilot;
@@ -284,12 +324,31 @@ export class OvertureBuildingTiles extends BuildingTiles {
   update(vp,pitch=0) {
     const [a,b,c,d] = OVERTURE_SPECS[this.pilot].bounds;
     const inside = vp.x1>=a && vp.x0<=c && vp.y1+4*Math.tan(pitch*Math.PI/180)>=b && vp.y0-.2<=d;
-    this.eligible = inside && vp.widthKm <= OVERTURE_MAX_WIDTH_KM;
-    super.update(this.eligible ? vp : {...vp,widthKm:Infinity},pitch);
+    const [x,y] = vp.cameraCenterKm ?? [(vp.x0+vp.x1)/2,(vp.y0+vp.y1)/2];
+    const [west,north,east,south] = LILLESTROM_BOUNDS;
+    this.wideLillestrom = this.pilot==="oslo-lillestrom" && vp.widthKm>OVERTURE_MAX_WIDTH_KM &&
+      vp.widthKm<=LILLESTROM_WIDTH_KM && x>=west && x<=east && y>=north && y<=south;
+    this.eligible = inside && (vp.widthKm<=OVERTURE_MAX_WIDTH_KM || this.wideLillestrom);
+    this.limits = this.wideLillestrom ? LILLESTROM_LIMITS : OVERTURE_LIMITS;
+    this.minOutlinePx = this.wideLillestrom ? Math.max(0.8,0.8+0.45*(vp.widthKm-3)) : 0.8;
+    this.renderPadKm = 4*Math.tan(pitch*Math.PI/180);
+    // The tile loader treats a non-finite width as missing and derives it from the viewport.
+    super.update(this.eligible ? vp : {...vp,widthKm:Number.MAX_VALUE},pitch,this.wideLillestrom?isLillestromTile:null);
   }
   draw(ctx,vp) {
-    if (vp.widthKm > OVERTURE_MAX_WIDTH_KM) { this.rendered=[]; return; }
-    super.draw(ctx,vp);
+    super.draw(ctx,vp.widthKm<=OVERTURE_MAX_WIDTH_KM || this.wideLillestrom ? vp : {...vp,widthKm:Infinity});
+  }
+  covers(building) {
+    const ring = building.rings[0];
+    if (building.kind==="building-point") return !!this.outlineAt(ring[0],ring[1]);
+    const [a,b,c,d] = building.bounds, x=(a+c)/2, y=(b+d)/2;
+    const outline = this.outlineAt(x,y);
+    if (!outline || !contains(building,x,y)) return false;
+    let matches=0;
+    for (let i=0;i<ring.length-2;i+=2) {
+      if (contains(outline,(x+ring[i])/2,(y+ring[i+1])/2)) matches++;
+    }
+    return matches*4 >= ring.length-2;
   }
 }
 export class BuildingLayers {
@@ -307,16 +366,11 @@ export class BuildingLayers {
     this.overtureOslo.update(this.overtureOsloEnabled ? vp : {...vp,widthKm:Infinity},pitch);
   }
   draw(ctx,vp) {
-    // Both sources use the same tile boundaries. Choose one source per tile.
-    const useOslo = this.overtureOsloEnabled && vp.widthKm <= OVERTURE_MAX_WIDTH_KM;
     const oslo = this.overtureOslo;
-    const alternative = useOslo
-      ? new Set([...oslo.wanted].filter(key => oslo.cache.get(key)?.data.features.length > 0))
-      : null;
-    this.n50.draw(ctx,vp,alternative);
+    oslo.draw(ctx,this.overtureOsloEnabled ? vp : {...vp,widthKm:Infinity});
+    this.n50.draw(ctx,vp,oslo.rendered.length ? f=>oslo.covers(f) : null);
     this.osm.draw(ctx,vp);
     this.overtureAurland.draw(ctx,vp);
-    oslo.draw(ctx,useOslo ? vp : {...vp,widthKm:Infinity});
   }
   hit(x,y,scale) {return this.overtureOslo.hit(x,y,scale)||this.overtureAurland.hit(x,y,scale)||this.osm.hit(x,y,scale)||this.n50.hit(x,y,scale);}
   overlapsLegacy(x,y,r) {return this.n50.overlapsLegacy(x,y,r)||this.osm.overlapsLegacy(x,y,r)||this.overtureAurland.overlapsLegacy(x,y,r)||this.overtureOslo.overlapsLegacy(x,y,r);}

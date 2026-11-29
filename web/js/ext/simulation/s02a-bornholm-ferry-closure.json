@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "id": "s02a-bornholm-ferry-closure",
+  "title": "Bornholm: a ferry connection closes",
+  "model_kind": "bounded_simplified_connectivity",
+  "result_kind": "simulation",
+  "baseline_source_revision": "2eee055931cefbb5d435f59f46192f6b09648791",
+  "geography": {
+    "coordinate_system": "NordicCiv map-frame kilometres; same x/y as transport.json, not raw LAEA easting/northing",
+    "bounds_xy": [
+      640,
+      1920,
+      840,
+      2000
+    ],
+    "geometry_kind": "schematic_endpoint_links",
+    "origin": "port:DK_0DKRNN",
+    "destinations": [
+      "port:SE_1SEYST",
+      "port:DK_0DKKOG"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "port:DK_0DKRNN",
+      "kind": "port",
+      "municipality_id": "DK-400",
+      "name": "Rønne",
+      "country": "DK",
+      "x": 815.7,
+      "y": 1979.9
+    },
+    {
+      "id": "port:SE_1SEYST",
+      "kind": "port",
+      "municipality_id": "SE-1286",
+      "name": "Ystad",
+      "country": "SE",
+      "x": 760.9,
+      "y": 1943.2
+    },
+    {
+      "id": "port:DK_0DKKOG",
+      "kind": "port",
+      "municipality_id": "DK-259",
+      "name": "Køge",
+      "country": "DK",
+      "x": 657.2,
+      "y": 1936.3
+    }
+  ],
+  "edges": [
+    {
+      "id": "ferry:ronne-ystad",
+      "from": "port:DK_0DKRNN",
+      "to": "port:SE_1SEYST",
+      "connection_type": "ferry",
+      "bidirectional": true,
+      "baseline_cost_min": 80,
+      "source_flow_id": "SKIB32:10245:8005:2024",
+      "source_table": "SKIB32",
+      "source_period": "2024",
+      "cost_source": "operator-crossing-duration",
+      "geometry_kind": "schematic_endpoint_link"
+    },
+    {
+      "id": "ferry:ronne-koge",
+      "from": "port:DK_0DKKOG",
+      "to": "port:DK_0DKRNN",
+      "connection_type": "ferry",
+      "bidirectional": true,
+      "baseline_cost_min": 330,
+      "source_flow_id": "SKIB31:10028:8005:2024",
+      "source_table": "SKIB31",
+      "source_period": "2024",
+      "cost_source": "operator-crossing-duration",
+      "geometry_kind": "schematic_endpoint_link"
+    }
+  ],
+  "event": {
+    "id": "event:temporary-ystad-closure",
+    "hypothetical": true,
+    "edge_id": "ferry:ronne-ystad",
+    "type": "bidirectional_closure",
+    "duration": "until player selects a restoration action; no simulated clock",
+    "limited_service_extra_min": 60
+  },
+  "metrics": {
+    "thresholds_min": [
+      120,
+      360
+    ],
+    "denominator": "two selected destination ports; origin excluded",
+    "cost_unit": "minutes",
+    "cost_meaning": "typical sailing duration plus hypothetical limited-service penalty; not end-to-end journey time"
+  },
+  "initial_phase": "baseline",
+  "transitions": {
+    "baseline": {
+      "close": "closed",
+      "restart": "baseline"
+    },
+    "closed": {
+      "hold": "closed",
+      "limited_service": "limited",
+      "restore": "restored",
+      "restart": "baseline"
+    },
+    "limited": {
+      "hold": "limited",
+      "close": "closed",
+      "restore": "restored",
+      "restart": "baseline"
+    },
+    "restored": {
+      "close": "closed",
+      "restart": "baseline"
+    }
+  },
+  "actions": {
+    "close": "Apply temporary closure",
+    "hold": "Keep closure or limited service as it is",
+    "limited_service": "Assume limited service resumes, with 60 extra minutes",
+    "restore": "Assume normal service resumes",
+    "restart": "Restart scenario"
+  },
+  "provenance": {
+    "transport": {
+      "path": "web/data/transport.json",
+      "git_blob_sha": "bcdfe986b8d3e3871ece4a334453aed1777a608b",
+      "revision": "2eee055931cefbb5d435f59f46192f6b09648791",
+      "publisher": "Statistics Denmark",
+      "licence": "CC BY 4.0 per repository README and source attribution",
+      "tables": [
+        {
+          "id": "SKIB31",
+          "url": "https://www.statbank.dk/SKIB31",
+          "note": "Three selected domestic ferry routes. Annual passenger movements and freight tonnes, both directions combined.",
+          "updated": "2026-05-12T08:00:00",
+          "unit_scale": 1000
+        },
+        {
+          "id": "SKIB32",
+          "url": "https://www.statbank.dk/SKIB32",
+          "note": "Five selected international ferry routes. Annual passenger movements and freight tonnes, both directions combined.",
+          "updated": "2026-05-12T08:00:00",
+          "unit_scale": 1000
+        }
+      ],
+      "files": [
+        {
+          "file": "SKIB32_meta.json",
+          "url": "https://api.statbank.dk/v1/tableinfo/SKIB32?lang=en&format=JSON",
+          "sha256": "4f3942c76ba3304c8e90bf1fbf0e0464695375f65cbaef0dad397872f231fea7"
+        },
+        {
+          "file": "SKIB32.csv",
+          "url": "https://api.statbank.dk/v1/data/SKIB32/CSV?lang=en&delimiter=Semicolon&valuePresentation=Code&F%C3%86RGE=10240%2C10245%2C10255%2C10270%2C10275&ENHED=8005%2C8065&Tid=2024",
+          "sha256": "5a62afe6cfe938ff51c5a87d0a7329c3e097d081715e3ccb62d2fc833a2f9869"
+        },
+        {
+          "file": "SKIB31_meta.json",
+          "url": "https://api.statbank.dk/v1/tableinfo/SKIB31?lang=en&format=JSON",
+          "sha256": "fdf2a4acad673f71667b2283e6d08ab5c41dab8f1fcb0ee0692c3f20221d0cca"
+        },
+        {
+          "file": "SKIB31.csv",
+          "url": "https://api.statbank.dk/v1/data/SKIB31/CSV?lang=en&delimiter=Semicolon&valuePresentation=Code&F%C3%86RGE=10028%2C10170%2C10205&ENHED=8005%2C8065&Tid=2024",
+          "sha256": "c660c19373687452e83be7442a693d67bf8d983df55fc7bc5028b03d04768031"
+        }
+      ]
+    },
+    "operator": {
+      "id": "operator-crossing-duration",
+      "publisher": "BORNHOLMSLINJEN",
+      "url": "https://www.bornholmslinjen.com/timetable",
+      "accessed": "2026-11-29",
+      "note": "Typical durations: Ystad 80 min; Køge 330 min. Not a specific departure, historical 2024 duration or service guarantee. Facts only."
+    }
+  },
+  "assumptions": [
+    "Two selected Scandinavian ferry connections only; aviation, road, rail, Germany/Sassnitz, and all other connections excluded.",
+    "Both directions use the same typical sailing cost and closure status.",
+    "No sailing path, timetable, transfer, boarding, waiting or capacity model. The 60-minute limited-service penalty is invented for this exercise, not a prediction.",
+    "Only destination ports, not residents, employment, cargo, trips or regional economic impacts, are measured.",
+    "Map endpoints are existing approximate transport positions; no precise terminal or navigation claim.",
+    "A connection is unreachable only within this graph. An alternative destination is not a detour to the original destination.",
+    "All scenario outputs are separate from 2024 published traffic figures."
+  ]
+}

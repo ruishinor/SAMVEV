@@ -1,0 +1,35 @@
+name: D10 compile retained territorial detail
+on:
+  push:
+    branches: [staging/d10-territorial-infrastructure]
+    paths:
+      - 'tools/d10_runtime_detail.py'
+      - 'tools/d10_coast_mask.py'
+      - 'data/prepared/d10/acquired/detail-recovery/**'
+      - 'data/prepared/d10/acquired/rasters/**'
+      - '.github/workflows/d10-runtime-detail.yml'
+  pull_request:
+    paths:
+      - 'tools/d10_runtime_detail.py'
+      - 'tools/d10_coast_mask.py'
+      - 'data/prepared/d10/acquired/detail-recovery/**'
+      - 'data/prepared/d10/acquired/rasters/**'
+      - '.github/workflows/d10-runtime-detail.yml'
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements-terrain.txt
+      - run: python -m tools.d10_runtime_detail --out tests/results/d10-runtime-detail
+      - run: git diff --exit-code -- data/prepared/d10
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d10-runtime-detail-packets
+          path: tests/results/d10-runtime-detail/
+          if-no-files-found: error
