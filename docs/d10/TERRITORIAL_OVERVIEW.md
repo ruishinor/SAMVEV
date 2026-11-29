@@ -1,0 +1,11 @@
+# D10 North Atlantic companion map
+
+A bounded navigable overview linked from the mainland Almanac. Four territories use their existing source-backed Nordic LAEA geometry, with separate view boxes to preserve the current mainland camera, hex IDs and simulation. Actual source coordinates and 25 named places, pan/zoom, keyboard and touch controls, a shareable territory/place URL, and per-territory population/source tables. Three other dependency/claim records remain listed without map geometry. No changes to national totals.
+
+A small shared index and one selected territory packet are fetched on demand. Changing territory cancels an outdated request. A failed request retains the last successful map, with a retry control. Political affiliation and statistical reporting scope are displayed separately. The existing SVG companion overview is retained; the primary Canvas/WebGL renderer and mainland camera are unchanged.
+
+The compiler consumes only the committed D10 source packets, validates source and population identity, and reuses the existing environmental clipping code. Preparation run 46211803819 passed. Its 66 glaciated-area records cover Greenland and Svalbard; no candidate inland-water polygons survived clipping. No implication of complete water, ice or settlement coverage. No measured elevation or new territorial hex/simulation layer.
+
+Rebuild from the repository root with `python -m tools.d10_runtime` in the locked environment; `--check` compares every decoded packet with the compiled source data. Runtime has no external API requests. Tests check exact source hashes, land/environment validity, distinct statistical domains and browser interaction on desktop/phone. The branch-only preparation workflow is removed before integration. Mainland journey 80 and territorial journey 82 are retained together. Journey 82 checks independent requests, failure recovery, shareable locations and browser history, and writes measured resource timings and transferred bytes to `territorial-load-costs.json`.
+
+Initial uncompressed payload sizes at revision `7f4fd99`: index 7,001 bytes; Svalbard 89,661; Jan Mayen 1,737; Greenland 553,700; Faroe Islands 10,397. These are stored UTF-8 bytes, not measured browser transfer or rendering times.
