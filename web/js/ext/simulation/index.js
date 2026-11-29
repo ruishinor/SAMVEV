@@ -1,3 +1,4 @@
+import { projectRouteGeometry, distanceToPolyline } from "./route-geometry.mjs";
 import { projectionFrom, lonLatToMap } from "../../util/geo.js";
 const CATALOG = [{"id":"s02a-bornholm-ferry-closure","title":"Bornholm: a ferry connection closes"},{"id":"s02a2-oslo-tromso-flight","title":"Oslo–Tromsø: direct flight connection closes"},{"id":"s02a2-oslo-bergen-rail","title":"Bergensbanen: through service interrupted"},{"id":"s02a2-oslo-stockholm-rail","title":"Oslo–Stockholm: through service interrupted"},{"id":"s04-hirtshals-ferries","title":"Hirtshals: two Norway ferry connections"},{"id":"s04-frederikshavn-gothenburg","title":"Frederikshavn–Göteborg: ferry closure"},{"id":"s04-oresund-ferry","title":"Helsingør–Helsingborg: ferry closure"}];
 const names={baseline:"Normal service",closed:"Closed",limited:"Limited service",restored:"Restored"};
@@ -62,7 +63,10 @@ export function install(app) {
   if(mobileButton){mobileNav.classList.add("simulation-nav");mobileButton.type="button";mobileButton.setAttribute("aria-label","Open Simulation Lab");const glyph=make("span","Σ",mobileButton);glyph.setAttribute("aria-hidden","true");mobileButton.append("Simulate");mobileButton.onclick=()=>app.setMode(app.mode==="simulation"?null:"simulation");}
   const report=t=>{if(status)status.textContent=t;};
   const isCurrent=(token)=>active&&request===token;
-  function frame(){if(!positions?.size)return;const p=[...positions.values()];app.fitBounds(Math.min(...p.map(n=>n.x))-15,Math.min(...p.map(n=>n.y))-15,Math.max(...p.map(n=>n.x))+15,Math.max(...p.map(n=>n.y))+15,{maxScale:6});}
+  const activeGeometry=()=>experimentState?.schematic?null:experimentState?.routeGeometry;
+  function displayPosition(id){return activeGeometry()?.anchors.get(id)||positions.get(id);}
+  function edgePoints(e){return activeGeometry()?.edges.get(e.id)||[displayPosition(e.from),displayPosition(e.to)];}
+  function frame(){if(!positions?.size)return;const p=[...positions.keys()].map(displayPosition);for(const points of activeGeometry()?.edges.values()||[])p.push(...points);app.fitBounds(Math.min(...p.map(n=>n.x))-15,Math.min(...p.map(n=>n.y))-15,Math.max(...p.map(n=>n.x))+15,Math.max(...p.map(n=>n.y))+15,{maxScale:6});}
   async function choose(id,frameMap=true) {
     if(!CATALOG.some(c=>c.id===id))return;
     if(scenario?.id===id&&live){chooser.value=id;if(frameMap)frame();return;}
@@ -83,8 +87,13 @@ export function install(app) {
         if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.y<0||p.x>app.data.world.width||p.y>app.data.world.height)throw Error("Invalid map position: "+n.id);
         coords.set(n.id,p);
       }
+      let routeGeometry=null;
+      if(id==="s02a2-oslo-bergen-rail")try{
+        const res=await fetch(new URL("geometry-oslo-bergen-rail.json",import.meta.url),{signal:controller.signal});
+        if(res.ok&&Number(res.headers.get("Content-Length")||0)<=65536){const raw=await res.text();if(raw.length<=65536)routeGeometry=projectRouteGeometry(JSON.parse(raw),s,coords,p=>lonLatToMap(projection,p[0],p[1]),app.data.world);}
+      }catch{ /* Geometry is optional; preserve the original scenario and schematic fallback. */ }
       if(!isCurrent(token))return;
-      scenario=s;identity=hash;positions=coords;live=model.session(s);experimentState={open:false,config:null,result:null,viewEpoch:0};showDraft(frameMap,false);
+      scenario=s;identity=hash;positions=coords;live=model.session(s);experimentState={open:false,config:null,result:null,viewEpoch:0,routeGeometry,schematic:false};showDraft(frameMap,false);
     }catch(e){if(isCurrent(token)&&!controller.signal.aborted){report(e.message);btn(body,"Retry",()=>choose(id));}}finally{if(loader===controller)loader=null;}
   }
   function update(commands){if(!scenario)return;clearReplay();try{live=model.session(scenario,commands);resetPreview();report("What-if scenario · "+names[live.state.phase]);render();app.requestDraw();}catch(e){report(e.message);}}
@@ -103,7 +112,10 @@ export function install(app) {
     const dates=[...new Set([...(s.provenance.sources||[]),...(s.provenance.operator?[s.provenance.operator]:[])].map(x=>x.accessed).filter(Boolean))];
     const periods=[...new Set(s.edges.map(e=>e.source_period).filter(Boolean))];
     make("p","Scenario assumptions, not live service conditions. Actual service availability and capacity are unavailable here. Estimated model costs in minutes; "+(dates.length?"source references checked "+dates.join(", "):"source date unavailable")+(periods.length?"; observed traffic period "+periods.join(", ")+" (not capacity)":"")+".",body);
-    const legend=make("p","Map: solid = unchanged or restored; short dashes = closed; long dashes = limited; dots = new path segment; × = no path to a selected destination. Lines are schematic.",body);
+    const traced=activeGeometry();
+    make("p",traced?"This is a what-if scenario. Lines follow a published scheduled service pattern, not recorded travel. Model costs and closure assumptions are unchanged.":"This is a what-if scenario. Lines show schematic connections, not actual travel routes.",body);
+    if(experimentState.routeGeometry){const toggle=btn(body,"Schematic view",()=>{experimentState.schematic=!experimentState.schematic;render();app.requestDraw();});toggle.dataset.simFocus="route-view";toggle.setAttribute("aria-pressed",String(!!experimentState.schematic));if(traced){const p=make("p","Entur AS · F4 · scheduled 1 December 2026 · simplified to 50 m · ",body);const a=make("a","NLOD 2.0",p);a.href="https://data.norge.no/nlod/en/2.0";a.target="_blank";a.rel="noopener noreferrer";}}
+    const legend=make("p","Map: solid = unchanged or restored; short dashes = closed; long dashes = limited; dots = new path segment; × = no path to a selected destination. "+(traced?"Traced lines show a published scheduled pattern.":"Lines are schematic."),body);
     legend.dataset.simulationLegend="";
     if(preview){
       const p=make("p","Map only: experiment period "+preview.period+" · "+names[preview.phase]+" · "+nodeName(preview.destination)+" · "+cost(experimentState.result?.comparison?.[preview.phase]?.cost_min??null)+". The comparison below still shows the guided exercise.",body);
@@ -144,7 +156,7 @@ export function install(app) {
     for(const e of s.edges){const b=btn(edges,edgeLabel(e),()=>select("edge",e.id));b.dataset.simFocus="edge:"+e.id;b.setAttribute("aria-pressed",String(selected?.kind==="edge"&&selected.id===e.id));}
     for(const n of s.nodes.filter(n=>!n.physical_node_id)){const b=btn(edges,n.name,()=>select("node",n.id));b.dataset.simFocus="node:"+n.id;b.setAttribute("aria-pressed",String(selected?.kind==="node"&&selected.id===n.id));}
     if(selected?.kind==="node"){const n=s.nodes.find(n=>n.id===selected.id);make("p",n.name+" · "+n.municipality_id+" · "+n.kind,body);const ref=experiments.sourceRecord(s,n);make("p","Source identity: "+ref.kind+" · "+ref.id,body);if(ref.path)make("p",ref.path,body);btn(body,"Explore municipality",()=>{const id=n.municipality_id;app.setMode(null);app.selectCity(id);});if(ref.url){const link=make("a","Coordinate source",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}
-    if(selected?.kind==="edge"){const e=s.edges.find(e=>e.id===selected.id),a=math.activeEdges(s,view.state.phase).find(x=>x.id===e.id);make("p","Exercise state: "+edgeLabel(e)+" · "+cost(e.baseline_cost_min)+" → "+(a?cost(a.cost_min):"Closed"),body);make("p","Schematic service connection; not physical routing topology.",body);for(const ref of experiments.edgeSources(s,e)){make("p",ref.kind+(ref.id?" · "+ref.id:""),body);if(ref.url){const link=make("a",ref.publisher||"Service reference",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}}
+    if(selected?.kind==="edge"){const e=s.edges.find(e=>e.id===selected.id),a=math.activeEdges(s,view.state.phase).find(x=>x.id===e.id);make("p","Exercise state: "+edgeLabel(e)+" · "+cost(e.baseline_cost_min)+" → "+(a?cost(a.cost_min):"Closed"),body);make("p",activeGeometry()?.edges.has(e.id)?"Published scheduled service pattern; visual only, not a physical routing graph.":"Schematic service connection; not physical routing topology.",body);for(const ref of experiments.edgeSources(s,e)){make("p",ref.kind+(ref.id?" · "+ref.id:""),body);if(ref.url){const link=make("a",ref.publisher||"Service reference",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}}
     const history=make("details",null,body);history.open=experimentState.historyOpen??true;history.addEventListener("toggle",()=>{if(history.isConnected)experimentState.historyOpen=history.open;});make("summary","What happened ("+view.events.length+")",history);const log=make("ol",null,history);
     for(const e of view.events)make("li",e.sequence+" · "+(e.type==="initialized"?"Scenario started":s.actions[e.type]||e.type)+" · "+names[e.phase],log);
     if(!replay){
@@ -175,9 +187,10 @@ export function install(app) {
   }
   function exit(){clearReplay();park();cancelLoad();active=false;request++;scenario=null;live=null;positions=null;selected=null;experimentState=null;advanced=null;button?.setAttribute("aria-pressed","false");mobileButton?.setAttribute("aria-pressed","false");dock?.classList.remove("simulation-dock");app.ui.undock("left");app.requestDraw();}
   app.registerMode("simulation",{enter,exit});
-  app.simulation={get active(){return active;},get state(){return live?structuredClone(live.state):null;},get replay(){return replay?{...replay,phase:displayed().state.phase}:null;},get result(){return live?structuredClone(live.result):null;},get selection(){return selected?{...selected}:null;},get experiment(){return experimentState?.result?structuredClone(experimentState.result):null;},get networkAnalysis(){return experimentState?.networkResult?structuredClone(experimentState.networkResult):null;},get allocation(){return experimentState?.allocationResult?structuredClone(experimentState.allocationResult):null;},get timedExperiment(){return experimentState?.timedResult?structuredClone(experimentState.timedResult):null;},get timedSensitivity(){return experimentState?.timedSensitivity?structuredClone(experimentState.timedSensitivity):null;},get experimentPreview(){return experimentState?.preview?structuredClone(experimentState.preview):null;},get positions(){return positions?Object.fromEntries([...positions].map(([k,v])=>[k,{...v}])):null;}};
+  app.simulation={get active(){return active;},get state(){return live?structuredClone(live.state):null;},get replay(){return replay?{...replay,phase:displayed().state.phase}:null;},get result(){return live?structuredClone(live.result):null;},get selection(){return selected?{...selected}:null;},get experiment(){return experimentState?.result?structuredClone(experimentState.result):null;},get networkAnalysis(){return experimentState?.networkResult?structuredClone(experimentState.networkResult):null;},get allocation(){return experimentState?.allocationResult?structuredClone(experimentState.allocationResult):null;},get timedExperiment(){return experimentState?.timedResult?structuredClone(experimentState.timedResult):null;},get timedSensitivity(){return experimentState?.timedSensitivity?structuredClone(experimentState.timedSensitivity):null;},get experimentPreview(){return experimentState?.preview?structuredClone(experimentState.preview):null;},get positions(){return positions?Object.fromEntries([...positions].map(([k,v])=>[k,{...v}])):null;},get routeGeometry(){const g=activeGeometry();return g?{edges:Object.fromEntries([...g.edges].map(([k,v])=>[k,v.map(p=>({...p}))])),anchors:Object.fromEntries([...g.anchors].map(([k,v])=>[k,{...v}]))}:null;}};
   app.hash.register("simulation",{get:()=>active?currentId:null,set(id){if(!id){if(active)app.setMode(null);return;}if(!CATALOG.some(c=>c.id===id))return;frameOnLoad=!app.hash.value("at");if(active)choose(id,frameOnLoad);else {currentId=id;app.setMode("simulation");}}});
-  function screen(cam,n){const p=positions.get(n);return cam.toScreenSurface(p.x,p.y);}
+  function screen(cam,n){const p=displayPosition(n);return cam.toScreenSurface(p.x,p.y);}
+  function edgeScreenPoints(cam,e){return edgePoints(e).map(p=>cam.toScreenSurface(p.x,p.y));}
   app.registerOverlay({id:"simulation",z:125,space:"screen",draw(ctx,cam){
     if(!active||!scenario||!positions||!live)return;
     const s=scenario,view=displayed(),preview=experimentState?.preview,phase=preview?.phase||view.state.phase,base=baselineFor(s);
@@ -187,8 +200,8 @@ export function install(app) {
     for(const d of destinations){const before=base.destinations.find(x=>x.id===d.id);for(const id of d.path_edge_ids||[])if(before&&!before.path_edge_ids?.includes(id))rerouted.add(id);}
     for(const e of s.edges){
       if(e.connection_type==="transfer")continue;
-      const a=screen(cam,e.from),b=screen(cam,e.to),state=e.id===s.event.edge_id?phase:"baseline";
-      ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle="#18292e";ctx.lineWidth=7;ctx.stroke();
+      const points=edgeScreenPoints(cam,e),state=e.id===s.event.edge_id?phase:"baseline";
+      ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);ctx.strokeStyle="#18292e";ctx.lineWidth=7;ctx.stroke();
       ctx.strokeStyle=state==="baseline"&&rerouted.has(e.id)?"#e3f0ff":colors[state];ctx.lineWidth=selected?.id===e.id?5:paths.has(e.id)?3:2;ctx.setLineDash(state==="closed"?[6,6]:state==="limited"?[12,4]:rerouted.has(e.id)?[2,5]:[]);ctx.stroke();ctx.setLineDash([]);
     }
     for(const n of s.nodes.filter(n=>!n.physical_node_id)){
@@ -205,9 +218,8 @@ export function install(app) {
     if(!active||!positions||!scenario)return;
     const a=[e.x,e.y],dist=p=>Math.hypot(p[0]-a[0],p[1]-a[1]);
     for(const n of scenario.nodes.filter(n=>!n.physical_node_id))if(dist(screen(app.cam,n.id))<15){select("node",n.id);return true;}
-    for(const edge of scenario.edges.filter(e=>e.connection_type!=="transfer")){
-      const p=screen(app.cam,edge.from),q=screen(app.cam,edge.to),dx=q[0]-p[0],dy=q[1]-p[1],den=dx*dx+dy*dy;
-      if(den){const t=Math.max(0,Math.min(1,((a[0]-p[0])*dx+(a[1]-p[1])*dy)/den));if(dist([p[0]+t*dx,p[1]+t*dy])<10){select("edge",edge.id);return true;}}
-    }return true;
+    let best=null,nearest=10;
+    for(const edge of scenario.edges.filter(e=>e.connection_type!=="transfer")){const d=distanceToPolyline(a,edgeScreenPoints(app.cam,edge));if(d<nearest){nearest=d;best=edge.id;}}
+    if(best)select("edge",best);return true;
   });
 }
