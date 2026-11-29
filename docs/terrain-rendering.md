@@ -18,13 +18,14 @@ mapped woodland and cropland gain distinct textures within their mapped areas. S
 changes the colours of those two classes. The app keeps the existing ground patterns where WorldCover has no
 samples or the detailed tiles have yet to load.
 
-At widths of 10 km or less, the WebGL preview loads Kartverket N50 water and land cover for Oslo–Lillestrøm and Aurland.
+At widths of 10 km or less, the WebGL preview loads Kartverket N50 water and land cover for Oslo–Lillestrøm, Aurland and part of Bergen.
 The 3.84 km tiles contain 10 m land and water samples and the mapped stream lines visible outside water polygons.
 The preview uses the same samples for drawing, feature placement and picking. Sea uses the map plane. Inland water is
 drawn on the terrain grid at the Copernicus surface height, which varies with source and interpolation.
-Blue tones distinguish the sea and inland water mapped by N50. Stockholm–Nacka, Bergen and Møns Klint use
-WorldCover's permanent-water class where detailed tiles are available. The relief mask and hex map supply the
-water for wider views, Herning and places without detailed water samples.
+Blue tones distinguish the sea and inland water mapped by N50. Stockholm–Nacka and Møns Klint use WorldCover's
+permanent-water class where detailed tiles are available. Bergen also uses that class where the N50 tiles have
+no sample. The relief mask and hex map supply the water for wider views, Herning and places without detailed
+water samples.
 
 Terrain detail follows the visible map width: wider than 100 km uses the fallback; at 100 km the 480 m tiles are
 available, at 30 km the 120 m level is used, and at 10 km the 30 m source level is selected. At 2 km and closer the
@@ -85,7 +86,7 @@ smaller area.
 | Layer | Oslo–Lillestrøm | Bergen |
 | --- | --- | --- |
 | Elevation and land cover | GLO-30 elevation down to 30 m samples and ESA WorldCover 2021 v200 at 10 m. | Same elevation and land-cover sources. |
-| Shoreline and inland water | Kartverket N50 at 10 m in the WebGL preview, with separate water classes. Aurland is the other N50 water area. | WorldCover permanent water at 10 m, with the existing map as fallback. |
+| Shoreline and inland water | Kartverket N50 at 10 m in the WebGL preview, with separate water classes. Aurland uses the same source. | Kartverket N50 from the Bergen municipal archive. WorldCover permanent water fills gaps. |
 | Buildings | N50 areas, roof edges and points. Optional Overture footprints use a separate source and take precedence where their drawn coverage overlaps. | Uses the standard settlement symbols. Detailed building geometry is unavailable in this pilot. |
 | Roads and rail | N50 roads, rail and selected mapped water crossings. NVDB adds separate mapped bridge and tunnel records. The source index describes where the detail applies. | Uses the standard map network. Detailed roads and rail are unavailable in this pilot. |
 | Land use and economic areas | Selected N50 woodland, farmland, bog, industrial areas, quarries and mapped aerodrome features. | ESA WorldCover built-up and natural classes. Source polygons for detailed land use and economic areas are unavailable in this pilot. |

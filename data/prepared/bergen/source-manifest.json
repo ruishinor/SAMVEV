@@ -1,5 +1,5 @@
 {
-  "status": "source-staged",
+  "status": "water-integrated-in-candidate",
   "pilot": "bergen",
   "boundsMapKm": [295.68, 1340.16, 311.04, 1355.52],
   "tileSpanKm": 3.84,
@@ -26,6 +26,16 @@
     "planViewAspectRatio": [1440, 900],
     "areaInBergenMunicipalityPercent": { "2km": 100, "4km": 100, "10km": 93.56 },
     "note": "The administrative area identifies the source window. Feature completeness within that area is unknown. The pilot also intersects neighbouring municipalities."
+  },
+  "water": {
+    "runtimeIndex": "web/terrain/water/index.json",
+    "tileCount": 16,
+    "tileBytes": 80311,
+    "sourceReportSha256": "ba8aa5b5e057654e7383f603f24b649d82798fa382458bb2aa24aaeccf502383",
+    "stagedWaterPolygons": 221,
+    "stagedVisibleWaterwayParts": 255,
+    "unknownSamples": 561316,
+    "sampleSpacingM": 10
   },
   "validation": {
     "compiler": "tools/w04_infrastructure.py",
