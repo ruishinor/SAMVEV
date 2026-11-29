@@ -23,10 +23,13 @@ function syncPanel(focus = false) {
   if (focus) (collapsed ? restore : panel.querySelector(".cp-collapse"))?.focus();
   document.dispatchEvent(new Event("nc-panel-layout"));
 }
-export function expandPanel() {
-  if (!collapsed) return;
-  collapsed=false; syncPanel();
+export function panelCollapsed() { return currentKey != null && collapsed; }
+export function setPanelCollapsed(value, {focus=false, write=true}={}) {
+  if (currentKey == null || collapsed === !!value) return;
+  collapsed=!!value; syncPanel(focus);
+  if(write) window.__app?.hash?.soon();
 }
+export function expandPanel() { setPanelCollapsed(false); }
 
 
 // One "value ▲ US value" row. higherIsGood: true / false / null (neutral).
@@ -129,8 +132,8 @@ export function showPanel(spec) {
     <div class="cp-foot">${spec.foot || ""} <button type="button" class="link" data-pedia>About yields</button></div>`;
   restoreEl().textContent="‹ "+spec.title;
   restoreEl().setAttribute("aria-label","Expand details for "+spec.title);
-  restoreEl().onclick=()=>{collapsed=false;syncPanel(true);};
-  panel.querySelector(".cp-collapse").onclick=()=>{collapsed=true;syncPanel(true);};
+  restoreEl().onclick=()=>setPanelCollapsed(false,{focus:true});
+  panel.querySelector(".cp-collapse").onclick=()=>setPanelCollapsed(true,{focus:true});
   syncPanel();
   panel.scrollTop = oldScroll;
   panel.classList.remove("dragging-sheet");
