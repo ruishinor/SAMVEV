@@ -1,8 +1,5 @@
 name: D10 remaining detail source recovery
 on:
-  pull_request:
-    branches: [staging/d10-territorial-infrastructure, main]
-    paths: [tools/d10_remaining_detail.py, .github/workflows/d10-remaining-detail.yml]
   workflow_dispatch:
 permissions:
   contents: read
