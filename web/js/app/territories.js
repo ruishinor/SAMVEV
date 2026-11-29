@@ -50,7 +50,7 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
   const packets=new Map(), pending=new Map(), failed=new Set();
   const hitCtx=document.createElement("canvas").getContext("2d");
   let selection=null,generation=0,revision=0,detailZoomBase=null;
-  const detail=installTerritoryDetail(app,()=>{revision++;app.invalidate();},manifest.projection);
+  const detail=installTerritoryDetail(app,()=>{revision++;app.invalidate({passive:true});},manifest.projection);
 
   function load(id,{retry=false}={}) {
     if(!entities.has(id)) return Promise.resolve(null);
@@ -67,7 +67,7 @@ export function installTerritories(app,index,{onSelect=()=>{}}={}) {
       const part={data:p,land:geometryPath(p.land[0].geometry),environment:p.environment.map(r=>({layer:r.layer,path:geometryPath(r.geometry)}))};
       packets.set(id,part);
       revision++;
-      app.invalidate();
+      app.invalidate({passive:true});
       app.minimap.rebuild();
       return part;
     }).catch(()=>{failed.add(id);return null;}).finally(()=>pending.delete(id));
