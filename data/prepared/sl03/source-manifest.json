@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "dated partial service packet; no eligible full alternative or existing edge geometry verified",
+  "status": "dated rail scheduled pattern compiled as visual sidecar; no eligible complete alternative verified",
   "baseline_revision": "b4e0a5f2d6c0a526a22267425c272e1377f6c5ee",
   "exercise_id": "s02a2-oslo-bergen-rail",
   "existing_connection_ids": [
@@ -8,7 +8,7 @@
     "rail:geilo-bergen"
   ],
   "scenario_mutated": false,
-  "geometry_kind": "schematic_service_link",
+  "geometry_kind": "published_scheduled_service_pattern (optional visual only)",
   "source_date_checked": "2026-11-29",
   "candidate": {
     "label": "VY450",
@@ -128,13 +128,41 @@
       "url": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_vyg-aggregated-gtfs.zip",
       "result": "download exceeds 64 MiB bound; no receipt, no rail geometry acquired",
       "decision": "Do not increase the bound or retry the broad feed. Seek a genuinely narrower static route export or appropriately scoped licensed infrastructure geometry and verified service membership."
+    },
+    "rail_pattern": {
+      "source": "https://api.entur.io/transit-data/v1beta/graphql",
+      "licence": "NLOD 2.0",
+      "service_date": "2026-12-01",
+      "native_line_id": "VYG:Line:F4",
+      "native_pattern_id": "VYG:JourneyPattern:F4-648",
+      "run": 46302985626,
+      "artifact": 15326264585,
+      "receipt_sha256": "5d8e405ad948715d8968e782ee41fa13da7a6b566cb846791b86bf51bac353d7",
+      "retention_commit": "a6c2ea82d4411b73ec0e49537591ae7831b03b79",
+      "retention_run": 46303255460,
+      "compressed_sha256": "f26f7aaea17624db2b7cb6809d0c8fa82486b8ffae0c0bbf8ec797d82167be93",
+      "packet_sha256": "c80efcec012a054888bd4f7996069731f2561589dbb399e32dc9a707e8cc72a2",
+      "packet_bytes": 13356,
+      "source_points": 12832,
+      "render_points": 608,
+      "stops": 21,
+      "max_stop_offset_m": 3.82,
+      "anchor_offsets_m": {
+        "oslo": 197.62,
+        "geilo": 37.15,
+        "bergen": 47.45
+      },
+      "source_length_m": 483546.3,
+      "compiler": "tools/sl03_rail_geometry.py",
+      "packet": "web/js/ext/simulation/s02a2-oslo-bergen-rail-geometry.json",
+      "receipt": "data/prepared/sl03/rail-api-receipt.json.gz",
+      "limitations": "One scheduled east-to-west service sample; no reverse service or observed movement claim. No eligible coach alternative from date query; no graph changes."
     }
   },
   "gaps": [
-    "No complete Oslo–Bergen alternative or independently verified terminal crosswalk.",
-    "No source-linked geometry for either existing rail edge.",
-    "No graph or simulation cost changes; the seven original scenario packets remain unchanged.",
-    "Existing Canvas drawing and hit testing remain schematic; no new rendered route or touch acceptance.",
+    "No complete Oslo–Bergen alternative or independently verified rail-to-coach terminal transfer.",
+    "Rail geometry is a single dated scheduled pattern, not infrastructure topology or recorded movement.",
+    "No graph or simulation cost changes; all original scenario packets unchanged.",
     "No historical trajectory or service capacity claim.",
     "No external control-point validation of coach shapes."
   ]
