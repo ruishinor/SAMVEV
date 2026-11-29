@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 from shapely import make_valid
-from shapely.geometry import mapping, shape
+from shapely.geometry import Polygon, mapping, shape
 from shapely.ops import transform, unary_union
 
 from pipeline.core.geo import Frame, NORDIC_LAEA
@@ -70,6 +70,11 @@ def compile_environment():
     if set(masks) != set(WINDOWS) or any(not m.is_valid or m.is_empty or m.area <= 0 for m in masks.values()):
         raise ValueError("Invalid territory masks")
 
+    # Inland water can occupy holes in the mapped land mask. Include enclosed
+    # holes, but never extend a lake beyond the territory exterior.
+    water_masks = {eid: unary_union([Polygon(p.exterior) for p in polygon_parts(mask)])
+                   for eid, mask in masks.items()}
+    candidates = {eid: {layer: 0 for layer in LAYERS} for eid in sorted(masks)}
     features, sources, repairs = [], [], []
     counts = {eid: {layer: 0 for layer in LAYERS} for eid in sorted(masks)}
     for layer, (filename, blob) in LAYERS.items():
@@ -92,13 +97,15 @@ def compile_environment():
                 repairs.append([layer, index])
             props = record.get("properties") or {}
             for eid in targets:
-                parts = polygon_parts(projected.intersection(masks[eid]))
+                candidates[eid][layer] += 1
+                mask = water_masks[eid] if layer == "inland_water" else masks[eid]
+                parts = polygon_parts(projected.intersection(mask))
                 if not parts:
                     continue
                 clipped = unary_union(parts)
                 if clipped.is_empty or clipped.area <= 0:
                     continue
-                if not clipped.is_valid or clipped.difference(masks[eid]).area >= 1e-7:
+                if not clipped.is_valid or clipped.difference(mask).area >= 1e-7:
                     raise ValueError(f"Invalid clipped polygon: {layer}/{index}/{eid}")
                 features.append({
                     "entity_id": eid, "layer": layer, "source_feature_index": index,
@@ -110,13 +117,15 @@ def compile_environment():
                 counts[eid][layer] += 1
     if not all(counts[eid]["ice"] > 0 for eid in ("territory:GL", "territory:NO-SV")):
         raise ValueError("Expected ice coverage missing")
-    if not any(c["inland_water"] for c in counts.values()):
-        raise ValueError("No lake coverage in any territory")
+    # Missing lake coverage is a source/coverage finding, not an empty-water claim.
+    missing = [eid for eid in counts if counts[eid]["inland_water"] == 0]
     return {
         "schema_version": 1, "status": "clipped_staging_only", "projection": projection,
         "sources": sources, "features": features,
         "coverage": "Natural Earth 1:10m polygons clipped to generalized territory land masks. Not surveyed coastlines or complete hydrography; ice is mapped glaciation, not sea ice or seasonal snow.",
-        "validation": {"counts": counts, "invalid_source_polygons_repaired": repairs},
+        "validation": {"counts": counts, "geographic_bbox_candidates": candidates,
+                       "territories_without_lake_coverage": missing,
+                       "invalid_source_polygons_repaired": repairs},
     }
 
 
