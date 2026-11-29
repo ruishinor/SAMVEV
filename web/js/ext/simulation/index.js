@@ -20,7 +20,7 @@ export function install(app) {
   function frame(){if(!positions?.size)return;const p=[...positions.values()];app.fitBounds(Math.min(...p.map(n=>n.x))-15,Math.min(...p.map(n=>n.y))-15,Math.max(...p.map(n=>n.x))+15,Math.max(...p.map(n=>n.y))+15,{maxScale:6});}
   async function choose(id,frameMap=true) {
     if(!CATALOG.some(c=>c.id===id))return;
-    const token=++request;currentId=id;scenario=null;live=null;positions=null;selected=null;
+    const token=++request;currentId=id;scenario=null;live=null;positions=null;selected=null;experimentState=null;
     body.replaceChildren();chooser.value=id;report("Loading exercise…");app.requestDraw();
     try{
       [model,math,experiments,experimentUI]=await Promise.all([import("./session.mjs"),import("./reference.mjs"),import("./experiments.mjs"),import("./experiment-ui.mjs")]);
@@ -69,7 +69,7 @@ export function install(app) {
     for(const e of s.edges)btn(edges,edgeLabel(e),()=>select("edge",e.id));
     for(const n of s.nodes.filter(n=>!n.physical_node_id))btn(edges,n.name,()=>select("node",n.id));
     if(selected?.kind==="node"){const n=s.nodes.find(n=>n.id===selected.id);make("p",n.name+" · "+n.municipality_id+" · "+n.kind,body);const ref=experiments.sourceRecord(s,n);make("p","Source identity: "+ref.kind+" · "+ref.id,body);if(ref.path)make("p",ref.path,body);btn(body,"Explore municipality",()=>{const id=n.municipality_id;app.setMode(null);app.selectCity(id);});if(ref.url){const link=make("a","Coordinate source",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}
-    if(selected?.kind==="edge"){const e=s.edges.find(e=>e.id===selected.id),a=math.activeEdges(s,live.state.phase).find(x=>x.id===e.id);make("p",edgeLabel(e)+" · "+cost(e.baseline_cost_min)+" → "+(a?cost(a.cost_min):"Closed"),body);make("p","Schematic service connection; not physical routing topology.",body);for(const ref of experiments.edgeSources(s,e)){make("p",ref.kind+(ref.id?" · "+ref.id:""),body);if(ref.url){const link=make("a",ref.publisher||"Service reference",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}}
+    if(selected?.kind==="edge"){const e=s.edges.find(e=>e.id===selected.id),a=math.activeEdges(s,live.state.phase).find(x=>x.id===e.id);make("p","Exercise state: "+edgeLabel(e)+" · "+cost(e.baseline_cost_min)+" → "+(a?cost(a.cost_min):"Closed"),body);make("p","Schematic service connection; not physical routing topology.",body);for(const ref of experiments.edgeSources(s,e)){make("p",ref.kind+(ref.id?" · "+ref.id:""),body);if(ref.url){const link=make("a",ref.publisher||"Service reference",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}}
     const history=make("details",null,body);make("summary","Event history ("+live.events.length+")",history);const log=make("ol",null,history);
     for(const e of live.events)make("li",e.sequence+" · "+(s.actions[e.type]||e.type)+" · "+names[e.phase],log);
     const persistence=make("div",null,body);persistence.className="chips";
@@ -112,7 +112,7 @@ export function install(app) {
     for(const n of s.nodes.filter(n=>!n.physical_node_id)){
       const [x,y]=screen(cam,n.id);ctx.beginPath();ctx.arc(x,y,selected?.id===n.id?9:6,0,Math.PI*2);ctx.fillStyle="#e8e8dc";ctx.fill();ctx.strokeStyle="#18292e";ctx.lineWidth=2;ctx.stroke();
       if(preview?.destination===n.id){ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.strokeStyle="#ffd17a";ctx.lineWidth=3;ctx.stroke();}
-      ctx.font="600 12px system-ui";ctx.lineWidth=4;ctx.strokeText(n.name,x+10,y-8);ctx.fillStyle="#f4f6ee";ctx.fillText(n.name,x+10,y-8);
+      const area=app.visibleArea();if(x>=area.x0&&x<=area.x1&&y>=area.y0&&y<=area.y1){ctx.font="600 12px system-ui";ctx.lineWidth=4;const maxW=Math.max(20,area.x1-area.x0-24),width=Math.min(maxW,ctx.measureText(n.name).width);const left=x+10+width>area.x1-4;const lx=Math.max(area.x0+4,Math.min(area.x1-width-4,left?x-10-width:x+10));const ly=Math.max(area.y0+15,Math.min(area.y1-4,y-8));ctx.strokeStyle="#18292e";ctx.strokeText(n.name,lx,ly,maxW);ctx.fillStyle="#f4f6ee";ctx.fillText(n.name,lx,ly,maxW);}
     }
     if(preview){const area=app.visibleArea(),label="Experiment preview · period "+preview.period+" · "+names[phase];ctx.font="600 13px system-ui";const width=ctx.measureText(label).width;const x=area.x0+12,y=area.y0+12;ctx.fillStyle="#18292e";ctx.fillRect(x,y,width+16,26);ctx.fillStyle="#f4f6ee";ctx.fillText(label,x+8,y+18);}
   }});

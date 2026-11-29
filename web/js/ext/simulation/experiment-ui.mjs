@@ -31,6 +31,9 @@ export function mountExperiment(host,s,identity,state,redraw){
   el("h4","Same-destination accessibility",output);
   el("p","Compare costs and selected destinations within "+c.threshold_min+" minutes. The original observations and exercise history remain unchanged.",output);
   table(["Service","Target cost","Within threshold","Destinations within"],Object.entries(result.comparison).map(([phase,x])=>[phaseName[phase],cost(x.cost_min),x.within_threshold?"Yes":"No",x.destinations_within+"/"+x.total]));
+  const normal=result.comparison.baseline,closed=result.comparison.closed;
+  if(normal.path_edge_ids?.includes(s.event.edge_id))el("p",closed.cost_min===null?"No modelled alternative path to this same destination after closure.":"An alternative path to this same destination remains in the model (not a verified itinerary).",output);
+  else if(normal.cost_min!==null)el("p","The baseline path to this destination does not use the selected service connection.",output);
   el("h4","Experimental supply balance",output);
   el("p","One commodity; delivery is instantaneous each abstract period if a path meets the cost threshold. No real capacity, delivery time, queues, backorders or inventory data. Unmet demand is not carried forward.",output);
   const b=result.baseline,i=result.intervention;
