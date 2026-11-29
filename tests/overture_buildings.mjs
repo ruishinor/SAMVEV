@@ -39,4 +39,3 @@ test("Oslo chooses one provider per tile and retains N50 in empty or missing til
   layers.draw(ctx, {...vp,widthKm:3});
   assert.equal(layers.hit(596.01,1433.01,480).id, "n50-596");
 });
-
