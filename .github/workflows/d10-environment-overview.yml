@@ -1,0 +1,24 @@
+name: D10 environmental overview acquisition
+on:
+  push:
+    branches: [staging/d10-environment-overview]
+    paths: [tools/d10_environment_overview.py, .github/workflows/d10-environment-overview.yml]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-terrain.txt
+      - run: python -m tools.d10_environment_overview --out tests/results/d10-environment-overview
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d10-environment-overview
+          path: tests/results/d10-environment-overview/
+          if-no-files-found: error
