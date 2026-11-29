@@ -8,7 +8,7 @@ Coverage varies by location. The source records show the published outline geome
 ground perimeters, completeness and building heights have not been verified.
 
 At map widths up to 2.1 km, Aurland displays the R02 footprints automatically. Oslo–Lillestrøm
-uses N50 by default. The Terrain pilot checkbox enables Overture up to 2.1 km across
+uses N50 by default. The checkbox in **3D terrain** enables Overture up to 2.1 km across
 Oslo–Lillestrøm and up to 10 km around Lillestrøm. The wider view uses the 16 tiles in the
 15.36 × 15.36 km Lillestrøm area and draws larger outlines first as the map zooms out.
 Only drawn outlines replace overlapping N50 buildings.
@@ -74,7 +74,7 @@ their own source and interaction checks.
 ## Lillestrøm interaction
 
 The 10 km view keeps the 16 pilot tiles warm during a drag. It releases the extra tiles on leaving
-that view. The first drag profile showed repeated tile decoding and expensive Canvas composition.
+that view. The drag profiles showed repeated tile decoding and expensive Canvas composition.
 Batching the fills, skipping smaller shapes at 10 km and keeping the pilot tiles warm reduced the
 95th-percentile frame interval from 283.4 ms on the first candidate to 16.8 ms.
 
