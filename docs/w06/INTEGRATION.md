@@ -1,0 +1,5 @@
+# W06 asset reconciliation
+
+The preserved source and processed geometry are copied directly from offline-validation checkpoint `4c614d87cfa214d5eeeb64c8e6c5966a39e25f5c` onto main baseline `ba9dab7dd123c4dd343669e68eb8463b81ce0ca6`. The three branch-specific acquisition and write-back workflows are intentionally not transferred. No data was reacquired.
+
+Runtime integration remains separate. Keep Marker 2026 field edges distinct from WorldCover 2021 classes; retain D04 water precedence and W05 effective materials. Clip source boundary lines before tile splitting, not polygon fragments after clipping, to avoid artificial pilot and tile edges. Keep holes and multipart geometry. W02 N50 Skog, DyrketMark and Myr are separate mapped extent classes, not tree, parcel or crop inventories. Use existing LAEA terrain grid and validate current D06/D07 runtime before changing shared rendering. Preserve source dates, source-scoped IDs and attribution. No runtime integration, visual/performance acceptance or new geometry validation is claimed by this asset-only reconciliation.
