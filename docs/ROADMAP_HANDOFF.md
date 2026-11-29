@@ -1,5 +1,13 @@
 # NordicCiv roadmap handoff — 28 November 2026
 
+## Follow-up reconciliation — 29 November 2026
+
+- Main advanced to `3ef8b507927635c61e6dd796ac0b6e2be2593891` by #67; exact PR run 46315387547 succeeded.
+- #68 reconciled non-force on existing branch at `7d615eccc07b9ad17fdc2b9c0be4fe7a5533c079`, preserves passenger and freight journeys. PR CI 46317180467 succeeded; push CI 46317175338 failed cached-start fade journey 35 (87/88), attempt 2 initiated. Native protected auto-merge enabled; merge not yet confirmed.
+- #69 reconciled atop freight at `b8765451887117517493ab7498afafb2e74bfcb6`, retains all three simulation journey sections. Combined PR 46317489261 and push 46317484350 succeeded. Draft until freight merges and exact main is reconciled. Owner approves combined current-base product acceptance; no technical validation bypass.
+- #70 on existing D10 detail-recovery branch: bounded OpenStreetMap acquisition overcame prior Overpass blocker, 973 source features; final packet has 653 buildings, 315 road/path fragments and 32 preserved water/coast features (1,000 total). Artifact 15332955028 retained by run 46317709066. Final candidate `1866d57b1266217abb1354d0626e61fc5afbbf0c` extends compiler/inspector and desktop/mobile checks; temporary write workflow removed. PR 46317968651 and push 46317964768 pending. No claim of production delivery. #47 still source compatibility only.
+- Existing Space root, tracker, delivery review, D10 and Lab implementation pages updated; twelve original SL-R03 PNGs inserted in existing research roadmap, complete latest 15-prompt archive linked in consolidated review. Research figures do not establish implementation or empirical calibration. No manual Vercel deployment or owner action required at this checkpoint.
+
 ## Live reconciliation receipt — 29 November 2026, 23:10 CET
 
 Current observed main: [d98c921b29e45f60a2bddad09abc52fa08136b31](https://github.com/ruishinor/nordicciv/commit/d98c921b29e45f60a2bddad09abc52fa08136b31). #44 and #54 are already merged; #53 was integrated into staging, with its retained water source material carried into #54. Do not reintegrate these candidates. Provider production reports READY for exact main [deployment](https://vercel.com/ruishinors-projects-56981c73/nordicciv-web/9KXkNpkf5ZhV44g6gaBrBKzgM4Wt), with c138e8b1 available as prior rollback candidate. No manual deployment, billing or settings change; no fresh live browser smoke.
