@@ -46,10 +46,10 @@ async def run(browser, url, ok, errors, out):
             await page.wait_for_timeout(250)
             observations.append({"site": name, "perf": await page.evaluate("window.__perf()")})
             await page.screenshot(path=str(Path(out) / f"d08-{kind}-{name}.png"))
-        ok("73 D08 source positions and terrain-projected hits for representative resources, airports and landmarks",
+        ok("75 D08 source positions and terrain-projected hits for representative resources, airports and landmarks",
            len(observations)==len(cases), observations)
     except Exception as exc:
-        ok("73 D08 source positions and terrain-projected hits for representative resources, airports and landmarks",
+        ok("75 D08 source positions and terrain-projected hits for representative resources, airports and landmarks",
            False, {"completed": observations, "error": str(exc)})
     finally:
         await ctx.close()
