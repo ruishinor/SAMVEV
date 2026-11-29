@@ -24,6 +24,7 @@ export function initPedia(data) {
   const pages = {
     "About this map": () => `
       ${h2("pedia", "📖", "About this map")}
+      <p><a href="territories/">Explore the North Atlantic territories</a> — separate maps of Svalbard, Jan Mayen, Greenland and the Faroe Islands.</p>
       <p>Explore Norway, Sweden and Denmark through a strategy-game map. Terrain, population, jobs and resources come
       from public geographical and statistical datasets. See <i>Sources</i> for the datasets and dates.</p>
       <h4>How it's built</h4>
