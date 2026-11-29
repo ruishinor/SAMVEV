@@ -1,0 +1,90 @@
+{
+  "publisher": "Statistics Norway",
+  "title": "Flest grensependlere fra Strömstad · Figure 1",
+  "url": "https://www.ssb.no/arbeid-og-lonn/sysselsetting/artikler/flest-grensependlere-fra-stromstad",
+  "license": "CC BY 4.0",
+  "license_url": "https://www.ssb.no/en/diverse/lisens",
+  "period": "2023 Q4",
+  "residence": [
+    "Västra Götaland",
+    "Värmland",
+    "Östra Mellansverige",
+    "Norra Sverige",
+    "Stockholm",
+    "Skåne",
+    "Dalarna",
+    "Övriga Sverige"
+  ],
+  "work": [
+    "Oslo",
+    "Viken",
+    "Innlandet",
+    "Trøndelag",
+    "Nord-Norge",
+    "Øvrige arbeidssteder"
+  ],
+  "matrix": [
+    [
+      709,
+      670,
+      286,
+      167,
+      246,
+      192,
+      193,
+      296
+    ],
+    [
+      1688,
+      1247,
+      348,
+      129,
+      254,
+      173,
+      212,
+      292
+    ],
+    [
+      95,
+      560,
+      55,
+      58,
+      45,
+      22,
+      159,
+      60
+    ],
+    [
+      71,
+      25,
+      73,
+      271,
+      61,
+      34,
+      39,
+      66
+    ],
+    [
+      141,
+      22,
+      134,
+      311,
+      96,
+      105,
+      32,
+      123
+    ],
+    [
+      894,
+      315,
+      438,
+      397,
+      311,
+      404,
+      188,
+      556
+    ]
+  ],
+  "original_html_sha256": "c7a0d09f7fdda41bb97a3873f2b04e18f8fd90e967fc74d0cbbbb00b1e4e4907",
+  "extraction": "Figure 1 numeric chart data, independently reconciled against original archived HTML; not the original HTML."
+}
