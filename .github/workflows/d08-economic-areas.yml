@@ -1,0 +1,45 @@
+name: D08 economic area preparation
+on:
+  push:
+    branches: [staging/d08-economic-area-geometry]
+    paths:
+      - tools/d08_economic_areas.py
+      - tools/w06_landscape_tiles.py
+      - .github/workflows/d08-economic-areas.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: d08-economic-area-preparation
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/staging/d08-economic-area-geometry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'numpy>=1.26' 'pyproj>=3.6' 'shapely>=2.0' 'rasterio>=1.4,<2'
+      - name: Reuse exact retained Herning source
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 815bf887fa1a6b68b3d563024f74b5f804a8e491
+          mkdir -p "$RUNNER_TEMP/d08"
+          git archive 815bf887fa1a6b68b3d563024f74b5f804a8e491 data/prepared/r02/osm/herning | tar -x -C "$RUNNER_TEMP/d08"
+          python tools/d08_economic_areas.py --osm-dir "$RUNNER_TEMP/d08/data/prepared/r02/osm/herning"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d08-economic-areas
+          path: data/prepared/d08/economic-areas
+          if-no-files-found: error
+      - name: Preserve validated assets on isolated staging branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/prepared/d08/economic-areas
+          git diff --cached --check
+          git diff --cached --quiet || git commit -m "D08: preserve verified economic-area boundary tiles"
+          git push origin HEAD:refs/heads/staging/d08-economic-area-geometry
