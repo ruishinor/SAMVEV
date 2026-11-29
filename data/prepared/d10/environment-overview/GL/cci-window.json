@@ -1,0 +1,29 @@
+{
+  "file": "cci-window.tif",
+  "bytes": 156875,
+  "sha256": "5b498dc3836108e8ddb7b4669dbadc12ee7059cbe75e4c57ddb9ee1211d9a589",
+  "url": "https://data.naturalcapitalalliance.stanford.edu/download/global/esa_CCI/ESA-CCI-LULC-300m-P1Y-2020-v2.1.1.tif",
+  "bbox": [
+    -73.25724,
+    59.592628999999995,
+    -11.176820000000001,
+    83.834101
+  ],
+  "spacing_km": 4,
+  "headers": {
+    "Content-Range": null,
+    "ETag": null,
+    "Last-Modified": null
+  },
+  "overview_factor": 8,
+  "native_resolution": [
+    0.002777777777778,
+    0.002777777777778
+  ],
+  "source_window": [
+    38425,
+    2217,
+    22353,
+    8731
+  ]
+}

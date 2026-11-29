@@ -1,0 +1,22 @@
+name: D10 offline IMS verification
+on:
+  pull_request:
+    paths:
+      - 'data/prepared/d10/ims-snapshots/**'
+      - 'tools/d10_ims_snapshots.py'
+      - 'tools/d10_verify_ims.py'
+      - '.github/workflows/d10-offline-ims.yml'
+  push:
+    branches: [staging/d10-dated-snow-sea-ice]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements-terrain.txt
+      - run: python -m tools.d10_verify_ims data/prepared/d10/ims-snapshots

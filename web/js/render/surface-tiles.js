@@ -82,6 +82,7 @@ export const LAND_COVER = {
   validate(doc, projection) {
     validateSurfaceIndex(doc, projection);
     if (doc.source !== "ESA WorldCover 2021 v200" || doc.year !== 2021 || doc.nodata !== LAND_COVER_NODATA ||
+        doc.tiles.some(tile => tile.usePermanentWater !== undefined && tile.usePermanentWater !== true) ||
         [...LAND_COVER_CODES].some(code => code !== LAND_COVER_NODATA && typeof doc.classes?.[code] !== "string")) {
       throw new Error("Invalid WorldCover source metadata");
     }
@@ -115,6 +116,24 @@ export const LAND_COVER = {
   },
 };
 
+function buildAtlas(tiles, key, classify) {
+  const x0 = Math.min(...tiles.map(t => t.x)), y0 = Math.min(...tiles.map(t => t.y));
+  const cols = (Math.max(...tiles.map(t => t.x)) - x0 + 1) * CELLS;
+  const rows = (Math.max(...tiles.map(t => t.y)) - y0 + 1) * CELLS;
+  const values = new Uint8Array(cols * rows);
+  for (const tile of tiles) for (let row = 0; row < CELLS; row++) {
+    const from = row * CELLS;
+    const to = ((tile.y - y0) * CELLS + row) * cols + (tile.x - x0) * CELLS;
+    const source = tile.data.values.subarray(from, from + CELLS);
+    if (classify) {
+      for (let col = 0; col < CELLS; col++) values[to + col] = classify(source[col]);
+    } else {
+      values.set(source, to);
+    }
+  }
+  return { key, col0: x0 * CELLS, row0: y0 * CELLS, cols, rows, values, tiles };
+}
+
 export class SurfaceTiles extends TerrainTiles {
   constructor(projection, onChange, format = WATER, options = {}) {
     super(projection, onChange, format, { limits: LIMITS, ...options });
@@ -139,16 +158,20 @@ export class SurfaceTiles extends TerrainTiles {
     const key = tiles.map(t => t.key).sort().join(",");
     if (this.currentAtlas?.key === key) return this.currentAtlas;
     if (!tiles.length) return this.currentAtlas = null;
-    const x0 = Math.min(...tiles.map(t => t.x)), y0 = Math.min(...tiles.map(t => t.y));
-    const cols = (Math.max(...tiles.map(t => t.x)) - x0 + 1) * CELLS;
-    const rows = (Math.max(...tiles.map(t => t.y)) - y0 + 1) * CELLS;
-    const values = new Uint8Array(cols * rows);
-    for (const tile of tiles) for (let row = 0; row < CELLS; row++) {
-      const from = row * CELLS;
-      const to = ((tile.y - y0) * CELLS + row) * cols + (tile.x - x0) * CELLS;
-      values.set(tile.data.values.subarray(from, from + CELLS), to);
-    }
-    return this.currentAtlas = { key, col0: x0 * CELLS, row0: y0 * CELLS, cols, rows, values, tiles };
+    return this.currentAtlas = buildAtlas(tiles, key);
+  }
+
+  permanentWaterAtlas() {
+    const tiles = this.activeTiles().filter(tile => this.descriptors.get(tile.key).usePermanentWater);
+    if (!tiles.length) return this.currentPermanentWater = null;
+    const key = "worldcover-water:" + tiles.map(t => t.key).sort().join(",");
+    if (this.currentPermanentWater?.key === key) return this.currentPermanentWater;
+    // Class 80 has no sea/lake distinction. Preserve missing cells for the fallback map.
+    const atlas = buildAtlas(tiles, key, code => {
+      if (code === 80) return 6;
+      return code === LAND_COVER_NODATA ? 0 : 1;
+    });
+    return this.currentPermanentWater = { ...atlas, source: "esa-worldcover" };
   }
 
   drawWaterways(ctx, vp) {
@@ -177,7 +200,7 @@ export class SurfaceTiles extends TerrainTiles {
         }
       }
     }
-    ctx.strokeStyle = "#458caf";
+    ctx.strokeStyle = "#548899";
     ctx.lineWidth = 1.15 / vp.s;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
@@ -188,6 +211,7 @@ export class SurfaceTiles extends TerrainTiles {
   dispose() {
     super.dispose();
     this.currentAtlas = null;
+    this.currentPermanentWater = null;
   }
 
   stats() {
