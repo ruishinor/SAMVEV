@@ -26,15 +26,15 @@ export function visibleKind(kind,width) {
     width<=(kind==="field"?3:kind==="open-land"?2:10)+1e-8;
 }
 
-export function validateLandscapeIndex(doc,projection) {
-  if(doc?.version!==1||doc.source!=="W02 N50 and W06 Marker"||doc.tileSpanKm!==SPAN||
+const DEFAULT_SOURCE={name:"W02 N50 and W06 Marker", validRegion:region=>region.source?.licence===(region.id==="herning"?"CC0 1.0":"CC BY 4.0")&&(region.id!=="herning"||region.source.year===2026), validFeature:(f,t)=>CLASSES.has(f.kind)&&CLASSES.get(f.kind)===f.sourceClass&&((t.pilot==="herning")===(f.kind==="field"))};
+export function validateLandscapeIndex(doc,projection,source=DEFAULT_SOURCE) {
+  if(doc?.version!==1||doc.source!==source.name||doc.tileSpanKm!==SPAN||
       JSON.stringify(doc.projection)!==JSON.stringify(projection)||!Array.isArray(doc.tiles)||doc.tiles.length!==80||
       !Array.isArray(doc.regions)||doc.regions.length!==3)throw Error("Invalid landscape index");
   const ids=new Set();
   for(const region of doc.regions){
     if(!Object.hasOwn(PILOTS,region.id)||ids.has(region.id)||
-      region.source?.licence!==(region.id==="herning"?"CC0 1.0":"CC BY 4.0")||
-      (region.id==="herning"&&region.source.year!==2026))throw Error("Invalid landscape source");
+      !source.validRegion(region))throw Error("Invalid landscape source");
     ids.add(region.id);
   }
   const seen=new Set();
@@ -53,7 +53,7 @@ export function validateLandscapeIndex(doc,projection) {
   return doc;
 }
 
-export async function decodeLandscapeTile(buffer,t,index) {
+export async function decodeLandscapeTile(buffer,t,index,source=DEFAULT_SOURCE) {
   if(buffer.byteLength!==t.bytes)throw Error("Incomplete landscape tile");
   const raw=await boundedGunzip(buffer,t.rawBytes);
   if(raw.byteLength!==t.rawBytes)throw Error("Incorrect landscape payload size");
@@ -64,8 +64,7 @@ export async function decodeLandscapeTile(buffer,t,index) {
   const p=index.projection;
   const features=doc.features.map((f,i)=>{
     const g=f.geometry;
-    if(typeof f.id!=="string"||!f.id||f.id.length>1024||f.part!==i||!CLASSES.has(f.kind)||
-        CLASSES.get(f.kind)!==f.sourceClass||(t.pilot==="herning")!==(f.kind==="field")||
+    if(typeof f.id!=="string"||!f.id||f.id.length>1024||f.part!==i||!source.validFeature(f,t)||
         g?.type!=="LineString"||!Array.isArray(g.coordinates)||g.coordinates.length<2)
       throw Error("Invalid landscape feature");
     if(f.kind==="field"&&(f.attrs?.year!==2026||
@@ -131,7 +130,9 @@ export function* surfacePieces(ax,ay,bx,by) {
 
 export class LandscapeTiles extends TerrainTiles {
   constructor(projection,onChange,options={}){
-    super(projection,onChange,FORMAT,{limits:LIMITS,...options});
+    const {format=FORMAT,styles=STYLES,visible=visibleKind,herningGuard=(pilot,kind)=>kind==="field",...loaderOptions}=options;
+    super(projection,onChange,format,{limits:LIMITS,...loaderOptions});
+    this.styles=styles;this.visible=visible;this.herningGuard=herningGuard;
     this.started=false;this.lastDraw={drawn:0,pieces:0,skippedWater:0,drawnByKind:{},drawMs:0,truncated:false};
   }
   update(vp,pitch=0,enabled=true){
@@ -163,8 +164,8 @@ export class LandscapeTiles extends TerrainTiles {
     ctx.save();
     try{
       ctx.lineCap="butt";ctx.lineJoin="round";
-      for(const [kind,color,px] of STYLES){
-        if(!visibleKind(kind,width))continue;
+      for(const [kind,color,px] of this.styles){
+        if(!this.visible(kind,width))continue;
         ctx.beginPath();
         let lastX=NaN,lastY=NaN;
         for(const t of active){
@@ -180,7 +181,7 @@ export class LandscapeTiles extends TerrainTiles {
               for(const [x0,y0,x1,y1,mx,my] of surfacePieces(...segment)){
                 if(stats.pieces>=MAX_PIECES){stats.truncated=true;break;}
                 stats.pieces++;
-                if(!land(mx,my,kind==="field")){stats.skippedWater++;lastX=lastY=NaN;continue;}
+                if(!land(mx,my,this.herningGuard(t.pilot,kind))){stats.skippedWater++;lastX=lastY=NaN;continue;}
                 if(Math.abs(lastX-x0)>1e-9||Math.abs(lastY-y0)>1e-9||!Number.isFinite(lastX))
                   ctx.moveTo(x0,vp.surfaceY(x0,y0));
                 ctx.lineTo(x1,vp.surfaceY(x1,y1));
