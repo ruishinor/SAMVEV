@@ -7,7 +7,9 @@ const SPAN=3.84, CAP=32*1024*1024;
 const LIMITS=Object.freeze({entries:16,bytes:32*1024*1024,requests:2});
 const SPECS={
  n50:{source:"Kartverket N50 Kartdata",licence:"CC BY 4.0",pilot:"oslo-lillestrom",bounds:[591.36,1420.8,622.08,1443.84],count:48,roles:new Set(["road","rail","ferry","station","road-barrier","dam","quay","pier","floating-pier"])},
- osm:{source:"OpenStreetMap contributors",licence:"ODbL 1.0",pilot:"herning",bounds:[453.12,1835.52,468.48,1850.88],count:16,roles:new Set(["road-or-path","rail","crossing-point","bridge","pier","quay"])}
+ osm:{source:"OpenStreetMap contributors",licence:"ODbL 1.0",pilot:"herning",bounds:[453.12,1835.52,468.48,1850.88],count:16,roles:new Set(["road-or-path","rail","crossing-point","bridge","pier","quay"])},
+ "nvdb-oslo":{source:"Statens vegvesen, Nasjonal vegdatabank",licence:"NLOD 1.0",pilot:"oslo-lillestrom",bounds:[591.36,1420.8,622.08,1443.84],count:48,roles:new Set(["bridge","tunnel"])},
+ "nvdb-aurland":{source:"Statens vegvesen, Nasjonal vegdatabank",licence:"NLOD 1.0",pilot:"aurland",bounds:[407.04,1297.92,422.4,1313.28],count:16,roles:new Set(["bridge","tunnel"])}
 };
 export function validateTransportIndex(doc,projection,provider){
  const s=SPECS[provider], keys=new Set();
@@ -54,11 +56,14 @@ export async function decodeTransportTile(buffer,t,index){
 }
 const affirmative=v=>typeof v==="string"&&!["","no","false","0"].includes(v.toLowerCase());
 export function transportStyle(f,width,on){
- const a=f.attrs||{},k=f.kind,osm=f.provider==="osm";
+ const a=f.attrs||{},k=f.kind,osm=f.provider==="osm",nvdb=f.provider?.startsWith("nvdb-");
  const under=osm?affirmative(a.tunnel)||affirmative(a.covered):["underground","enclosed"].includes(f.medium);
  const elevated=osm?affirmative(a.bridge)||Number(a.layer)>0:f.medium==="elevated";
  let color,px=1,dash=[],label=k;
- if(k==="road"||k==="road-or-path"){
+ if(nvdb){
+  if(!on.roads||width>10)return null;
+  color=k==="bridge"?"#916d4b":"#776a84";px=k==="bridge"?2.2:2.8;dash=k==="tunnel"?[2,4]:[];label=k==="bridge"?"Mapped NVDB bridge":"Mapped NVDB tunnel reference";
+ }else if(k==="road"||k==="road-or-path"){
   if(!on.roads)return null;
   const path=osm?["footway","path","cycleway","steps","bridleway","track","pedestrian"].includes(a.highway):["gangOgSykkelveg","gangveg","sti","traktorveg"].some(x=>x.toLowerCase()===String(a.typeveg).toLowerCase());
   const major=osm?["motorway","trunk","primary","secondary","motorway_link","trunk_link","primary_link"].includes(a.highway):["E","R"].includes(String(a.vegkategori).toUpperCase());
@@ -83,7 +88,7 @@ const dist=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,d=dx*dx+dy*dy,u=d?Math.
 class TransportTiles extends TerrainTiles{
  constructor(provider,projection,change){
   const s=SPECS[provider];
-  super(projection,change,{root:`terrain/transport/${provider}/`,validate:(d,p)=>validateTransportIndex(d,p,provider),decode:decodeTransportTile,levelForWidth:w=>w<=30?0:-1,spacingM:[null],fallbackMessage:"Detailed transport could not load. Existing connections remain."},{limits:LIMITS});
+  super(projection,change,{root:`terrain/transport/${provider}/`,validate:(d,p)=>validateTransportIndex(d,p,provider),decode:decodeTransportTile,levelForWidth:w=>w<=(provider.startsWith("nvdb-")?10:30)?0:-1,spacingM:[null],fallbackMessage:"Detailed transport could not load. Existing connections remain."},{limits:LIMITS});
   this.provider=provider;this.bounds=s.bounds;this.started=false;this.rendered=[];
  }
  update(vp,pitch){
@@ -135,14 +140,14 @@ class TransportTiles extends TerrainTiles{
  stats(){const active=[...this.wanted].map(k=>this.cache.get(k)).filter(Boolean);return {...super.stats(),active:active.length,drawn:this.rendered.length,payloadBytes:active.reduce((n,t)=>n+t.bytes,0),kinds:[...new Set(this.rendered.map(r=>r.f.kind))]};}
 }
 export class TransportLayers{
- constructor(projection,change){this.n50=new TransportTiles("n50",projection,change);this.osm=new TransportTiles("osm",projection,change);}
- update(vp,pitch){this.n50.update(vp,pitch);this.osm.update(vp,pitch);}
- draw(ctx,vp,on){this.n50.draw(ctx,vp,on);this.osm.draw(ctx,vp,on);}
- hit(mx,my,cam){return this.osm.hit(mx,my,cam)||this.n50.hit(mx,my,cam);}
- stats(){return {n50:this.n50.stats(),osm:this.osm.stats()};}
+ constructor(projection,change){this.n50=new TransportTiles("n50",projection,change);this.osm=new TransportTiles("osm",projection,change);this.nvdbOslo=new TransportTiles("nvdb-oslo",projection,change);this.nvdbAurland=new TransportTiles("nvdb-aurland",projection,change);this.sources=[this.n50,this.osm,this.nvdbOslo,this.nvdbAurland];}
+ update(vp,pitch){for(const s of this.sources)s.update(vp,pitch);}
+ draw(ctx,vp,on){for(const s of this.sources)s.draw(ctx,vp,on);}
+ hit(mx,my,cam){for(const s of [...this.sources].reverse()){const hit=s.hit(mx,my,cam);if(hit)return hit;}return null;}
+ stats(){return {n50:this.n50.stats(),osm:this.osm.stats(),nvdbOslo:this.nvdbOslo.stats(),nvdbAurland:this.nvdbAurland.stats()};}
 }
 export function transportTooltip(f){
- const src=f.provider==="osm"?"© OpenStreetMap contributors (ODbL)":"Kartverket N50 (CC BY 4.0)";
+ const src=f.provider==="osm"?"© OpenStreetMap contributors (ODbL)":f.provider.startsWith("nvdb-")?"Statens vegvesen, NVDB (NLOD 1.0)":"Kartverket N50 (CC BY 4.0)";
  const a=f.attrs||{},detail=a.name||a.highway||a.railway||a.typeveg||a.anleggstype||f.sourceClass||"";
  return `<b>${esc(f.label)}</b><br>${esc(detail)}<br><span class="muted">${esc(src)} · ${esc(f.id)}<br>Mapped geometry; no routing or deck height.</span>`;
 }

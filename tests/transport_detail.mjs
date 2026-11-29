@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {validateTransportIndex,decodeTransportTile,transportStyle} from "../web/js/render/transport-tiles.js";
 const p=JSON.parse(await readFile("web/terrain/buildings/n50/index.json","utf8")).projection;
-for(const provider of ["n50","osm"])test(provider+" actual transport tiles",async()=>{
+for(const provider of ["n50","osm","nvdb-oslo","nvdb-aurland"])test(provider+" actual transport tiles",async()=>{
  const root="web/terrain/transport/"+provider+"/";
  const doc=validateTransportIndex(JSON.parse(await readFile(root+"index.json","utf8")),p,provider);
  let n=0;

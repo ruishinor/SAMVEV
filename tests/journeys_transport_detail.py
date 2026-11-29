@@ -20,6 +20,8 @@ async def run(browser,url,ok,errors,out):
                 item=s["transport"][provider]
                 assert item["entries"]<=16 and item["bytes"]<=32*1024*1024 and item["requests"]<=2
                 assert s["transport"]["osm" if provider=="n50" else "n50"]["active"]==0
+                if provider=="n50":
+                    await page.wait_for_function("()=>__app.terrain.transportStats().nvdbOslo.active>0&&!__app.terrain.transportStats().nvdbOslo.pending&&!document.getElementById(\"terrain-nvdb-attribution\").hidden",timeout=30000)
                 observations.append({"provider":provider,"width":width,**s})
                 await page.screenshot(path=str(Path(out)/f"d07-{provider}-{width}.png"))
         await page.evaluate("()=>__app.setLens('density')")

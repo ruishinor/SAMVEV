@@ -18,5 +18,14 @@ class TransportDetail(unittest.TestCase):
                     raw=stream.read(32*1024*1024+1)
                 self.assertLessEqual(len(raw),32*1024*1024)
                 self.assertEqual(len(json.loads(raw)["features"]),t["features"])
+        for provider,pilot,count in (("nvdb-oslo","oslo-lillestrom",48),("nvdb-aurland","aurland",16)):
+            root=ROOT/"web/terrain/transport"/provider
+            idx=json.loads((root/"index.json").read_text())
+            self.assertEqual(len(idx["tiles"]),count)
+            self.assertFalse(idx["replacementCoverage"])
+            self.assertEqual(idx["licence"],"NLOD 1.0")
+            for t in idx["tiles"]:
+                b=(root/t["path"]).read_bytes()
+                self.assertEqual(hashlib.sha256(b).hexdigest(),t["sha256"])
         r=subprocess.run(["node","--test",str(ROOT/"tests/transport_detail.mjs")],cwd=ROOT,capture_output=True,text=True,timeout=90)
         self.assertEqual(r.returncode,0,r.stdout+r.stderr)
