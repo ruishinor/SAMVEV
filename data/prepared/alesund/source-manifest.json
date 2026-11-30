@@ -1,0 +1,86 @@
+{
+  "pilot": "alesund",
+  "center": {
+    "lon": 6.159,
+    "lat": 62.474
+  },
+  "boundsMapKm": [
+    372.47999999999996,
+    1117.44,
+    387.84,
+    1132.8
+  ],
+  "tileSpanKm": 3.84,
+  "archive": {
+    "publisher": "Kartverket",
+    "dataset": "N50 Kartdata",
+    "municipality": "1508 Ålesund",
+    "crs": "EPSG:25832",
+    "catalogue": "https://kartkatalog.geonorge.no/metadata/uuid/ea192681-d039-42ec-b1bc-f3ce04c189ac",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "Basisdata_1508_Alesund_25832_N50Kartdata_FGDB.zip",
+    "bytes": 7278580,
+    "sha256": "adbe6849c6ff63c2c2e03a71f15ccb6a9e1cb2c6853151a4bbe1ebe11564b291",
+    "retrievedAtUtc": "2026-11-30T04:28:56.769669+00:00"
+  },
+  "elevation": {
+    "source": "Copernicus GLO-30 Public",
+    "nominalSpacingM": 30,
+    "verticalDatum": "EGM2008",
+    "provenance": "web/terrain/provenance.json",
+    "heightRangeM": [
+      -2.0,
+      648.75
+    ]
+  },
+  "landCover": {
+    "source": "ESA WorldCover 2021 v200",
+    "gridSpacingM": 10,
+    "sha256": "389cc0c565266abf933b486fc0cecd3abcd51c76b03e3451ee67177cbd84f16c",
+    "classCounts": {
+      "10": 334955,
+      "30": 276215,
+      "40": 1475,
+      "50": 73004,
+      "60": 5656,
+      "80": 1664687,
+      "90": 3304
+    },
+    "provenance": "data/prepared/d05/alesund/worldcover-10m.json"
+  },
+  "water": {
+    "runtimeIndex": "web/terrain/water/index.json",
+    "cells": {
+      "unknown": 1702975,
+      "land": 224130,
+      "sea": 431438,
+      "lake": 519,
+      "reservoir": 234
+    },
+    "sourceReportSha256": "606e1d9b2a353fbee699822093eb45b238bed77ffd57c85a42f4f08e2acf5310",
+    "tileCount": 16,
+    "tileBytes": 23743
+  },
+  "vectors": {
+    "sourceParts": {
+      "building-area": 146,
+      "building-point": 552,
+      "roof-edge": 149,
+      "quay": 38,
+      "floating-pier": 25,
+      "road": 1405,
+      "ferry": 3
+    },
+    "transport": "web/terrain/transport/n50-alesund/index.json",
+    "buildings": "web/terrain/buildings/n50/alesund/index.json",
+    "economicAreas": {
+      "runtimeIndex": "web/terrain/economic-areas/index.json",
+      "parts": {
+        "Industriområde": 1,
+        "Steinbrudd": 1
+      }
+    }
+  },
+  "coverage": "A 15.36 km square around Ålesund. The municipal extract covers only part of the square. WorldCover fills cells where N50 does not assign land or water. Mapped features and ferry lines do not describe completeness or current service."
+}

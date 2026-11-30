@@ -631,6 +631,90 @@
           "cropBytes": 703295
         }
       ]
+    },
+    {
+      "id": "alesund",
+      "name": "Ålesund",
+      "bounds": [
+        372.47999999999996,
+        1117.44,
+        387.84,
+        1132.8
+      ],
+      "heightRangeM": [
+        -2.0,
+        648.75
+      ],
+      "center": {
+        "lon": 6.159,
+        "lat": 62.474
+      },
+      "windows": [
+        {
+          "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N62_00_E005_00_DEM/Copernicus_DSM_COG_10_N62_00_E005_00_DEM.tif",
+          "etag": "\"6b544ee3f5dc145cb4711ae430447627\"",
+          "lastModified": "Mon, 09 May 2022 14:38:59 GMT",
+          "rangeProbe": "bytes 0-15/4986456",
+          "nativeShape": [
+            3600,
+            1800
+          ],
+          "nativeSpacingDegrees": [
+            0.0005555555555555556,
+            0.0002777777777777778
+          ],
+          "crs": "EPSG:4326",
+          "transform": [
+            0.0005555555555555556,
+            0.0,
+            4.999722222222222,
+            0.0,
+            -0.0002777777777777778,
+            63.00013888888889
+          ],
+          "window": [
+            1714,
+            1582,
+            86,
+            538
+          ],
+          "cropFile": "Copernicus_DSM_COG_10_N62_00_E005_00_DEM-59e9719d8836e30c.npz",
+          "cropSha256": "e5e81fa9ec0963e77e5a1c06bb2b343a872ba82cddaaddfa8a51c9a392a4ea07",
+          "cropBytes": 36623
+        },
+        {
+          "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N62_00_E006_00_DEM/Copernicus_DSM_COG_10_N62_00_E006_00_DEM.tif",
+          "etag": "\"7bbff18f2a9f3bd73e38fa16a124803b\"",
+          "lastModified": "Mon, 09 May 2022 14:38:59 GMT",
+          "rangeProbe": "bytes 0-15/13588787",
+          "nativeShape": [
+            3600,
+            1800
+          ],
+          "nativeSpacingDegrees": [
+            0.0005555555555555556,
+            0.0002777777777777778
+          ],
+          "crs": "EPSG:4326",
+          "transform": [
+            0.0005555555555555556,
+            0.0,
+            5.999722222222222,
+            0.0,
+            -0.0002777777777777778,
+            63.00013888888889
+          ],
+          "window": [
+            0,
+            1520,
+            563,
+            600
+          ],
+          "cropFile": "Copernicus_DSM_COG_10_N62_00_E006_00_DEM-fe0a34f5b894fd95.npz",
+          "cropSha256": "4b7a96ec2a745b7e169af21ffcffdd127be05da803fc9363ded35e487acbefb5",
+          "cropBytes": 492686
+        }
+      ]
     }
   ]
 }

@@ -9,7 +9,7 @@ surface with one elevation per hex and a 6 km hex radius. If the local relief ca
 this surface.
 
 Copernicus GLO-30 elevation tiles add 480 m, 120 m and 30 m samples in Oslo–Lillestrøm, Aurland, Herning,
-Stockholm–Nacka, Bergen, Møns Klint and Eidfjord. The source measures the surface, including vegetation and buildings, in
+Stockholm–Nacka, Bergen, Møns Klint, Eidfjord and Ålesund. The source measures the surface, including vegetation and buildings, in
 metres above EGM2008. At local views, the shaded relief and ground-cover patterns follow the elevation mesh.
 The relief uses the 500 m colour tiles where available and keeps the 1 km image until those tiles arrive.
 
@@ -18,12 +18,12 @@ mapped woodland and cropland gain distinct textures within their mapped areas. S
 changes the colours of those two classes. The app keeps the existing ground patterns where WorldCover has no
 samples or the detailed tiles have yet to load.
 
-At widths of 10 km or less, the WebGL preview loads Kartverket N50 water and land classes in Oslo–Lillestrøm, Aurland, and the covered parts of Bergen and Eidfjord.
+At widths of 10 km or less, the WebGL preview loads Kartverket N50 water and land classes in Oslo–Lillestrøm, Aurland, and the covered parts of Bergen, Eidfjord and Ålesund.
 The 3.84 km tiles contain 10 m land and water samples and the mapped stream lines visible outside water polygons.
 The preview uses the same samples for drawing, feature placement and picking. Sea uses the map plane. Inland water is
 drawn on the terrain grid at the Copernicus surface height, which varies with source and interpolation.
 Blue tones distinguish the sea and inland water mapped by N50. Stockholm–Nacka and Møns Klint use WorldCover's
-permanent-water class where detailed tiles are available. Bergen and Eidfjord use that class where the N50 tiles have
+permanent-water class where detailed tiles are available. Bergen, Eidfjord and Ålesund use that class where the N50 tiles have
 no sample. The relief mask and hex map supply the water for wider views, Herning and places without detailed
 water samples.
 
@@ -180,3 +180,18 @@ Median redraw rose from 65.4 to 112.8 ms at 10 km and from 68.7 to 84.4 ms at 2 
 95th percentile was 16.8 ms in all four views. The slowest interval rose from 133 to 267 ms at 10 km and from
 67 to 150 ms at 2 km. Peak decoded transport tiles were about 0.67 MB. Hardware and physical-phone timings
 remain unmeasured. Repeat with `python tests/terrain_review.py BASE_URL OUT_DIR --surface --case eidfjord --profile`.
+
+## Ålesund close views
+
+The 15.36 × 15.36 km pilot covers central Ålesund and the nearby islands. The Copernicus source measures the
+surface from about sea level to 649 m. The municipal N50 extract supplies 146 simplified building areas, 552
+building points, 1,405 road parts, 38 quay parts, 25 floating-pier parts and three mapped ferry-route parts.
+The renderer draws one industrial area and one quarry area as land-use outlines. N50 assigns a water or land
+class to about 28% of the 10 m cells in the square. WorldCover supplies permanent water where N50 has no class.
+[Ålesund source and tile record](../data/prepared/alesund/source-manifest.json)
+
+Matched Windows Chromium views used SwiftShader, a 1440 × 900 viewport and 24° tilt. Median redraw rose from
+65.4 to 99.7 ms at 10 km and from 73.0 to 83.8 ms at 2 km. The 95th-percentile drag interval was 16.8 ms in all
+four views. The slowest interval rose from 133 to 233 ms at 10 km and from 67 to 167 ms at 2 km. Peak decoded
+transport tiles were about 1.50 MB. Hardware and physical-phone timings remain unmeasured. Repeat with
+`python tests/terrain_review.py BASE_URL OUT_DIR --surface --case alesund --profile`.
