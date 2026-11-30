@@ -126,6 +126,12 @@ def reconcile_anchors(world,cities,peaks):
         c["nearest_bigger_km"]=round(float(np.linalg.norm(xy[bigger]-xy[i],axis=1).min()),1) if bigger.any() else None
     return review
 
+def metric_input_paths(weights):
+    x,y,_,_=weights
+    tiles=set(zip((x//1000//128).tolist(),(y//1000//128).tolist()))
+    return {f"{ds}/1000m/{tx}/{ty}.csv" for ds in ("accessibility","road_transp_perf") for tx,ty in tiles}
+
+
 def metric_values(world,weights):
     x,y,v,h=weights;n=len(world["owner"])
     tiles=defaultdict(dict)
@@ -182,6 +188,18 @@ def build():
             l.update(source="ssb, scb, dst, "+SOURCE_ID,description="Residents per km² of owned hex area, using 2021 census weights and 2026 municipal totals.",note="Coastal and boundary remainder shown separately; not part of the colour scale.")
         elif k!="remoteness":
             l.update(source="gisco_grids, "+SOURCE_ID,note="Existing observation weighted by assigned 2021 census population in owned hexes; no observation where weights are absent.")
+    # Preserve the precise input identities, even when the general catalogue contains
+    # other versions of these mixed-source tiles or abbreviates its file list.
+    metric_paths=metric_input_paths(weights)
+    spatial["provenance"]={"census_archive_sha256":ARCHIVE_SHA,
+        "census_interim_sha256":receipt["processed_sha256"],
+        "boundary_inputs":[{"path":name,**{k:entry[k] for k in ("url","sha256","bytes")}}
+          for name,entry in sorted(fetch.read_manifest("boundaries")["files"].items())
+          if name in ("no_kommuner_2024.geojson","se_kommuner.geojson","dk_kommuner.geojson")],
+        "accessibility_inputs":[{"path":name,**{k:entry[k] for k in ("url","sha256","bytes")}}
+          for name,entry in sorted(fetch.read_manifest("gisco_grids")["files"].items())
+          if name in metric_paths],
+        "note":"Input identities, not clearance of dataset-specific publication rights."}
     record=catalog.source_record(CensusPopulation2021())
     sources=[s for s in sources if s["id"]!=SOURCE_ID]+[record]
     errors=validate_population_spatial(world,cities,sources)

@@ -127,6 +127,10 @@ def _anchors(munis):
 
 
 def build():
+    from . import assert_population_build_allowed
+    from ..core.store import read_json
+    existing = WEB_DATA / "world.json"
+    assert_population_build_allowed(["regions"], read_json(existing) if existing.exists() else {})
     from ..core import geo
 
     world = read_json(WEB_DATA / "world.json")
