@@ -45,17 +45,13 @@ Prepared data and source records
 
 The browser application uses prepared files rather than fetching every statistical source during a visit. Simulation results do not replace observed data. See [data contracts](docs/DATA_CONTRACTS.md) and the repository structure below.
 
-## My contribution
+## Why I made these choices
 
-I set the direction for the Scandinavian adaptation, choose which questions and data sources to explore, develop the requirements and shape the interface and user experience. My background in societal safety, analysis and preparedness informs my interest in how societal systems are connected.
-
-I direct AI-assisted implementation and review the results, including how information is explained, where assumptions are made and what limitations need to be visible.
+I have long been interested in how society works and how different parts of it depend on each other. When I came across usaciv, I wanted to explore what a similar map of Scandinavia could look like, with the option to go deeper into the numbers and the connections between places. The map is the starting point, rather than a collection of dashboards.
 
 ## Development approach
 
-Samvev builds on Andrej Karpathy's MIT-licensed usaciv map engine. The Scandinavian data pipeline, new views and additional features extend that foundation. The project involves substantial AI-assisted development, alongside existing libraries, public datasets and documented source methods.
-
-I work with small changes, explicit data definitions, repeatable checks and browser tests. This project is also part of my ongoing learning in software development; the size of the implementation does not imply that I wrote or independently mastered every part.
+Samvev builds on Andrej Karpathy's MIT-licensed usaciv map engine. The Scandinavian data pipeline, additional views and simulation tools extend that foundation. Data is collected from published sources, and the original definitions and references are kept where possible. New features are checked with repeatable data and browser tests.
 
 ## Testing
 
@@ -73,9 +69,9 @@ These are dated snapshots, not a claim that all later changes or data sources we
 
 See [limitations](docs/LIMITATIONS.md), [sources and licences](docs/SOURCES.md) and [Simulation Lab documentation](docs/SIMULATION_LAB.md).
 
-## What I learned
+## What I'm learning
 
-Samvev gives me a practical way to develop my understanding of data pipelines, coordinate systems, data validation and the separation of data from the interface. It also helps me explore how design choices affect whether people understand what a number means, especially when it is estimated or incomplete. I am learning how to keep a growing system understandable and testable as new features are added.
+I am learning how geographical and statistical data can be brought together, how coordinate systems work and why the same number can mean different things depending on its source and definition. The project also gives me a better understanding of the relationship between the data, the code that processes it and the interface people see.
 
 ## Explore
 
