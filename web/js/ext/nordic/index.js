@@ -1,4 +1,4 @@
-// NordicCiv extension: the Council (advisors with regional statistics), Compare, Explorer (table, scatter,
+// Samvev extension: the Council (advisors with regional statistics), Compare, Explorer (table, scatter,
 // CSV export) and a Timeline lens built from the population series. Deterministic: no external API at runtime.
 // Every observation is computed from the loaded data and names its source; nothing is generated text from a model.
 import { esc, int, compact, money, pct, popShort } from "../../format.js";
@@ -703,7 +703,7 @@ export function install(app) {
     const blob = new Blob([csvText(list)], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "nordicciv-municipalities.csv";
+    a.download = "samvev-municipalities.csv";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
@@ -724,7 +724,7 @@ export function install(app) {
     for (const c of cols) head.push(c.label, `${c.key}_status`, ...(c.partial ? [`${c.key}_upper_bound`] : []));
     head.push("population_history_note", "economic_output_method");
     const lines = [
-      `# NordicCiv municipal data export (${new Date().toISOString().slice(0, 10)}), ${list.length} municipalities`,
+      `# Samvev municipal data export (${new Date().toISOString().slice(0, 10)}), ${list.length} municipalities`,
       `# Population: 1 January 2026 (SSB 07459, SCB TAB628, DST FOLK1A). Growth 2016–26 only where both years describe the same territory.`,
       `# Jobs: place of work, Nov/Q4 2024 (SSB 07984, SCB TAB3204, DST RAS501). Yields count jobs, not output. lower_bound = the agency suppressed small cells; *_upper_bound = what they could add at most.`,
       `# Economic output: regional accounts 2023 (NO GVA basic prices, SE GRDP market prices, DK GDP) shared to municipalities by industry value added and jobs – estimate.`,

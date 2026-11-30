@@ -40,7 +40,7 @@ export function initHelp() {
       </section>`).join("")}</div>
     <p class="help-foot">Open the <b>Almanac</b> for map details and sources.
       Copy the address bar link to share this view.
-      NordicCiv: data pipeline and app are open source (MIT; see the README shipped with the source). Map engine adapted from Andrej Karpathy's usaciv (MIT).</p>`;
+      Samvev: data pipeline and app are open source (MIT; see the README shipped with the source). Map engine adapted from Andrej Karpathy's usaciv (MIT).</p>`;
 
   const close = () => {
     if (modal.hidden) return;

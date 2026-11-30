@@ -1,4 +1,4 @@
-NordicCiv software licence (repository LICENSE)
+Samvev software licence (repository LICENSE; formerly NordicCiv)
 
 MIT License
 

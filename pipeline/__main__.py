@@ -1,4 +1,4 @@
-"""NordicCiv data pipeline CLI.
+"""Samvev data pipeline CLI.
 
   python -m pipeline list                     sources and builders
   python -m pipeline fetch [source ...]       download raw files (cached); unreachable hosts are queued for the relay

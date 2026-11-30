@@ -151,7 +151,7 @@ async def run(browser,url,ok,errors,out):
                     async with page.expect_download() as pending_download:
                         await page.get_by_role("button",name="Download image",exact=False).click()
                     download=await pending_download.value
-                    assert download.suggested_filename=="nordicciv-terrain-nuuk.png"
+                    assert download.suggested_filename=="samvev-terrain-nuuk.png"
                     await download.save_as(Path(out)/"nuuk-export.png")
                     await share.click()
                 await select("territory:FO","Tórshavn","ne-place:1159146943")
@@ -180,4 +180,4 @@ async def run(browser,url,ok,errors,out):
         (Path(out)/"territorial-load-costs.json").write_text(json.dumps(costs,indent=2))
         ok("86 North Atlantic navigation, independent population domains and shareable location",len(observations)==2,observations)
     except Exception as e:
-        ok("86 North Atlantic navigation, independent population domains and shareable location",False,{"completed":observations,"error":str(e)})
+        ok("86 North Atlantic navigation, independent population domains and shareable location",False,{"completed":observations,"error":repr(e)})

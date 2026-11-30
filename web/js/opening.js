@@ -15,7 +15,7 @@
 // gone. With a warm cache the whole thing takes a fraction of a second and the fade is shortened to match.
 //
 // Accessibility: the app behind is inert until ready (index.html, lifted here), so neither pointer nor keyboard can
-// reach hidden controls. Screen readers hear "Opening NordicCiv", then "Map ready" or the failure — not every step;
+// reach hidden controls. Screen readers hear "Opening Samvev", then "Map ready" or the failure — not every step;
 // the progress bar carries the current step as its value text. prefers-reduced-motion removes all movement (CSS).
 
 const root = document.getElementById("opening");
@@ -187,16 +187,16 @@ export function ready() {
 function explain(err) {
   const msg = String(err?.message || err || "");
   if (navigator.onLine === false) {
-    return { title: "You seem to be offline", body: "NordicCiv needs a connection the first time it opens Scandinavia. Check your connection and try again." };
+    return { title: "You seem to be offline", body: "Samvev needs a connection the first time it opens Scandinavia. Check your connection and try again." };
   }
   if (/HTTP 404/.test(msg)) {
-    return { title: "The map data is missing", body: "This copy of NordicCiv was published without some of its map files, so the map cannot open." };
+    return { title: "The map data is missing", body: "This copy of Samvev was published without some of its map files, so the map cannot open." };
   }
   if (/HTTP \d+|Failed to fetch|NetworkError|Load failed|network/i.test(msg)) {
     return { title: "The map didn't arrive", body: "Part of the map could not be downloaded. This is usually a passing network problem." };
   }
   if (/module|import|script/i.test(msg)) {
-    return { title: "NordicCiv didn't start", body: "Part of the application could not be loaded. Reloading usually fixes it." };
+    return { title: "Samvev didn't start", body: "Part of the application could not be loaded. Reloading usually fixes it." };
   }
   return { title: "The map couldn't open", body: "Something went wrong while preparing Scandinavia." };
 }
@@ -206,7 +206,7 @@ export function fail(err) {
   if (!root || phase === "ready" || phase === "failed") return;
   phase = "failed";
   clearInterval(stallTimer);
-  console.error("NordicCiv could not start:", err); // the full error stays in the console for development
+  console.error("Samvev could not start:", err); // the full error stays in the console for development
   const { title, body } = explain(err);
   root.classList.add("op-failed");
   root.classList.remove("op-slow", "op-indeterminate");
