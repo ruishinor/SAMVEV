@@ -61,10 +61,10 @@ async def run(browser,url,ok,errors,out):
             await expect(picker).to_be_visible()
             assert await picker.evaluate("""el => {
                 const body = el.querySelector('.lp-body');
-                const groups = [...body.querySelectorAll('.lp-group')];
-                const tiles = [...body.querySelectorAll('.lp-tile')];
+                const groups = [...body.querySelectorAll('.lp-group')].filter(g => g.getClientRects().length);
+                const tiles = [...body.querySelectorAll('.lp-tile')].filter(t => t.getClientRects().length);
                 const b = body.getBoundingClientRect();
-                return groups.length > 1 && body.scrollWidth <= body.clientWidth + 1
+                return groups.length >= 1 && body.scrollWidth <= body.clientWidth + 1
                     && groups.every(g => {
                         const r = g.getBoundingClientRect();
                         return Math.abs(r.left - groups[0].getBoundingClientRect().left) <= 1
@@ -73,8 +73,22 @@ async def run(browser,url,ok,errors,out):
                     && tiles.every(t => t.scrollWidth <= t.clientWidth + 1);
             }"""), "Lens picker categories or labels overflow horizontally"
             assert await picker.locator(".lp-tile").count() == await page.evaluate("__app.data.lenses.lenses.length + 1")
+            if mobile:
+                category=picker.locator("#lp-category-select")
+                await expect(category).to_be_visible()
+                await expect(picker.locator(".lp-group:visible")).to_have_count(1)
+                for width,height in ((320,574),(390,900)):
+                    await page.set_viewport_size({"width":width,"height":height})
+                    await category.select_option(index=1)
+                    await expect(picker.locator(".lp-group:visible")).to_have_count(1)
+                    assert await picker.locator(".lp-body").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+                await category.select_option(index=2)
+                await expect(picker.locator(".lp-group:visible")).to_have_count(1)
+            else:
+                await expect(picker.locator("#lp-category-select")).to_be_hidden()
+                assert await picker.locator(".lp-group:visible").count()>1
             await page.screenshot(path=str(out / f"atlas-{'phone' if mobile else 'desktop'}-lenses.png"))
-            tile = picker.locator(".lp-tile[data-id]:not([data-id=''])").first
+            tile = picker.locator(".lp-tile[data-id]:not([data-id='']):visible").first
             lid = await tile.get_attribute("data-id")
             await tile.click()
             await expect(picker).to_be_hidden()

@@ -974,8 +974,13 @@ body.minimap-collapsed #lens-area { left:calc(104px + var(--dock-left, 0px)); }
 .lp-pin { color: var(--gold-bright); font-weight: bold; }
 @container (max-width:560px) { .lens-quick .lens-btn span { display:none; } }
 .lp-group[data-group="base"] .lp-tiles { max-width: 235px; }
+.lp-category { display: none; }
 @media (max-width:700px) {
-  .lp-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); }
+  .lens-picker { max-height: min(72dvh, calc(100dvh - 100px)); }
+  .lp-category { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  .lp-category select { flex: 1; min-width: 0; min-height: 44px; color: var(--ink); background: #16272d; border: 1px solid var(--line); border-radius: 4px; font: inherit; padding: 4px 6px; }
+  .lp-group[data-mobile-hidden="true"] { display: none; }
+  .lp-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr)); }
   .lp-tile { min-height: 44px; }
 }
 .lp-tile:disabled { opacity:.45; cursor:default; }
