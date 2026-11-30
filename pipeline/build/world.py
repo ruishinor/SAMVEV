@@ -89,6 +89,10 @@ WATER_TABLE = [
 
 
 def build():
+    from . import assert_population_build_allowed
+    from ..core.store import read_json
+    existing = WEB_DATA / "world.json"
+    assert_population_build_allowed(["world"], read_json(existing) if existing.exists() else {})
     t = {}
     munis = admin.municipalities()
     regions = admin.regions(munis)
