@@ -199,7 +199,7 @@ def build():
     man = read_manifest("camera_uplinks")["files"]
     data = {
         "version": 1,
-        "about": "Public camera uplinks: webcams their operators publish for anyone to watch. NordicCiv lists where "
+        "about": "Public camera uplinks: webcams their operators publish for anyone to watch. Samvev lists where "
                  "they are and links to the provider's public viewing page.",
         "policy": cat["policy"],
         "reviewed": cat["reviewed"],

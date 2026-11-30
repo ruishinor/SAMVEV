@@ -62,7 +62,7 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
     samples, inert_seen, tab_escaped = [], [], False
     first = await pg.evaluate("""(() => { const o = document.getElementById('opening'), r = o.getBoundingClientRect();
         return { covers: r.width >= innerWidth && r.height >= innerHeight, title: o.querySelector('.op-title').innerText, sub: o.querySelector('.op-sub').innerText,
-                 busy: o.getAttribute('aria-busy'), role: o.querySelector('.op-progress').getAttribute('role'),
+                 documentTitle: document.title, ogSite: document.querySelector('meta[property="og:site_name"]')?.content, brand: document.querySelector('.brand-text')?.textContent, busy: o.getAttribute('aria-busy'), role: o.querySelector('.op-progress').getAttribute('role'),
                  live: o.querySelector('.op-live').getAttribute('aria-live'), statusHidden: o.querySelector('.op-status').getAttribute('aria-hidden') }; })()""")
     for i in range(400):
         s = await pg.evaluate("""(() => { const o = document.getElementById('opening'); if (!o) return null;
@@ -99,6 +99,7 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
     c33 = {
         "screen": first["covers"] and first["title"].upper() == "SAMVEV" and "Explore Scandinavia" in first["sub"],
         "version": f"v{st['version']}" in shown_version,
+        "metadata": first["documentTitle"].startswith("Samvev") and first["ogSite"] == "Samvev" and first["brand"] == "Samvev",
         "a11y": first["busy"] == "true" and first["role"] == "progressbar" and first["live"] == "polite" and first["statusHidden"] == "true",
         "grows": len(samples) > 10 and all(b2 >= a2 - 1e-6 for a2, b2 in zip(ks, ks[1:])) and ks[-1] > 0.5,
         "indeterminate_first": bool(samples) and samples[0]["ind"],
