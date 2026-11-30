@@ -1,5 +1,18 @@
 # Samvev roadmap handoff — 28 November 2026
 
+## 2026-11-30 — Local development recovery receipt (partial)
+
+Baseline: `5282574700da146e3b588108bfa12ff9052372b5` (canonical main, repository identity retained after Samvev rebrand). Inspected the supplied recovery manifest, all 30 worktree metadata sets, nonempty patches, and supplementary candidate and Ålesund snapshot inventories. The primary export contains 100 ZIP entries, no Git objects, and no untracked payloads; the two full snapshots contain worktree pointer files rather than the shared object database. The export recorded no errors, but the Ålesund staged patch is only an unmerged-path list, not an applicable diff.
+
+- Explore: canonical main contains the harbour-and-fjord journey, shared terrain navigation and journey restoration tests (#81). Do not apply the older unstaged feature patch or overwrite current terrain behaviour.
+- Historical built report: duplicated in Explore and freight patches; records 163 passes for data hash `4d3d88f05ebcaa6b`. Preserve as historical evidence, not a current release gate. The main report at the baseline records `b4860cbeb07901ba`.
+- Candidate `7546f54`: 27 files under `docs/recovery/2026-11-28-roadmap/` (6,192,302 bytes) returned 404 at their exact paths on the baseline. The existing handoff refers to this collection. Recover selected historical evidence after reviewing source rights, sensitive information and generated-file exclusions; do not restore the old checkout wholesale.
+- Ålesund `93eb26e`: new pilot source manifest absent on baseline. Snapshot has 23 unresolved conflict files, a 15.36 km pilot and prepared/runtime tiles. Local receipt reports 128 runtime tiles and 957,921 bytes, 139 unit tests, 163 built-data checks and six focused browser checks before the interrupted merge. These are historical results, not validation of the current integration. Reconcile only additive pilot changes onto current main, preserving Samvev identity, all existing pilot descriptors, source separation and attribution. Verify N50 archive/derived hashes, Copernicus and WorldCover inputs, bounds, fallback and road picking. Exclude raw caches and nested browser baseline snapshots. Physical-device timings and full source validation remain open.
+- Other local-only refs: `d3612ad`, `12ae036`, `cc54099`, `ecbe265`, `b57a75b`, `1831152`, `f31914c`, `694509a`, plus detached `67dc81d`, `f81b8bb` and separate Lillestrøm worktree commits. Local-only commit contents cannot be inferred from subjects; the primary archive does not export their committed diffs. Preserve original worktrees and obtain the shared Git objects/targeted commit patches before classifying all checkpoints. No destructive cleanup.
+- Remote roadmap, usability and consolidated D10 branch tips are ancestors of main; Explore, Bergen, Eidfjord, D09 and simulation implementations have merged PRs (#81, #72, #82, #57, #68, #69). Diverged branch counts do not establish unique work after squash merges.
+- This receipt changes documentation only. No recovered runtime code or historical report has been accepted as current, no fresh runtime test or production promotion has been performed, and unresolved recovery must remain open.
+
+
 Current working name: Samvev (formerly NordicCiv; WorldWeave superseded). Historical receipts and repository URLs are retained.
 
 ## Current integration — 30 November 2026
