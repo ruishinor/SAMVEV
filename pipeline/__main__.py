@@ -8,6 +8,7 @@
                                               raw -> data/interim/<source>.json (--strict: missing source = error)
   python -m pipeline build [builder ...] [--no-guard]
                                               interim -> web/data/*.json, validated; restored on failure
+  python -m pipeline build population         explicit guarded fixed-frame census refresh
   python -m pipeline release                  release gates + static site + versioned zip with hashes (dist/)
   python -m pipeline check [--mode built|source|release] [--accept]
                                               validation gates (exit 1 on FAIL); see pipeline/check.py
@@ -72,6 +73,8 @@ def cmd_build(names, guard=True):
     import shutil
     from .build import run
     from .core.paths import DATA, WEB_DATA
+    if "population" in names and not guard:
+        raise ValueError("population build requires transactional validation")
     keep = DATA / ".last-good"
     if guard and WEB_DATA.exists():
         if keep.exists():
