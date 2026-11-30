@@ -28,11 +28,22 @@ async def run(browser, url, ok, errors, out):
             await opener.click()
             dock = page.get_by_role("region", name="Simulation Lab")
             await expect(dock).to_be_visible()
+            async def view(key):
+                control=dock.locator(f'[data-sim-view="{key}"]')
+                await control.click()
+                await expect(control).to_have_attribute("aria-pressed","true")
+                if key=="experiments":
+                    await expect(dock.locator(".simulation-advanced")).to_be_visible()
+                    await expect(dock.locator('[data-sim-view-panel="guided"]')).to_be_hidden()
+                else:
+                    await expect(dock.locator(f'[data-sim-view-panel="{key}"]')).to_be_visible()
+                    await expect(dock.locator(".simulation-advanced")).to_be_hidden()
             for ident, baseline, closed, limited in ids:
                 t = time.perf_counter()
                 await dock.locator("select").first.select_option(ident)
                 await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ident)
                 times.append(round((time.perf_counter()-t)*1000, 1))
+                await view("guided")
                 await expect(dock).to_contain_text(baseline+" → "+baseline)
                 if ident == "s02a2-oslo-bergen-rail":
                     await expect(dock).to_contain_text("published scheduled service pattern")
@@ -66,6 +77,7 @@ async def run(browser, url, ok, errors, out):
                     await page.wait_for_function("() => __app.simulation.selection?.id === 'rail:oslo-geilo'")
                     await expect(dock).to_contain_text("Published scheduled service pattern; visual only")
                     await page.screenshot(path=str(out / ("rail-route-mobile.png" if mobile else "rail-route-desktop.png")))
+                    await view("experiments")
                     timed_rail = dock.locator(".simulation-timed")
                     await timed_rail.locator("summary").first.click()
                     await timed_rail.get_by_role("button", name="Run timed experiment").click()
@@ -85,6 +97,7 @@ async def run(browser, url, ok, errors, out):
                     await timed_rail.locator("summary").first.click()
                 else:
                     assert await page.evaluate("__app.simulation.routeGeometry") is None
+                await view("guided")
                 await dock.locator('[data-sim-action="close"]').click()
                 await expect(dock).to_contain_text(baseline+" → "+closed)
                 assert await page.evaluate("__app.simulation.state.phase") == "closed"
@@ -96,10 +109,13 @@ async def run(browser, url, ok, errors, out):
                     await expect(dock.locator("[data-simulation-path-outcome]").filter(has_text="No path in selected network")).to_have_count(1)
                 await dock.locator('[data-sim-action="limited_service"]').click()
                 await expect(dock).to_contain_text(baseline+" → "+limited)
+                await view("history")
                 await dock.get_by_role("button", name="Save locally").click()
                 await expect(dock.get_by_role("status").first).to_contain_text("saved")
+                await view("guided")
                 await dock.locator('[data-sim-action="restore"]').click()
                 await expect(dock).to_contain_text(baseline+" → "+baseline)
+                await view("history")
                 await dock.get_by_role("button", name="Load saved").click()
                 await expect(dock).to_contain_text(baseline+" → "+limited)
                 await dock.get_by_role("button", name="Replay", exact=True).click()
@@ -123,6 +139,7 @@ async def run(browser, url, ok, errors, out):
                 await expect(dock).to_contain_text(baseline+" → "+baseline)
                 assert await page.evaluate("__app.simulation.state.step") == 0
                 if ident == "s02a2-oslo-stockholm-rail":
+                    await view("experiments")
                     passenger = dock.locator(".simulation-passenger")
                     await passenger.locator("summary").first.click()
                     await expect(passenger).to_contain_text("No verified aviation alternative")
@@ -157,6 +174,7 @@ async def run(browser, url, ok, errors, out):
                     await multi.get_by_role("button", name="Return to guided map").click()
                     assert await page.evaluate("__app.simulation.passengerPreview") is None
                     await multi.locator("summary").first.click()
+            await view("experiments")
             exp = dock.locator(".simulation-experiment")
             await exp.locator("summary").click()
             await exp.locator('[data-experiment-field="threshold_min"]').fill("1440")
@@ -175,6 +193,7 @@ async def run(browser, url, ok, errors, out):
             assert await page.evaluate("__app.simulation.experimentPreview") is None
             await expect(dock.locator("[data-simulation-preview-notice]")).to_have_count(0)
             await exp.locator("summary").click()
+            await view("guided")
             await dock.get_by_role("button", name="Frame map").click()
             await page.wait_for_function("() => !__app.cam.moving")
             if not mobile:
@@ -182,6 +201,9 @@ async def run(browser, url, ok, errors, out):
                 await page.mouse.click(*pos)
                 await page.wait_for_function("() => __app.simulation.selection?.id === 'station:oslo-s'")
             await page.screenshot(path=str(out / ("simulation-mobile.png" if mobile else "simulation-desktop.png")))
+            await view("sources")
+            await expect(dock.get_by_text("Sources and assumptions",exact=True)).to_be_visible()
+            await view("guided")
             for ident, baseline, limited in [
                 ("s04-hirtshals-ferries", "225 min", "285 min"),
                 ("s04-frederikshavn-gothenburg", "210 min", "270 min"),
@@ -197,6 +219,7 @@ async def run(browser, url, ok, errors, out):
             await dock.locator("select").first.select_option("s04-hirtshals-ferries")
             await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
             assert await page.evaluate("__app.simulation.state.phase") == "limited"
+            await view("experiments")
             service = dock.locator(".simulation-service-function")
             await service.locator("summary").first.click()
             snapshot = await page.evaluate("__app.simulation.state")
@@ -252,6 +275,7 @@ async def run(browser, url, ok, errors, out):
             await allocation.locator('[data-network-field="source_budget"]').fill("12")
             await network.locator('[data-network-field="threshold"]').fill("199")
             before = await page.evaluate("__app.simulation.allocation")
+            await view("guided")
             edge = dock.locator('[data-sim-focus^="edge:"]').first
             await edge.click()
             await expect(edge).to_be_focused()
@@ -261,6 +285,7 @@ async def run(browser, url, ok, errors, out):
             await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("12")
             await expect(network.locator('[data-network-field="threshold"]')).to_have_value("199")
             assert await page.evaluate("__app.simulation.allocation") == before
+            await view("experiments")
             chooser = dock.locator("header select")
             await chooser.select_option(ids[0][0])
             await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ids[0][0])
@@ -276,6 +301,7 @@ async def run(browser, url, ok, errors, out):
             await expect(dock).not_to_be_visible()
             await opener.click()
             await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
+            await view("experiments")
             await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("12")
             await chooser.select_option(ids[0][0])
             await page.wait_for_function("id => __app.simulation.state?.scenario_id === id", arg=ids[0][0])
@@ -354,9 +380,11 @@ async def run(browser, url, ok, errors, out):
             await chooser.select_option("s04-hirtshals-ferries")
             await page.wait_for_function("() => __app.simulation.state?.scenario_id === 's04-hirtshals-ferries'")
             await expect(timed.locator('[data-timed-field="source_budget"]')).to_have_value("13")
+            await view("history")
             page.once("dialog", lambda dialog: dialog.accept())
             await dock.get_by_role("button", name="Discard exercise draft").click()
             await page.wait_for_function("() => __app.simulation.state?.phase === 'baseline'")
+            await view("experiments")
             await allocation.locator("summary").first.click()
             await allocation.get_by_role("button", name="Load allocation").click()
             await expect(allocation.locator('[data-network-field="source_budget"]')).to_have_value("15")

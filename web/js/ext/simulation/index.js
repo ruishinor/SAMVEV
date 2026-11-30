@@ -17,7 +17,9 @@ export function install(app) {
   let dock,scenario,identity,live,positions,selected,model,math,experiments,experimentUI,networkUI,timedUI,experimentState,advanced,loader,request=0,active=false,currentId=CATALOG[0].id,frameOnLoad=true;
   const storage="nordicciv.simulation.v1";
   const projection=projectionFrom(app.data.world);
-  let status,body,chooser,replay=null,replayTimer=null,replayView=null;
+  let status,body,chooser,workspaceNav,replay=null,replayTimer=null,replayView=null;
+  let workspace='guided';
+  const workspaces=[['guided','Exercise'],['experiments','Experiments'],['history','History & saves'],['sources','Method & sources']];
   const drafts=new Map();
   const baselines=new WeakMap();
   function baselineFor(s){if(!baselines.has(s))baselines.set(s,math.evaluate(s,"baseline"));return baselines.get(s);}
@@ -45,7 +47,7 @@ export function install(app) {
   function attachAdvanced(){
     if(!advanced){advanced=make('section',null);advanced.className='simulation-advanced';experimentUI.mountExperiment(advanced,scenario,identity,experimentState,previewChanged);networkUI.mountNetwork(advanced,scenario,identity,experimentState);timedUI.mountTimed(advanced,scenario,identity,experimentState);mountPassenger(advanced,scenario,identity,experimentState,p=>{if(!active||replay)return;if(p){experimentState.preview=null;const input=advanced?.querySelector("[data-experiment-preview]");if(input)input.value="";}experimentState.passengerPreview=p;app.requestDraw();});}
     if(advanced.parentNode!==dock)dock.append(advanced);
-    advanced.hidden=!!replay;
+    advanced.hidden=!!replay||workspace!=='experiments';
   }
   function showDraft(frameMap,restored){
     report((restored?'Exercise draft restored · ':'What-if scenario · ')+names[live.state.phase]);render();if(frameMap)frame();app.requestDraw();app.hash.soon();
@@ -56,8 +58,8 @@ export function install(app) {
   function refreshReplay(){replayView=replay?model.session(scenario,live.commands.slice(0,replay.index)):null;report(replay?"Watching recorded actions":"What-if scenario · "+names[live.state.phase]);render();app.requestDraw();}
   function advanceReplay(){if(!replay)return;replay.index=Math.min(live.commands.length,replay.index+1);if(replay.index===live.commands.length)replay.playing=false;refreshReplay();}
   function scheduleReplay(){clearTimeout(replayTimer);replayTimer=null;if(!replay?.playing)return;replayTimer=setTimeout(()=>{advanceReplay();scheduleReplay();},1000);}
-  function beginReplay(){if(!live?.commands.length)return;clearReplay();resetPreview();replay={index:0,playing:false};refreshReplay();body.querySelector('[data-sim-focus="replay-step"]')?.focus();}
-  function finishReplay(){clearReplay();refreshReplay();body.querySelector('[data-sim-focus="replay-start"]')?.focus();}
+  function beginReplay(){if(!live?.commands.length)return;workspace='guided';clearReplay();resetPreview();replay={index:0,playing:false};refreshReplay();body.querySelector('[data-sim-focus="replay-step"]')?.focus();}
+  function finishReplay(){clearReplay();refreshReplay();workspaceNav?.querySelector('[data-sim-view="guided"]')?.focus();}
   const stylesheet=document.createElement("link");stylesheet.rel="stylesheet";stylesheet.href=new URL("lab.css",import.meta.url);document.head.append(stylesheet);
   const button=app.ui.addTopButton({id:"btn-simulation",icon:"Σ",label:"Simulate",title:"Open Simulation Lab",onClick:()=>app.setMode(app.mode==="simulation"?null:"simulation")});
   const mobileNav=document.getElementById("mobile-nav");
@@ -99,33 +101,41 @@ export function install(app) {
     }catch(e){if(isCurrent(token)&&!controller.signal.aborted){report(e.message);btn(body,"Retry",()=>choose(id));}}finally{if(loader===controller)loader=null;}
   }
   function update(commands){if(!scenario)return;clearReplay();try{live=model.session(scenario,commands);resetPreview();report("What-if scenario · "+names[live.state.phase]);render();app.requestDraw();}catch(e){report(e.message);}}
-  function select(kind,id){selected={kind,id};render();app.requestDraw();}
+  function select(kind,id){selected={kind,id};workspace='guided';render();app.requestDraw();}
+  function applyWorkspace(){
+    for(const p of body.querySelectorAll('[data-sim-view-panel]'))p.hidden=p.dataset.simViewPanel!==workspace;
+    if(advanced)advanced.hidden=!!replay||workspace!=='experiments';
+    for(const b of workspaceNav.querySelectorAll('[data-sim-view]')){b.setAttribute('aria-pressed',String(b.dataset.simView===workspace));b.disabled=!!replay&&b.dataset.simView!=='guided';}
+  }
+  function switchWorkspace(id){if(replay||!workspaces.some(([key])=>key===id))return;workspace=id;applyWorkspace();dock.scrollTop=0;}
+  function panel(id){const p=make('section',null,body);p.dataset.simViewPanel=id;p.className='simulation-view';return p;}
   function render(){
     if(!active||!scenario||!live)return;
     const focus=document.activeElement?.dataset?.simFocus;
     body.replaceChildren();
     const s=scenario,view=displayed(),out=view.result,baseline=baselineFor(s),preview=experimentState.preview;
-    make("h3",s.title,body);
-    make("p",introductions[s.id]||"Explore how changes to selected services affect the available connections.",body);
+    const guided=panel('guided');
+    make("h3",s.title,guided);
+    make("p",introductions[s.id]||"Explore how changes to selected services affect the available connections.",guided);
     const origin=s.nodes.find(n=>n.id===s.geography.origin);
     const nodeName=id=>s.nodes.find(n=>n.id===id)?.name||id;
     const eventEdge=s.edges.find(e=>e.id===s.event.edge_id);
-    make("p","From "+(origin?.name||"Selected location")+" · "+out.destination_count+" selected destinations. Changed connection: "+nodeName(eventEdge.from)+" – "+nodeName(eventEdge.to)+".",body);
+    make("p","From "+(origin?.name||"Selected location")+" · "+out.destination_count+" selected destinations. Changed connection: "+nodeName(eventEdge.from)+" – "+nodeName(eventEdge.to)+".",guided);
     const dates=[...new Set([...(s.provenance.sources||[]),...(s.provenance.operator?[s.provenance.operator]:[])].map(x=>x.accessed).filter(Boolean))];
     const periods=[...new Set(s.edges.map(e=>e.source_period).filter(Boolean))];
-    make("p","Scenario assumptions, not live service conditions. Actual service availability and capacity are unavailable here. Estimated model costs in minutes; "+(dates.length?"source references checked "+dates.join(", "):"source date unavailable")+(periods.length?"; observed traffic period "+periods.join(", ")+" (not capacity)":"")+".",body);
+    make("p","Scenario assumptions, not live service conditions. Actual service availability and capacity are unavailable here. Estimated model costs in minutes; "+(dates.length?"source references checked "+dates.join(", "):"source date unavailable")+(periods.length?"; observed traffic period "+periods.join(", ")+" (not capacity)":"")+".",guided);
     const traced=activeGeometry();
-    make("p",traced?"This is a what-if scenario. Lines follow a published scheduled service pattern, not recorded travel. Model costs and closure assumptions are unchanged.":"This is a what-if scenario. Lines show schematic connections, not actual travel routes.",body);
-    if(experimentState.routeGeometry){const toggle=btn(body,"Schematic view",()=>{experimentState.schematic=!experimentState.schematic;render();app.requestDraw();});toggle.dataset.simFocus="route-view";toggle.setAttribute("aria-pressed",String(!!experimentState.schematic));if(traced){const p=make("p","Entur AS · F4 · scheduled 1 December 2026 · simplified to 50 m · ",body);const a=make("a","NLOD 2.0",p);a.href="https://data.norge.no/nlod/en/2.0";a.target="_blank";a.rel="noopener noreferrer";}}
-    const legend=make("p","Map: solid = unchanged or restored; short dashes = closed; long dashes = limited; dots = new path segment; × = no path to a selected destination. "+(traced?"Traced lines show a published scheduled pattern.":"Lines are schematic."),body);
-    legend.dataset.simulationLegend="";
+    make("p",traced?"This is a what-if scenario. Lines follow a published scheduled service pattern, not recorded travel. Model costs and closure assumptions are unchanged.":"This is a what-if scenario. Lines show schematic connections, not actual travel routes.",guided);
+    if(experimentState.routeGeometry){const toggle=btn(body,"Schematic view",()=>{experimentState.schematic=!experimentState.schematic;render();app.requestDraw();});toggle.dataset.simFocus="route-view";toggle.setAttribute("aria-pressed",String(!!experimentState.schematic));if(traced){const p=make("p","Entur AS · F4 · scheduled 1 December 2026 · simplified to 50 m · ",guided);const a=make("a","NLOD 2.0",p);a.href="https://data.norge.no/nlod/en/2.0";a.target="_blank";a.rel="noopener noreferrer";}}
+    const legend=make("p","Map: solid = unchanged or restored; short dashes = closed; long dashes = limited; dots = new path segment; × = no path to a selected destination. "+(traced?"Traced lines show a published scheduled pattern.":"Lines are schematic."),guided);
+    legend.className="simulation-note";legend.dataset.simulationLegend="";
     if(preview){
-      const p=make("p","Map only: experiment period "+preview.period+" · "+names[preview.phase]+" · "+nodeName(preview.destination)+" · "+cost(experimentState.result?.comparison?.[preview.phase]?.cost_min??null)+". The comparison below still shows the guided exercise.",body);
+      const p=make("p","Map only: experiment period "+preview.period+" · "+names[preview.phase]+" · "+nodeName(preview.destination)+" · "+cost(experimentState.result?.comparison?.[preview.phase]?.cost_min??null)+". The guided exercise comparison remains unchanged.",body);
       p.dataset.simulationPreviewNotice="";
     }
-    const actions=make("div",null,body);actions.className="chips";
+    const actions=make("div",null,guided);actions.className="chips simulation-actions";
     if(replay){
-      const controls=make("section",null,body);controls.className="simulation-replay";controls.setAttribute("aria-label","Replay controls");
+      const controls=make("section",null,guided);controls.className="simulation-replay";controls.setAttribute("aria-label","Replay controls");
       const progress=make("p","Replay: step "+replay.index+" of "+live.commands.length+" · "+names[view.state.phase],controls);progress.setAttribute("role","status");
       const row=make("div",null,controls);row.className="chips";
       const step=btn(row,"Step",()=>{replay.playing=false;clearTimeout(replayTimer);advanceReplay();});step.dataset.simFocus="replay-step";step.disabled=replay.index===live.commands.length;
@@ -139,52 +149,58 @@ export function install(app) {
       if(action!=="restart"&&live.commands.length>=model.MAX_ACTIONS)b.disabled=true;
     }
     btn(actions,"Frame map",frame);
-    make("h4","Compare with normal service",body);
-    make("p","Guided exercise: "+names[view.state.phase]+(replay?" · recorded step "+replay.index+" of "+live.commands.length:" · no simulated clock")+". "+({baseline:"No restriction applied.",closed:"The assumed closure remains in effect.",limited:"Partial service is assumed; normal service has not resumed.",restored:"Normal service is assumed restored."}[view.state.phase]),body);
-    const summary=make("p",baseline.reachable_count+"/"+baseline.destination_count+" → "+out.reachable_count+"/"+out.destination_count+" selected destinations reachable",body);
-    summary.dataset.simulationConsequence="";summary.setAttribute("aria-live","polite");
-    make("p","Only the listed destinations and connections are included, not regional accessibility.",body);
-    const list=make("ul",null,body);
+    // Keep primary controls before the longer explanatory material.
+    guided.insertBefore(actions,guided.children[2]||null);
+    make("h4","Compare with normal service",guided);
+    make("p","Guided exercise: "+names[view.state.phase]+(replay?" · recorded step "+replay.index+" of "+live.commands.length:" · no simulated clock")+". "+({baseline:"No restriction applied.",closed:"The assumed closure remains in effect.",limited:"Partial service is assumed; normal service has not resumed.",restored:"Normal service is assumed restored."}[view.state.phase]),guided);
+    const summary=make("p",baseline.reachable_count+"/"+baseline.destination_count+" → "+out.reachable_count+"/"+out.destination_count+" selected destinations reachable",guided);
+    summary.className="simulation-result-summary";summary.dataset.simulationConsequence="";summary.setAttribute("aria-live","polite");
+    make("p","Only the listed destinations and connections are included, not regional accessibility.",guided);
+    const list=make("ul",null,guided);
     for(const d of out.destinations){const row=make("li",null,list),n=s.nodes.find(n=>n.id===d.id),b=baseline.destinations.find(x=>x.id===d.id);
       const destButton=btn(row,n.name,()=>select("node",n.id));destButton.dataset.simFocus="destination:"+n.id;destButton.setAttribute("aria-pressed",String(selected?.kind==="node"&&selected.id===n.id));make("span"," "+cost(b.cost_min)+" → "+cost(d.cost_min),row);
       const outcome=make("div",pathOutcome(b,d),row);outcome.dataset.simulationPathOutcome=n.id;
       if(d.path_edge_ids?.length){const labels=d.path_edge_ids.map(id=>{const e=s.edges.find(e=>e.id===id);return e.connection_type==="transfer"?"assumed transfer ("+e.baseline_cost_min+" min)":s.nodes.find(n=>n.id===e.from).name+" – "+s.nodes.find(n=>n.id===e.to).name;});make("div","Path: "+labels.join(" · "),row);}
     }
-    for(const threshold of s.metrics.thresholds_min)make("p","Within "+threshold+" min: "+baseline.within_min[threshold]+" → "+out.within_min[threshold]+" of "+out.destination_count+" selected destinations",body);
-    make("p",s.metrics.cost_meaning,body);
-    make("h4","Inspect connections and locations",body);
-    const edges=make("div",null,body);edges.className="chips";
+    for(const threshold of s.metrics.thresholds_min)make("p","Within "+threshold+" min: "+baseline.within_min[threshold]+" → "+out.within_min[threshold]+" of "+out.destination_count+" selected destinations",guided);
+    make("p",s.metrics.cost_meaning,guided);
+    make("h4","Inspect connections and locations",guided);
+    const edges=make("div",null,guided);edges.className="chips";
     const edgeLabel=e=>s.nodes.find(n=>n.id===e.from).name+" – "+s.nodes.find(n=>n.id===e.to).name;
     for(const e of s.edges){const b=btn(edges,edgeLabel(e),()=>select("edge",e.id));b.dataset.simFocus="edge:"+e.id;b.setAttribute("aria-pressed",String(selected?.kind==="edge"&&selected.id===e.id));}
     for(const n of s.nodes.filter(n=>!n.physical_node_id)){const b=btn(edges,n.name,()=>select("node",n.id));b.dataset.simFocus="node:"+n.id;b.setAttribute("aria-pressed",String(selected?.kind==="node"&&selected.id===n.id));}
-    if(selected?.kind==="node"){const n=s.nodes.find(n=>n.id===selected.id);make("p",n.name+" · "+n.municipality_id+" · "+n.kind,body);const ref=experiments.sourceRecord(s,n);make("p","Source identity: "+ref.kind+" · "+ref.id,body);if(ref.path)make("p",ref.path,body);btn(body,"Explore municipality",()=>{const id=n.municipality_id;app.setMode(null);app.selectCity(id);});if(ref.url){const link=make("a","Coordinate source",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}
-    if(selected?.kind==="edge"){const e=s.edges.find(e=>e.id===selected.id),a=math.activeEdges(s,view.state.phase).find(x=>x.id===e.id);make("p","Exercise state: "+edgeLabel(e)+" · "+cost(e.baseline_cost_min)+" → "+(a?cost(a.cost_min):"Closed"),body);make("p",activeGeometry()?.edges.has(e.id)?"Published scheduled service pattern; visual only, not a physical routing graph.":"Schematic service connection; not physical routing topology.",body);for(const ref of experiments.edgeSources(s,e)){make("p",ref.kind+(ref.id?" · "+ref.id:""),body);if(ref.url){const link=make("a",ref.publisher||"Service reference",body);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}}
-    const history=make("details",null,body);history.open=experimentState.historyOpen??true;history.addEventListener("toggle",()=>{if(history.isConnected)experimentState.historyOpen=history.open;});make("summary","What happened ("+view.events.length+")",history);const log=make("ol",null,history);
+    if(selected?.kind==="node"){const n=s.nodes.find(n=>n.id===selected.id);make("p",n.name+" · "+n.municipality_id+" · "+n.kind,guided);const ref=experiments.sourceRecord(s,n);make("p","Source identity: "+ref.kind+" · "+ref.id,guided);if(ref.path)make("p",ref.path,guided);btn(body,"Explore municipality",()=>{const id=n.municipality_id;app.setMode(null);app.selectCity(id);});if(ref.url){const link=make("a","Coordinate source",guided);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}
+    if(selected?.kind==="edge"){const e=s.edges.find(e=>e.id===selected.id),a=math.activeEdges(s,view.state.phase).find(x=>x.id===e.id);make("p","Exercise state: "+edgeLabel(e)+" · "+cost(e.baseline_cost_min)+" → "+(a?cost(a.cost_min):"Closed"),guided);make("p",activeGeometry()?.edges.has(e.id)?"Published scheduled service pattern; visual only, not a physical routing graph.":"Schematic service connection; not physical routing topology.",guided);for(const ref of experiments.edgeSources(s,e)){make("p",ref.kind+(ref.id?" · "+ref.id:""),guided);if(ref.url){const link=make("a",ref.publisher||"Service reference",guided);link.href=ref.url;link.target="_blank";link.rel="noopener noreferrer";}}}
+    const historyPanel=panel('history');
+    const history=make("details",null,historyPanel);history.open=experimentState.historyOpen??true;history.addEventListener("toggle",()=>{if(history.isConnected)experimentState.historyOpen=history.open;});make("summary","What happened ("+view.events.length+")",history);const log=make("ol",null,history);
     for(const e of view.events)make("li",e.sequence+" · "+(e.type==="initialized"?"Scenario started":s.actions[e.type]||e.type)+" · "+names[e.phase],log);
     if(!replay){
-    const persistence=make("div",null,body);persistence.className="chips";
+    const persistence=make("div",null,historyPanel);persistence.className="chips";
     btn(persistence,"Save locally",async()=>{const token=request,snapshot=live;try{const d=await model.save(s,identity,snapshot.commands);localStorage.setItem(storage+":"+s.id,model.canonical(d));if(isCurrent(token))report(live===snapshot?"Exercise saved on this device.":"Earlier exercise state saved; your newer changes are still in the draft.");}catch(e){if(isCurrent(token))report("Save failed: "+e.message);}}).dataset.simFocus="save";
     btn(persistence,"Load saved",async()=>{const token=request,snapshot=live;try{const raw=localStorage.getItem(storage+":"+s.id);if(!raw||raw.length>65536)throw Error("No compatible saved exercise");const restored=await model.load(s,identity,JSON.parse(raw));if(isCurrent(token)){if(live===snapshot)update(restored.commands);else report("Exercise changed while loading; your draft was kept.");}}catch(e){if(isCurrent(token))report("Load failed: "+e.message);}}).dataset.simFocus="load";
     const replayButton=btn(persistence,"Replay",beginReplay);replayButton.disabled=!live.commands.length;replayButton.dataset.simFocus="replay-start";
     btn(persistence,"Export save",async()=>{const token=request;try{const d=await model.save(s,identity,live.commands);if(!isCurrent(token))return;const url=URL.createObjectURL(new Blob([model.canonical(d)],{type:"application/json"}));const a=make("a",null,document.body);a.href=url;a.download=s.id+".json";a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){if(isCurrent(token))report("Export failed: "+e.message);}});
-    const importLabel=make("label","Import save",body),input=make("input",null,importLabel);input.type="file";input.accept=".json,application/json";input.addEventListener("change",async()=>{const token=request,snapshot=live;try{const file=input.files[0];if(!file||file.size>65536)throw Error("Invalid or oversized save");const loaded=await model.load(s,identity,JSON.parse(await file.text()));if(isCurrent(token)){if(live===snapshot)update(loaded.commands);else report("Exercise changed while importing; your draft was kept.");}}catch(e){if(isCurrent(token))report("Import failed: "+e.message);}});
+    const importLabel=make("label","Import save",historyPanel),input=make("input",null,importLabel);input.type="file";input.accept=".json,application/json";input.addEventListener("change",async()=>{const token=request,snapshot=live;try{const file=input.files[0];if(!file||file.size>65536)throw Error("Invalid or oversized save");const loaded=await model.load(s,identity,JSON.parse(await file.text()));if(isCurrent(token)){if(live===snapshot)update(loaded.commands);else report("Exercise changed while importing; your draft was kept.");}}catch(e){if(isCurrent(token))report("Import failed: "+e.message);}});
     }
-    if(!replay){make("p","Restart resets exercise actions. Discard also clears unsaved analysis settings; saved copies stay on this device.",body);btn(body,"Discard exercise draft",discard).dataset.simFocus="discard";}
-    const details=make("details",null,body);details.open=!!experimentState.sourcesOpen;details.addEventListener("toggle",()=>{if(details.isConnected)experimentState.sourcesOpen=details.open;});make("summary","Sources and assumptions",details);
+    if(!replay){make("p","Restart resets exercise actions. Discard also clears unsaved analysis settings; saved copies stay on this device.",historyPanel);btn(historyPanel,"Discard exercise draft",discard).dataset.simFocus="discard";}
+    const sourcesPanel=panel('sources');
+    const details=make("details",null,sourcesPanel);details.open=true;details.addEventListener("toggle",()=>{if(details.isConnected)experimentState.sourcesOpen=details.open;});make("summary","Sources and assumptions",details);
     for(const a of s.assumptions)make("p",a,details);
     make("p","Source revision: "+s.baseline_source_revision,details);
     const seen=new Set();function sources(v){if(!v||typeof v!=="object")return;if(typeof v.url==="string"&&/^https:\/\//.test(v.url)&&!seen.has(v.url)){seen.add(v.url);const p=make("p",null,details),a=make("a",v.publisher||v.id||v.file||v.url,p);a.href=v.url;a.target="_blank";a.rel="noopener noreferrer";if(v.description||v.note)make("span"," — "+(v.description||v.note),p);}for(const x of Object.values(v))sources(x);}
     sources(s.provenance);
-    attachAdvanced();
-    if(focus){const candidate=[...body.querySelectorAll("[data-sim-focus]")].find(el=>el.dataset.simFocus===focus&&!el.disabled);const next=candidate||body.querySelector("[data-sim-focus=\"replay-end\"], [data-sim-action]:not(:disabled)")||status;next.focus({preventScroll:true});}
+    attachAdvanced();applyWorkspace();
+    if(focus){const candidate=[...body.querySelectorAll("[data-sim-focus]")].find(el=>el.dataset.simFocus===focus&&!el.disabled&&el.getClientRects().length);const next=candidate||[...body.querySelectorAll("[data-sim-focus=\"replay-end\"], [data-sim-action]:not(:disabled)")].find(el=>el.getClientRects().length)||workspaceNav.querySelector(`[data-sim-view="${workspace}"]`)||status;next.focus({preventScroll:true});}
   }
   function enter(){
-    active=true;button?.setAttribute("aria-pressed","true");mobileButton?.setAttribute("aria-pressed","true");app.nordic?.toggle(false);app.clearSelection();
+    active=true;workspace="guided";button?.setAttribute("aria-pressed","true");mobileButton?.setAttribute("aria-pressed","true");app.nordic?.toggle(false);app.clearSelection();
     dock=app.ui.dock("left",{width:390,label:"Simulation Lab"});dock.classList.add("simulation-dock");dock.replaceChildren();
     const h=make("header",null,dock);make("h2","Simulation Lab",h);btn(h,"Return to Explore",()=>{app.setMode(null);(mobileButton?.getClientRects().length?mobileButton:button)?.focus();});
     const label=make("label","Exercise ",h);label.className="simulation-chooser";chooser=make("select",null,label);
     for(const c of CATALOG){const o=make("option",c.title,chooser);o.value=c.id;}chooser.addEventListener("change",()=>choose(chooser.value));
-    status=make("p",null,dock);status.setAttribute("role","status");status.tabIndex=-1;body=make("section",null,dock);body.className="simulation-body";
+    workspaceNav=make("nav",null,h);workspaceNav.className="simulation-workspaces";workspaceNav.setAttribute("aria-label","Simulation workspace");
+    for(const [id,title] of workspaces){const b=btn(workspaceNav,title,()=>switchWorkspace(id));b.dataset.simView=id;b.setAttribute("aria-pressed",String(id===workspace));}
+    status=make("p",null,dock);status.className="simulation-status";status.setAttribute("role","status");status.tabIndex=-1;body=make("section",null,dock);body.className="simulation-body";
     choose(currentId,frameOnLoad);frameOnLoad=true;
   }
   function exit(){clearReplay();park();cancelLoad();active=false;request++;scenario=null;live=null;positions=null;selected=null;experimentState=null;advanced=null;button?.setAttribute("aria-pressed","false");mobileButton?.setAttribute("aria-pressed","false");dock?.classList.remove("simulation-dock");app.ui.undock("left");app.requestDraw();}
