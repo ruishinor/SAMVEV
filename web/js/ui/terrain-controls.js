@@ -1,5 +1,20 @@
 import { projectionFrom, lonLatToMap } from "../util/geo.js";
 
+const places = { oslo: [10.7522, 59.9139], lillestrom: [11.0492, 59.9559],
+  aurlandsvangen: [7.19, 60.906], aurland: [7.236, 60.909],
+  herning: [8.973, 56.139], "stockholm-nacka": [18.13, 59.32, 8], bergen: [5.3221, 60.393, 8],
+  "mons-klint": [12.5346, 54.9667, 8] };
+
+export function visitTerrainPlace(app, id, widthKm) {
+  const place = Object.hasOwn(places, id) ? places[id] : null;
+  if (!place) return;
+  const [lon, lat, defaultWidth] = place;
+  const point = lonLatToMap(projectionFrom(app.w), lon, lat);
+  const width = widthKm ?? defaultWidth;
+  app.setLens(null);
+  app.flyTo(point.x, point.y, width ? app.cam.w / width : app.cam.maxScale, 750);
+}
+
 function rendererLink(app, link, renderer) {
   const original = link.getAttribute("href");
   const update = () => {
@@ -67,18 +82,7 @@ export function installTerrainControls(app, renderer, host, buildingLayers, tran
     }
     app.invalidate();
   });
-  const places = { oslo: [10.7522, 59.9139], lillestrom: [11.0492, 59.9559],
-    aurlandsvangen: [7.19, 60.906], aurland: [7.236, 60.909],
-    herning: [8.973, 56.139], "stockholm-nacka": [18.13, 59.32, 8], bergen: [5.3221, 60.393, 8],
-    "mons-klint": [12.5346, 54.9667, 8] };
-  host.querySelector("#terrain-place").addEventListener("change", e => {
-    const place = places[e.target.value];
-    if (!place) return;
-    const [lon, lat, widthKm] = place;
-    const point = lonLatToMap(projectionFrom(app.w), lon, lat);
-    app.setLens(null);
-    app.flyTo(point.x, point.y, widthKm ? app.cam.w / widthKm : app.cam.maxScale, 750);
-  });
+  host.querySelector("#terrain-place").addEventListener("change", e => visitTerrainPlace(app, e.target.value));
   rendererLink(app, host.querySelector('a[href="?renderer=canvas"]'), "canvas");
   const update = () => {
     const s = renderer.stats(), t = s.tiles, water = s.waterTiles, cover = s.landCoverTiles, osm = herning?.stats();
