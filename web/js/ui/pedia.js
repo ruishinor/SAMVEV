@@ -34,7 +34,7 @@ export function initPedia(data) {
       covers the same ground area and the north is not stretched) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
       hexes, ${(data.world.grid.radius * Math.sqrt(3)).toFixed(1)} km across (${(2.598 * data.world.grid.radius ** 2).toFixed(0)} km² each).
       Each hex summarises the ~94 one-kilometre cells of the European reference grids inside it: EU-DEM elevation,
-      CORINE Land Cover 2018, Copernicus tree-cover density and the GEOSTAT population grid.</p>
+      CORINE Land Cover 2018, Copernicus tree-cover density and the ${data.world.population_spatial ? "2021 census" : "GEOSTAT"} population grid.</p>
       <p><b>Cities are municipalities</b> (kommune / kommun): the basic unit of local government and of official statistics in
       all three countries. Their banners sit on the main settlement. Clicking any land hex opens the municipality it belongs to.</p>
       <h4>Map data and definitions</h4>
@@ -113,10 +113,7 @@ export function initPedia(data) {
         adjusted for prices or purchasing power; read them within one country.</li>
       </ul>
       <h4>How population is shown on the map</h4>
-      <p>Every 1 km grid cell is assigned to the municipality polygon containing its centre (cells in the coastal fringe
-      outside simplified polygons go to the nearest municipality). A hex belongs to the municipality holding most of its land
-      cells. Hex population = Σ municipality population × that municipality's share of GEOSTAT 2018 grid population falling in
-      the hex; the sum over hexes equals the official total.</p>
+      ${data.world.population_spatial ? '<p>Published municipal totals are distributed using 2021 census grid weights. Owned land hexes and a separately attributed coastal or boundary remainder together conserve the municipal totals. Dashed outlines in the density lens mark source hexes, not individual settlements or additional residents. Historical estimates use the same spatial weights; missing comparable municipal totals are not zero.</p>' : '<p>Every 1 km grid cell is assigned to the municipality polygon containing its centre (cells in the coastal fringe outside simplified polygons go to the nearest municipality). A hex belongs to the municipality holding most of its land cells. Hex population uses GEOSTAT 2018 grid weights; the sum over hexes approximates the official total after rounding.</p>'}
       <h4>Geography: hexes, polygons and the landscape</h4>
       <p>Hexes are the unit of terrain statistics (93.5 km² each). Municipalities are drawn, selected and coloured from their
       own polygons (Kartverket, Valmyndigheten, DAGI), so a small municipality such as Frederiksberg, Solna or Utsira has

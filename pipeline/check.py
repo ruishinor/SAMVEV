@@ -26,6 +26,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from .build.yields import YIELDS
+from .core.population_spatial import validate_population_spatial
 from .core.paths import INTERIM, RAW, ROOT, WEB_DATA
 
 
@@ -124,7 +125,8 @@ def check_world(r, world):
     r.ok(700_000 < area < 900_000, f"world: {len(owned):,} Scandinavian land hexes ≈ {area:,.0f} km² (land of NO+SE+DK ≈ 774,000 km² + inland water)")
     bad = [i for i in owned if world["county"][i] < 0]
     r.ok(not bad, f"world: every Scandinavian land hex has a dominant municipality ({len(bad)} without)")
-    return sum(world["pop"])
+    spatial = world.get("population_spatial") or {}
+    return sum(world["pop"]) + sum(x["population"] for x in spatial.get("records", []) if x["year"] == 2026)
 
 
 def check_cities(r, cities, world, nation, states):
@@ -656,7 +658,10 @@ def main(argv=None):
     if any(x is None for x in (world, cities, nation, lenses, sources, states)):
         r.add("FAIL", "required data files missing; stopping")
         return _finish(r)
-    hex_pop = check_world(r, world)
+    spatial_errors = validate_population_spatial(world, cities, sources)
+    if "population_spatial" in world:
+        r.ok(not spatial_errors, "population spatial remainder: " + ("; ".join(spatial_errors) if spatial_errors else "schema, ledger and country totals conserved"))
+    hex_pop = check_world(r, world) if not spatial_errors else 0
     city_pop = sum(c["population"] for c in cities)
     dev = abs(hex_pop - city_pop) / city_pop
     r.ok(dev < 1e-4, f"dasymetric: hex population {hex_pop:,} vs municipal total {city_pop:,} (Δ {dev:.5%}, rounding only)")
