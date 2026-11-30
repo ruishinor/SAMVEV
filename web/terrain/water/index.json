@@ -265,6 +265,63 @@
           "sha256": "4325cb49c63bfdc6ca05c4511d97bb846aa3e984411404294774f063adeca115"
         }
       }
+    },
+    {
+      "id": "alesund",
+      "bounds": [
+        372.47999999999996,
+        1117.44,
+        387.84,
+        1132.8
+      ],
+      "sourceRecords": {
+        "åpentområde": 226,
+        "bymessigbebyggelse": 1,
+        "dyrketmark": 27,
+        "gravplass": 6,
+        "havflate": 31,
+        "industriområde": 1,
+        "innsjø": 11,
+        "innsjøregulert": 1,
+        "myr": 7,
+        "skog": 123,
+        "sportidrettplass": 13,
+        "steinbrudd": 1,
+        "tettbebyggelse": 26
+      },
+      "cells": {
+        "unknown": 1702975,
+        "land": 224130,
+        "sea": 431438,
+        "lake": 519,
+        "reservoir": 234
+      },
+      "stagedWithoutRecoveredClass": 0,
+      "recoveredWaterOutsideStaged": 0,
+      "acquisitionSha256": "606e1d9b2a353fbee699822093eb45b238bed77ffd57c85a42f4f08e2acf5310",
+      "stagedLayers": {
+        "water-area": {
+          "file": "water-area.geojson.gz",
+          "features": 16,
+          "bytes": 104627,
+          "uncompressedBytes": 266553,
+          "sha256": "accbc814e507b00731a2b1f93a675bce10d14b298390047458b07aea9c5b5a74"
+        },
+        "water-line": {
+          "file": "water-line.geojson.gz",
+          "features": 6,
+          "bytes": 6859,
+          "uncompressedBytes": 17123,
+          "sha256": "81ff6d2089b51d0d616a06dc19a370d841bc7368840be75632feaf4fb2eac3fe"
+        },
+        "water-line-visible": {
+          "file": "water-line-visible.geojson.gz",
+          "features": 6,
+          "bytes": 6851,
+          "uncompressedBytes": 17105,
+          "sha256": "7eaf13e5db6210490df962fb2ea14c4a8e7c075c1afa5c5d6f3243ce22584d54"
+        }
+      }
     }
   ],
   "tiles": [
@@ -1131,6 +1188,150 @@
       "path": "tiles/105-354-467967a71977.bin",
       "bytes": 10701,
       "sha256": "467967a7197713879118d48416ad7e45dfdffb1f6c6317d6c2d8407eda57efa9"
+    },
+    {
+      "level": 0,
+      "x": 97,
+      "y": 291,
+      "key": "0-97-291",
+      "path": "tiles/97-291-480811bb9702.bin",
+      "bytes": 17,
+      "sha256": "480811bb9702d31d50e22cf1b220e0caca9c2318b554a95f481133b4544f4241"
+    },
+    {
+      "level": 0,
+      "x": 98,
+      "y": 291,
+      "key": "0-98-291",
+      "path": "tiles/98-291-480811bb9702.bin",
+      "bytes": 17,
+      "sha256": "480811bb9702d31d50e22cf1b220e0caca9c2318b554a95f481133b4544f4241"
+    },
+    {
+      "level": 0,
+      "x": 99,
+      "y": 291,
+      "key": "0-99-291",
+      "path": "tiles/99-291-480811bb9702.bin",
+      "bytes": 17,
+      "sha256": "480811bb9702d31d50e22cf1b220e0caca9c2318b554a95f481133b4544f4241"
+    },
+    {
+      "level": 0,
+      "x": 100,
+      "y": 291,
+      "key": "0-100-291",
+      "path": "tiles/100-291-480811bb9702.bin",
+      "bytes": 17,
+      "sha256": "480811bb9702d31d50e22cf1b220e0caca9c2318b554a95f481133b4544f4241"
+    },
+    {
+      "level": 0,
+      "x": 97,
+      "y": 292,
+      "key": "0-97-292",
+      "path": "tiles/97-292-480811bb9702.bin",
+      "bytes": 17,
+      "sha256": "480811bb9702d31d50e22cf1b220e0caca9c2318b554a95f481133b4544f4241"
+    },
+    {
+      "level": 0,
+      "x": 98,
+      "y": 292,
+      "key": "0-98-292",
+      "path": "tiles/98-292-480811bb9702.bin",
+      "bytes": 17,
+      "sha256": "480811bb9702d31d50e22cf1b220e0caca9c2318b554a95f481133b4544f4241"
+    },
+    {
+      "level": 0,
+      "x": 99,
+      "y": 292,
+      "key": "0-99-292",
+      "path": "tiles/99-292-fb85095ab909.bin",
+      "bytes": 1148,
+      "sha256": "fb85095ab909a5861454988a97c066a3a7833ada977068fe277568f441593bf2"
+    },
+    {
+      "level": 0,
+      "x": 100,
+      "y": 292,
+      "key": "0-100-292",
+      "path": "tiles/100-292-832af3a6bd79.bin",
+      "bytes": 2646,
+      "sha256": "832af3a6bd79107dac663d45e127f2f1aa2c5df3d2d50bd6991009803d63c9dd"
+    },
+    {
+      "level": 0,
+      "x": 97,
+      "y": 293,
+      "key": "0-97-293",
+      "path": "tiles/97-293-cf1f67950af9.bin",
+      "bytes": 923,
+      "sha256": "cf1f67950af9fce011bbf62749de41988af37850bcf5830c5e83108506b432e7"
+    },
+    {
+      "level": 0,
+      "x": 98,
+      "y": 293,
+      "key": "0-98-293",
+      "path": "tiles/98-293-6f8d443a56da.bin",
+      "bytes": 3119,
+      "sha256": "6f8d443a56dad5ba8d8b9be00ce6c26f1f767597c5aecd3141f7e8afcf3dacb1"
+    },
+    {
+      "level": 0,
+      "x": 99,
+      "y": 293,
+      "key": "0-99-293",
+      "path": "tiles/99-293-7a72bd8027fc.bin",
+      "bytes": 3656,
+      "sha256": "7a72bd8027fc159bcc8491045768893fa230da947fb17385ec078af41f28ea3d"
+    },
+    {
+      "level": 0,
+      "x": 100,
+      "y": 293,
+      "key": "0-100-293",
+      "path": "tiles/100-293-94d3d44394f1.bin",
+      "bytes": 5532,
+      "sha256": "94d3d44394f15a6b4afcefd09bc33a0acffcbbc8c675fc0f30ec70ab3be0726c"
+    },
+    {
+      "level": 0,
+      "x": 97,
+      "y": 294,
+      "key": "0-97-294",
+      "path": "tiles/97-294-83f777ee436f.bin",
+      "bytes": 350,
+      "sha256": "83f777ee436f40a597e7b1f94439a529464536cab63e97115e7919d6616a2a2f"
+    },
+    {
+      "level": 0,
+      "x": 98,
+      "y": 294,
+      "key": "0-98-294",
+      "path": "tiles/98-294-a531c7679e69.bin",
+      "bytes": 983,
+      "sha256": "a531c7679e6909f5fa78d86671d90b41a2db6dd6bbd0e030e6cf5ede28ab7d90"
+    },
+    {
+      "level": 0,
+      "x": 99,
+      "y": 294,
+      "key": "0-99-294",
+      "path": "tiles/99-294-eb9d67cf7181.bin",
+      "bytes": 1100,
+      "sha256": "eb9d67cf7181bdd4b405514b60e68e41d422894ca2ee2e93161bf7abf3c1122e"
+    },
+    {
+      "level": 0,
+      "x": 100,
+      "y": 294,
+      "key": "0-100-294",
+      "path": "tiles/100-294-9ca09585382e.bin",
+      "bytes": 4184,
+      "sha256": "9ca09585382e0c5f9078f8dbba28bc8e5de295b853f8fee7df98f74c276c8606"
     }
   ]
 }

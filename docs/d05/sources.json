@@ -76,6 +76,13 @@
       "bounds": [391.68, 1347.84, 407.03999999999996, 1363.2],
       "country": "NO",
       "usePermanentWater": true
+    },
+    {
+      "id": "alesund",
+      "name": "Ålesund",
+      "bounds": [372.47999999999996, 1117.44, 387.84, 1132.8],
+      "country": "NO",
+      "usePermanentWater": true
     }
   ],
   "sources": {

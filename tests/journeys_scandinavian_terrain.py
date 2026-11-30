@@ -27,6 +27,7 @@ async def run(browser, url, ok, errors, out):
             ("stockholm-nacka", [1013.9504, 1505.8907], [18.087, 59.3266], [18.10, 59.323], 50),
             ("bergen", [304.0979, 1350.8741], [5.315, 60.399], [5.3221, 60.393], 50),
             ("eidfjord", [400.7599, 1355.7820], [7.07323793, 60.46972853], [7.07409936, 60.46697878], 50),
+            ("alesund", [381.1977, 1127.5779], [6.15545535, 62.47389046], [6.15894082, 62.47402255], 50),
             ("mons-klint", [677.4852, 1991.3890], [12.557, 54.967], [12.5346, 54.9667], 10),
         ]
         for place, center, wet, dry, code in places:
@@ -38,12 +39,15 @@ async def run(browser, url, ok, errors, out):
             await settle(page)
             await page.wait_for_function("window.__app.terrain.stats().worldCoverWaterBytes > 0")
             points = [wet, dry]
-            if place in ("bergen", "eidfjord"):
+            typed_water = place in ("bergen", "eidfjord", "alesund")
+            if typed_water:
                 await page.wait_for_function("() => __app.terrain.stats().waterTiles.active > 0 && !__app.terrain.stats().waterTiles.pending")
             if place == "bergen":
                 points.append([5.2799587155, 60.4089841267])
             if place == "eidfjord":
                 points.append([7.0929079, 60.45754459])
+            if place == "alesund":
+                points.append([6.13496664, 62.48805908])
             samples = await page.evaluate("""async points => {
                 const {lonLatToMap, projectionFrom} = await import('./js/util/geo.js');
                 return points.map(ll => {
@@ -52,11 +56,11 @@ async def run(browser, url, ok, errors, out):
                 });
             }""", points)
             water, land = samples[:2]
-            expected_source, expected_type = ("kartverket-n50", "sea") if place in ("bergen", "eidfjord") else ("esa-worldcover", "water")
+            expected_source, expected_type = ("kartverket-n50", "sea") if typed_water else ("esa-worldcover", "water")
             assert water["waterType"] == expected_type and water["coverObservation"]["code"] == 80, samples
             assert water["classificationSource"] == expected_source and water["coverage"] > 0, samples
             assert land["kind"] == "land" and land["landCover"]["code"] == code and land["coverage"] > 0, samples
-            if place == "bergen":
+            if place in ("bergen", "alesund"):
                 uncovered = samples[2]
                 assert uncovered["classificationSource"] == "esa-worldcover" and uncovered["waterType"] == "water", samples
             if place == "eidfjord":

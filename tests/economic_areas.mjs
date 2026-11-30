@@ -13,5 +13,6 @@ test("economic source assets preserve hashes, classes and source identities",asy
   const d=await decodeEconomicTile(Uint8Array.from(b).buffer,t,i);assert.equal(d.vertices,t.vertices);
   for(const f of d.features)kinds.add(f.kind);}
  assert.equal(["oslo-lillestrom","aurland","herning"].reduce((sum,pilot)=>sum+bytesByPilot.get(pilot),0),169287);
- assert.equal(bytesByPilot.get("bergen"),23978);assert.equal(bytesByPilot.get("eidfjord"),7496);assert.equal(kinds.size,5);
+ assert.equal(bytesByPilot.get("bergen"),23978);assert.equal(bytesByPilot.get("eidfjord"),7496);
+ assert.equal(bytesByPilot.get("alesund"),4513);assert.equal(kinds.size,5);
 });

@@ -34,6 +34,13 @@ SPECS = {
         "licence": "CC BY 4.0",
         "roles": {"road", "ferry", "quay"},
     },
+    "n50-alesund": {
+        "pilot": "alesund",
+        "revision": "sha256:adbe6849c6ff63c2c2e03a71f15ccb6a9e1cb2c6853151a4bbe1ebe11564b291",
+        "path": "data/prepared/alesund",
+        "licence": "CC BY 4.0",
+        "roles": {"road", "ferry", "quay", "floating-pier"},
+    },
     "osm": {
         "pilot": "herning",
         "revision": "c1b72f571972bfd37fa139605a50414f9970ca5e",
