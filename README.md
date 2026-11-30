@@ -1,20 +1,91 @@
-# Samvev — Scandinavia as a strategy game, built from real data
+# Samvev — explore how society connects
 
-Samvev, formerly NordicCiv. The repository and deployment identifiers remain unchanged for continuity.
+Samvev is an interactive map inspired by strategy games. It brings together real geographical and statistical data so that people can explore places and understand the systems that connect them.
 
-**Version 0.5.0** (see `VERSION`, `docs/VERIFICATION.md` for release test results, `docs/LEDGER.md` for the
-requirement-by-requirement status).
+**Why Samvev?** The name brings together the Norwegian ideas *sam* (together) and *vev* (weave or fabric). It describes society as many things woven together: people, places, nature, resources, infrastructure and the connections between them. The name reflects the direction of the project beyond its original name, NordicCiv.
 
-Norway, Sweden and Denmark drawn like a turn-based 4X strategy map. Every hex, municipality, yield, resource and
-wonder comes from public data — EU-DEM and CORINE on a 1 km grid, the municipal statistics of Statistics Norway,
-Statistics Sweden and Statistics Denmark, Eurostat, the Norwegian Offshore Directorate, the Geological Survey of Sweden,
-Natural Earth and Wikidata — and every number says what it measures, where it came from and at what resolution.
+[Explore Samvev](https://nordicciv-web.vercel.app/) · [Source repository](https://github.com/ruishinor/SAMVEV)
 
-Explore your hometown, see what stands out, compare it with nearby municipalities,
-press **Discover** for a surprising fact or follow a short journey through Norwegian hydropower, Swedish industrial
-towns, Danish farmland, commuting connections or the Øresund. Save places to return to later. Collapse the minimap or municipality details to see more of the map. Turn on Wonders & landmarks in Map layers when you want to explore those sites.
+## The problem
 
-## What's in it
+Geographical information and statistics are often spread across many sources and presented in different formats. It can be difficult to compare places, see what makes them different or understand how geography, population, economic activity and infrastructure relate to each other.
+
+I wanted to make that information easier to explore without removing the context that makes it meaningful.
+
+## Who it is for
+
+Samvev is for curious people, students and others interested in geography, society and how different systems interact. It is an exploratory and educational project, not an official geographic information system or a tool for emergency decisions.
+
+## What works today
+
+- Explore Norway, Sweden and Denmark through an interactive map, with municipality and regional profiles, population, industry, economic figures and land-cover information.
+- Compare municipalities, filter and examine statistical data, change map layers and follow guided discoveries.
+- Explore selected environmental, transport and public-resource information, with source references and limitations.
+- View the landscape at different scales. Detailed geography is being integrated in selected areas; coverage varies.
+- Use the integrated Simulation Lab to explore bounded, hypothetical scenarios. The models use explicit assumptions and keep simulated results separate from observed data.
+
+The feature inventory below and the [methodology](docs/METHODOLOGY.md) explain the coverage and definitions. Features in newer source revisions may not yet be present in the hosted version.
+
+## How it works
+
+A Python pipeline downloads and processes published datasets, records their sources and checks the prepared files. The web application uses JavaScript and a strategy-game-inspired map engine to present the data.
+
+```text
+Published data sources
+        |
+        v
+Python: collect, clean, transform and validate
+        |
+        v
+Prepared data and source records
+        |
+        +--> Interactive map, comparisons and statistics
+        +--> Separate hypothetical simulation models
+```
+
+The browser application uses prepared files rather than fetching every statistical source during a visit. Simulation results do not replace observed data. See [data contracts](docs/DATA_CONTRACTS.md) and the repository structure below.
+
+## My contribution
+
+I set the direction for the Scandinavian adaptation, choose which questions and data sources to explore, develop the requirements and shape the interface and user experience. My background in societal safety, analysis and preparedness informs my interest in how societal systems are connected.
+
+I direct AI-assisted implementation and review the results, including how information is explained, where assumptions are made and what limitations need to be visible.
+
+## Development approach
+
+Samvev builds on Andrej Karpathy's MIT-licensed usaciv map engine. The Scandinavian data pipeline, new views and additional features extend that foundation. The project involves substantial AI-assisted development, alongside existing libraries, public datasets and documented source methods.
+
+I work with small changes, explicit data definitions, repeatable checks and browser tests. This project is also part of my ongoing learning in software development; the size of the implementation does not imply that I wrote or independently mastered every part.
+
+## Testing
+
+The rebrand candidate in [PR #79](https://github.com/ruishinor/SAMVEV/pull/79) passed [hosted validation](https://github.com/ruishinor/SAMVEV/actions/runs/46347123752) on 30 November 2026: 137 unit tests, 88 browser journeys and built-data/environmental checks. The later Explore release also passed [CI](https://github.com/ruishinor/SAMVEV/actions/runs/46352828714); its production branding was verified at the page-markup level.
+
+These are dated snapshots, not a claim that all later changes or data sources were independently validated. The repository includes unit tests, data checks, browser journeys, visual comparisons and performance scripts. Full raw-source reconstruction depends on access to the original downloads. See [verification history](docs/VERIFICATION.md) and [Actions](https://github.com/ruishinor/SAMVEV/actions).
+
+## Limitations
+
+- Source coverage, dates, geographical resolution and statistical definitions vary. Missing data is not the same as zero.
+- Some figures are estimates; comparisons depend on compatible definitions and boundaries. Illustrative terrain is not a precise representation of individual real-world features.
+- Detailed local coverage is incomplete. The map is not intended for navigation or emergency decisions.
+- Simulation exercises use bounded hypothetical models; they are not forecasts or operational assessments.
+- Third-party data keeps its own licence and attribution requirements. The MIT software licence does not grant rights to separately licensed material.
+
+See [limitations](docs/LIMITATIONS.md), [sources and licences](docs/SOURCES.md) and [Simulation Lab documentation](docs/SIMULATION_LAB.md).
+
+## What I learned
+
+Samvev gives me a practical way to develop my understanding of data pipelines, coordinate systems, data validation and the separation of data from the interface. It also helps me explore how design choices affect whether people understand what a number means, especially when it is estimated or incomplete. I am learning how to keep a growing system understandable and testable as new features are added.
+
+## Explore
+
+- [Public demo](https://nordicciv-web.vercel.app/) — the existing deployment address; Samvev branding was previously verified there.
+- [Methodology](docs/METHODOLOGY.md), [data contracts](docs/DATA_CONTRACTS.md), [sources](docs/SOURCES.md), [limitations](docs/LIMITATIONS.md) and [verification history](docs/VERIFICATION.md).
+- [Simulation Lab](docs/SIMULATION_LAB.md), [version file](VERSION) and [requirements ledger](docs/LEDGER.md).
+
+The technical reference below preserves the existing detailed feature descriptions, setup, commands and licence notices. Some figures describe earlier release snapshots; check the current data and source records for later changes.
+
+## Technical reference — feature inventory
 
 - **The map.** A continuous painted landscape — CORINE land cover, Copernicus tree cover and a multidirectional EU-DEM
   hillshade on a 0.5 km image, coasts from the municipal polygons, a sea from Natural Earth depth bands — with 40,828
@@ -124,7 +195,7 @@ them with `tools/relay.js` (the SSB, SCB, DST, Eurostat, Wikidata, Sodir and SGU
 `"via": "browser-relay"` in the manifest. The URLs and query bodies are the same either way; they live in
 `pipeline/sources/`.
 
-## How it works
+## Repository structure and data pipeline
 
 ```
 pipeline/
