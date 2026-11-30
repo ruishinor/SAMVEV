@@ -4,7 +4,7 @@ Samvev is an interactive map inspired by strategy games. It brings together real
 
 **Why Samvev?** The name brings together the Norwegian ideas *sam* (together) and *vev* (weave or fabric). It describes society as many things woven together: people, places, nature, resources, infrastructure and the connections between them. The name reflects the direction of the project beyond its original name, NordicCiv.
 
-[Explore Samvev](https://nordicciv-web.vercel.app/) · [Source repository](https://github.com/ruishinor/SAMVEV)
+[Explore Samvev](https://samvev-web.vercel.app/) · [Source repository](https://github.com/ruishinor/SAMVEV)
 
 ## The problem
 
@@ -75,7 +75,7 @@ I am learning how geographical and statistical data can be brought together, how
 
 ## Explore
 
-- [Public demo](https://nordicciv-web.vercel.app/) — the existing deployment address; Samvev branding was previously verified there.
+- [Public demo](https://samvev-web.vercel.app/) — the current Vercel project domain; the older deployment address is retained in historical records.
 - [Methodology](docs/METHODOLOGY.md), [data contracts](docs/DATA_CONTRACTS.md), [sources](docs/SOURCES.md), [limitations](docs/LIMITATIONS.md) and [verification history](docs/VERIFICATION.md).
 - [Simulation Lab](docs/SIMULATION_LAB.md), [version file](VERSION) and [requirements ledger](docs/LEDGER.md).
 
@@ -216,8 +216,8 @@ tools/        relay.js and bridge.py (browser relay), preview.py, shot.py
 ```
 
 The data engine knows nothing about the game presentation: `web/data/*.json` is a documented, machine-readable
-export (see `docs/DATA_CONTRACTS.md`) that the Explore/Analyze modes consume, and that a future Simulate mode or another
-interface can consume too. A simulation would add its own files and must never overwrite observed values.
+export (see `docs/DATA_CONTRACTS.md`) that the Explore/Analyze modes consume, and that Simulation Lab and other
+interfaces can consume too. Simulation Lab uses separate scenario files and models; simulated results do not overwrite observed values.
 
 ## Map data and definitions
 
