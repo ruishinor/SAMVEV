@@ -61,6 +61,15 @@ export function buildJourneys(data) {
     city:p.city,lens:"urban_growth",text:int(p.value)+" one-kilometre cells in the displayed hexes changed to built-up, industrial, mining or transport land between 1990 and 2018.",
     source:"CORINE 1990 and 2018 · mapped cells, not a yearly history"
   })));
+  const coast = [
+    {city: "NO-4601", terrain: "bergen", widthKm: 8,
+      text: "Bergen’s quays line both sides of the harbour, and the railway reaches the city centre. The Economy tab shows jobs by sector for the whole municipality.",
+      source: "Kartverket N50 Kartdata · Bergen municipality extract", sourceHref: "terrain/sources.html#bergen"},
+    {city: "NO-4641", terrain: "aurlandsvangen", widthKm: 4,
+      text: "Aurlandsvangen sits between the fjord and steep slopes. The elevation grid shows those slopes, and the shoreline and streams come from the topographic map.",
+      source: "Copernicus GLO-30 and Kartverket N50", sourceHref: "terrain/sources.html"},
+  ];
+  add("harbour-and-fjord", "From Bergen harbour to Aurlandsfjord", coast.filter(stop => byId.has(stop.city)));
   return routes;
 }
 
