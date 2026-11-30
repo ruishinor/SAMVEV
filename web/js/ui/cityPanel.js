@@ -139,7 +139,9 @@ export function openCityPanel(city, ctx) {
   const growth = fin(city.growth)
     ? ` · <span class="growth ${city.growth >= 0 ? "up" : "down"}" title="Population change ${gy.join("–")} on the same territory (national registers)">${city.growth >= 0 ? "▲" : "▼"} ${Math.abs(city.growth * 100).toFixed(1)}% <span class="since">since ${gy[0]}</span></span>`
     : ` · <span class="muted" title="${esc(city.growth_note || "")}">no comparable ${gy[0]} figure <button class="link" data-cptab-go="Society">why?</button></span>`;
+  const remainder = w.populationSpatial?.byMunicipality.get(city.id) || 0;
   const head = `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <b>${int(city.population)}</b> residents <span class="muted">(1 Jan ${nation.year})</span>${sourceLink(popRef, "Population source")}${growth}${sourceLink(popRef, "Population change source", `Calculated from population figures for ${gy.join(" and ")} on comparable municipal boundaries.`)}</div>
+    ${remainder ? `<p class="muted small">${int(remainder)} of these residents are estimated in coastal or boundary hexes outside the owned-hex density layer. They are already included above.</p>` : ""}
     <div class="cp-pop">${icon("y-production", "🏢", { size: 14 })} <b>${int(city.jobs_total)}</b> jobs located here
     <span class="muted">(place of work, 2024 · ${fin(city.jobs_per_100) ? Math.round(city.jobs_per_100) : "–"} per 100 residents)</span>${sourceLink(jobsRef, "Jobs and jobs per 100 residents source", "Jobs per 100 residents uses the population figure above.")}</div>`;
 

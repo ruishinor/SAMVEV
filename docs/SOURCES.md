@@ -19,7 +19,7 @@ Generated from `web/data/sources.json` (the same list the Almanac shows). Each s
 | `sodir` | Norwegian Offshore Directorate FactPages and FactMaps: oil and gas fields and production | Sokkeldirektoratet (Norwegian Offshore Directorate) | NLOD 2.0 (Norwegian Licence for Open Government Data) | oil and gas resources, petroleum production | 3 |
 | `sgu` | SGU Mineral resources database (mines, quarries and deposits) | Sveriges geologiska undersökning (Geological Survey of Sweden) | CC0 1.0 (SGU open data) | mines and mineral deposits | 2 |
 | `links` | Fixed links (Wikidata) and main-port freight (Eurostat) | Wikidata contributors; Eurostat | CC0 1.0 (Wikidata); CC BY 4.0 (Eurostat) | engineering wonders, port size | 2 |
-| `camera_uplinks` | Public camera uplinks (links to providers' public webcam pages) | CamStreamer (public camera map), Panomax (public camera search), WebcamCollections (public webcam map), SkylineWebcams and operators' own pages (links only), Wikidata (place coordinates); selection by NordicCiv | Facts and links only (names, positions, page addresses as published, with attribution); Wikidata CC0. No camera images or streams are copied. | Camera uplinks layer, municipality panel, Discover | 7 |
+| `camera_uplinks` | Public camera uplinks (links to providers' public webcam pages) | CamStreamer (public camera map), Panomax (public camera search), WebcamCollections (public webcam map), SkylineWebcams and operators' own pages (links only), Wikidata (place coordinates); selection by Samvev | Facts and links only (names, positions, page addresses as published, with attribution); Wikidata CC0. No camera images or streams are copied. | Camera uplinks layer, municipality panel, Discover | 7 |
 | `dsb_shelters` | Tilfluktsrom – Offentlige (public shelters) | Direktoratet for samfunnssikkerhet og beredskap (DSB); WFS hosted by Kartverket (Geonorge) | NLOD 1.0 (Norwegian Licence for Open Government Data) | public shelters layer, municipal shelter summary, Council: civil preparedness notes | 4 |
 
 ### Added in v0.2
@@ -58,7 +58,7 @@ The [terrain source page](../web/terrain/sources.html) lists the sources and cov
 - Attribution (in the data, the card and the Almanac): camera names, positions and pages as published by CamStreamer
   and the camera owners, Panomax, WebcamCollections, SkylineWebcams and the operators named on each camera; place
   coordinates from Wikidata (CC0). Pictures belong to their publishers and are not reproduced.
-- Terms: none of the providers' pages publishes terms that restrict linking to its public camera pages; NordicCiv only
+- Terms: none of the providers' pages publishes terms that restrict linking to its public camera pages; Samvev only
   links (no framing, embedding, hot-linking or copying of images or streams) and uses a reviewed subset of each
   listing, never a provider's catalogue as a whole. WebcamCollections publishes no terms of use; Panomax and CamStreamer
   pages are their public galleries.
@@ -77,3 +77,8 @@ The source registry is not a commercial clearance certificate. The exact publish
 | OSM and Overture ODbL | See terrain source documentation and separate OSM/Overture databases. | Check visible attribution at every relevant map layer and access to the corresponding derivative database; keep source-specific terms separate from MIT. |
 
 This review updates licence descriptions only; existing numerical and geographic outputs are unchanged. No rights clearance, source replacement, or finding of actual unlawful redistribution is asserted. The public educational application is not certified for commercial reuse. Avoid expanding distribution of unresolved inputs pending review.
+
+
+### Official census population replacement (opt-in intake)
+
+The official Eurostat Census 2021 V3 archive (European Commission – Eurostat/GISCO, CC BY 4.0) is separately registered as `census_population_2021`. Explicit `python -m pipeline fetch census_population_2021` and `python -m pipeline process census_population_2021 --strict` retrieve and process the pinned archive; ordinary fetch/process/all do not implicitly download it. Processing verifies the original archive and publisher metadata, preserves ETRS89-LAEA lower-left metre coordinates, confidential and unavailable codes, all reporting-country tags and separate unallocated rows. The normalized interim NPZ is a candidate source, not a published map. The catalogue records it only once the world uses the corresponding source identifier. No change to existing terrain inputs or map origin is implied.

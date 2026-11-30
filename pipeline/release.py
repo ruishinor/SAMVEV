@@ -171,7 +171,7 @@ def main(argv):
     report = (ROOT / "docs" / "CHECK_REPORT.txt").read_text()
     bj, uj = (json.loads((evidence / n).read_text()) for n in ("browser.json", "unit.json"))
     manifest_doc = {
-        "name": "NordicCiv", "version": version, "built": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "name": "Samvev", "version": version, "built": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "git_commit": _git("rev-parse", "HEAD") or None, "git_describe": _git("describe", "--tags", "--always") or None,
         "candidate": {"id": cand["id"], "parts": cand["parts"], "counts": cand["counts"]}, "data_hash": data_hash(),
         "environment": _env(),
