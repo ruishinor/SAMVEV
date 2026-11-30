@@ -153,3 +153,13 @@ Chromium reported a 16.7 ms median between animation frames. The 95th percentile
 in the integrated preview, with the slowest interval at 133.3 ms. Decide again after matched 10-second pans at
 2 km and 10 km on a hardware-accelerated desktop and a physical phone. Compare the 95th-percentile frame interval
 against the previous WebGL preview, verify the phone’s controls and test a cold-load failure before changing the default.
+
+## Bergen close-view comparison
+
+In headless Chromium on Windows with the SwiftShader renderer, a matched 1440 × 900 view at 24° tilt showed
+the detailed shoreline, quay shapes and separate road and rail lines. At 10 km, median redraw time rose from
+95.0 to 116.1 ms. At 2 km it rose from 84.6 to 96.5 ms. The 95th-percentile drag interval stayed near 16.8 ms.
+The slowest interval rose from 200 to 250 ms at 10 km and from 100 to 117 ms at 2 km.
+The renderer accounted for a peak of 6.06 MB of decoded Bergen transport tiles and 1.79 MB of decoded N50 water
+tiles. The active encoded transport tiles totalled 875 kB at 10 km and 433 kB at 2 km. These measurements come
+from the software renderer. Hardware-accelerated desktop and physical phone timings remain unmeasured.

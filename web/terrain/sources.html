@@ -19,9 +19,9 @@ put these measurements into NordicCiv’s existing map projection. The output do
 <a href="https://kartkatalog.geonorge.no/metadata/uuid/ea192681-d039-42ec-b1bc-f3ce04c189ac">Kartverket N50 Kartdata</a>
 for sea, lakes, reservoirs, rivers and streams. The polygons were cropped, reprojected and sampled on a 10 m grid.
 Stream lines use the cropped source geometry. Inland water follows the Copernicus elevation grid.
-At the same scale, Stockholm–Nacka, Bergen and Møns Klint use the permanent-water class from ESA WorldCover 2021.
-This shows mapped permanent water without distinguishing sea, lakes or rivers. Herning, wider views and places
-without detailed water samples use the existing map.</p>
+At the same scale, Bergen uses N50 where the municipality extract covers the map and ESA WorldCover 2021 elsewhere in the pilot.
+Stockholm–Nacka and Møns Klint also use WorldCover. Its permanent-water class groups sea, lakes and rivers together.
+Herning, wider views and places without detailed water samples use the existing map.</p>
 <p>Kartverket, N50 Kartdata, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
 <a href="water/index.json">Water tile index and coverage</a>.</p>
 <h2>Land cover</h2>
@@ -37,6 +37,9 @@ encoded on the NordicCiv grid. <a href="landcover/index.json">Land cover tile in
 <p>At widths of 3 km or less, Herning shows declared agricultural field boundaries from <a href="https://arealdata.miljoeportal.dk/datasets/urn:dmp:ds:marker-2026">SGAV / LandbrugsGIS Marker 2026</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. These boundaries do not identify ownership or current crops. WorldCover 2021 still supplies the underlying land-cover material. <a href="landscape/index.json">Landscape coverage, source classes and tile checksums</a>.</p>
 <h2>Buildings in Oslo–Lillestrøm</h2>
 <p>At close zoom, mapped building areas and points from <a href="https://kartkatalog.geonorge.no/metadata/uuid/ea192681-d039-42ec-b1bc-f3ce04c189ac">Kartverket N50 Kartdata</a> show the layout of settlements. N50 is a 1:50,000 map; its building areas are generalized and it does not provide building heights. Roof-edge records are kept in the tiles but not drawn. Building coverage is incomplete. Kartverket N50 Kartdata, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; cropped, projected and tiled. <a href="buildings/n50/index.json">Building tile index</a>.</p>
+<h2 id="bergen">Bergen harbour and city centre</h2>
+<p>The Bergen municipality extract adds mapped shorelines, buildings, roads, rail, harbour features and selected industrial areas and quarries. The extract covers about 180 km² of the 236 km² pilot area. The building shapes are simplified. Ferry lines show mapped routes. <a href="https://kartkatalog.geonorge.no/metadata/uuid/ea192681-d039-42ec-b1bc-f3ce04c189ac">Kartverket N50 Kartdata</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The data was cropped, projected and tiled.</p>
+<p><a href="buildings/n50/bergen/index.json">Bergen building tile index</a> · <a href="transport/n50-bergen/index.json">Bergen transport tile index</a> · <a href="https://github.com/ruishinor/nordicciv/blob/main/data/prepared/bergen/source-manifest.json">Coverage and source file details</a>.</p>
 <h2>Buildings in Herning</h2>
 <p>At widths of 3 km or less, Herning uses mapped building outlines from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, snapshot 28 November 2026. The outlines are cropped, reprojected and tiled. They are not a complete building inventory and do not include measured heights. The Herning database is separate from the Norwegian N50 data and is available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License 1.0 (ODbL)</a>.</p>
 <p><a href="buildings/osm/herning/index.json">Herning tile index and checksums</a> · <a href="buildings/osm/herning/source/features.geojson.gz">Source-derived GeoJSON database</a> · <a href="https://github.com/ruishinor/nordicciv/tree/main/web/terrain/buildings/osm/herning">Download the complete tiled database and source records from GitHub</a>.</p>
