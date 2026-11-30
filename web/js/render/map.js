@@ -274,6 +274,24 @@ export function drawStatic(ctx, vp, w, opts) {
 
   // 6. City tiles.
   lap("rivers+borders");
+  // Outline source hexes separately from the owned-land density colour scale.
+  if (opts.lens?.id === "density" && w.populationSpatial) {
+    ctx.save();
+    ctx.strokeStyle = "#f3d18a";
+    ctx.lineWidth = Math.max(1.5 / s, R * 0.08);
+    ctx.setLineDash([Math.max(2 / s, R * 0.18), Math.max(2 / s, R * 0.12)]);
+    for (const h of cells) {
+      if (!w.populationSpatial.byHex.has(h)) continue;
+      const x = grid.cx(h), y = grid.cy(h);
+      ctx.beginPath();
+      for (let k = 0; k < grid.corners.length; k++) {
+        const [dx, dy] = grid.corners[k];
+        if (k === 0) ctx.moveTo(x + dx, y + dy); else ctx.lineTo(x + dx, y + dy);
+      }
+      ctx.closePath(); ctx.stroke();
+    }
+    ctx.restore();
+  }
   upTo(Z.CITIES);
   if (terrainGround && !opts.lens && opts.transportTiles && opts.app?.mapArt?.on) opts.transportTiles.draw(ctx,vp,opts.app.mapArt.on);
   if (!terrainGround || (vp.widthKm ?? vp.cssW / s) > 30) drawCityTiles(ctx, w, Rpx, s, lod, opts.selectedCity || null, vp);
