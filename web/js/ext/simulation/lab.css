@@ -53,7 +53,7 @@
 
 /* SV-W03: focused views share the existing model and draft state. */
 .simulation-workspaces {grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:3px;}
-.simulation-dock .simulation-workspaces .chip {min-width:0;text-align:center;padding:5px 3px;font-size:12px;line-height:1.2;}
+.simulation-dock .simulation-workspaces .chip {min-width:0;text-align:center;padding:5px 3px;font-size:12px;line-height:1.2;overflow-wrap:normal;word-break:normal;}
 .simulation-workspaces .chip[aria-pressed="true"] {background:#34575a;border-color:var(--gold-bright);color:var(--gold-bright);}
 .simulation-view[hidden],.simulation-advanced[hidden]{display:none!important;}
 .simulation-status {font-size:12px;color:var(--gold-bright);margin:4px 0 9px;}
@@ -65,4 +65,10 @@
   .simulation-dock header{gap:3px 5px;padding:4px 0;margin-bottom:6px;}
   .simulation-dock .simulation-workspaces .chip{min-height:44px;}
   .simulation-dock h2{font-size:17px;}
+}
+
+/* Keep complete workspace names readable on narrow phones. */
+@media(max-width:430px){
+  .simulation-workspaces{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .simulation-dock{scroll-padding-top:224px;}
 }
