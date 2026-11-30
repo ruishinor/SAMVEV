@@ -1,6 +1,6 @@
 // Optional WebGL surface: Existing hex elevations plus bounded Copernicus elevation tiles.
 import { ElevationTiles } from "./elevation-tiles.js";
-import { LAND_COVER, LAND_COVER_NODATA, SurfaceTiles, atlasValueAt, waterType } from "./surface-tiles.js";
+import { LAND_COVER, LAND_COVER_NODATA, WORLD_COVER_WATER_CODE, SurfaceTiles, atlasValueAt, combineWaterAtlases, waterType } from "./surface-tiles.js";
 import { COVER_SEASON_TINTS, LAND_COVER_MATERIAL } from "./landcover-material.js";
 import { buildSurfaceMesh, sampleMesh, surfaceHeight, surfaceNormal, intersectSurface } from "./terrain-surface.js";
 import { canPlaceLegacySettlement, createSurfaceContract, physicalLodForWidth, surfaceSample, SURFACE_KIND } from "./surface-contract.js";
@@ -47,7 +47,6 @@ uniform sampler2D u_dryMask;
 uniform sampler2D u_water;
 uniform ivec2 u_waterOrigin;
 uniform bool u_hasWater;
-uniform bool u_worldCoverWater;
 #if USE_LAND_COVER
 uniform sampler2D u_landCover;
 uniform ivec2 u_landCoverOrigin;
@@ -75,7 +74,7 @@ void main() {
     bool baseWater = texture(u_dryMask, uv).r < 0.5;
     // Keep the base water colour where both maps agree. Painting the whole
     // class-80 tile over open water makes the tile bounds visible at sea.
-    if (baseWater && (water == 0 || (u_worldCoverWater && water == 6))) discard;
+    if (baseWater && (water == 0 || water == ${WORLD_COVER_WATER_CODE})) discard;
     if (water >= 2) {
       vec3 sea = vec3(0.14, 0.32, 0.41);
       vec3 fresh = vec3(0.19, 0.42, 0.51);
@@ -146,7 +145,6 @@ function createProgram(gl, useLandCover = false) {
     water: gl.getUniformLocation(program, "u_water"),
     waterOrigin: gl.getUniformLocation(program, "u_waterOrigin"),
     hasWater: gl.getUniformLocation(program, "u_hasWater"),
-    worldCoverWater: gl.getUniformLocation(program, "u_worldCoverWater"),
     landCover: gl.getUniformLocation(program, "u_landCover"),
     landCoverOrigin: gl.getUniformLocation(program, "u_landCoverOrigin"),
     coverDetail: gl.getUniformLocation(program, "u_coverDetail"),
@@ -392,7 +390,7 @@ export class WebGLTerrainRenderer {
     this.uploadedMaterial = null;
     this.surfaceTextures = null;
     this.waterAtlas = this.landCoverAtlas = null;
-    this.worldCoverWater = false;
+    this.officialWaterAtlas = this.worldCoverWaterAtlas = null;
     this.onUnavailable?.(error);
   }
 
@@ -440,7 +438,8 @@ export class WebGLTerrainRenderer {
     const material = this.materialAt(x, y);
     const raster = material?.rasterAt(cell, x, y);
     const code = this.waterCodeAt(x, y);
-    const waterSource = this.worldCoverWater ? "esa-worldcover" : "kartverket-n50";
+    const fromWorldCover = this.worldCoverWaterAtlas && !atlasValueAt(this.officialWaterAtlas, x, y);
+    const waterSource = fromWorldCover ? "esa-worldcover" : "kartverket-n50";
     const classificationSource = code ? waterSource : raster ? "relief-mask" : "world-hex";
     const classificationResolutionM = code ? 10 : raster ? 1000 : null;
     const coverObservation = this.coverAt(x, y);
@@ -473,7 +472,7 @@ export class WebGLTerrainRenderer {
       elevationSource,
       geometry: detailed ? "terrain-grid" : "hex-mesh",
       meshResolutionM: detailed ? detailed.meshResolutionM : this.world.grid.R * 1000,
-      material: code >= 2 ? (this.worldCoverWater ? "worldcover-water" : "n50-water") : usesWorldCover ? "worldcover" :
+      material: code >= 2 ? (code === WORLD_COVER_WATER_CODE ? "worldcover-water" : "n50-water") : usesWorldCover ? "worldcover" :
         raster ? "shaded-relief" : "hex-color",
       reliefResolutionM: raster ? material.resolutionAt(x, y) : null,
     };
@@ -540,14 +539,13 @@ export class WebGLTerrainRenderer {
     this.waterTiles.update(vp, pitch);
     this.landCoverTiles.update(vp, pitch);
     const widthKm = vp.widthKm ?? (vp.cssW / vp.s);
-    this.waterAtlas = useRelief ? this.waterTiles.atlas() : null;
     this.landCoverAtlas = useRelief ? this.landCoverTiles.atlas() : null;
-    this.worldCoverWater = false;
-    // These WorldCover pilots are away from the national water tiles. When national
-    // hydrography is present, it supplies the water classification for the viewport.
-    if (useRelief && !this.waterAtlas) {
-      this.waterAtlas = this.landCoverTiles.permanentWaterAtlas();
-      this.worldCoverWater = Boolean(this.waterAtlas);
+    const officialWater = useRelief ? this.waterTiles.atlas() : null;
+    const fallbackWater = useRelief ? this.landCoverTiles.permanentWaterAtlas() : null;
+    if (officialWater !== this.officialWaterAtlas || fallbackWater !== this.worldCoverWaterAtlas) {
+      this.officialWaterAtlas = officialWater;
+      this.worldCoverWaterAtlas = fallbackWater;
+      this.waterAtlas = combineWaterAtlases(officialWater, fallbackWater);
     }
     const material = useRelief ? reliefTerrainMaterial(this.world, vp, pitch, widthKm, this.waterAtlas, this.landCoverAtlas) : null;
     this.material = material;
@@ -648,7 +646,6 @@ export class WebGLTerrainRenderer {
       }
       this.bindSurfaceTextures(detail, locations);
       gl.uniform1i(locations.hasWater, detail && this.waterAtlas ? 1 : 0);
-      gl.uniform1i(locations.worldCoverWater, this.worldCoverWater ? 1 : 0);
       if (useLandCover) {
         gl.uniform1f(locations.coverDetail, Math.max(0, Math.min(1, (8 - (vp.widthKm ?? vp.cssW / vp.s)) / 6)));
         const { wood, crop } = COVER_SEASON_TINTS[illustrationSeason()];
@@ -724,7 +721,7 @@ export class WebGLTerrainRenderer {
       available: this.available, error: this.error?.message || null,
       waterTiles: this.waterTiles?.stats() ?? null,
       landCoverTiles: this.landCoverTiles?.stats() ?? null,
-      worldCoverWaterBytes: this.worldCoverWater ? this.waterAtlas.values.byteLength : 0,
+      worldCoverWaterBytes: this.worldCoverWaterAtlas?.values.byteLength ?? 0,
       device: this.device ?? null,
       hexRadiusKm: this.mesh?.hexRadiusKm ?? null, verticalExaggeration: VERTICAL_EXAGGERATION, cells: this.mesh?.cells ?? 0,
       triangles: this.mesh?.triangles ?? 0, uploadMs: +this.uploadMs.toFixed(2),

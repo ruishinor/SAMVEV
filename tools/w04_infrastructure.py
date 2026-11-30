@@ -1,4 +1,5 @@
 """W04: compile verified W02 N50 geometry into bounded infrastructure staging tiles."""
+import argparse
 import gzip
 import hashlib
 import json
@@ -65,8 +66,8 @@ def tile_parts(g, x, y, extent, nx, ny):
             q = q.difference(LineString([(l,b),(r,b)]))
     return list(parts(q, g.geom_type))
 
-def compile_pilot(out=OUT):
-    region = REGIONS[PILOT]
+def compile_pilot(out=OUT, *, pilot=PILOT, source_dir=SOURCE, source_revision=INPUT_REV, selection_by_file=SELECT):
+    region = REGIONS[pilot]
     extent = box(*bounds(region))
     left,bottom,right,top = extent.bounds
     nx,ny = round((right-left)/SIZE),round((top-bottom)/SIZE)
@@ -74,10 +75,10 @@ def compile_pilot(out=OUT):
     if not (math.isclose(nx*SIZE,right-left,abs_tol=1e-6)
             and math.isclose(ny*SIZE,top-bottom,abs_tol=1e-6)):
         raise ValueError("Pilot not aligned to terrain tiles")
-    source = load(SOURCE/"sources.json")
-    report = load(SOURCE/PILOT/"coverage.json")
-    checked = load(SOURCE/"offline-validation.json")["pilots"][PILOT]
-    if report["outputs"] != source["outputs"][PILOT] or report["boundsMapKm"] != region["bounds"] or report["projection"] != CRS:
+    source = load(source_dir/"sources.json")
+    report = load(source_dir/pilot/"coverage.json")
+    checked = load(source_dir/"offline-validation.json")["pilots"][pilot]
+    if report["outputs"] != source["outputs"][pilot] or report["boundsMapKm"] != region["bounds"] or report["projection"] != CRS:
         raise ValueError("Source manifest or pilot grid changed")
     specs = {s["file"]:s for s in report["outputs"]}
     verified = {s["file"]:s for s in checked["outputs"]}
@@ -85,9 +86,9 @@ def compile_pilot(out=OUT):
     tiles = defaultdict(list)
     ids, counts, classes, media, roads, rail, measures, dates = set(),Counter(),Counter(),Counter(),Counter(),Counter(),Counter(),Counter()
     inputs = []
-    for filename, selection in SELECT.items():
+    for filename, selection in selection_by_file.items():
         spec = specs[filename]
-        path = SOURCE/PILOT/filename
+        path = source_dir/pilot/filename
         if digest(path) != spec["sha256"] or path.stat().st_size != spec["bytes"] or verified[filename]["sha256"] != spec["sha256"]:
             raise ValueError("Input hash mismatch: "+filename)
         with gzip.open(path,"rt",encoding="utf-8") as f:
@@ -178,15 +179,17 @@ def compile_pilot(out=OUT):
                 boundsProjectedM=list(tilebox.bounds),features=len(rows),bytes=len(payload),sha256=sha))
     if readback_ids!=ids:
         raise ValueError("Readback source ID mismatch")
-    expected={role:specs[f]["classes"][cls] for f,selection in SELECT.items()
-              for cls,role in selection.items()}
+    expected=Counter()
+    for filename, selection in selection_by_file.items():
+        for source_class, role in selection.items():
+            expected[role] += specs[filename]["classes"].get(source_class, 0)
     expected["road"]-=counts["ferry"]
     expected["ferry"]=counts["ferry"]
-    if dict(counts)!=expected:
+    if counts!=expected:
         raise ValueError("Selected class totals mismatch")
-    index=dict(version=1,pilot=PILOT,source=source["source"],licence=source["licence"],
+    index=dict(version=1,pilot=pilot,source=source["source"],licence=source["licence"],
         licenceUrl=source["licenceUrl"],attribution="Kartverket N50 Kartdata, CC BY 4.0; clipped, projected and tiled.",
-        sourceRevision=INPUT_REV,sourceReference=source["sourceReference"],
+        sourceRevision=source_revision,sourceReference=source["sourceReference"],
         originalReportHashes=source["originalReportHashes"],
         archives=[a for a in source["archives"] if a["file"] in {l["archive"] for l in report["layers"]}],
         inputs=inputs,boundsMapKm=region["bounds"],boundsProjectedM=list(extent.bounds),
@@ -202,5 +205,28 @@ def compile_pilot(out=OUT):
     print(json.dumps({k:index[k] for k in ("uniqueSourceParts","tileFragments","transportMedium","tileCount","tileBytes","maxTileBytes")},ensure_ascii=False))
     return index
 
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pilot", choices=REGIONS, default=PILOT)
+    parser.add_argument("--source-dir", type=Path, default=SOURCE)
+    parser.add_argument("--source-revision", help="Revision or archive digest of the validated source")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--roles", nargs="+", choices=sorted({role for roles in SELECT.values() for role in roles.values()}))
+    args = parser.parse_args()
+    default_source = args.pilot == PILOT and args.source_dir == SOURCE
+    if not default_source and (not args.source_revision or args.output is None):
+        parser.error("A different source requires --source-revision and --output")
+    if (args.roles or args.source_revision) and args.output is None:
+        parser.error("A different selection or source revision requires --output")
+    roles = set(args.roles) if args.roles else None
+    selection = {}
+    for filename, classes in SELECT.items():
+        selected = {name: role for name, role in classes.items() if roles is None or role in roles}
+        if selected:
+            selection[filename] = selected
+    compile_pilot(args.output or OUT, pilot=args.pilot, source_dir=args.source_dir,
+                  source_revision=args.source_revision or INPUT_REV, selection_by_file=selection)
+
+
 if __name__=="__main__":
-    compile_pilot()
+    main()

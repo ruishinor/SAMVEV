@@ -89,8 +89,8 @@ def compile_region(region_id, staging, archives, output):
     read_stage(directory, metadata, "water-line", forward)
     selected, counts = read_classes(region, acquisition, archives)
     affine, dims = grid(region, STEP_M)
-    known = rasterize(sorted(selected, key=lambda entry: entry[1]), out_shape=dims, transform=affine)
-    staged = rasterize(staged_polygons, out_shape=dims, transform=affine)
+    known = rasterize(sorted(selected, key=lambda entry: entry[1]), out_shape=dims, transform=affine, dtype="uint8")
+    staged = rasterize(staged_polygons, out_shape=dims, transform=affine, dtype="uint8")
     # The published builds agree exactly. Stop before writing this region's tiles
     # if either footprint changes; review the source and staging explicitly.
     disagreement, staged_without_class = require_water_agreement(region_id, known, staged)

@@ -1,0 +1,67 @@
+{
+  "status": "water-buildings-transport-economic-areas-integrated-in-candidate",
+  "pilot": "bergen",
+  "boundsMapKm": [295.68, 1340.16, 311.04, 1355.52],
+  "tileSpanKm": 3.84,
+  "source": {
+    "publisher": "Kartverket",
+    "dataset": "N50 Kartdata",
+    "metadataUuid": "ea192681-d039-42ec-b1bc-f3ce04c189ac",
+    "municipality": "4601 Bergen",
+    "crs": "EPSG:25832",
+    "file": "Basisdata_4601_Bergen_25832_N50Kartdata_FGDB.zip",
+    "bytes": 8791134,
+    "sha256": "65020620e2533e42462b80f9cadf94e98962a16d25ff3d83d9be455eea54a726",
+    "retrievedAtUtc": "2026-11-29T23:27:38.942852+00:00",
+    "catalogue": "https://kartkatalog.geonorge.no/metadata/uuid/ea192681-d039-42ec-b1bc-f3ce04c189ac",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Kartverket N50 Kartdata, CC BY 4.0; clipped, projected and tiled."
+  },
+  "coverage": {
+    "source": "N50 municipal area intersected with the pilot in Nordic LAEA",
+    "pilotAreaKm2": 235.93,
+    "areaInBergenMunicipalityKm2": 179.8,
+    "planViewCentreWgs84": [5.3221, 60.393],
+    "planViewAspectRatio": [1440, 900],
+    "areaInBergenMunicipalityPercent": { "2km": 100, "4km": 100, "10km": 93.56 },
+    "note": "The administrative area identifies the source window. Feature completeness within that area is unknown. The pilot also intersects neighbouring municipalities."
+  },
+  "water": {
+    "runtimeIndex": "web/terrain/water/index.json",
+    "tileCount": 16,
+    "tileBytes": 80311,
+    "sourceReportSha256": "ba8aa5b5e057654e7383f603f24b649d82798fa382458bb2aa24aaeccf502383",
+    "stagedWaterPolygons": 221,
+    "stagedVisibleWaterwayParts": 255,
+    "unknownSamples": 561316,
+    "sampleSpacingM": 10
+  },
+  "validation": {
+    "compiler": "tools/w04_infrastructure.py",
+    "clippedVectorPartsChecked": 15362,
+    "roles": ["building-area", "building-point", "roof-edge", "quay", "floating-pier", "road", "rail", "station"],
+    "stagingTiles": 16,
+    "stagingTileBytes": 1464126,
+    "stagingIndexSha256": "8d18772d7f12669c1b7cb034e9d3e6f436b23e6f1ac199d4c1085b715de445fe",
+    "stagedSourceParts": {
+      "building-area": 909,
+      "building-point": 1924,
+      "roof-edge": 927,
+      "quay": 66,
+      "floating-pier": 44,
+      "road": 6499,
+      "rail": 27,
+      "ferry": 4,
+      "station": 1
+    },
+    "runtimeBuildingIndex": "web/terrain/buildings/n50/bergen/index.json",
+    "runtimeBuildingTileBytes": 379827,
+    "runtimeTransportIndex": "web/terrain/transport/n50-bergen/index.json",
+    "runtimeTransportTileBytes": 1087320,
+    "runtimeEconomicIndex": "web/terrain/economic-areas/index.json",
+    "runtimeEconomicTileBytes": 23978,
+    "economicAreaSourceParts": { "industrial-area": 27, "quarry-area": 3 },
+    "note": "Ferry parts are mapped lines drawn from the road layer classification. Tile clipping can split a source part into more than one fragment."
+  }
+}
