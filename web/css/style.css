@@ -1003,7 +1003,9 @@ body.minimap-collapsed #lens-area { left:calc(104px + var(--dock-left, 0px)); }
   }
   #btn-reset-view { left:54px; }
   .maplayers-mobile { left:100px; }
-  #minimap-wrap { bottom:calc(112px + env(safe-area-inset-bottom)); }
+  #minimap-wrap { bottom:calc(112px + env(safe-area-inset-bottom)); padding:4px; }
+  /* Compact opt-in overview; preserve canvas aspect ratio and pointer mapping. */
+  #minimap { width:auto !important; height:auto !important; max-width:min(112px, 35vw); max-height:min(112px, 22vh); max-height:min(112px, 22dvh); }
   .scalebar { left:auto; right:10px; }
   .intro { bottom:calc(112px + env(safe-area-inset-bottom)); }
   body.minimap-on .intro { visibility:hidden; }

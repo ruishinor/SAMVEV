@@ -48,7 +48,7 @@ export function initPedia(data) {
       <p>Drag or arrow keys / WASD to pan · scroll, +/– or double-click to zoom · click a hex or banner to open its municipality,
       a region chip to open the region · / or ⌘K to search · L to cycle lenses · R to show or hide resources · ? for all shortcuts.</p>
       <p class="muted">Built on the open-source engine of Andrej Karpathy's <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">usaciv</a>
-      (MIT licence); the Scandinavian data pipeline, panels and advisors are new.</p>`,
+      (MIT licence); the Scandinavian data pipeline, panels and advisors are new. <a href="LICENSE.txt" target="_blank" rel="noopener">Software licence and copyright notices</a>.</p>`,
     Yields: () => `
       ${h2("y-production", "⚙️", "Yields")}
       <p>Civilization's yields mapped onto real measures. Job-based yields count <i>jobs at the place of work</i> (November /

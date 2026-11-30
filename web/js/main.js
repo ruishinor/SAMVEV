@@ -1015,8 +1015,12 @@ async function main() {
   }
   const mmBtn = document.getElementById("btn-minimap");
   if (mmBtn) {
-    let on = !isMobile();
-    try { const saved=localStorage.getItem(isMobile()?"nc-minimap-mobile":"nc-minimap-desktop"); if(saved!==null)on=saved==="1"; } catch {}
+    const mobileQuery = matchMedia("(max-width: 700px)");
+    const desktopPreference = () => {
+      try { return localStorage.getItem("nc-minimap-desktop") !== "0"; } catch { return true; }
+    };
+    // A phone overview is opt-in for the current viewport, never restored from a desktop session.
+    let on = mobileQuery.matches ? false : desktopPreference();
     const sync=()=>{
       document.body.classList.toggle("minimap-on",on);
       document.body.classList.toggle("minimap-collapsed",!on);
@@ -1027,7 +1031,15 @@ async function main() {
       mmBtn.innerHTML=icon(on?"close":"terrain",on?"×":"Map",{size:16});
       if(on)minimap.draw();
     };
-    mmBtn.onclick=()=>{on=!on;try{localStorage.setItem(isMobile()?"nc-minimap-mobile":"nc-minimap-desktop",on?"1":"0");}catch{}sync();};
+    mmBtn.onclick=()=>{
+      on=!on;
+      if(!mobileQuery.matches)try{localStorage.setItem("nc-minimap-desktop",on?"1":"0");}catch{}
+      sync();
+    };
+    mobileQuery.addEventListener("change",()=>{
+      on=mobileQuery.matches ? false : desktopPreference();
+      sync();
+    });
     sync();
   }
   const resetView=document.getElementById("btn-reset-view");

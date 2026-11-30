@@ -29,7 +29,7 @@ const INK = "#d4e9df";
 const DIM = "#b6c5c5";
 const ACCENT = "#87b4b1";
 const compass = new Image(64, 64);
-compass.src = new URL("../../logo.svg", import.meta.url).href;
+compass.src = new URL("../../nordicciv-compass.svg", import.meta.url).href;
 
 async function copyText(text) {
   try {
