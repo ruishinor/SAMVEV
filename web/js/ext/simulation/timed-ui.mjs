@@ -1,4 +1,4 @@
-import {timedDefaults,upgradeTimed,validateTimed,timedRun,sensitivity,timedDefinition,readTimedDefinition,referenceChecks} from "./timed-model.mjs";
+import {timedDefaults,upgradeTimed,validateTimed,timedRun,freightRun,sensitivity,timedDefinition,readTimedDefinition,referenceChecks} from "./timed-model.mjs";
 import {canonical} from "./session.mjs";
 import {targetCatalog,MAX_RESTRICTIONS} from "./restrictions.mjs";
 const el=(tag,text,host)=>{const e=document.createElement(tag);if(text!==null)e.textContent=text;host.append(e);return e;};
@@ -77,10 +77,27 @@ export function mountTimed(host,s,identity,state){
   const status=el("p","",root);status.setAttribute("role","status");status.dataset.timedStatus="";
   const out=el("div",null,root);out.dataset.timedOutput="";
   const sensitivityOut=el("div",null,root);sensitivityOut.dataset.timedSensitivity="";
+  let freightOut=null;
+  if(s.id==="s02a2-oslo-bergen-rail"){
+   const freightBox=el("details",null,root);freightBox.className="simulation-freight";el("summary","General freight waiting and delivery",freightBox);
+   el("p","A hypothetical general-freight experiment on the selected rail network. Use applied timed settings as assumed tonnes: request is newly offered freight per period, demand is consumption, stock is initial inventory, and capacity and dispatch budget are tonnes per period. The rail travel times are passenger-service model costs, not measured freight times. No verified road or maritime alternative is included.",freightBox);
+   const refs=el("p","Published freight context (not inputs): ",freightBox);for(const [label,url] of [["CargoNet regional service information","https://www.cargonet.no/en/services"],["SSB rail freight statistics","https://www.ssb.no/transport-og-reiseliv/landtransport/statistikk/jernbanetransport/"]]){const a=el("a",label,refs);a.href=url;a.target="_blank";a.rel="noopener noreferrer";el("span"," · ",refs);}el("span","Checked 29 November 2026. Neither source supplies available places, timed dispatch capacity or the model travel time.",refs);
+   btn(freightBox,"Run freight backlog comparison",()=>{try{
+    const next=state.timedConfig;if(!next)throw Error("Apply timed assumptions first.");
+    const result=freightRun(s,next),b=result.baseline,i=result.intervention;
+    freightOut.replaceChildren();el("h4","Applied freight assumptions",freightOut);
+    el("p",next.periods+" periods of "+next.period_minutes+" minutes. Offered: "+i.offered+" assumed tonnes. Awaiting dispatch at horizon: "+b.waiting_dispatch+" → "+i.waiting_dispatch+" tonnes. In transit: "+b.in_transit+" → "+i.in_transit+". Arrived: "+b.arrived+" → "+i.arrived+". Unserved consumption: "+b.unmet+" → "+i.unmet+".",freightOut);
+    table(freightOut,["Period","Offered","Waiting at origin","Dispatched","Arrived","Unmet consumption","Waiting baseline"],i.rows.map((row,k)=>{const sum=(r,key)=>r.destinations.reduce((n,d)=>n+d[key],0);return [row.period,sum(row,"offered"),sum(row,"waiting_dispatch"),sum(row,"dispatched"),sum(row,"arrived"),sum(row,"unmet"),sum(b.rows[k],"waiting_dispatch")];}));
+    const routes=el("details",null,freightOut);el("summary","Inspect dispatched paths",routes);for(const row of i.rows){const p=el("p","Period "+row.period,routes),list=el("ul",null,routes);for(const d of row.destinations)for(const q of d.dispatches)el("li",name(d.id)+": "+q.amount+" tonnes · "+q.cost_min+" model min · arrives period "+q.arrival_period+" · "+q.path_edge_ids.map(id=>{const e=s.edges.find(x=>x.id===id);return name(e.from)+" – "+name(e.to);}).join(" / "),list);if(!list.children.length){list.remove();p.append(" · no dispatch");}}
+    el("p","Conservation: "+i.offered+" offered = "+i.waiting_dispatch+" waiting + "+i.in_transit+" in transit + "+i.arrived+" arrived (assumed tonnes).",freightOut);
+    el("p","Undispatched freight stays queued at origin. Reopening does not remove the queue; backlog falls only when available dispatch exceeds newly offered freight. In-transit freight is separate. Consumption shortfall is not backordered. Uses the existing graph solver with residual capacity and explicit destination priority. Where another path exists in the selected network, remaining freight may be assigned to it. No new alternative has been added to this rail-only exercise.",freightOut);
+   }catch(e){freightOut.textContent=e.message;}});
+   freightOut=el("div",null,freightBox);freightOut.dataset.freightOutput="";freightOut.setAttribute("role","status");
+  }
   function read(){return validateTimed(s,{schema_version:2,...Object.fromEntries(Object.entries(fields).map(([k,i])=>[k,value(i)])),destinations:readDests(),edge_caps:edgeFields.map(e=>({id:e.id,cap:value(e.base)})),disruptions:restrictionFields.map(r=>{const t=targets.find(t=>targetKey(t)===r.target.value);return {id:r.id,target:{kind:t?.kind??"",id:t?.id??""},direction:r.direction.value,start:value(r.start),end:value(r.end),restore:r.restore.value===""?null:value(r.restore),mode:r.mode.value,extra_min:r.mode.value==="closed"?0:value(r.extra),cap:r.mode.value==="closed"?0:value(r.cap)};}),dependency:depEdge.value?{edge_id:depEdge.value,destination_id:depDest.value,minimum_stock:value(depMin)}:null});}
   function apply(next){next=upgradeTimed(s,next);for(const [k,i] of Object.entries(fields))i.value=next[k];order.splice(0,order.length,...next.destinations.map(d=>({...d})));renderDests();for(const e of edgeFields)e.base.value=next.edge_caps.find(d=>d.id===e.id).cap;renderRestrictions(next.disruptions);depEdge.value=next.dependency?.edge_id??"";depDest.value=next.dependency?.destination_id??s.geography.destinations[0];depMin.value=next.dependency?.minimum_stock??5;draw(next);}
   function draw(next){
-   const result=timedRun(s,next);state.timedConfig=next;state.timedResult=result;state.timedSensitivity=null;out.replaceChildren();sensitivityOut.replaceChildren();
+   const result=timedRun(s,next);state.timedConfig=next;state.timedResult=result;state.timedSensitivity=null;out.replaceChildren();sensitivityOut.replaceChildren();if(freightOut)freightOut.replaceChildren();
    const b=result.baseline,i=result.intervention;
    el("h4","Applied assumptions · dispatch, arrivals and unmet demand",out);
    el("p",next.periods+" periods of "+next.period_minutes+" minutes · from "+name(s.geography.origin)+" to "+next.destinations.length+" selected destinations · threshold "+next.threshold_min+" min. All quantities are assumed units, not observed freight or passenger demand.",out);

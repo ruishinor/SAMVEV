@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { Camera } from "../web/js/camera.js";
 import { makeGrid } from "../web/js/hex.js";
+import { WORLD_COVER_WATER_CODE, atlasValueAt, combineWaterAtlases, waterType } from "../web/js/render/surface-tiles.js";
 import {
   buildTerrainMesh, projectTerrainPoint, TERRAIN_LAYER_TYPES, terrainElevationAt, WebGLTerrainRenderer, VERTICAL_EXAGGERATION,
 } from "../web/js/render/webgl-terrain.js";
@@ -14,6 +15,19 @@ function smallWorld() {
     terrainColors: Array.from({ length: 6 }, () => [100, 140, 80]),
   };
 }
+
+test("official water cells keep precedence and WorldCover fills unknown or missing cells", () => {
+  const atlas = (key, col0, codes) => ({ key, col0, row0: 0, cols: codes.length, rows: 1, values: Uint8Array.from(codes) });
+  const official = atlas("n50", 1, [1, 0, 2, 6]);
+  const coverWater = WORLD_COVER_WATER_CODE;
+  const fallback = atlas("worldcover", 0, [coverWater, coverWater, coverWater, 1, 1, 0]);
+  const merged = combineWaterAtlases(official, fallback);
+  assert.deepEqual([...merged.values], [coverWater, 1, coverWater, 2, 6, 0]);
+  assert.equal(waterType(atlasValueAt(merged, 0.02, 0)), "water");
+  assert.equal(waterType(atlasValueAt(merged, 0.03, 0)), "sea");
+  assert.equal(combineWaterAtlases(null, fallback), fallback);
+  assert.equal(combineWaterAtlases(official, null), official);
+});
 
 test("terrain mesh uses source elevations and omits water cells", () => {
   const world = smallWorld();

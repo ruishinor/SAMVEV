@@ -8,3 +8,10 @@ tests/.node/
 tests/results/
 .venv*/
 data/.last-good/
+
+# Local credentials and workstation-only publication working files
+.env
+.env.*
+!.env.example
+!.env.template
+/.local-private/

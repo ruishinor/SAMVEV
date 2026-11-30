@@ -36,6 +36,15 @@ def update_source(s):
 
 def build():
     from ..sources import registry
-    out = [source_record(s) for s in registry().values()]
+    # Only include the optional census entry when the runtime actually references it.
+    sources = registry()
+    world = read_json(WEB_DATA / "world.json") if (WEB_DATA / "world.json").exists() else {}
+    if world.get("population_spatial", {}).get("source") == "census_population_2021":
+        candidate = registry(include_optional=True)["census_population_2021"]
+        record = source_record(candidate)
+        if not record["file_count"]:
+            raise ValueError("migrated population requires the original census cache manifest")
+        sources[candidate.id] = candidate
+    out = [source_record(s) for s in sources.values()]
     write_json(PATH, out)
     print(f"    {len(out)} sources, {sum(o['file_count'] for o in out)} files")

@@ -1,5 +1,20 @@
 import { projectionFrom, lonLatToMap } from "../util/geo.js";
 
+const places = { oslo: [10.7522, 59.9139], lillestrom: [11.0492, 59.9559],
+  aurlandsvangen: [7.19, 60.906], aurland: [7.236, 60.909],
+  herning: [8.973, 56.139], "stockholm-nacka": [18.13, 59.32, 8], bergen: [5.3221, 60.393, 8],
+  "mons-klint": [12.5346, 54.9667, 8], eidfjord: [7.074, 60.467, 8] };
+
+export function visitTerrainPlace(app, id, widthKm) {
+  const place = Object.hasOwn(places, id) ? places[id] : null;
+  if (!place) return;
+  const [lon, lat, defaultWidth] = place;
+  const point = lonLatToMap(projectionFrom(app.w), lon, lat);
+  const width = widthKm ?? defaultWidth;
+  app.setLens(null);
+  app.flyTo(point.x, point.y, width ? app.cam.w / width : app.cam.maxScale, 750);
+}
+
 function rendererLink(app, link, renderer) {
   const original = link.getAttribute("href");
   const update = () => {
@@ -37,7 +52,7 @@ export function installTerrainControls(app, renderer, host, buildingLayers, tran
       <option value="lillestrom">Lillestrøm</option><option value="aurlandsvangen">Aurlandsvangen</option>
       <option value="aurland">Aurland mountains</option><option value="herning">Herning</option>
       <option value="stockholm-nacka">Stockholm–Nacka</option><option value="bergen">Bergen</option>
-      <option value="mons-klint">Møns Klint</option></select>
+      <option value="mons-klint">Møns Klint</option><option value="eidfjord">Eidfjord</option></select>
     <label for="terrain-pitch">Camera tilt</label><input id="terrain-pitch" type="range" min="0" max="45" step="1">
     <p>Heights include vegetation and buildings. Landscape colours follow height and slope.</p>
     <label><input id="terrain-overture-oslo" type="checkbox"> Show Overture footprints in Oslo–Lillestrøm</label>
@@ -52,8 +67,9 @@ export function installTerrainControls(app, renderer, host, buildingLayers, tran
   pitch.value = app.cam.pitch;
   pitch.addEventListener("input", () => app.setPitch(Number(pitch.value)));
   const overture = [buildingLayers?.overtureAurland, buildingLayers?.overtureOslo].filter(Boolean);
-  const buildings = buildingLayers?.n50, herning = buildingLayers?.osm;
-  const tileSources = [renderer.tiles, renderer.waterTiles, renderer.landCoverTiles, buildings, herning,
+  const buildings = buildingLayers ? [buildingLayers.n50, ...buildingLayers.localN50.values()] : [];
+  const herning = buildingLayers?.osm;
+  const tileSources = [renderer.tiles, renderer.waterTiles, renderer.landCoverTiles, ...buildings, herning,
     ...overture, ...(transport?.sources ?? [])].filter(Boolean);
   host.querySelector("#terrain-overture-oslo").addEventListener("change", e => {
     if (!buildingLayers) return;
@@ -67,21 +83,11 @@ export function installTerrainControls(app, renderer, host, buildingLayers, tran
     }
     app.invalidate();
   });
-  const places = { oslo: [10.7522, 59.9139], lillestrom: [11.0492, 59.9559],
-    aurlandsvangen: [7.19, 60.906], aurland: [7.236, 60.909],
-    herning: [8.973, 56.139], "stockholm-nacka": [18.13, 59.32, 8], bergen: [5.3221, 60.393, 8],
-    "mons-klint": [12.5346, 54.9667, 8] };
-  host.querySelector("#terrain-place").addEventListener("change", e => {
-    const place = places[e.target.value];
-    if (!place) return;
-    const [lon, lat, widthKm] = place;
-    const point = lonLatToMap(projectionFrom(app.w), lon, lat);
-    app.setLens(null);
-    app.flyTo(point.x, point.y, widthKm ? app.cam.w / widthKm : app.cam.maxScale, 750);
-  });
+  host.querySelector("#terrain-place").addEventListener("change", e => visitTerrainPlace(app, e.target.value));
   rendererLink(app, host.querySelector('a[href="?renderer=canvas"]'), "canvas");
   const update = () => {
-    const s = renderer.stats(), t = s.tiles, water = s.waterTiles, cover = s.landCoverTiles, building = buildings?.stats(), osm = herning?.stats();
+    const s = renderer.stats(), t = s.tiles, water = s.waterTiles, cover = s.landCoverTiles, osm = herning?.stats();
+    const building = buildings.map(tiles => tiles.stats()).find(stats => stats.error || stats.failed || stats.pending);
     if (!s.available) return;
     host.querySelector("#terrain-retry").hidden = !tileSources.some(tiles => tiles.error || tiles.failed.size);
     host.querySelector("#terrain-osm-attribution").hidden = !(!app.state.lens && ((osm?.active > 0 && app.cam.w / app.cam.scale <= 3) || (transport?.osm.stats().active > 0 && app.cam.w / app.cam.scale <= 30)));

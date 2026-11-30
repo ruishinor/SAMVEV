@@ -11,6 +11,13 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Record legacy brand references (rebrand only, informational)
+        if: github.head_ref == 'chore/samvev-rebrand' || github.ref_name == 'chore/samvev-rebrand'
+        shell: bash
+        run: |
+          mkdir -p tests/results
+          git grep -I -i -c -E 'nordic[ _-]*civ|world[ _-]*weave' HEAD -- > tests/results/legacy-brand-inventory.txt || test "$?" -eq 1
+          cat tests/results/legacy-brand-inventory.txt
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt

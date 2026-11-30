@@ -218,7 +218,7 @@ national dataset of shelter locations; its inspection of public shelters (*beton
 an open release.
 
 **Reuse from Beredskap101.** Its shelter map uses a static snapshot (`src/data/shelters.json`: room number, places,
-address, lat/lng; no identifier, no extraction date, no acquisition script). NordicCiv keeps the official source and
+address, lat/lng; no identifier, no extraction date, no acquisition script). Samvev keeps the official source and
 reuses Beredskap101's wording conventions (public vs private, the 72-hour readying, "follow official instructions").
 Compared with today's register, the snapshot has one extra room (8061, Gudbrandsdalsvegen 190, no longer published)
 and one position 173 m away from the current one (room 31679); every other room, place count and position is identical.
@@ -227,7 +227,7 @@ and one position 173 m away from the current one (room 31679); every other room,
 
 **What they are.** Webcams that their operators publish for anyone to watch — over settlements, mountains and valleys,
 fjords, coasts, islands, ski resorts, weather stations, nature and viewpoints — shown as a geographical index. For each
-camera NordicCiv keeps a stable identifier, a short name, a position, the municipality, a category, the provider, the
+camera Samvev keeps a stable identifier, a short name, a position, the municipality, a category, the provider, the
 provider's public viewing page, attribution and the date that page was last checked. Nothing else: no footage, snapshot,
 thumbnail, stream address, token or player is fetched, stored or shown, and the app loads nothing from a provider.
 The only way to a camera is the "Open uplink" link on its card, which opens the provider's own page in a new tab
@@ -250,8 +250,8 @@ host checks; its media player, stream resolution, proxy, surveillance terminolog
 | WebcamCollections public map (`webcamcollections.com/en/map`) | a Swedish webcam publisher's cameras, one page each | as published on the map | 96 of 310 |
 | SkylineWebcams and operators' own pages | public camera pages without coordinates | Wikidata coordinates of the place shown (CC0) | 21 |
 
-**Review, not mirroring.** `pipeline/catalogue/camera_uplinks.json` is NordicCiv's reviewed selection: an explicit
-include list per provider (with NordicCiv's own short name and category) and, for CamStreamer, every exclusion with its
+**Review, not mirroring.** `pipeline/catalogue/camera_uplinks.json` is Samvev's reviewed selection: an explicit
+include list per provider (with Samvev's own short name and category) and, for CamStreamer, every exclusion with its
 reason. A camera that appears on a provider's map later stays out until it is reviewed. Excluded on principle: traffic
 and road-monitoring cameras (they watch vehicles; the national road authorities' networks were therefore not used),
 cameras aimed at people (shops, queues, courts, skateparks, street-level squares and parks), private, residential and
@@ -299,7 +299,7 @@ landscapes with an uplink (fjords, capes, mountains, islands, coast) open the pl
 
 ## Opening screen (v0.5)
 
-The page opens on a full-screen NordicCiv title card — an original compass emblem (the brand's gold ring and Nordic
+The page opens on a full-screen Samvev title card — an original compass emblem (the brand's gold ring and Nordic
 cross, a needle that settles), faint still map contours, the title, "Explore Scandinavia", a progress line, one status line and
 the release version (`web/data/version.json`, written from `VERSION` by `python -m pipeline build version`; `check` fails
 if they differ). It is in `index.html`, so it is on screen from the first paint; `js/opening.js` runs before the rest of
@@ -307,8 +307,9 @@ the app's code has arrived and `main.js` drives it through the real start-up:
 
 - **What is waited for.** Only what the first map needs: `world`, `cities` and `nation` (essential) and `lenses`,
   `sources`, `resources`, `states` (used if present), then building the world and drawing the first frame. The screen
-  fades in the animation frame right after that first frame. Relief tiles, municipal outlines, map layers (shelters,
-  uplinks, infrastructure, wonders) and extensions load afterwards, as before (journey 34 checks the order).
+  starts fading in the same animation frame, after the map is drawn. Relief and municipal outlines load in the
+  background. Updates that arrive during the fade share one redraw when the opening screen is gone. Optional map
+  layers and extensions start then, while the standard map can already respond to input.
 - **What the progress line shows.** Bytes received when every file's size is known (`Content-Length`, no compression);
   finished files when it is not; the map preparation is the last 12 % of the line. Until the sizes are known the line
   shows a slow glint instead. It never goes backwards, shows no percentage figure and has no minimum duration.
@@ -319,12 +320,12 @@ the app's code has arrived and `main.js` drives it through the real start-up:
 - **Fast starts.** With a warm cache the map is usually ready in well under a second; the fade is 0.18 s under 0.7 s and
   0.42 s otherwise, and the map is live (pointer and keyboard) during it.
 - **Failures.** A missing or unreadable essential file, a failed download or an application file that does not load
-  stops the progress and says so in plain words ("The map data is missing", "The map didn't arrive", "NordicCiv didn't
+  stops the progress and says so in plain words ("The map data is missing", "The map didn't arrive", "Samvev didn't
   start", or offline), with "Try again" (focused, an alert for screen readers) and the technical message under
   "Details for developers" (also in the console). An optional file that fails is simply absent, as before. After 15 s
   without progress the line adds "This is taking longer than usual." and keeps going.
 - **Accessibility.** Until ready, the app behind is `inert` (no pointer or keyboard access to hidden controls). Screen
-  readers hear "Opening NordicCiv" and then "Map ready" or the failure; the progress bar carries the current step as its
+  readers hear "Opening Samvev" and then "Map ready" or the failure; the progress bar carries the current step as its
   value text instead of announcing each change. `prefers-reduced-motion` stops every movement (needle,
   glint, fade). Fixed overlay: no layout shift. No fonts, images, libraries or network requests were added (one 18-byte
   version file).
@@ -332,9 +333,9 @@ the app's code has arrived and `main.js` drives it through the real start-up:
 ## Open in Maps (v0.5)
 
 Selected places can be handed over to Google Maps with an **Open in Maps** link — an ordinary link the user chooses to
-follow, built in one module (`web/js/app/maps.js`) from NordicCiv's own data with Google's documented cross-platform Maps
+follow, built in one module (`web/js/app/maps.js`) from Samvev's own data with Google's documented cross-platform Maps
 URLs (no API key, script, embed, tiles or backend). It opens in a new tab (or the Maps app on phones) without opener or
-referrer; NordicCiv keeps its view, selection and lens. The URL carries only a position and a zoom — no application
+referrer; Samvev keeps its view, selection and lens. The URL carries only a position and a zoom — no application
 state, search text or user data — and nothing from Google is requested until the user clicks. Location is never asked.
 
 **Positions are the feature's own**, never a symbol moved aside on screen, the view centre or a polygon centroid

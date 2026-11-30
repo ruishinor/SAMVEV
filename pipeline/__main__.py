@@ -1,4 +1,4 @@
-"""NordicCiv data pipeline CLI.
+"""Samvev data pipeline CLI.
 
   python -m pipeline list                     sources and builders
   python -m pipeline fetch [source ...]       download raw files (cached); unreachable hosts are queued for the relay
@@ -8,6 +8,7 @@
                                               raw -> data/interim/<source>.json (--strict: missing source = error)
   python -m pipeline build [builder ...] [--no-guard]
                                               interim -> web/data/*.json, validated; restored on failure
+  python -m pipeline build population         explicit guarded fixed-frame census refresh
   python -m pipeline release                  release gates + static site + versioned zip with hashes (dist/)
   python -m pipeline check [--mode built|source|release] [--accept]
                                               validation gates (exit 1 on FAIL); see pipeline/check.py
@@ -28,7 +29,7 @@ from .core.store import write_json
 
 def _sources(names):
     from .sources import registry
-    reg = registry()
+    reg = registry(include_optional=bool(names))
     if not names:
         return list(reg.values())
     return [reg[n] for n in names]
@@ -72,6 +73,8 @@ def cmd_build(names, guard=True):
     import shutil
     from .build import run
     from .core.paths import DATA, WEB_DATA
+    if "population" in names and not guard:
+        raise ValueError("population build requires transactional validation")
     keep = DATA / ".last-good"
     if guard and WEB_DATA.exists():
         if keep.exists():
@@ -103,8 +106,10 @@ def main(argv):
     cmd, args = argv[0], argv[1:]
     if cmd == "list":
         from .build import BUILDERS
-        for s in _sources([]):
-            print(f"source  {s.id:14s} {s.info.title}")
+        from .sources import registry
+        for s in registry(include_optional=True).values():
+            suffix = " [opt-in]" if s.id == "census_population_2021" else ""
+            print(f"source  {s.id:14s} {s.info.title}{suffix}")
         for b in BUILDERS:
             print(f"builder {b.__name__.split('.')[-1]}")
     elif cmd == "fetch":

@@ -4,6 +4,7 @@ const N50=new Map([["industrial-area","Industriområde"],["quarry-area","Steinbr
 const OSM=new Set(["industrial-area","commercial-area"]);
 const SOURCE={
  name:"W02 N50 and R02 OSM economic area boundaries",
+ pilots:["oslo-lillestrom","aurland","herning","bergen","eidfjord"],
  validRegion:r=>r.id==="herning"?r.source?.publisher==="OpenStreetMap contributors"&&r.source.licence==="ODbL 1.0":
  r.source?.publisher==="Kartverket N50 Kartdata"&&r.source.licence==="CC BY 4.0",
  validFeature:(f,t)=>t.pilot==="herning"?OSM.has(f.kind)&&f.sourceClass===f.kind&&typeof f.attrs?.sourceId==="string":

@@ -6,19 +6,19 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>NordicCiv — Scandinavia as a strategy game</title>
+  <title>Samvev — Scandinavia as a strategy game</title>
   <meta name="description" content="Norway, Sweden and Denmark drawn like a 4X strategy map: hex terrain from EU-DEM and CORINE, every municipality as a city with yields from SSB, SCB and Statistics Denmark, resources, wonders and lenses — all from public data.">
   <meta name="theme-color" content="#18292e">
-  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/svg+xml" href="nordicciv-compass.svg">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="NordicCiv">
+  <meta property="og:site_name" content="Samvev">
   <meta property="og:title" content="Scandinavia as a strategy-game map">
   <meta property="og:description" content="Real geography, municipalities, industries, energy and resources of Norway, Sweden and Denmark, explored like a saved game.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header id="topbar" inert>
-    <div class="brand" title="Scandinavia: Norway, Sweden and Denmark"><svg class="brand-emblem" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120"><defs><radialGradient id="nc-brand-disc" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#263f59"/><stop offset="1" stop-color="#101f32"/></radialGradient></defs><circle r="54" fill="#102032" stroke="#87b4b1" stroke-width="2.5"/><circle r="47.5" fill="none" stroke="#87b4b1" stroke-width="3" stroke-dasharray="1.2 7.09" opacity=".65"/><path d="M0 -59l3 5h-6zM59 0l-5 3v-6zM0 59l-3 -5h6zM-59 0l5 -3v6z" fill="#d4e9df"/><circle r="38" fill="none" stroke="#87b4b1" stroke-width="1.5"/><circle r="35" fill="url(#nc-brand-disc)"/><g transform="rotate(9)"><path d="M0 -31L5 0H-5Z" fill="#d4e9df"/><path d="M0 31L5 0H-5Z" fill="#8297ad"/><circle r="3.2" fill="#87b4b1" stroke="#172b40" stroke-width=".8"/></g></svg><span class="brand-text">Scandinavia</span></div>
+    <div class="brand" title="Scandinavia: Norway, Sweden and Denmark"><img class="brand-emblem" src="nordicciv-compass.svg" alt="" width="28" height="28" decoding="async"><span class="brand-text">Samvev</span></div>
     <div id="yields" class="yields" aria-label="National yields"></div>
     <div class="spacer"></div>
     <div class="search" role="search">
@@ -107,14 +107,14 @@
         <circle r="35" fill="url(#op-disc)"/>
         <g class="op-needle"><path class="n" d="M0 -31L4.2 0H-4.2Z"/><path class="s" d="M0 31L4.2 0H-4.2Z"/><circle r="2.6"/></g>
       </svg>
-      <h1 class="op-title">NordicCiv</h1>
+      <h1 class="op-title">Samvev</h1>
       <p class="op-sub">Explore Scandinavia</p>
       <div class="op-progress" role="progressbar" aria-label="Loading the map" aria-valuetext="Opening Scandinavia…"><i class="op-fill"></i></div>
       <p class="op-status" aria-hidden="true">Opening Scandinavia…</p>
       <div class="op-error" hidden></div>
     </div>
     <p class="op-version" aria-hidden="true"></p>
-    <p class="op-live sr-only" role="status" aria-live="polite">Opening NordicCiv.</p>
+    <p class="op-live sr-only" role="status" aria-live="polite">Opening Samvev.</p>
   </div>
   <script type="module" src="js/opening.js"></script>
   <script type="module" src="js/main.js"></script>

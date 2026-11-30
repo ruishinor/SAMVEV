@@ -16,8 +16,19 @@ async def run(browser,url,ok,errors,out):
             mm=page.locator("#btn-minimap")
             await expect(mm).to_be_visible()
             if mobile:
+                await expect(page.locator("#minimap-wrap")).to_be_hidden()
+                await expect(mm).to_have_attribute("aria-expanded","false")
                 await mm.click()
             await expect(page.locator("#minimap-wrap")).to_be_visible()
+            if mobile:
+                await page.set_viewport_size({"width":320,"height":574})
+                assert await page.locator("#minimap").evaluate("el=>{const r=el.getBoundingClientRect();return r.width<=112.1 && r.height<=112.1 && r.width>0 && r.height>0}")
+                await page.set_viewport_size({"width":390,"height":900})
+            else:
+                await page.set_viewport_size({"width":390,"height":900})
+                await expect(page.locator("#minimap-wrap")).to_be_hidden()
+                await page.set_viewport_size({"width":1440,"height":900})
+                await expect(page.locator("#minimap-wrap")).to_be_visible()
             await mm.click()
             await expect(page.locator("#minimap-wrap")).to_be_hidden()
             await mm.click()
@@ -62,7 +73,13 @@ async def run(browser,url,ok,errors,out):
             await expect(panel.locator('[data-cptab="Society"]')).to_have_attribute("aria-selected","true")
             await panel.locator('[data-cptab="Overview"]').click()
             await page.screenshot(path=str(out / f"atlas-{'phone' if mobile else 'desktop'}-expanded.png"))
-            assert await page.locator('link[rel="icon"]').get_attribute("href")=="logo.svg"
+            emblem = page.locator("img.brand-emblem")
+            await expect(emblem).to_be_visible()
+            assert await emblem.evaluate("""img => {
+                const favicon = document.querySelector('link[rel="icon"]');
+                return img.complete && img.naturalWidth > 0 &&
+                    new URL(img.currentSrc).pathname.endsWith('/nordicciv-compass.svg') && img.currentSrc === favicon?.href;
+            }"""), "The compass image did not load or does not match the favicon"
             ok(label,True,"minimap, retained selection/tab, Resources and Wonders toggles, sentence case, badge and logo")
         except Exception as error:
             ok(label,False,str(error))

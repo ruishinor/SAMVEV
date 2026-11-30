@@ -62,7 +62,7 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
     samples, inert_seen, tab_escaped = [], [], False
     first = await pg.evaluate("""(() => { const o = document.getElementById('opening'), r = o.getBoundingClientRect();
         return { covers: r.width >= innerWidth && r.height >= innerHeight, title: o.querySelector('.op-title').innerText, sub: o.querySelector('.op-sub').innerText,
-                 busy: o.getAttribute('aria-busy'), role: o.querySelector('.op-progress').getAttribute('role'),
+                 documentTitle: document.title, ogSite: document.querySelector('meta[property="og:site_name"]')?.content, brand: document.querySelector('.brand-text')?.textContent, busy: o.getAttribute('aria-busy'), role: o.querySelector('.op-progress').getAttribute('role'),
                  live: o.querySelector('.op-live').getAttribute('aria-live'), statusHidden: o.querySelector('.op-status').getAttribute('aria-hidden') }; })()""")
     for i in range(400):
         s = await pg.evaluate("""(() => { const o = document.getElementById('opening'); if (!o) return null;
@@ -97,8 +97,9 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
     await pg.close()
     await ctx.close()
     c33 = {
-        "screen": first["covers"] and first["title"].upper() == "NORDICCIV" and "Explore Scandinavia" in first["sub"],
+        "screen": first["covers"] and first["title"].upper() == "SAMVEV" and "Explore Scandinavia" in first["sub"],
         "version": f"v{st['version']}" in shown_version,
+        "metadata": first["documentTitle"].startswith("Samvev") and first["ogSite"] == "Samvev" and first["brand"] == "Samvev",
         "a11y": first["busy"] == "true" and first["role"] == "progressbar" and first["live"] == "polite" and first["statusHidden"] == "true",
         "grows": len(samples) > 10 and all(b2 >= a2 - 1e-6 for a2, b2 in zip(ks, ks[1:])) and ks[-1] > 0.5,
         "indeterminate_first": bool(samples) and samples[0]["ind"],
@@ -107,7 +108,7 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
         "inert": all(inert_seen) and not tab_escaped,
         "released": st["phase"] == "ready" and st["gone"] and st["inert"] == 0,
     }
-    ok("33 opening, cold and slow: a full-screen NordicCiv opening (title, 'Explore Scandinavia', the version from VERSION) shows real progress — "
+    ok("33 opening, cold and slow: a full-screen Samvev opening (title, 'Explore Scandinavia', the version from VERSION) shows real progress — "
        "the bar only grows and starts indeterminate, the status lines follow the files actually arriving, then 'Preparing the map…' and 'Ready to explore.'; "
        "no percentage is shown; the app behind is inert (keyboard cannot reach it) until the first map frame, then fully released",
        all(c33.values()), {**c33, "log": steps, "k_last": ks[-1:], "n": len(samples), "v": st["version"]})
@@ -178,7 +179,7 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
     ok("37 failures: a missing essential file, a broken download and a code file that does not load each stop the progress and say what happened "
        "in plain words with 'Try again' (focused, announced as an alert, details kept for developers, app still locked); retrying works once the cause is gone",
        fails["missing"]["phase"] == "failed" and fails["missing"]["title"] == "The map data is missing" and fails["missing"]["retry"] == "ready"
-       and fails["network"]["title"] == "The map didn't arrive" and fails["code"]["title"] == "NordicCiv didn't start"
+       and fails["network"]["title"] == "The map didn't arrive" and fails["code"]["title"] == "Samvev didn't start"
        and all(f["role"] == "alert" and f["barHidden"] and f["focused"] and f["detail"] and f["stillInert"] for f in fails.values()),
        {k: {kk: (vv[:60] if isinstance(vv, str) else vv) for kk, vv in v.items()} for k, v in fails.items()})
 
@@ -316,7 +317,7 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
        not probs and not bad_attr and len(every) >= 20, {"problems": probs[:4], "bad": bad_attr[:3], "n": len(every)})
 
     # 41. explicit and private: no request to any map service before the click; clicking the map never leaves; following the
-    # link opens Google Maps in a new tab (blocked here) and NordicCiv keeps its view, selection and lens; no geolocation
+    # link opens Google Maps in a new tab (blocked here) and Samvev keeps its view, selection and lens; no geolocation
     await pm.evaluate("__app.setLens('density'); __app.selectCity('SE-2584', {fly: false})")
     await pm.wait_for_timeout(500)
     before = await pm.evaluate("({ city: __app.state.selectedCity?.id, lens: __app.state.lens?.id, x: __app.cam.x, y: __app.cam.y, s: __app.cam.scale, hash: location.hash })")
@@ -326,7 +327,7 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
     foreign_before = [u for u in reqs if not u.startswith(base) and not u.startswith(("data:", "blob:"))]
     popups = []
     pm.on("popup", lambda p_: popups.append(p_))
-    await pm.mouse.click(700, 450)  # a click on the map selects inside NordicCiv only
+    await pm.mouse.click(700, 450)  # a click on the map selects inside Samvev only
     await pm.wait_for_timeout(900)
     map_click_popups = len(popups)
     await pm.evaluate("__app.selectCity('SE-2584', {fly: false}); __app.cam.stop?.()")
@@ -358,8 +359,8 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
         return [m.mapsUrl({ lat: NaN, lon: 1 }), m.mapsUrl({ lat: 95, lon: 10 }), m.mapsUrl({ lat: 60, lon: 200 }), m.mapsUrl({}), m.mapsLink(null)]; })()""")
     await ctx.close()
     same = all(abs(before[k] - after[k]) < 1e-6 for k in ("x", "y", "s")) and before["city"] == after["city"] and before["lens"] == after["lens"]
-    ok("41 explicit and private: nothing from a map service is requested while links are shown or hovered; a click on the map only selects inside NordicCiv; "
-       "the link opens Google Maps in a new tab with exactly its URL; NordicCiv keeps its view, selection and lens; no location is asked for; invalid coordinates give no link",
+    ok("41 explicit and private: nothing from a map service is requested while links are shown or hovered; a click on the map only selects inside Samvev; "
+       "the link opens Google Maps in a new tab with exactly its URL; Samvev keeps its view, selection and lens; no location is asked for; invalid coordinates give no link",
        not foreign_before and map_click_popups == 0 and isinstance(opened, str) and not opened.startswith("no popup") and out_req and out_req[0] == href
        and href.startswith("https://www.google.com/maps/")
        and same and after["geo"] == 0 and after["url"].startswith(base) and all(p_ in (None, "") for p_ in probes),

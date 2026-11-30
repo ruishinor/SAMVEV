@@ -73,7 +73,7 @@ async function main() {
   await opening.preparing();
   initMaps(world);
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
-  // NordicCiv packs lens values for the Scandinavian land hexes only (owner >= 0), in cell order: expand them.
+  // Samvev packs lens values for the Scandinavian land hexes only (owner >= 0), in cell order: expand them.
   if (lensFile.packed === "owned" && world?.owner) {
     const idx = [];
     world.owner.forEach((o, i) => { if (o >= 0) idx.push(i); });
@@ -199,8 +199,8 @@ async function main() {
   const cctx = cache.cv.getContext("2d");
   const buildingTiles = terrainRenderer?.available ? new BuildingLayers(w.raw.projection, () => window.__app?.invalidate()) : null;
   const transportTiles = terrainRenderer?.available ? new TransportLayers(w.raw.projection, () => window.__app?.invalidate()) : null;
-  // Continuous relief, municipal polygons and borders load after the first frame; the map redraws as each arrives.
-  initRelief(loadJSON, () => { cache.key = null; requestDraw(); });
+  // Relief, municipal polygons and borders load in the background and share a redraw during the opening fade.
+  initRelief(loadJSON, () => { cache.key = null; requestLayerDraw(); });
   // Each registered layer's id, visibility and own sig() are part of the key, so toggling or restyling a layer
   // re-renders the cache (and nothing else does).
   const layersSig = () => staticLayers.map((l) => {
@@ -417,6 +417,15 @@ async function main() {
       queued = true;
       requestAnimationFrame(frame);
     }
+  }
+
+  let layerDrawAfterOpening = false;
+  function requestLayerDraw() {
+    if (!opening.fading) return requestDraw();
+    if (layerDrawAfterOpening) return;
+    layerDrawAfterOpening = true;
+    // Arriving layers share one redraw after the fade. Camera and input redraws still use requestDraw directly.
+    void opening.dismissed.then(requestDraw);
   }
 
   // --- view ----------------------------------------------------------------------------------------------------
@@ -963,7 +972,7 @@ async function main() {
     beforeCopy: () => url.flush(),
     fileName: () => {
       const sel = shareInfo().selection;
-      return `nordicciv-${state.lens?.id || "terrain"}${sel ? "-" + slug(sel.name) : ""}.png`;
+      return `samvev-${state.lens?.id || "terrain"}${sel ? "-" + slug(sel.name) : ""}.png`;
     },
     onToast: toast,
   });
@@ -1006,8 +1015,12 @@ async function main() {
   }
   const mmBtn = document.getElementById("btn-minimap");
   if (mmBtn) {
-    let on = !isMobile();
-    try { const saved=localStorage.getItem(isMobile()?"nc-minimap-mobile":"nc-minimap-desktop"); if(saved!==null)on=saved==="1"; } catch {}
+    const mobileQuery = matchMedia("(max-width: 700px)");
+    const desktopPreference = () => {
+      try { return localStorage.getItem("nc-minimap-desktop") !== "0"; } catch { return true; }
+    };
+    // A phone overview is opt-in for the current viewport, never restored from a desktop session.
+    let on = mobileQuery.matches ? false : desktopPreference();
     const sync=()=>{
       document.body.classList.toggle("minimap-on",on);
       document.body.classList.toggle("minimap-collapsed",!on);
@@ -1018,7 +1031,15 @@ async function main() {
       mmBtn.innerHTML=icon(on?"close":"terrain",on?"×":"Map",{size:16});
       if(on)minimap.draw();
     };
-    mmBtn.onclick=()=>{on=!on;try{localStorage.setItem(isMobile()?"nc-minimap-mobile":"nc-minimap-desktop",on?"1":"0");}catch{}sync();};
+    mmBtn.onclick=()=>{
+      on=!on;
+      if(!mobileQuery.matches)try{localStorage.setItem("nc-minimap-desktop",on?"1":"0");}catch{}
+      sync();
+    };
+    mobileQuery.addEventListener("change",()=>{
+      on=mobileQuery.matches ? false : desktopPreference();
+      sync();
+    });
     sync();
   }
   const resetView=document.getElementById("btn-reset-view");
@@ -1257,7 +1278,7 @@ async function main() {
       if (!modes.mode && layerClick()) return;
       if (events.emit("mapclick", ev)) return;
       if (modes.mode && layerClick()) return;
-      // NordicCiv: every land hex belongs to a municipality, and each municipality is a city: open it.
+      // Samvev: every land hex belongs to a municipality, and each municipality is a city: open it.
       const muniCity = !city && owner >= 0 && w.raw.county?.[cell] >= 0 ? cityById?.get(w.raw.counties[w.raw.county[cell]].geoid) : null;
       if (city) selectCity(city, { fly: !polyCity });
       else if (muniCity) selectCity(muniCity, { fly: false });
@@ -1381,7 +1402,7 @@ async function main() {
     staticLayers.sort((a, b) => (a.z ?? 0) - (b.z ?? 0));
     cache.key = null;
     scheduleWarm();
-    requestDraw();
+    requestLayerDraw();
     return () => unregisterStaticLayer(l);
   }
   function unregisterStaticLayer(idOrLayer) {
@@ -1400,7 +1421,12 @@ async function main() {
     w, cam, state, cityById, lensById,
     // drawing
     requestDraw,
-    invalidate() { cache.key = null; invalidateHighlight(); requestDraw(); },
+    invalidate({ passive = false } = {}) {
+      cache.key = null;
+      invalidateHighlight();
+      if (passive) requestLayerDraw();
+      else requestDraw();
+    },
     registerOverlay(o) {
       if (!o || typeof o.draw !== "function") throw new Error("registerOverlay({id, z, space, draw})");
       const k = overlays.findIndex((x) => x.id === o.id && o.id != null);
@@ -1446,6 +1472,8 @@ async function main() {
       layerTypes: TERRAIN_LAYER_TYPES,
       surfaceContractVersion: SURFACE_CONTRACT_VERSION,
       buildingStats: () => buildingTiles?.n50.stats() ?? null,
+      bergenBuildingStats: () => buildingTiles?.localN50.get("bergen")?.stats() ?? null,
+      localBuildingStats: (pilot) => buildingTiles?.localN50.get(pilot)?.stats() ?? null,
       herningBuildingStats: () => buildingTiles?.osm.stats() ?? null,
       overtureBuildingStats: () => buildingTiles ? {
         aurland: buildingTiles.overtureAurland.stats(), oslo: buildingTiles.overtureOslo.stats(),
@@ -1561,14 +1589,17 @@ async function main() {
   // The first frame was requested by resize(); this callback runs right after it in the same animation frame, so the
   // opening screen starts fading only once the map is drawn underneath. (In a background tab both wait until it is shown.)
   requestAnimationFrame(() => opening.ready());
-  // Small optional map-layer files load once the first frame is on screen (extensions can await app.loadData).
-  // (A timer backs up the frame callback, which never fires while the page is in a background tab.)
-  let eagerKicked = false;
-  const kickEager = () => { if (!eagerKicked) { eagerKicked = true; EAGER_DATA.forEach((n) => loadData(n)); } };
-  requestAnimationFrame(() => setTimeout(kickEager, 0));
-  setTimeout(kickEager, 400);
-  // Extensions load after the first frame is on its way; a missing extension folder is fine.
-  installExtensions(app);
+  // Optional layers and extensions can trigger expensive redraws. Start them once the opening screen is gone.
+  let optionalStarted = false;
+  const startOptional = () => {
+    if (optionalStarted || opening.state.phase === "failed") return;
+    optionalStarted = true;
+    EAGER_DATA.forEach((name) => loadData(name));
+    void installExtensions(app);
+  };
+  void opening.dismissed.then(startOptional);
+  // A hidden tab may be waiting for its first animation frame.
+  setTimeout(() => { if (document.hidden) startOptional(); }, 400);
 }
 
 main().catch((err) => opening.fail(err));

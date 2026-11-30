@@ -34,7 +34,7 @@ async def run(browser,url,ok,errors,out):
                 await settle()
                 await page.wait_for_function("()=>__app.extendedGeography?.waterShape?.[0]>0",timeout=30000)
                 assert await page.evaluate("()=>__app.staticLayers().some(l=>l.id==='north-atlantic-water') && __app.staticLayers().some(l=>l.id==='world-context')")
-                assert await page.locator(".brand-emblem").evaluate("el=>el.tagName.toLowerCase()==='svg' && el.getBoundingClientRect().width>0")
+                assert await page.locator(".brand-emblem").evaluate("el=>el.tagName.toLowerCase()==='img' && el.complete && el.naturalWidth>0 && el.getBoundingClientRect().width>0")
                 if not mobile:
                     assert await page.locator(".tb-buttons").evaluate("el=>el.getBoundingClientRect().right<=innerWidth"), "Desktop action buttons clipped"
                 assert await page.evaluate("""async()=>{const {legacySeaOpacity}=await import('./js/app/extended-geography.js');const b=[0,0,1800,2100];return legacySeaOpacity({x0:-100,y0:0,x1:1800,y1:2100},b)===0&&legacySeaOpacity({x0:0,y0:300,x1:100,y1:400},b)===0&&legacySeaOpacity({x0:300,y0:300,x1:400,y1:400},b)===1}""")
@@ -151,7 +151,7 @@ async def run(browser,url,ok,errors,out):
                     async with page.expect_download() as pending_download:
                         await page.get_by_role("button",name="Download image",exact=False).click()
                     download=await pending_download.value
-                    assert download.suggested_filename=="nordicciv-terrain-nuuk.png"
+                    assert download.suggested_filename=="samvev-terrain-nuuk.png"
                     await download.save_as(Path(out)/"nuuk-export.png")
                     await share.click()
                 await select("territory:FO","Tórshavn","ne-place:1159146943")
@@ -160,12 +160,14 @@ async def run(browser,url,ok,errors,out):
                 await page.wait_for_function("""()=>{const a=__app;return !a.cam.moving &&
                   Math.abs(a.cam.w/a.cam.scale-2)<.02 && a.territories.detailStats().packets.includes('torshavn.json')}""")
                 await page.screenshot(path=str(Path(out)/("torshavn-detail-phone.png" if mobile else "torshavn-detail-desktop.png")))
+                await select("territory:NO-SV","Longyearbyen","ne-place:1159146433")
+                await expect(panel).to_contain_text("selected buildings and roads")
+                await activate(panel.get_by_role("button",name="Explore detailed 2 km view"))
+                await page.wait_for_function("""()=>{const a=__app;return !a.cam.moving &&
+                  Math.abs(a.cam.w/a.cam.scale-2)<.02 && a.territories.detailStats().packets.includes('longyearbyen.json')}""")
+                assert not await page.evaluate("()=>__app.territories.detailStats().failed.length")
+                await page.screenshot(path=str(Path(out)/("longyearbyen-detail-phone.png" if mobile else "longyearbyen-detail-desktop.png")))
                 if not mobile:
-                    await select("territory:NO-SV","Longyearbyen","ne-place:1159146433")
-                    await activate(panel.get_by_role("button",name="Explore detailed 2 km view"))
-                    await page.wait_for_function("""()=>{const a=__app;return !a.cam.moving &&
-                      a.territories.detailStats().packets.includes('longyearbyen.json')}""")
-                    await page.screenshot(path=str(Path(out)/"longyearbyen-detail-desktop.png"))
                     await select("territory:NO-JM","Jan Mayen")
                     await activate(panel.get_by_role("button",name="Explore detailed 2 km view"))
                     await page.wait_for_function("""()=>{const a=__app;return !a.cam.moving &&
@@ -178,4 +180,4 @@ async def run(browser,url,ok,errors,out):
         (Path(out)/"territorial-load-costs.json").write_text(json.dumps(costs,indent=2))
         ok("86 North Atlantic navigation, independent population domains and shareable location",len(observations)==2,observations)
     except Exception as e:
-        ok("86 North Atlantic navigation, independent population domains and shareable location",False,{"completed":observations,"error":str(e)})
+        ok("86 North Atlantic navigation, independent population domains and shareable location",False,{"completed":observations,"error":repr(e)})

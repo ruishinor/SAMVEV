@@ -25,6 +25,38 @@ async def run(browser, url, ok, errors):
             names = await page.evaluate("""__app.explore.journeys.find(j => j.id === 'daylight').stops.map(s => __app.cityById.get(s.city).name)""")
             for name in names:
                 await expect(preview).to_contain_text(name)
+            coast = card.get_by_role("button", name="From Bergen harbour to Aurlandsfjord", exact=False)
+            if mobile:
+                await coast.tap()
+            else:
+                await coast.focus()
+                await coast.press("Enter")
+            await expect(card.get_by_role("heading", name="Bergen")).to_be_focused()
+            await expect(card).to_contain_text("8 km wide")
+            await expect(card.get_by_role("link", name="Kartverket N50 Kartdata", exact=False)).to_have_attribute("href", "terrain/sources.html#bergen")
+            if not await page.evaluate("__app.terrain.stats()?.available ?? false"):
+                await card.get_by_role("link", name="Open 3D view").click()
+                await expect(card.get_by_role("heading", name="Bergen")).to_be_focused(timeout=15000)
+            await page.wait_for_function("() => !__app.cam.flight && Math.abs(__app.cam.w/__app.cam.scale-8)<.01")
+            if mobile:
+                await expect(page.locator("#city-panel")).to_be_hidden()
+                await card.get_by_role("button", name="Municipality details").tap()
+                collapse = page.get_by_role("button", name="Collapse details")
+                await expect(collapse).to_be_focused()
+                await collapse.tap()
+                await expect(page.locator("#city-panel")).to_be_hidden()
+            await card.get_by_role("button", name="Next stop").click()
+            await expect(card).to_contain_text("Aurlandsvangen sits between the fjord and steep slopes")
+            await expect(card).to_contain_text("4 km wide")
+            await expect(card.get_by_role("link", name="Copernicus GLO-30 and Kartverket N50")).to_have_attribute("href", "terrain/sources.html")
+            await page.wait_for_function("() => !__app.cam.flight && Math.abs(__app.cam.w/__app.cam.scale-4)<.01")
+            await page.wait_for_function("() => new URLSearchParams(location.hash.slice(1)).get('journey') === 'harbour-and-fjord:1'")
+            await page.reload(wait_until="domcontentloaded")
+            await expect(card).to_contain_text("4 km wide", timeout=15000)
+            assert await page.evaluate("__app.state.selectedCity.id") == "NO-4641"
+            await page.wait_for_function("() => Math.abs(__app.cam.w/__app.cam.scale-4)<.05")
+            await page.goto(url.split("#")[0], wait_until="domcontentloaded")
+            await discover.click()
             for jid in ("commuting-no", "commuting-se", "commuting-dk", "transport-aviation", "transport-ferry", "oresund-commuting"):
                 await expect(card.locator(f'[data-journey="{jid}"]')).to_be_visible()
             await page.wait_for_function("() => __app.transport?.packet && __app.commuting?.packets.size === 3")

@@ -1,6 +1,6 @@
 """Public camera uplinks: webcams that their operators publish for anyone to watch, as outbound links only.
 
-NordicCiv is a geographical index to these cameras, never a viewer. What is kept for a camera is its identity, a
+Samvev is a geographical index to these cameras, never a viewer. What is kept for a camera is its identity, a
 position, its category, its provider and the address of the provider's own public viewing page. No footage, stream
 address, snapshot, thumbnail, token or player is fetched, stored or shown, and nothing from a provider is loaded by
 the app: a camera is reached only when the user follows the link to the provider's page.
@@ -26,7 +26,7 @@ and unpublished endpoints. No network scanning is done to find cameras.
 OSIRIS (github.com/simplifaisoul/osiris, MIT) was studied as a reference for camera discovery. Its code is MIT, but
 its generated webcam lists are derived from third-party catalogues (SkylineWebcams, an index of public webcams)
 whose database rights the MIT licence cannot grant, and a sample of its Norwegian positions was wrong by hundreds of
-kilometres (geocoded captions). Nothing from it is imported; NordicCiv reads the providers' own public listings
+kilometres (geocoded captions). Nothing from it is imported; Samvev reads the providers' own public listings
 and positions, and Wikidata (CC0) for places.
 """
 from __future__ import annotations
@@ -101,13 +101,13 @@ class CameraUplinks(Source):
         id="camera_uplinks",
         title="Public camera uplinks (links to providers' public webcam pages)",
         publisher="CamStreamer (public camera map), Panomax (public camera search), SkylineWebcams and operators' own "
-                  "pages (links only), Wikidata (place coordinates, CC0); selection by NordicCiv",
+                  "pages (links only), Wikidata (place coordinates, CC0); selection by Samvev",
         homepage="https://camstreamer.com/live/map",
         license="Facts and links only: names, positions and page addresses as each provider publishes them, with "
                 "attribution; Wikidata CC0. No camera images or streams are copied.",
         country="ALL",
         description="Webcams their operators publish for anyone to watch, in Norway, Sweden and Denmark, kept as a "
-                    "name, a position, a category, a provider and the provider's public viewing page. NordicCiv links "
+                    "name, a position, a category, a provider and the provider's public viewing page. Samvev links "
                     "to the provider's public viewing page.",
         used_for=["Camera uplinks map layer", "municipality panel: camera uplinks", "Discover"],
     )

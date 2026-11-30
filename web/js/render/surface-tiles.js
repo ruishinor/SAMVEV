@@ -4,8 +4,10 @@ const SPAN_KM = 3.84;
 const CELLS = 384;
 const SAMPLES = CELLS * CELLS;
 const LIMITS = Object.freeze({ entries: 40, bytes: 8 * 1024 * 1024, requests: 4 });
-const WATER_NAMES = [null, null, "sea", "lake", "reservoir", "river", "water"];
+const WATER_NAMES = [null, null, "sea", "lake", "reservoir", "river", "water", "water"];
 export const waterType = code => WATER_NAMES[code] ?? null;
+// Internal atlas code. Published N50 tile codes stay in the range 0–6.
+export const WORLD_COVER_WATER_CODE = 7;
 const LAND_COVER_CODES = new Set([10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 100, 255]);
 export const LAND_COVER_NODATA = 255;
 
@@ -134,6 +136,23 @@ function buildAtlas(tiles, key, classify) {
   return { key, col0: x0 * CELLS, row0: y0 * CELLS, cols, rows, values, tiles };
 }
 
+export function combineWaterAtlases(official, fallback) {
+  if (!official || !fallback) return official ?? fallback;
+  const col0 = Math.min(official.col0, fallback.col0), row0 = Math.min(official.row0, fallback.row0);
+  const cols = Math.max(official.col0 + official.cols, fallback.col0 + fallback.cols) - col0;
+  const rows = Math.max(official.row0 + official.rows, fallback.row0 + fallback.rows) - row0;
+  const values = new Uint8Array(cols * rows);
+  for (const atlas of [fallback, official]) for (let row = 0; row < atlas.rows; row++) {
+    const from = row * atlas.cols;
+    const to = (atlas.row0 - row0 + row) * cols + atlas.col0 - col0;
+    for (let col = 0; col < atlas.cols; col++) {
+      const code = atlas.values[from + col];
+      if (code) values[to + col] = code;
+    }
+  }
+  return { key: `${official.key}|${fallback.key}`, col0, row0, cols, rows, values };
+}
+
 export class SurfaceTiles extends TerrainTiles {
   constructor(projection, onChange, format = WATER, options = {}) {
     super(projection, onChange, format, { limits: LIMITS, ...options });
@@ -168,7 +187,7 @@ export class SurfaceTiles extends TerrainTiles {
     if (this.currentPermanentWater?.key === key) return this.currentPermanentWater;
     // Class 80 has no sea/lake distinction. Preserve missing cells for the fallback map.
     const atlas = buildAtlas(tiles, key, code => {
-      if (code === 80) return 6;
+      if (code === 80) return WORLD_COVER_WATER_CODE;
       return code === LAND_COVER_NODATA ? 0 : 1;
     });
     return this.currentPermanentWater = { ...atlas, source: "esa-worldcover" };

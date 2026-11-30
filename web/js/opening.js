@@ -15,7 +15,7 @@
 // gone. With a warm cache the whole thing takes a fraction of a second and the fade is shortened to match.
 //
 // Accessibility: the app behind is inert until ready (index.html, lifted here), so neither pointer nor keyboard can
-// reach hidden controls. Screen readers hear "Opening NordicCiv", then "Map ready" or the failure — not every step;
+// reach hidden controls. Screen readers hear "Opening Samvev", then "Map ready" or the failure — not every step;
 // the progress bar carries the current step as its value text. prefers-reduced-motion removes all movement (CSS).
 
 const root = document.getElementById("opening");
@@ -43,6 +43,8 @@ let shown = 0; // the bar never moves backwards (weights firm up as headers arri
 let lastMove = performance.now();
 let stallTimer = 0;
 const log = [{ t: 0, step: "Opening Scandinavia…" }];
+let finishFade;
+const dismissed = new Promise((resolve) => { finishFade = resolve; });
 
 const state = { get phase() { return phase; }, log, t0, readyMs: null, files };
 window.__opening = state; // for tests and profiling
@@ -165,24 +167,36 @@ export function ready() {
   const quick = state.readyMs < 700;
   root.style.setProperty("--op-fade", quick ? "180ms" : "420ms");
   root.classList.add("op-done");
-  const remove = () => root.remove();
-  root.addEventListener("transitionend", (e) => { if (e.target === root) remove(); }, { once: false });
-  setTimeout(remove, quick ? 400 : 800); // transitions do not run with reduced motion or in background tabs
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    root.remove();
+    finishFade();
+    return;
+  }
+  const remove = () => {
+    clearTimeout(cleanup);
+    root.removeEventListener("transitionend", onFadeEnd);
+    root.remove();
+    finishFade();
+  };
+  const onFadeEnd = (e) => { if (e.target === root && e.propertyName === "opacity") remove(); };
+  root.addEventListener("transitionend", onFadeEnd);
+  // Keep the cleanup fallback inside the intended sub-700 ms fade window, including when a transition event is delayed.
+  const cleanup = setTimeout(remove, quick ? 300 : 600);
 }
 
 function explain(err) {
   const msg = String(err?.message || err || "");
   if (navigator.onLine === false) {
-    return { title: "You seem to be offline", body: "NordicCiv needs a connection the first time it opens Scandinavia. Check your connection and try again." };
+    return { title: "You seem to be offline", body: "Samvev needs a connection the first time it opens Scandinavia. Check your connection and try again." };
   }
   if (/HTTP 404/.test(msg)) {
-    return { title: "The map data is missing", body: "This copy of NordicCiv was published without some of its map files, so the map cannot open." };
+    return { title: "The map data is missing", body: "This copy of Samvev was published without some of its map files, so the map cannot open." };
   }
   if (/HTTP \d+|Failed to fetch|NetworkError|Load failed|network/i.test(msg)) {
     return { title: "The map didn't arrive", body: "Part of the map could not be downloaded. This is usually a passing network problem." };
   }
   if (/module|import|script/i.test(msg)) {
-    return { title: "NordicCiv didn't start", body: "Part of the application could not be loaded. Reloading usually fixes it." };
+    return { title: "Samvev didn't start", body: "Part of the application could not be loaded. Reloading usually fixes it." };
   }
   return { title: "The map couldn't open", body: "Something went wrong while preparing Scandinavia." };
 }
@@ -192,7 +206,7 @@ export function fail(err) {
   if (!root || phase === "ready" || phase === "failed") return;
   phase = "failed";
   clearInterval(stallTimer);
-  console.error("NordicCiv could not start:", err); // the full error stays in the console for development
+  console.error("Samvev could not start:", err); // the full error stays in the console for development
   const { title, body } = explain(err);
   root.classList.add("op-failed");
   root.classList.remove("op-slow", "op-indeterminate");
@@ -229,4 +243,7 @@ fetch("data/version.json").then((r) => (r.ok ? r.json() : null)).then((v) => {
   if (el && v && typeof v.version === "string" && /^\d+\.\d+\.\d+([-.][\w.]+)?$/.test(v.version)) el.textContent = `v${v.version}`;
 }).catch(() => { /* no version shown */ });
 
-export const opening = { begin, read, settle, preparing, ready, fail, state };
+export const opening = {
+  begin, read, settle, preparing, ready, fail, state, dismissed,
+  get fading() { return phase === "ready" && root.isConnected; },
+};

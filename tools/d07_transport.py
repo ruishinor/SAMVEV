@@ -20,6 +20,20 @@ SPECS = {
         "roles": {"road", "rail", "ferry", "station", "road-barrier",
                   "dam", "quay", "pier", "floating-pier"},
     },
+    "n50-bergen": {
+        "pilot": "bergen",
+        "revision": "sha256:65020620e2533e42462b80f9cadf94e98962a16d25ff3d83d9be455eea54a726",
+        "path": "data/prepared/bergen",
+        "licence": "CC BY 4.0",
+        "roles": {"road", "rail", "ferry", "station", "quay", "floating-pier"},
+    },
+    "n50-eidfjord": {
+        "pilot": "eidfjord",
+        "revision": "sha256:41fac06c916e7796a3470e18f8e02bec749848998309c0fd690eb12675d0c2d6",
+        "path": "data/prepared/eidfjord",
+        "licence": "CC BY 4.0",
+        "roles": {"road", "ferry", "quay"},
+    },
     "osm": {
         "pilot": "herning",
         "revision": "c1b72f571972bfd37fa139605a50414f9970ca5e",
@@ -55,7 +69,7 @@ def decode(payload):
     return json.loads(raw)
 
 
-def compile_transport(provider, source_dir, output_root):
+def compile_transport(provider, source_dir, output_root, *, runtime=False):
     spec = SPECS[provider]
     source_dir = Path(source_dir)
     original = (source_dir / "index.json").read_bytes()
@@ -104,7 +118,7 @@ def compile_transport(provider, source_dir, output_root):
             require(feature["geometry"]["type"] in {"Point", "LineString", "Polygon"},
                     "Unsupported transport geometry")
             require(isinstance(feature["attrs"], dict), "Missing source attributes")
-            if provider == "n50" and role in {"road", "rail", "ferry"}:
+            if (provider == "n50" or provider.startswith("n50-")) and role in {"road", "rail", "ferry"}:
                 require(feature["medium"] in {"ground", "elevated", "underground",
                         "enclosed", "unknown"}, "Unexpected N50 transport medium")
             source_counts[role] += 1
@@ -119,8 +133,10 @@ def compile_transport(provider, source_dir, output_root):
             result_counts[feature["kind"]] += 1
             result_ids[feature["kind"]].add(feature["id"])
         hash_ = sha(packed)
-        filename = f"tiles/{key}-{hash_[:12]}.json.gz"
-        records.append({**entry, "path": filename, "sha256": hash_, "bytes": len(packed),
+        extension = "bin" if runtime else "json.gz"
+        filename = f"tiles/{key}-{hash_[:12]}.{extension}"
+        records.append({**entry, **({"level": 0} if runtime else {}),
+                        "path": filename, "sha256": hash_, "bytes": len(packed),
                         "features": len(chosen), "sourceTileSha256": digest})
         outputs.append((filename, packed))
     expected = Counter({k: v for k, v in index["tileFragments"].items() if k in selected})
@@ -134,7 +150,7 @@ def compile_transport(provider, source_dir, output_root):
                 "licenceUrl", "attribution", "boundsMapKm", "boundsProjectedM",
                 "projection", "coordinateUnits", "tileSpanKm", "coverage")}
     manifest.update(sourceRevision=spec["revision"], sourceIndexSha256=sha(original),
-                    sourceIndexPath=spec["path"] + "/index.json",
+                    sourceIndexPath="source-index.json" if runtime else spec["path"] + "/index.json",
                     uniqueSourceParts=expected_ids, tileFragments=dict(result_counts),
                     tileCount=len(records), tileBytes=sum(t["bytes"] for t in records),
                     maxTileBytes=max(t["bytes"] for t in records),
@@ -162,5 +178,6 @@ if __name__ == "__main__":
     parser.add_argument("provider", choices=SPECS)
     parser.add_argument("source_dir", type=Path)
     parser.add_argument("--output", type=Path, default=Path("data/prepared/d07"))
+    parser.add_argument("--runtime", action="store_true", help="write tile descriptors and filenames for the WebGL loader")
     args = parser.parse_args()
-    compile_transport(args.provider, args.source_dir, args.output)
+    compile_transport(args.provider, args.source_dir, args.output, runtime=args.runtime)

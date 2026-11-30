@@ -1,3 +1,4 @@
+import {mountSyntheticContinuity} from "./synthetic-continuity-ui.mjs";
 import {assessServiceFunction,syntheticServiceExample} from "./service-function.mjs";
 
 const el=(tag,text,host)=>{const n=document.createElement(tag);if(text!==null)n.textContent=text;host.append(n);return n;};
@@ -51,4 +52,5 @@ export function mountServiceFunction(host,scenario,loadReferenceContext){
    }catch(e){body.textContent="Published context unavailable.";contextLoaded=false;context.addEventListener("toggle",()=>body.remove(),{once:true});}
   });
  });
+ mountSyntheticContinuity(host);
 }

@@ -34,7 +34,7 @@ export function initPedia(data) {
       covers the same ground area and the north is not stretched) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
       hexes, ${(data.world.grid.radius * Math.sqrt(3)).toFixed(1)} km across (${(2.598 * data.world.grid.radius ** 2).toFixed(0)} km² each).
       Each hex summarises the ~94 one-kilometre cells of the European reference grids inside it: EU-DEM elevation,
-      CORINE Land Cover 2018, Copernicus tree-cover density and the GEOSTAT population grid.</p>
+      CORINE Land Cover 2018, Copernicus tree-cover density and the ${data.world.population_spatial ? "2021 census" : "GEOSTAT"} population grid.</p>
       <p><b>Cities are municipalities</b> (kommune / kommun): the basic unit of local government and of official statistics in
       all three countries. Their banners sit on the main settlement. Clicking any land hex opens the municipality it belongs to.</p>
       <h4>Map data and definitions</h4>
@@ -48,7 +48,7 @@ export function initPedia(data) {
       <p>Drag or arrow keys / WASD to pan · scroll, +/– or double-click to zoom · click a hex or banner to open its municipality,
       a region chip to open the region · / or ⌘K to search · L to cycle lenses · R to show or hide resources · ? for all shortcuts.</p>
       <p class="muted">Built on the open-source engine of Andrej Karpathy's <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">usaciv</a>
-      (MIT licence); the Scandinavian data pipeline, panels and advisors are new.</p>`,
+      (MIT licence); the Scandinavian data pipeline, panels and advisors are new. <a href="LICENSE.txt" target="_blank" rel="noopener">Software licence and copyright notices</a>.</p>`,
     Yields: () => `
       ${h2("y-production", "⚙️", "Yields")}
       <p>Civilization's yields mapped onto real measures. Job-based yields count <i>jobs at the place of work</i> (November /
@@ -91,7 +91,7 @@ export function initPedia(data) {
     Methodology: () => `
       ${h2("pedia", "📖", "How the map works")}
       <h4>Where the map data comes from</h4>
-      <p>NordicCiv downloads figures and maps from public sources and combines them into the files used by the map. See Sources for the datasets and dates.</p>
+      <p>Samvev downloads figures and maps from public sources and combines them into the files used by the map. See Sources for the datasets and dates.</p>
       <h4>Comparing places</h4>
       <ul>
         <li><b>Boundaries</b>: municipalities as of 2024–2026 (Norway's 357, Sweden's 290, Denmark's 98). Norway's series use
@@ -113,10 +113,7 @@ export function initPedia(data) {
         adjusted for prices or purchasing power; read them within one country.</li>
       </ul>
       <h4>How population is shown on the map</h4>
-      <p>Every 1 km grid cell is assigned to the municipality polygon containing its centre (cells in the coastal fringe
-      outside simplified polygons go to the nearest municipality). A hex belongs to the municipality holding most of its land
-      cells. Hex population = Σ municipality population × that municipality's share of GEOSTAT 2018 grid population falling in
-      the hex; the sum over hexes equals the official total.</p>
+      ${data.world.population_spatial ? '<p>Published municipal totals are distributed using 2021 census grid weights. Owned land hexes and a separately attributed coastal or boundary remainder together conserve the municipal totals. Dashed outlines in the density lens mark source hexes, not individual settlements or additional residents. Historical estimates use the same spatial weights; missing comparable municipal totals are not zero.</p>' : '<p>Every 1 km grid cell is assigned to the municipality polygon containing its centre (cells in the coastal fringe outside simplified polygons go to the nearest municipality). A hex belongs to the municipality holding most of its land cells. Hex population uses GEOSTAT 2018 grid weights; the sum over hexes approximates the official total after rounding.</p>'}
       <h4>Geography: hexes, polygons and the landscape</h4>
       <p>Hexes are the unit of terrain statistics (93.5 km² each). Municipalities are drawn, selected and coloured from their
       own polygons (Kartverket, Valmyndigheten, DAGI), so a small municipality such as Frederiksberg, Solna or Utsira has
@@ -131,7 +128,7 @@ export function initPedia(data) {
       see sharper, larger illustrations of the same landscape. The underlying map still uses 1 km grids. The analysis
       view (any lens) drops the illustrations so the data colours stay legible.</p>
       <h4>For developers</h4>
-      <p>See the <a href="https://github.com/ruishinor/nordicciv" target="_blank" rel="noopener noreferrer">NordicCiv source code</a> for data processing, test commands and release checks.</p>`,
+      <p>See the <a href="https://github.com/ruishinor/nordicciv" target="_blank" rel="noopener noreferrer">Samvev source code</a> for data processing, test commands and release checks.</p>`,
     Terrain: () => {
       const t = data.w?.tables || resolveTables(data.world.tables);
       const hasCover = Array.isArray(data.world.cover);

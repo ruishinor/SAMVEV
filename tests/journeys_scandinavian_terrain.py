@@ -1,4 +1,4 @@
-"""Open 3D terrain from Canvas and check the three new pilot areas."""
+"""Open 3D terrain from Canvas and compare the sources in selected pilot areas."""
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -26,6 +26,7 @@ async def run(browser, url, ok, errors, out):
         places = [
             ("stockholm-nacka", [1013.9504, 1505.8907], [18.087, 59.3266], [18.10, 59.323], 50),
             ("bergen", [304.0979, 1350.8741], [5.315, 60.399], [5.3221, 60.393], 50),
+            ("eidfjord", [400.7599, 1355.7820], [7.07323793, 60.46972853], [7.07409936, 60.46697878], 50),
             ("mons-klint", [677.4852, 1991.3890], [12.557, 54.967], [12.5346, 54.9667], 10),
         ]
         for place, center, wet, dry, code in places:
@@ -36,17 +37,31 @@ async def run(browser, url, ok, errors, out):
             }""", arg=center)
             await settle(page)
             await page.wait_for_function("window.__app.terrain.stats().worldCoverWaterBytes > 0")
+            points = [wet, dry]
+            if place in ("bergen", "eidfjord"):
+                await page.wait_for_function("() => __app.terrain.stats().waterTiles.active > 0 && !__app.terrain.stats().waterTiles.pending")
+            if place == "bergen":
+                points.append([5.2799587155, 60.4089841267])
+            if place == "eidfjord":
+                points.append([7.0929079, 60.45754459])
             samples = await page.evaluate("""async points => {
                 const {lonLatToMap, projectionFrom} = await import('./js/util/geo.js');
                 return points.map(ll => {
                     const a=__app, q=lonLatToMap(projectionFrom(a.w), ...ll);
                     return a.terrain.surfaceAt(q.x,q.y);
                 });
-            }""", [wet, dry])
-            water, land = samples
-            assert water["waterType"] == "water" and water["coverObservation"]["code"] == 80, samples
-            assert water["classificationSource"] == "esa-worldcover" and water["coverage"] > 0, samples
+            }""", points)
+            water, land = samples[:2]
+            expected_source, expected_type = ("kartverket-n50", "sea") if place in ("bergen", "eidfjord") else ("esa-worldcover", "water")
+            assert water["waterType"] == expected_type and water["coverObservation"]["code"] == 80, samples
+            assert water["classificationSource"] == expected_source and water["coverage"] > 0, samples
             assert land["kind"] == "land" and land["landCover"]["code"] == code and land["coverage"] > 0, samples
+            if place == "bergen":
+                uncovered = samples[2]
+                assert uncovered["classificationSource"] == "esa-worldcover" and uncovered["waterType"] == "water", samples
+            if place == "eidfjord":
+                lake = samples[2]
+                assert lake["classificationSource"] == "kartverket-n50" and lake["waterType"] == "lake", samples
         await page.locator("#terrain-options summary").click()
         await page.screenshot(path=str(Path(out) / "d10-mons-klint-phone.png"))
         await page.evaluate(POSITION, {"lon": 17.60, "lat": 59.30, "scale": 120})

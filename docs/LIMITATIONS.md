@@ -34,7 +34,7 @@
   page check (2026-11-27) concerns the page, not the stream. Checks older than 120 days drop the camera at the next build.
 - **Positions.** Published positions are the providers' (a few owners round theirs); 21 page-only cameras stand at the
   place they show, not at the camera. Ten coastal cameras are assigned to the nearest municipality outline (≤ 882 m).
-- **The provider's page is a third-party site** with its own cookies, advertising and terms; NordicCiv sends no
+- **The provider's page is a third-party site** with its own cookies, advertising and terms; Samvev sends no
   referrer and opens it in a separate tab, but cannot vouch for it.
 
 ## Opening screen and Open in Maps (v0.5)
@@ -42,7 +42,7 @@
 - **Progress is only as fine as the server allows.** Byte progress needs `Content-Length` without compression; behind a
   compressing server the line counts whole files (seven) and is indeterminate until every file has started.
 - **"Open in Maps" hands over to Google.** Google's pages have their own cookies, consent screens and terms (in Norway a
-  consent page comes first, then the requested view). NordicCiv sends a position and a zoom only, no referrer, and
+  consent page comes first, then the requested view). Samvev sends a position and a zoom only, no referrer, and
   cannot control what Google shows. Only Google Maps is offered so far.
 - **Positions are only as good as the data.** Ports are placed at their town, 21 camera uplinks at the place they show,
   and settlement points are the EuroGeographics name positions; zoom levels are chosen so the place is in view, not to
@@ -80,7 +80,9 @@
   them. GPU machines were not measured.
 - **Discovery facts** are single extremes under a stated filter; small municipalities dominate ratios, so most facts use
   a 5,000-resident threshold. They describe, they do not explain.
-- Roads, railways and ferries are Natural Earth 1:10m line work: generalised and incomplete, drawn as map art.
+- The standard map uses generalised Natural Earth 1:10m roads, railways and ferry lines. In selected close-up
+  views the 3D preview adds mapped roads and rail from Kartverket, the Norwegian Public Roads Administration or
+  OpenStreetMap. Coverage varies by area. See [close-up map coverage](terrain-rendering.md#close-up-map-coverage-by-layer).
 - Regional output: Norway publishes value added at basic prices on the 2020–23 counties; Sweden and Denmark publish GDP.
   The Scandinavian total (€1,225.6 bn) is therefore labelled "combined regional output, not harmonised GDP"; Norway is
   understated by roughly product taxes and excludes the continental shelf (€104.1 bn, shown separately).
@@ -141,7 +143,7 @@
     lists instead of whole provider catalogues, so a provider's new cameras never appear unreviewed. OSIRIS studied,
     nothing imported (licence of its generated lists unclear, positions unreliable).
 21. **Opening screen and Open in Maps (v0.5) kept small.** The opening screen borrows OSIRIS's
-    structure (identity, emblem, version, progress line, changing status, automatic hand-over) in NordicCiv's own art,
+    structure (identity, emblem, version, progress line, changing status, automatic hand-over) in Samvev's own art,
     bound to the real start-up with no minimum duration. "Open in Maps" is a link in the existing inspectors (municipality
     and region panels, the site list, the camera card) rather than a navigation tool; Google Maps first because its
     cross-platform URLs need no key and open the app on phones. Two behaviours (unmarked view / pin) chosen per kind of

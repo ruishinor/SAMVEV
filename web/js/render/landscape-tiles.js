@@ -8,8 +8,11 @@ const LIMITS=Object.freeze({entries:16,bytes:48*1024*1024,requests:2});
 const PILOTS={
   "oslo-lillestrom":[154,370,161,375],
   aurland:[106,338,109,341],
-  herning:[118,478,121,481]
+  herning:[118,478,121,481],
+  bergen:[77,349,80,352],
+  eidfjord:[102,351,105,354]
 };
+const LANDSCAPE_PILOTS = ["oslo-lillestrom", "aurland", "herning"];
 const CLASSES=new Map([["forest","Skog"],["cultivated","DyrketMark"],["marsh","Myr"],
   ["open-land","ÅpentOmråde"],["field","Marker:Marker_2026"]]);
 const STYLES=[
@@ -28,19 +31,24 @@ export function visibleKind(kind,width) {
 
 const DEFAULT_SOURCE={name:"W02 N50 and W06 Marker", validRegion:region=>region.source?.licence===(region.id==="herning"?"CC0 1.0":"CC BY 4.0")&&(region.id!=="herning"||region.source.year===2026), validFeature:(f,t)=>CLASSES.has(f.kind)&&CLASSES.get(f.kind)===f.sourceClass&&((t.pilot==="herning")===(f.kind==="field"))};
 export function validateLandscapeIndex(doc,projection,source=DEFAULT_SOURCE) {
+  const pilots = source.pilots ?? LANDSCAPE_PILOTS;
+  const tileCount = pilots.reduce((sum, pilot) => {
+    const [x0, y0, x1, y1] = PILOTS[pilot];
+    return sum + (x1 - x0 + 1) * (y1 - y0 + 1);
+  }, 0);
   if(doc?.version!==1||doc.source!==source.name||doc.tileSpanKm!==SPAN||
-      JSON.stringify(doc.projection)!==JSON.stringify(projection)||!Array.isArray(doc.tiles)||doc.tiles.length!==80||
-      !Array.isArray(doc.regions)||doc.regions.length!==3)throw Error("Invalid landscape index");
+      JSON.stringify(doc.projection)!==JSON.stringify(projection)||!Array.isArray(doc.tiles)||doc.tiles.length!==tileCount||
+      !Array.isArray(doc.regions)||doc.regions.length!==pilots.length)throw Error("Invalid landscape index");
   const ids=new Set();
   for(const region of doc.regions){
-    if(!Object.hasOwn(PILOTS,region.id)||ids.has(region.id)||
+    if(!pilots.includes(region.id)||ids.has(region.id)||
       !source.validRegion(region))throw Error("Invalid landscape source");
     ids.add(region.id);
   }
   const seen=new Set();
   for(const t of doc.tiles){
     const b=PILOTS[t.pilot];
-    if(!Object.hasOwn(PILOTS,t.pilot)||!Number.isInteger(t.x)||!Number.isInteger(t.y)||
+    if(!ids.has(t.pilot)||!Number.isInteger(t.x)||!Number.isInteger(t.y)||
       t.x<b[0]||t.x>b[2]||t.y<b[1]||t.y>b[3]||t.level!==0||
       t.key!==("0-"+t.x+"-"+t.y)||seen.has(t.key)||!Number.isInteger(t.bytes)||t.bytes<20||t.bytes>2*1024*1024||
       !Number.isInteger(t.rawBytes)||t.rawBytes<20||t.rawBytes>MAX_RAW||

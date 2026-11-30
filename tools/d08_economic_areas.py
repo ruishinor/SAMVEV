@@ -7,7 +7,7 @@ import json
 from shapely import make_valid
 from shapely.geometry import shape
 from shapely.ops import transform
-from w06_landscape_tiles import (ROOT, REGIONS, CRS, W02, PILOTS, SPAN_KM,
+from w06_landscape_tiles import (ROOT, REGIONS, CRS, D04, W02, PILOTS, SPAN_KM,
     FORWARD, load, require, verified, compile_pilot, save_json, digest)
 
 OUT = ROOT / "data/prepared/d08/economic-areas"
@@ -16,10 +16,12 @@ N50_CLASSES = {"Industriområde":"industrial-area", "Steinbrudd":"quarry-area",
 OSM_CLASSES = {"industrial-area":"industrial-area", "commercial-area":"commercial-area"}
 EXPECTED = {"oslo-lillestrom":{"Industriområde":66,"Steinbrudd":12,"Lufthavn":3,"Rullebane":1},
             "aurland":{"Steinbrudd":2},
-            "herning":{"industrial-area":27,"commercial-area":7}}
+            "herning":{"industrial-area":27,"commercial-area":7},
+            "bergen":{"Industriområde":27,"Steinbrudd":3},
+            "eidfjord":{"Industriområde":1,"Steinbrudd":2}}
 R02_REVISION = "815bf887fa1a6b68b3d563024f74b5f804a8e491"
 
-def source_rows(pilot, osm_dir):
+def source_rows(pilot, osm_dir, n50_dir=W02):
     if pilot == "herning":
         path = osm_dir / "features.geojson.gz"
         manifest = load(osm_dir / "source.json")
@@ -42,10 +44,10 @@ def source_rows(pilot, osm_dir):
                 "sourceRevision":R02_REVISION,"inputSha256":validation["output"]["sha256"],
                 "sourceDatabase":"data/prepared/r02/osm/herning"}
     else:
-        m=load(W02/pilot/"coverage.json"); src=load(W02/"sources.json")
+        m=load(n50_dir/pilot/"coverage.json"); src=load(n50_dir/"sources.json")
         spec=next(s for s in m["outputs"] if s["file"]=="land-cover-polygon.geojson.gz")
         require(spec in src["outputs"][pilot] and m["projection"]==CRS and m["boundsMapKm"]==REGIONS[pilot]["bounds"],"N50 manifest")
-        doc=verified(W02/pilot/spec["file"],spec)
+        doc=verified(n50_dir/pilot/spec["file"],spec)
         require(Counter(f["properties"]["sourceClass"] for f in doc["features"])==spec["classes"],"N50 classes")
         rows=[]
         for f in doc["features"]:
@@ -59,21 +61,30 @@ def source_rows(pilot, osm_dir):
         source={"publisher":src["source"],"licence":src["licence"],"licenceUrl":src["licenceUrl"],
                 "attribution":"Kartverket N50 Kartdata, CC BY 4.0; clipped and projected.",
                 "sourceReference":src["sourceReference"],"inputSha256":spec["sha256"],
-                "sourceDatabase":"data/prepared/w02/n50/"+pilot}
+                "sourceDatabase":f"data/prepared/{pilot}/source-manifest.json" if pilot in ("bergen", "eidfjord") else "data/prepared/w02/n50/"+pilot}
     require(Counter(r[2] for r in rows)==EXPECTED[pilot],"Economic source counts changed")
     return rows,source
 
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--osm-dir",type=Path,default=ROOT/"data/prepared/r02/osm/herning")
+    parser.add_argument("--pilot",choices=EXPECTED)
+    parser.add_argument("--n50-dir",type=Path,default=W02)
+    parser.add_argument("--water-dir",type=Path,default=D04)
+    parser.add_argument("--output",type=Path)
     args=parser.parse_args()
+    if (args.pilot or args.n50_dir != W02 or args.water_dir != D04) and args.output is None:
+        parser.error("A different pilot or source requires --output")
     terrain=load(ROOT/"web/terrain/index.json")
+    output=args.output or OUT
+    pilots=(args.pilot,) if args.pilot else PILOTS
     reports=[]; tiles=[]
-    for pilot in PILOTS:
-        report, records=compile_pilot(pilot,load_rows=lambda p:source_rows(p,args.osm_dir),output=OUT)
+    for pilot in pilots:
+        report, records=compile_pilot(pilot,load_rows=lambda p:source_rows(p,args.osm_dir,args.n50_dir),
+                                      output=output,water_dir=args.water_dir)
         reports.append(report);tiles.extend(records)
-    require(len(tiles)==80 and len({t["key"] for t in tiles})==80,"Tile grid")
-    save_json(OUT/"index.json",dict(version=1,projection=terrain["projection"],tileSpanKm=SPAN_KM,
+    require(len({t["key"] for t in tiles})==len(tiles) and (args.pilot or len(tiles)==80),"Tile grid")
+    save_json(output/"index.json",dict(version=1,projection=terrain["projection"],tileSpanKm=SPAN_KM,
         source="W02 N50 and R02 OSM economic area boundaries",regions=reports,tiles=tiles,
         representation="Mapped source boundaries only; no facility identity linkage, ownership or economic statistics."))
     print(json.dumps({"regions":reports,"tiles":len(tiles),"bytes":sum(t["bytes"] for t in tiles)},ensure_ascii=False))

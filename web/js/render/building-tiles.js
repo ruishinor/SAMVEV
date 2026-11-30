@@ -4,15 +4,21 @@ import { TerrainTiles } from "./elevation-tiles.js";
 const SPAN = 3.84, MAX_RAW = 8 * 1024 * 1024;
 const LIMITS = Object.freeze({ entries: 16, bytes: 32 * 1024 * 1024, requests: 2 });
 const KINDS = new Map([["building-area","Polygon"],["building-point","Point"],["roof-edge","LineString"]]);
-export function validateBuildingIndex(doc, projection) {
+const OSLO_N50_TILES = [154, 370, 162, 376];
+const LOCAL_N50_TILES = {bergen: [77, 349, 81, 353], eidfjord: [102, 351, 106, 355]};
+export const LOCAL_N50_BOUNDS = Object.fromEntries(Object.entries(LOCAL_N50_TILES)
+  .map(([pilot, bounds]) => [pilot, bounds.map(tile => tile * SPAN)]));
+
+export function validateBuildingIndex(doc, projection, grid = OSLO_N50_TILES) {
+  const [x0, y0, x1, y1] = grid;
   if (doc?.version !== 1 || doc.source !== "Kartverket N50 Kartdata" ||
       doc.licence !== "CC BY 4.0" || doc.tileSpanKm !== SPAN ||
       JSON.stringify(doc.projection) !== JSON.stringify(projection) ||
-      !Array.isArray(doc.tiles) || doc.tiles.length > 48) throw Error("Invalid N50 building index");
+      !Array.isArray(doc.tiles) || doc.tiles.length > (x1 - x0) * (y1 - y0)) throw Error("Invalid N50 building index");
   const keys = new Set();
   for (const t of doc.tiles) {
-    if (!Number.isInteger(t.x) || !Number.isInteger(t.y) || t.x < 154 || t.x > 161 ||
-        t.y < 370 || t.y > 375 || t.level !== 0 || t.key !== `0-${t.x}-${t.y}` ||
+    if (!Number.isInteger(t.x) || !Number.isInteger(t.y) || t.x < x0 || t.x >= x1 ||
+        t.y < y0 || t.y >= y1 || t.level !== 0 || t.key !== `0-${t.x}-${t.y}` ||
         keys.has(t.key) || !Number.isInteger(t.features) || t.features < 0 || t.features > 12000 ||
         !Number.isInteger(t.bytes) || t.bytes < 20 || t.bytes > 512 * 1024 ||
         !/^[a-f0-9]{64}$/.test(t.sha256) || t.path !== `tiles/${t.key}-${t.sha256.slice(0,12)}.bin`)
@@ -112,6 +118,19 @@ const FORMAT = {
   levelForWidth:width=>width<=10 ? 0 : -1, spacingM:[null],
   fallbackMessage:"Building detail could not load. Showing the existing settlements."
 };
+
+function localN50Format(pilot) {
+  const bounds = LOCAL_N50_TILES[pilot];
+  const [west, north, east, south] = bounds;
+  const count = (east - west) * (south - north);
+  return {
+    ...FORMAT, root: `terrain/buildings/n50/${pilot}/`,
+    validate(doc, projection) {
+      if (doc?.pilot !== pilot || doc.tiles?.length !== count || doc.tileCount !== count) throw Error(`Invalid ${pilot} building index`);
+      return validateBuildingIndex(doc, projection, bounds);
+    },
+  };
+}
 
 function inRing(r,x,y) {
   let inside=false;
@@ -354,6 +373,8 @@ export class OvertureBuildingTiles extends BuildingTiles {
 export class BuildingLayers {
   constructor(projection,onChange) {
     this.n50=new BuildingTiles(projection,onChange);
+    this.localN50 = new Map(Object.keys(LOCAL_N50_TILES)
+      .map(pilot => [pilot, new BuildingTiles(projection,onChange,{},localN50Format(pilot))]));
     this.osm=new HerningBuildingTiles(projection,onChange);
     this.overtureAurland=new OvertureBuildingTiles(projection,onChange,"aurland");
     this.overtureOslo=new OvertureBuildingTiles(projection,onChange,"oslo-lillestrom");
@@ -361,6 +382,11 @@ export class BuildingLayers {
   }
   update(vp,pitch) {
     this.n50.update(vp,pitch);
+    for (const [pilot, tiles] of this.localN50) {
+      const [west,north,east,south] = LOCAL_N50_BOUNDS[pilot];
+      const inside = vp.x1 >= west && vp.x0 <= east && vp.y1 + 4 * Math.tan(pitch * Math.PI / 180) >= north && vp.y0 - 0.2 <= south;
+      tiles.update(inside ? vp : {...vp,widthKm:Infinity},pitch);
+    }
     this.osm.update(vp,pitch);
     this.overtureAurland.update(vp,pitch);
     this.overtureOslo.update(this.overtureOsloEnabled ? vp : {...vp,widthKm:Infinity},pitch);
@@ -369,9 +395,22 @@ export class BuildingLayers {
     const oslo = this.overtureOslo;
     oslo.draw(ctx,this.overtureOsloEnabled ? vp : {...vp,widthKm:Infinity});
     this.n50.draw(ctx,vp,oslo.rendered.length ? f=>oslo.covers(f) : null);
+    for (const tiles of this.localN50.values()) tiles.draw(ctx,vp);
     this.osm.draw(ctx,vp);
     this.overtureAurland.draw(ctx,vp);
   }
-  hit(x,y,scale) {return this.overtureOslo.hit(x,y,scale)||this.overtureAurland.hit(x,y,scale)||this.osm.hit(x,y,scale)||this.n50.hit(x,y,scale);}
-  overlapsLegacy(x,y,r) {return this.n50.overlapsLegacy(x,y,r)||this.osm.overlapsLegacy(x,y,r)||this.overtureAurland.overlapsLegacy(x,y,r)||this.overtureOslo.overlapsLegacy(x,y,r);}
+  hit(x,y,scale) {
+    const first = this.overtureOslo.hit(x,y,scale)||this.overtureAurland.hit(x,y,scale)||this.osm.hit(x,y,scale)||this.n50.hit(x,y,scale);
+    if (first) return first;
+    for (const tiles of this.localN50.values()) {
+      const match = tiles.hit(x,y,scale);
+      if (match) return match;
+    }
+    return null;
+  }
+  overlapsLegacy(x,y,r) {
+    if (this.n50.overlapsLegacy(x,y,r)||this.osm.overlapsLegacy(x,y,r)||this.overtureAurland.overlapsLegacy(x,y,r)||this.overtureOslo.overlapsLegacy(x,y,r)) return true;
+    for (const tiles of this.localN50.values()) if (tiles.overlapsLegacy(x,y,r)) return true;
+    return false;
+  }
 }
