@@ -1,4 +1,6 @@
-# NordicCiv roadmap handoff — 28 November 2026
+# Samvev roadmap handoff — 28 November 2026
+
+Current working name: Samvev (formerly NordicCiv; WorldWeave superseded). Historical receipts and repository URLs are retained.
 
 ## Current integration — 30 November 2026
 

@@ -1,4 +1,4 @@
-# NordicCiv: create a virtual environment and install dependencies (Windows PowerShell 5.1 or PowerShell 7).
+# Samvev: create a virtual environment and install dependencies (Windows PowerShell 5.1 or PowerShell 7).
 #   .\scripts\setup.ps1            # development (compatible versions)
 #   .\scripts\setup.ps1 -Locked    # the exact versions the release data were built with
 #   .\scripts\setup.ps1 -Browser   # also install Playwright's Chromium and axe-core for the browser tests

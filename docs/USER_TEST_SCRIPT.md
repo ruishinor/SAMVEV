@@ -1,4 +1,4 @@
-# NordicCiv — short user test (real participants)
+# Samvev — short user test (real participants)
 
 The release was reviewed from five perspectives by the developer, not by users. Those reviews cannot show whether
 people enjoy the map, understand it or find it useful; this script is for finding that out with 5–8 real people.
@@ -34,11 +34,11 @@ participants) as findings; quote, do not paraphrase. Record separately anything 
 does not say (for example, illustrated trees taken as real forest stands): those are integrity findings, fixed first.
 9. *Camera uplinks (v0.5).* "Find a public webcam that looks over a fjord in western Norway and visit it." Observe:
    do they find the Map-menu switch; do they read the spyglass as a viewpoint (not a surveillance camera); do they
-   expect pictures inside NordicCiv, and do they understand the card's note that the provider's page decides whether it
+   expect pictures inside Samvev, and do they understand the card's note that the provider's page decides whether it
    is live; is the outbound link clearly a new site?
 10. *Opening and Open in Maps (v0.5).* Reload the page (once with the browser cache cleared). "What did you see while it
    loaded, and did it feel long?" Then: "Find Geiranger's municipality and look at the real place." Observe: whether
    the status lines match what they see, whether the map appears as soon as it can, whether "Open in Maps" is
-   found, whether it is clear that it leaves NordicCiv (new tab), and whether returning to NordicCiv finds everything as
+   found, whether it is clear that it leaves Samvev (new tab), and whether returning to Samvev finds everything as
    it was.
 

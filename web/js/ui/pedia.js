@@ -91,7 +91,7 @@ export function initPedia(data) {
     Methodology: () => `
       ${h2("pedia", "📖", "How the map works")}
       <h4>Where the map data comes from</h4>
-      <p>NordicCiv downloads figures and maps from public sources and combines them into the files used by the map. See Sources for the datasets and dates.</p>
+      <p>Samvev downloads figures and maps from public sources and combines them into the files used by the map. See Sources for the datasets and dates.</p>
       <h4>Comparing places</h4>
       <ul>
         <li><b>Boundaries</b>: municipalities as of 2024–2026 (Norway's 357, Sweden's 290, Denmark's 98). Norway's series use
@@ -131,7 +131,7 @@ export function initPedia(data) {
       see sharper, larger illustrations of the same landscape. The underlying map still uses 1 km grids. The analysis
       view (any lens) drops the illustrations so the data colours stay legible.</p>
       <h4>For developers</h4>
-      <p>See the <a href="https://github.com/ruishinor/nordicciv" target="_blank" rel="noopener noreferrer">NordicCiv source code</a> for data processing, test commands and release checks.</p>`,
+      <p>See the <a href="https://github.com/ruishinor/nordicciv" target="_blank" rel="noopener noreferrer">Samvev source code</a> for data processing, test commands and release checks.</p>`,
     Terrain: () => {
       const t = data.w?.tables || resolveTables(data.world.tables);
       const hasCover = Array.isArray(data.world.cover);

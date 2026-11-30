@@ -8,7 +8,7 @@ export function mountExperiment(host,s,identity,state,redraw){
  const details=el("details",null,host);details.className="simulation-experiment";details.open=state.open;
  details.addEventListener("toggle",()=>{if(details.isConnected)state.open=details.open;});
  el("summary","Experiment: accessibility and supply",details);
- el("p","Experimental assumptions only. Configure one selected destination and a hypothetical service change. All stock and flow quantities are assumed, not NordicCiv observations.",details);
+ el("p","Experimental assumptions only. Configure one selected destination and a hypothetical service change. All stock and flow quantities are assumed, not Samvev observations.",details);
  const config=state.config||defaults(s),form=el("div",null,details);form.className="simulation-config";const inputs={};
  function select(key,label,options){const l=el("label",label,form),i=el("select",null,l);i.dataset.experimentField=key;for(const [v,t] of options){const o=el("option",t,i);o.value=v;}i.value=config[key];inputs[key]=i;}
  function number(key,label,min,max){const l=el("label",label,form),i=el("input",null,l);i.type="number";i.min=min;i.max=max;i.step=1;i.value=config[key];i.dataset.experimentField=key;inputs[key]=i;}
