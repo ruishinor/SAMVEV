@@ -87,14 +87,16 @@ smaller area.
 | --- | --- | --- |
 | Elevation and land cover | GLO-30 elevation down to 30 m samples and ESA WorldCover 2021 v200 at 10 m. | Same elevation and land-cover sources. |
 | Shoreline and inland water | Kartverket N50 at 10 m in the WebGL preview, with separate water classes. Aurland uses the same source. | Kartverket N50 from the Bergen municipal archive. WorldCover permanent water fills gaps. |
-| Buildings | N50 areas, roof edges and points. Optional Overture footprints use a separate source and take precedence where their drawn coverage overlaps. | Uses the standard settlement symbols. Detailed building geometry is unavailable in this pilot. |
-| Roads and rail | N50 roads, rail and selected mapped water crossings. NVDB adds separate mapped bridge and tunnel records. The source index describes where the detail applies. | Uses the standard map network. Detailed roads and rail are unavailable in this pilot. |
-| Land use and economic areas | Selected N50 woodland, farmland, bog, industrial areas, quarries and mapped aerodrome features. | ESA WorldCover built-up and natural classes. Source polygons for detailed land use and economic areas are unavailable in this pilot. |
+| Buildings | N50 areas, roof edges and points. Optional Overture footprints use a separate source and take precedence where their drawn coverage overlaps. | N50 building areas, points and roof edges from the Bergen municipal archive. The existing settlement symbols supply context outside the detailed area. |
+| Roads and rail | N50 roads, rail and selected mapped water crossings. NVDB adds separate mapped bridge and tunnel records. The source index describes where the detail applies. | N50 roads, rail, a station, and selected mapped quays, floating piers and ferry lines from the same archive. The standard map network remains available. |
+| Land use and economic areas | Selected N50 woodland, farmland, bog, industrial areas, quarries and mapped aerodrome features. | ESA WorldCover built-up and natural classes, plus Kartverket boundaries from 27 mapped industrial areas and three quarry parts. |
 
 The published [elevation](../web/terrain/index.json), [land cover](../web/terrain/landcover/index.json),
 [water](../web/terrain/water/index.json), [buildings](../web/terrain/buildings/n50/index.json),
 [transport](../web/terrain/transport/n50/index.json), [landscape](../web/terrain/landscape/index.json) and
 [economic area](../web/terrain/economic-areas/index.json) indexes list the applicable areas and source records.
+The [Bergen source receipt](../data/prepared/bergen/source-manifest.json) identifies the municipal archive and
+the staged water, building, transport and economic area files.
 
 To prepare another pilot, use the existing Nordic LAEA frame and extend the matching source index and compiler.
 The usual tile spans 3.84 km. Record the bounded area, source revision, licence and attribution, sampling units

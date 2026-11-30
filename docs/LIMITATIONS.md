@@ -80,7 +80,9 @@
   them. GPU machines were not measured.
 - **Discovery facts** are single extremes under a stated filter; small municipalities dominate ratios, so most facts use
   a 5,000-resident threshold. They describe, they do not explain.
-- Roads, railways and ferries are Natural Earth 1:10m line work: generalised and incomplete, drawn as map art.
+- The standard map uses generalised Natural Earth 1:10m roads, railways and ferry lines. In selected close-up
+  views the 3D preview adds mapped roads and rail from Kartverket, the Norwegian Public Roads Administration or
+  OpenStreetMap. Coverage varies by area. See [close-up map coverage](terrain-rendering.md#close-up-map-coverage-by-layer).
 - Regional output: Norway publishes value added at basic prices on the 2020–23 counties; Sweden and Denmark publish GDP.
   The Scandinavian total (€1,225.6 bn) is therefore labelled "combined regional output, not harmonised GDP"; Norway is
   understated by roughly product taxes and excludes the continental shelf (€104.1 bn, shown separately).

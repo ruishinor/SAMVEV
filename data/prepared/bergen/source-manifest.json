@@ -1,5 +1,5 @@
 {
-  "status": "water-integrated-in-candidate",
+  "status": "water-buildings-transport-economic-areas-integrated-in-candidate",
   "pilot": "bergen",
   "boundsMapKm": [295.68, 1340.16, 311.04, 1355.52],
   "tileSpanKm": 3.84,
@@ -55,6 +55,13 @@
       "ferry": 4,
       "station": 1
     },
+    "runtimeBuildingIndex": "web/terrain/buildings/n50/bergen/index.json",
+    "runtimeBuildingTileBytes": 379827,
+    "runtimeTransportIndex": "web/terrain/transport/n50-bergen/index.json",
+    "runtimeTransportTileBytes": 1087320,
+    "runtimeEconomicIndex": "web/terrain/economic-areas/index.json",
+    "runtimeEconomicTileBytes": 23978,
+    "economicAreaSourceParts": { "industrial-area": 27, "quarry-area": 3 },
     "note": "Ferry parts are mapped lines drawn from the road layer classification. Tile clipping can split a source part into more than one fragment."
   }
 }

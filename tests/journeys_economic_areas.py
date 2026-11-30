@@ -11,7 +11,7 @@ async def run(browser,url,ok,errors,out):
         await ready(p)
         await p.wait_for_function("()=>!!window.__app?.terrain.economicAreaStats")
         idx=await p.evaluate("()=>fetch('terrain/economic-areas/index.json').then(r=>r.json())")
-        for pilot in ("oslo-lillestrom","aurland","herning"):
+        for pilot in ("oslo-lillestrom","aurland","herning","bergen"):
             t=max((t for t in idx["tiles"] if t["pilot"]==pilot),key=lambda x:x["vertices"])
             await p.evaluate("""t=>{const a=__app,c=a.cam;a.setLens(null);c.stop();c.scale=c.clampScale(c.w/3);
                 [c.x,c.y]=c.centerAt((t.x+.5)*3.84,(t.y+.5)*3.84,c.w/2,c.h/2);a.invalidate()}""",t)
@@ -24,7 +24,7 @@ async def run(browser,url,ok,errors,out):
             await p.screenshot(path=str(Path(out)/f"d08-economic-{pilot}.png"))
         await p.evaluate("()=>__app.setLens('density')")
         await p.wait_for_function("()=>{const s=__app.terrain.economicAreaStats();return !s.active&&!s.drawn}")
-        ok("81 D08 mapped economic-area boundaries, source separation and lens fallback",len(rows)==3,rows)
+        ok("81 D08 mapped economic-area boundaries, source separation and lens fallback",len(rows)==4,rows)
     except Exception as e:
         ok("81 D08 mapped economic-area boundaries, source separation and lens fallback",False,{"rows":rows,"error":str(e)})
     finally:
