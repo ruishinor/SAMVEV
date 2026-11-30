@@ -28,6 +28,20 @@ async def run(browser, url, ok, errors, out):
             await opener.click()
             dock = page.get_by_role("region", name="Simulation Lab")
             await expect(dock).to_be_visible()
+            if mobile:
+                for width in (320, 390, 430):
+                    await page.set_viewport_size({"width":width,"height":844})
+                    nav = dock.locator(".simulation-workspaces")
+                    await expect(nav).to_be_visible()
+                    layout = await nav.evaluate("""nav => {
+                        const buttons = [...nav.querySelectorAll('button')];
+                        return {count:buttons.length,columns:getComputedStyle(nav).gridTemplateColumns.split(' ').length,
+                            fits:buttons.every(b=>b.scrollWidth<=b.clientWidth+1 && b.getBoundingClientRect().height>=44 &&
+                                getComputedStyle(b).overflowWrap==='normal'),
+                            overflow:nav.scrollWidth>nav.clientWidth+1};
+                    }""")
+                    assert layout == {"count":4,"columns":2,"fits":True,"overflow":False}, (width,layout)
+                await page.set_viewport_size({"width":390,"height":844})
             async def view(key):
                 control=dock.locator(f'[data-sim-view="{key}"]')
                 await control.click()
