@@ -77,3 +77,8 @@ The source registry is not a commercial clearance certificate. The exact publish
 | OSM and Overture ODbL | See terrain source documentation and separate OSM/Overture databases. | Check visible attribution at every relevant map layer and access to the corresponding derivative database; keep source-specific terms separate from MIT. |
 
 This review updates licence descriptions only; existing numerical and geographic outputs are unchanged. No rights clearance, source replacement, or finding of actual unlawful redistribution is asserted. The public educational application is not certified for commercial reuse. Avoid expanding distribution of unresolved inputs pending review.
+
+
+### Official census population replacement (opt-in intake)
+
+The official Eurostat Census 2021 V3 archive (European Commission – Eurostat/GISCO, CC BY 4.0) is separately registered as `census_population_2021`. Explicit `python -m pipeline fetch census_population_2021` and `python -m pipeline process census_population_2021 --strict` retrieve and process the pinned archive; ordinary fetch/process/all do not implicitly download it. Processing verifies the original archive and publisher metadata, preserves ETRS89-LAEA lower-left metre coordinates, confidential and unavailable codes, all reporting-country tags and separate unallocated rows. The normalized interim NPZ is a candidate source, not a published map. The catalogue records it only once the world uses the corresponding source identifier. No change to existing terrain inputs or map origin is implied.

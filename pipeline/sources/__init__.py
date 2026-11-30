@@ -1,5 +1,6 @@
 """Source registry: every Source subclass listed here is fetched/processed by the CLI."""
 from .climate import ClimateNormals
+from .census_population import CensusPopulation2021
 from .commuting import Commuting
 from .nordic_commuting import NordicCommuting
 from .nve_environment import NveEnvironment
@@ -32,5 +33,8 @@ def _extra_sources():
     return out
 
 
-def registry() -> dict:
-    return {s.id: s for s in ALL + _extra_sources()}
+def registry(include_optional=False) -> dict:
+    sources = ALL + _extra_sources()
+    if include_optional:
+        sources = sources + [CensusPopulation2021()]
+    return {s.id: s for s in sources}

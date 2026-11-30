@@ -28,7 +28,7 @@ from .core.store import write_json
 
 def _sources(names):
     from .sources import registry
-    reg = registry()
+    reg = registry(include_optional=bool(names))
     if not names:
         return list(reg.values())
     return [reg[n] for n in names]
@@ -103,8 +103,10 @@ def main(argv):
     cmd, args = argv[0], argv[1:]
     if cmd == "list":
         from .build import BUILDERS
-        for s in _sources([]):
-            print(f"source  {s.id:14s} {s.info.title}")
+        from .sources import registry
+        for s in registry(include_optional=True).values():
+            suffix = " [opt-in]" if s.id == "census_population_2021" else ""
+            print(f"source  {s.id:14s} {s.info.title}{suffix}")
         for b in BUILDERS:
             print(f"builder {b.__name__.split('.')[-1]}")
     elif cmd == "fetch":
