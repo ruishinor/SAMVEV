@@ -34,7 +34,7 @@
   page check (2026-11-27) concerns the page, not the stream. Checks older than 120 days drop the camera at the next build.
 - **Positions.** Published positions are the providers' (a few owners round theirs); 21 page-only cameras stand at the
   place they show, not at the camera. Ten coastal cameras are assigned to the nearest municipality outline (≤ 882 m).
-- **The provider's page is a third-party site** with its own cookies, advertising and terms; NordicCiv sends no
+- **The provider's page is a third-party site** with its own cookies, advertising and terms; Samvev sends no
   referrer and opens it in a separate tab, but cannot vouch for it.
 
 ## Opening screen and Open in Maps (v0.5)
@@ -42,7 +42,7 @@
 - **Progress is only as fine as the server allows.** Byte progress needs `Content-Length` without compression; behind a
   compressing server the line counts whole files (seven) and is indeterminate until every file has started.
 - **"Open in Maps" hands over to Google.** Google's pages have their own cookies, consent screens and terms (in Norway a
-  consent page comes first, then the requested view). NordicCiv sends a position and a zoom only, no referrer, and
+  consent page comes first, then the requested view). Samvev sends a position and a zoom only, no referrer, and
   cannot control what Google shows. Only Google Maps is offered so far.
 - **Positions are only as good as the data.** Ports are placed at their town, 21 camera uplinks at the place they show,
   and settlement points are the EuroGeographics name positions; zoom levels are chosen so the place is in view, not to
@@ -143,7 +143,7 @@
     lists instead of whole provider catalogues, so a provider's new cameras never appear unreviewed. OSIRIS studied,
     nothing imported (licence of its generated lists unclear, positions unreliable).
 21. **Opening screen and Open in Maps (v0.5) kept small.** The opening screen borrows OSIRIS's
-    structure (identity, emblem, version, progress line, changing status, automatic hand-over) in NordicCiv's own art,
+    structure (identity, emblem, version, progress line, changing status, automatic hand-over) in Samvev's own art,
     bound to the real start-up with no minimum duration. "Open in Maps" is a link in the existing inspectors (municipality
     and region panels, the site list, the camera card) rather than a navigation tool; Google Maps first because its
     cross-platform URLs need no key and open the app on phones. Two behaviours (unmarked view / pin) chosen per kind of

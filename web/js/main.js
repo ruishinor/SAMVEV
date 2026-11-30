@@ -73,7 +73,7 @@ async function main() {
   await opening.preparing();
   initMaps(world);
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
-  // NordicCiv packs lens values for the Scandinavian land hexes only (owner >= 0), in cell order: expand them.
+  // Samvev packs lens values for the Scandinavian land hexes only (owner >= 0), in cell order: expand them.
   if (lensFile.packed === "owned" && world?.owner) {
     const idx = [];
     world.owner.forEach((o, i) => { if (o >= 0) idx.push(i); });
@@ -972,7 +972,7 @@ async function main() {
     beforeCopy: () => url.flush(),
     fileName: () => {
       const sel = shareInfo().selection;
-      return `nordicciv-${state.lens?.id || "terrain"}${sel ? "-" + slug(sel.name) : ""}.png`;
+      return `samvev-${state.lens?.id || "terrain"}${sel ? "-" + slug(sel.name) : ""}.png`;
     },
     onToast: toast,
   });
@@ -1278,7 +1278,7 @@ async function main() {
       if (!modes.mode && layerClick()) return;
       if (events.emit("mapclick", ev)) return;
       if (modes.mode && layerClick()) return;
-      // NordicCiv: every land hex belongs to a municipality, and each municipality is a city: open it.
+      // Samvev: every land hex belongs to a municipality, and each municipality is a city: open it.
       const muniCity = !city && owner >= 0 && w.raw.county?.[cell] >= 0 ? cityById?.get(w.raw.counties[w.raw.county[cell]].geoid) : null;
       if (city) selectCity(city, { fly: !polyCity });
       else if (muniCity) selectCity(muniCity, { fly: false });

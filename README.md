@@ -1,4 +1,6 @@
-# NordicCiv — Scandinavia as a strategy game, built from real data
+# Samvev — Scandinavia as a strategy game, built from real data
+
+Samvev, formerly NordicCiv. The repository and deployment identifiers remain unchanged for continuity.
 
 **Version 0.5.0** (see `VERSION`, `docs/VERIFICATION.md` for release test results, `docs/LEDGER.md` for the
 requirement-by-requirement status).
@@ -60,13 +62,13 @@ towns, Danish farmland, commuting connections or the Øresund. Save places to re
 - **Camera uplinks (v0.5).** 196 public webcams their operators publish — towns, mountains, fjords, coasts, islands,
   ski resorts, weather stations — as an optional layer in the Map menu (off by default; hidden at the scale of the whole
   of Scandinavia). Selecting one opens a small card with **Open uplink**, to the provider's own page in
-  a new tab. NordicCiv loads nothing from the providers — no pictures, players, scripts or cookies — and never claims a
+  a new tab. Samvev loads nothing from the providers — no pictures, players, scripts or cookies — and never claims a
   camera is live. Reviewed from CamStreamer, Panomax, WebcamCollections, SkylineWebcams and operators' pages; road and
   people-facing cameras excluded. Municipality panels list their uplinks; Discover visits some of them.
-- **Opening screen and Open in Maps (v0.5).** A NordicCiv title card (compass emblem, title, version, a progress line
+- **Opening screen and Open in Maps (v0.5).** A Samvev title card (compass emblem, title, version, a progress line
   and status that follow the real start-up) shows only until the first map is drawn. Municipalities, their main
   settlements, regions, landmarks, national parks, airports, ports and camera uplinks offer "Open in Maps": the real
-  place in Google Maps, in a new tab, from each feature's own position (no key, embed or tracking; NordicCiv keeps its view).
+  place in Google Maps, in a new tab, from each feature's own position (no key, embed or tracking; Samvev keeps its view).
 - **Wonders by rule.** All 32 UNESCO World Heritage Sites, national parks ≥ 1,000 km², large/old universities, bridges
   ≥ 6 km and tunnels ≥ 11 km.
 - **23 lenses** in four groups (people, economy, welfare & access, land), each labelled hex / municipality / region /
@@ -180,10 +182,10 @@ The existing MIT software licence permits commercial reuse subject to its terms,
 **Commercial data reuse:** the general Eurostat reuse policy does not cover every GISCO dataset. GISCO's [statistical-unit terms](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units) and [administrative-unit terms](https://ec.europa.eu/eurostat/web/gisco/geodata/administrative-units) restrict commercial use of covered geometry. The source registry lists NUTS boundaries via Nuts2json; confirm the exact downstream rights for these and other EuroGeographics-derived inputs before commercial distribution or use. Do not treat attribution, a source repository's software licence or the project's MIT licence as commercial clearance for those datasets. Historical GEOSTAT 2006/2011 inputs also have external-distribution restrictions, and the 2018 population weights used in the derived hex estimates need separate rights verification. Euronym v3 has different terms. See [the dataset-specific reconciliation](docs/SOURCES.md#dataset-specific-rights-reconciliation-2026-11-30).
 
 ### Landscape history
-The Environment advisor and Norwegian county panels include selected glacier area comparisons from NVE's [2024 glacier overview](https://publikasjoner.nve.no/fakta/2024/fakta2024_01.pdf). Timeline links to the existing CORINE 1990–2018 built-up-land lens and displays glacier observations for the selected area, with their own observation years. NordicCiv also draws simplified NVE 200-year flood zones at mapped locations in a southeast Norway pilot area. The national flood and landslide maps open on NVE's site; NordicCiv does not show live warnings.
+The Environment advisor and Norwegian county panels include selected glacier area comparisons from NVE's [2024 glacier overview](https://publikasjoner.nve.no/fakta/2024/fakta2024_01.pdf). Timeline links to the existing CORINE 1990–2018 built-up-land lens and displays glacier observations for the selected area, with their own observation years. Samvev also draws simplified NVE 200-year flood zones at mapped locations in a southeast Norway pilot area. The national flood and landslide maps open on NVE's site; Samvev does not show live warnings.
 
 ### Connected discovery journeys
-Open Discover, then Journeys, to follow hydropower, industry, farmland, winter daylight or built-up land changes across municipalities with figures in the map. Previous and Next stop keep the municipality and map lens in view; a shared link restores the current stop. Municipality panels link to Copernicus satellite imagery around the map location and to Yr's forecast search, with local coordinates. The sites open separately; NordicCiv does not load imagery or forecasts from them.
+Open Discover, then Journeys, to follow hydropower, industry, farmland, winter daylight or built-up land changes across municipalities with figures in the map. Previous and Next stop keep the municipality and map lens in view; a shared link restores the current stop. Municipality panels link to Copernicus satellite imagery around the map location and to Yr's forecast search, with local coordinates. The sites open separately; Samvev does not load imagery or forecasts from them.
 
 The built-up land, forest and agricultural land change lenses compare the 1990 and 2018 CORINE classes on the same 1 km cells. A blank hex has no cells with a class in both years. A zero net change may include gains and losses. The figures cover mapped hexes. Run `python -m pipeline.build.land_history` to rebuild these comparisons from the pinned tiles listed in `lenses.json`.
 

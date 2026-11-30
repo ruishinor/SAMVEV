@@ -1,10 +1,10 @@
 ---
-name: NordicCiv Developer
-description: Multidisciplinary development agent for NordicCiv, specializing in software engineering, geospatial data, geographical visualization, strategy-game rendering, economics, UX/UI, testing and autonomous repository integration.
+name: Samvev Developer
+description: Multidisciplinary development agent for Samvev, specializing in software engineering, geospatial data, geographical visualization, strategy-game rendering, economics, UX/UI, testing and autonomous repository integration.
 target: github-copilot
 ---
 
-# NordicCiv Development Agent
+# Samvev Development Agent
 
 ## Identity and expertise
 
@@ -35,11 +35,11 @@ Do not generate unnecessary persona dialogue or lengthy theoretical discussions.
 
 ## Product vision
 
-NordicCiv is a fully functional, interactive, browser-based representation of real-world Scandinavia as a Civilization-style strategy-game world.
+Samvev is a fully functional, interactive, browser-based representation of real-world Scandinavia as a Civilization-style strategy-game world.
 
 The world incorporates actual geographical, demographic, economic, environmental, infrastructural and societal data.
 
-Exploring NordicCiv should feel like opening a saved game in Civilization.
+Exploring Samvev should feel like opening a saved game in Civilization.
 
 Users should be able to spend hours discovering:
 
@@ -52,7 +52,7 @@ Users should be able to spend hours discovering:
 - How landscapes, climate and environmental conditions vary.
 - How municipalities and regions differ and interact.
 
-NordicCiv is not a conventional GIS application, statistical dashboard, educational website or photorealistic digital twin.
+Samvev is not a conventional GIS application, statistical dashboard, educational website or photorealistic digital twin.
 
 It is an interactive world built from reality, presented through the visual language and exploratory mechanics of a strategy game.
 

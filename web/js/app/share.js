@@ -4,7 +4,7 @@ import { icon } from "../ui/icon.js";
 
 // Use the published map address on shared images and the product name on local previews.
 export const SITE_URL = "";
-const SITE_FALLBACK = "NordicCiv";
+const SITE_FALLBACK = "Samvev";
 
 export function siteLabel() {
   if (SITE_URL) return SITE_URL;
@@ -106,7 +106,7 @@ export function composeImage(info, { height = IMG_H } = {}) {
   ctx.fillStyle = INK;
   ctx.font = `bold 36px ${SERIF}`;
   spaced(ctx, 5);
-  ctx.fillText("NORDICCIV", 112, cy + 2);
+  ctx.fillText("SAMVEV", 112, cy + 2);
   spaced(ctx, 0);
   ctx.fillStyle = DIM;
   ctx.font = `17px ${SANS}`;

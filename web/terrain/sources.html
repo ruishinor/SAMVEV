@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NordicCiv terrain sources</title>
+<title>Samvev terrain sources</title>
 <style>body{max-width:760px;margin:40px auto;padding:0 24px;font:17px/1.55 system-ui;color:#24352c;background:#f4f3ec}a{color:#245e72}table{border-collapse:collapse}td,th{padding:8px;border:1px solid #b4bcb5;text-align:left}</style>
 <h1>Terrain in the pilot areas</h1>
 <p>Open <strong>Try 3D terrain</strong> on the map to visit Oslo–Lillestrøm, Aurland, Herning, Stockholm–Nacka, Bergen or Møns Klint.
@@ -12,7 +12,7 @@ It is not a bare-earth lidar survey or a map of individual buildings. Heights re
 <tr><td>Local terrain</td><td>120 m grid</td></tr><tr><td>Close-up terrain</td><td>30 m grid</td></tr></table>
 <p>The source grid is about 30 m. In these areas, latitude spacing is one arc second, about 31 m;
 longitude spacing is 1.5 arc seconds south of 60°N and two arc seconds north of it. Reprojection and interpolation
-put these measurements into NordicCiv’s existing map projection. The output does not add detail below the source resolution.</p>
+put these measurements into Samvev’s existing map projection. The output does not add detail below the source resolution.</p>
 <p>The vertical scale is 1×. Shading follows slope and a fixed light from the northwest.</p>
 <h2>Water and shorelines</h2>
 <p>At map widths of 10 km or less, the Oslo–Lillestrøm and Aurland pilots use
@@ -31,7 +31,7 @@ Herning, wider views and places without detailed water samples use the existing 
 their mapped classes. The grid keeps the original WorldCover classes, including permanent water.</p>
 <p>© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover
 consortium, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Cropped, reprojected and
-encoded on the NordicCiv grid. <a href="landcover/index.json">Land cover tile index and coverage</a>.</p>
+encoded on the Samvev grid. <a href="landcover/index.json">Land cover tile index and coverage</a>.</p>
 <h2>Mapped landscape boundaries</h2>
 <p>At widths of 10 km or less, the Oslo–Lillestrøm and Aurland pilots show mapped forest, cultivated-land and marsh boundaries from Kartverket N50 Kartdata. The 2 km view also shows open-land boundaries. N50 forest includes clearcuts; cultivated land includes pasture and fallow, not individual farms or parcels. Kartverket N50 Kartdata, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; cropped, projected and tiled.</p>
 <p>At widths of 3 km or less, Herning shows declared agricultural field boundaries from <a href="https://arealdata.miljoeportal.dk/datasets/urn:dmp:ds:marker-2026">SGAV / LandbrugsGIS Marker 2026</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>. These boundaries do not identify ownership or current crops. WorldCover 2021 still supplies the underlying land-cover material. <a href="landscape/index.json">Landscape coverage, source classes and tile checksums</a>.</p>
@@ -54,7 +54,7 @@ encoded on the NordicCiv grid. <a href="landcover/index.json">Land cover tile in
 <h2>Reuse and attribution</h2>
 <p>The <a href="https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf">Copernicus WorldDEM-30 licence</a>
 allows use, adaptation and redistribution. Anyone redistributing these derived tiles must retain the source notice and liability notice,
-pass the same obligations to subsequent users and avoid suggesting official endorsement. The data licence is separate from NordicCiv’s code licence.</p>
+pass the same obligations to subsequent users and avoid suggesting official endorsement. The data licence is separate from Samvev’s code licence.</p>
 <p>produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved</p>
 <p>The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p>
 <p><a href="index.json">Tile index and checksums</a> · <a href="provenance.json">Source windows and processing</a> · <a href="../?renderer=webgl">Return to the map</a></p>
