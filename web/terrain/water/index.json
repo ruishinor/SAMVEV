@@ -204,6 +204,67 @@
           "sha256": "ab90cfb02cf66a08e6040828a256c5a34bd26324cdc83dda88319c276adfabdf"
         }
       }
+    },
+    {
+      "id": "eidfjord",
+      "bounds": [
+        391.68,
+        1347.84,
+        407.03999999999996,
+        1363.2
+      ],
+      "sourceRecords": {
+        "åpentområde": 338,
+        "dyrketmark": 46,
+        "elv": 15,
+        "ferskvanntørrfall": 1,
+        "gravplass": 2,
+        "havflate": 8,
+        "industriområde": 1,
+        "innsjø": 477,
+        "innsjøregulert": 1,
+        "myr": 288,
+        "skog": 190,
+        "snøisbre": 6,
+        "sportidrettplass": 1,
+        "steinbrudd": 2,
+        "steintipp": 1,
+        "tettbebyggelse": 4
+      },
+      "cells": {
+        "unknown": 452427,
+        "land": 1605704,
+        "sea": 241708,
+        "lake": 54418,
+        "reservoir": 195,
+        "river": 4844
+      },
+      "stagedWithoutRecoveredClass": 0,
+      "recoveredWaterOutsideStaged": 0,
+      "acquisitionSha256": "9ac6c91b858dc79f7d16accd0911ed6303e1f48b7bdef666e007e663c2c7aeaa",
+      "stagedLayers": {
+        "water-area": {
+          "file": "water-area.geojson.gz",
+          "features": 474,
+          "bytes": 321037,
+          "uncompressedBytes": 867644,
+          "sha256": "c392d55601182cb4fcaaf91242c1710e8f315c72f19c6bcf224bc3cdad46a392"
+        },
+        "water-line": {
+          "file": "water-line.geojson.gz",
+          "features": 713,
+          "bytes": 503774,
+          "uncompressedBytes": 1340699,
+          "sha256": "83c6cc160da178a098bdc5033877cd5474e1cff89e9c0107387d59febf15c79d"
+        },
+        "water-line-visible": {
+          "file": "water-line-visible.geojson.gz",
+          "features": 713,
+          "bytes": 504015,
+          "uncompressedBytes": 1340619,
+          "sha256": "4325cb49c63bfdc6ca05c4511d97bb846aa3e984411404294774f063adeca115"
+        }
+      }
     }
   ],
   "tiles": [
@@ -926,6 +987,150 @@
       "path": "tiles/80-352-47d19669bdb4.bin",
       "bytes": 6795,
       "sha256": "47d19669bdb4eda011a72fc40535f32e5d4075997924b3bc2247985a31967f79"
+    },
+    {
+      "level": 0,
+      "x": 102,
+      "y": 351,
+      "key": "0-102-351",
+      "path": "tiles/102-351-599ce97dac0c.bin",
+      "bytes": 794,
+      "sha256": "599ce97dac0c58db7826d41b0301086c4d210fb99f80b6d1a6f51e3cb77d0e7a"
+    },
+    {
+      "level": 0,
+      "x": 103,
+      "y": 351,
+      "key": "0-103-351",
+      "path": "tiles/103-351-e88d33512238.bin",
+      "bytes": 10026,
+      "sha256": "e88d33512238a0f269b906065cdccc0deaeb528dbf6957f7161212501b7341f2"
+    },
+    {
+      "level": 0,
+      "x": 104,
+      "y": 351,
+      "key": "0-104-351",
+      "path": "tiles/104-351-7ec3507766f3.bin",
+      "bytes": 9468,
+      "sha256": "7ec3507766f39f732d22370f23b4d267dc5b173ab96157e1f4488ff19d1eb307"
+    },
+    {
+      "level": 0,
+      "x": 105,
+      "y": 351,
+      "key": "0-105-351",
+      "path": "tiles/105-351-19708285bb59.bin",
+      "bytes": 15436,
+      "sha256": "19708285bb59c36a9bc243ae456f15d924472ec16e2324ebe5693e9c46626e79"
+    },
+    {
+      "level": 0,
+      "x": 102,
+      "y": 352,
+      "key": "0-102-352",
+      "path": "tiles/102-352-fda2e7a3969d.bin",
+      "bytes": 4828,
+      "sha256": "fda2e7a3969d8dffab2e847f79dd5465d60818e965316d0cfb1039a1457021cd"
+    },
+    {
+      "level": 0,
+      "x": 103,
+      "y": 352,
+      "key": "0-103-352",
+      "path": "tiles/103-352-e6cbb85018a8.bin",
+      "bytes": 5259,
+      "sha256": "e6cbb85018a8c4fd00e4d5df9b4313eeed5061571f577fd37f83c35023ce1a66"
+    },
+    {
+      "level": 0,
+      "x": 104,
+      "y": 352,
+      "key": "0-104-352",
+      "path": "tiles/104-352-9d2524df39d9.bin",
+      "bytes": 9420,
+      "sha256": "9d2524df39d985bffe783526a1d6e3d9560187f9a2897a34ae84e42090fee723"
+    },
+    {
+      "level": 0,
+      "x": 105,
+      "y": 352,
+      "key": "0-105-352",
+      "path": "tiles/105-352-2bcb9598d23a.bin",
+      "bytes": 10988,
+      "sha256": "2bcb9598d23a915b00c4f51f03439ef7debdf0de6fd4fd7ea70e57f885d55fc6"
+    },
+    {
+      "level": 0,
+      "x": 102,
+      "y": 353,
+      "key": "0-102-353",
+      "path": "tiles/102-353-4ee98906cecb.bin",
+      "bytes": 14444,
+      "sha256": "4ee98906cecbc67a9397fe647f7955b783dce70a5a95d23493ea1b0d9ae49598"
+    },
+    {
+      "level": 0,
+      "x": 103,
+      "y": 353,
+      "key": "0-103-353",
+      "path": "tiles/103-353-74443efdd701.bin",
+      "bytes": 19680,
+      "sha256": "74443efdd70172f0e3d294be4c5a6a2a5cf0846fdf890f41c1d6d0fe5ba3aa83"
+    },
+    {
+      "level": 0,
+      "x": 104,
+      "y": 353,
+      "key": "0-104-353",
+      "path": "tiles/104-353-78ce1ef7c81f.bin",
+      "bytes": 11613,
+      "sha256": "78ce1ef7c81f0719de4acc71f7f96a11ff7780c3966dbe2826565c4f513aafd0"
+    },
+    {
+      "level": 0,
+      "x": 105,
+      "y": 353,
+      "key": "0-105-353",
+      "path": "tiles/105-353-f325cf15895a.bin",
+      "bytes": 16683,
+      "sha256": "f325cf15895a2fa3b572a8d2283a63fe1e2523831cdc8e39ef97332837c51126"
+    },
+    {
+      "level": 0,
+      "x": 102,
+      "y": 354,
+      "key": "0-102-354",
+      "path": "tiles/102-354-33e1b470c814.bin",
+      "bytes": 7003,
+      "sha256": "33e1b470c8146fbae5857620acf8728a2c9f03632a160a3c5effa56fa4e228fb"
+    },
+    {
+      "level": 0,
+      "x": 103,
+      "y": 354,
+      "key": "0-103-354",
+      "path": "tiles/103-354-1aa2cc610fc4.bin",
+      "bytes": 11684,
+      "sha256": "1aa2cc610fc401a6de357cf561ccaa1dc675c0c8e4407105636d2871240ec313"
+    },
+    {
+      "level": 0,
+      "x": 104,
+      "y": 354,
+      "key": "0-104-354",
+      "path": "tiles/104-354-fa2cffd0d27f.bin",
+      "bytes": 18635,
+      "sha256": "fa2cffd0d27f4130ada8fdf89539ce0d1deca1c8b31c9569ade527aa5c767411"
+    },
+    {
+      "level": 0,
+      "x": 105,
+      "y": 354,
+      "key": "0-105-354",
+      "path": "tiles/105-354-467967a71977.bin",
+      "bytes": 10701,
+      "sha256": "467967a7197713879118d48416ad7e45dfdffb1f6c6317d6c2d8407eda57efa9"
     }
   ]
 }

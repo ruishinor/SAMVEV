@@ -165,6 +165,44 @@
       "tileCount": 16,
       "tileBytes": 23978,
       "maxTileBytes": 6379
+    },
+    {
+      "id": "eidfjord",
+      "bounds": [
+        391.68,
+        1347.84,
+        407.03999999999996,
+        1363.2
+      ],
+      "source": {
+        "publisher": "Kartverket N50 Kartdata",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Kartverket N50 Kartdata, CC BY 4.0; clipped and projected.",
+        "sourceReference": "sha256:41fac06c916e7796a3470e18f8e02bec749848998309c0fd690eb12675d0c2d6",
+        "inputSha256": "ef2605dd92e68392a8bd77599e28cd3588cf21c5aa7357133d1e51d4c3b96b63",
+        "sourceDatabase": "data/prepared/eidfjord/source-manifest.json"
+      },
+      "sourceClassCounts": {
+        "Steinbrudd": 2,
+        "Industriområde": 1
+      },
+      "sourceAreaM2": {
+        "Steinbrudd": 137526.4732513423,
+        "Industriområde": 30621.612200911215
+      },
+      "boundaryLengthM": {
+        "Steinbrudd": 2236.03876377042,
+        "Industriområde": 1053.8482202655844
+      },
+      "waterExcludedLengthM": {
+        "Steinbrudd": 0,
+        "Industriområde": 0
+      },
+      "waterExclusion": "D04 N50 water polygon subtraction with 5 cm margin plus runtime land guard",
+      "tileCount": 16,
+      "tileBytes": 7496,
+      "maxTileBytes": 4625
     }
   ],
   "tiles": [
@@ -1415,6 +1453,214 @@
       "features": 0,
       "vertices": 0,
       "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 102,
+      "y": 351,
+      "key": "0-102-351",
+      "path": "tiles/0-102-351-c1231292612f.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "c1231292612f9acaa5821cbe6b2a4649df857d7bbda7c2a9d4f8a05ef94b7eb1",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 103,
+      "y": 351,
+      "key": "0-103-351",
+      "path": "tiles/0-103-351-c1665db06e36.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "c1665db06e36b1c0c1bbaf5dab786601e1dd5b4e3de85357be55e5e874ee0ea5",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 104,
+      "y": 351,
+      "key": "0-104-351",
+      "path": "tiles/0-104-351-d259fe243bc8.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "d259fe243bc816bd8e1896f84c18c9336648187a12c3aaebf1310e3cea3c0364",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 105,
+      "y": 351,
+      "key": "0-105-351",
+      "path": "tiles/0-105-351-cc7c15e09a59.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "cc7c15e09a59ff7a43f8d8ae4653cdc9fe0ad402aa354f59157bbcd6382bb2a7",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 102,
+      "y": 352,
+      "key": "0-102-352",
+      "path": "tiles/0-102-352-855c995affa8.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "855c995affa8583fad46fbb390bcd155afa7fd05017187a015a4b1696f955f76",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 103,
+      "y": 352,
+      "key": "0-103-352",
+      "path": "tiles/0-103-352-8852b62a9b3c.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "8852b62a9b3ca5e48c740f8778355fc1633b22e5f8eac7c0466cb4646e19dd95",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 104,
+      "y": 352,
+      "key": "0-104-352",
+      "path": "tiles/0-104-352-6bc3069d7565.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "6bc3069d75655ed9f4b53a4118741c550e169c2b1d41e0250777064478db6760",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 105,
+      "y": 352,
+      "key": "0-105-352",
+      "path": "tiles/0-105-352-bf6bd685c335.bin",
+      "bytes": 4625,
+      "rawBytes": 10603,
+      "sha256": "bf6bd685c3351ed0af866a138895718d884e24770c742ec511fc230dfa0e55db",
+      "features": 2,
+      "vertices": 245,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 102,
+      "y": 353,
+      "key": "0-102-353",
+      "path": "tiles/0-102-353-cfdf25c05f3d.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "cfdf25c05f3da25d897e8288343adc431fb9f446db7faac8dfce860cb0c19428",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 103,
+      "y": 353,
+      "key": "0-103-353",
+      "path": "tiles/0-103-353-cf52434ce744.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "cf52434ce744c5fab249fefe98d5f8d67593b51d0639a0cc7c82ab5bf51055ba",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 104,
+      "y": 353,
+      "key": "0-104-353",
+      "path": "tiles/0-104-353-d3b6e7007831.bin",
+      "bytes": 1961,
+      "rawBytes": 4203,
+      "sha256": "d3b6e70078310b6338def5e4aba9005f5e4b8fd8ce67f72b095446e69da21de4",
+      "features": 1,
+      "vertices": 95,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 105,
+      "y": 353,
+      "key": "0-105-353",
+      "path": "tiles/0-105-353-42550af83fe9.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "42550af83fe9063190b6e9ed7edddc8764e98245ec6693186c65ae71f2580c02",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 102,
+      "y": 354,
+      "key": "0-102-354",
+      "path": "tiles/0-102-354-4af25a453390.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "4af25a453390d8e619ab7771250171edcf80ca3b7543ebf4d5717f41df29da3a",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 103,
+      "y": 354,
+      "key": "0-103-354",
+      "path": "tiles/0-103-354-eb1f156e3cea.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "eb1f156e3ceaf4416f27e7f18429e4e5baf6b96ca82a16c11645ae410a25d627",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 104,
+      "y": 354,
+      "key": "0-104-354",
+      "path": "tiles/0-104-354-50349768562c.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "50349768562c26daffab1e00f951198e29f72935fbb3349424b3494bcdf3dab2",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 105,
+      "y": 354,
+      "key": "0-105-354",
+      "path": "tiles/0-105-354-713a4bea3128.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "713a4bea3128be78dc62265a36b759390a6e77948b541c53bd83439914ce20a3",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "eidfjord"
     }
   ],
   "representation": "Mapped source boundaries only; no facility identity linkage, ownership or economic statistics."

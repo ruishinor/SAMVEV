@@ -1,0 +1,89 @@
+{
+  "pilot": "eidfjord",
+  "center": {
+    "lon": 7.074,
+    "lat": 60.467
+  },
+  "boundsMapKm": [
+    391.68,
+    1347.84,
+    407.03999999999996,
+    1363.2
+  ],
+  "tileSpanKm": 3.84,
+  "archive": {
+    "publisher": "Kartverket",
+    "dataset": "N50 Kartdata",
+    "municipality": "4619 Eidfjord",
+    "crs": "EPSG:25832",
+    "catalogue": "https://kartkatalog.geonorge.no/metadata/uuid/ea192681-d039-42ec-b1bc-f3ce04c189ac",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "Basisdata_4619_Eidfjord_25832_N50Kartdata_FGDB.zip",
+    "bytes": 31129118,
+    "sha256": "41fac06c916e7796a3470e18f8e02bec749848998309c0fd690eb12675d0c2d6",
+    "retrievedAtUtc": "2026-11-30T04:04:06.818962+00:00"
+  },
+  "elevation": {
+    "source": "Copernicus GLO-30 Public",
+    "nominalSpacingM": 30,
+    "verticalDatum": "EGM2008",
+    "provenance": "web/terrain/provenance.json",
+    "heightRangeM": [
+      -1.0,
+      1617.75
+    ]
+  },
+  "landCover": {
+    "source": "ESA WorldCover 2021 v200",
+    "gridSpacingM": 10,
+    "sha256": "6cb00aa090f326d0bb06765488c002fb2c1de2eacbbfa2d81f51bd01a55324b2",
+    "classCounts": {
+      "10": 522871,
+      "20": 234,
+      "30": 821473,
+      "40": 58,
+      "50": 5652,
+      "60": 87262,
+      "70": 145255,
+      "80": 381466,
+      "90": 236,
+      "100": 394789
+    },
+    "provenance": "data/prepared/d05/eidfjord/worldcover-10m.json"
+  },
+  "water": {
+    "runtimeIndex": "web/terrain/water/index.json",
+    "cells": {
+      "unknown": 452427,
+      "land": 1605704,
+      "sea": 241708,
+      "lake": 54418,
+      "reservoir": 195,
+      "river": 4844
+    },
+    "sourceReportSha256": "9ac6c91b858dc79f7d16accd0911ed6303e1f48b7bdef666e007e663c2c7aeaa",
+    "tileCount": 16,
+    "tileBytes": 176662
+  },
+  "vectors": {
+    "sourceParts": {
+      "building-area": 18,
+      "building-point": 364,
+      "roof-edge": 18,
+      "quay": 4,
+      "road": 352,
+      "ferry": 1
+    },
+    "transport": "web/terrain/transport/n50-eidfjord/index.json",
+    "buildings": "web/terrain/buildings/n50/eidfjord/index.json",
+    "economicAreas": {
+      "runtimeIndex": "web/terrain/economic-areas/index.json",
+      "parts": {
+        "Steinbrudd": 2,
+        "Industriområde": 1
+      }
+    }
+  },
+  "coverage": "A 15.36 km square around Eidfjord. The municipal extract covers only part of the square. WorldCover fills cells where N50 does not assign land or water. Mapped features and ferry lines do not describe completeness or current service."
+}

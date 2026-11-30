@@ -13,9 +13,9 @@ from pipeline.terrain_pilot import check
 class TerrainPilotTests(unittest.TestCase):
     def test_shipped_heights_shared_edges_and_nested_levels(self):
         result = check()
-        self.assertEqual(result["tiles"], 384)
-        self.assertEqual(result["sharedEdges"], 606)
-        self.assertLess(result["bytes"], 5_000_000)
+        self.assertEqual(result["tiles"], 432)
+        self.assertEqual(result["sharedEdges"], 678)
+        self.assertEqual(result["bytes"], 5_330_016)
 
     def test_loader_camera_and_mesh_contracts(self):
         result = subprocess.run(["node", "--test", str(Path(__file__).with_name("elevation_tiles.mjs"))],

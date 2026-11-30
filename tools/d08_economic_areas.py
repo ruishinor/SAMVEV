@@ -17,7 +17,8 @@ OSM_CLASSES = {"industrial-area":"industrial-area", "commercial-area":"commercia
 EXPECTED = {"oslo-lillestrom":{"Industriområde":66,"Steinbrudd":12,"Lufthavn":3,"Rullebane":1},
             "aurland":{"Steinbrudd":2},
             "herning":{"industrial-area":27,"commercial-area":7},
-            "bergen":{"Industriområde":27,"Steinbrudd":3}}
+            "bergen":{"Industriområde":27,"Steinbrudd":3},
+            "eidfjord":{"Industriområde":1,"Steinbrudd":2}}
 R02_REVISION = "815bf887fa1a6b68b3d563024f74b5f804a8e491"
 
 def source_rows(pilot, osm_dir, n50_dir=W02):
@@ -60,7 +61,7 @@ def source_rows(pilot, osm_dir, n50_dir=W02):
         source={"publisher":src["source"],"licence":src["licence"],"licenceUrl":src["licenceUrl"],
                 "attribution":"Kartverket N50 Kartdata, CC BY 4.0; clipped and projected.",
                 "sourceReference":src["sourceReference"],"inputSha256":spec["sha256"],
-                "sourceDatabase":"data/prepared/bergen/source-manifest.json" if pilot == "bergen" else "data/prepared/w02/n50/"+pilot}
+                "sourceDatabase":f"data/prepared/{pilot}/source-manifest.json" if pilot in ("bergen", "eidfjord") else "data/prepared/w02/n50/"+pilot}
     require(Counter(r[2] for r in rows)==EXPECTED[pilot],"Economic source counts changed")
     return rows,source
 

@@ -33,7 +33,7 @@ Generated from `web/data/sources.json` (the same list the Almanac shows). Each s
 
 Attribution: contains data from Statistics Norway, Statistics Sweden, Statistics Denmark, Eurostat (© European Union), Copernicus Land Monitoring Service (EEA), © EuroGeographics for the administrative boundaries, Kartverket, the Norwegian Offshore Directorate, the Geological Survey of Sweden, Natural Earth, OurAirports, Wikidata and powerplantmatching (PyPSA).
 
-The [terrain source page](../web/terrain/sources.html) lists the sources and coverage for each close view. The [Bergen extract record](../data/prepared/bergen/source-manifest.json) gives the Kartverket N50 archive name, checksum, licence and tile counts.
+The [terrain source page](../web/terrain/sources.html) lists the sources and coverage for each close view. The [Bergen extract record](../data/prepared/bergen/source-manifest.json) and [Eidfjord extract record](../data/prepared/eidfjord/source-manifest.json) give the Kartverket N50 archive names, checksums, licences and layer coverage.
 
 ### Added in v0.4
 - `dsb_shelters/tilfluktsrom_4258.gml` — WFS GetFeature `app:Tilfluktsrom`, EPSG:4258, all 555 features (SHA-256 `97ea06cc…`),

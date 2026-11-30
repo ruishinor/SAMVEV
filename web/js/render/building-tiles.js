@@ -5,8 +5,9 @@ const SPAN = 3.84, MAX_RAW = 8 * 1024 * 1024;
 const LIMITS = Object.freeze({ entries: 16, bytes: 32 * 1024 * 1024, requests: 2 });
 const KINDS = new Map([["building-area","Polygon"],["building-point","Point"],["roof-edge","LineString"]]);
 const OSLO_N50_TILES = [154, 370, 162, 376];
-const BERGEN_N50_TILES = [77, 349, 81, 353];
-export const BERGEN_N50_BOUNDS = BERGEN_N50_TILES.map(tile => tile * SPAN);
+const LOCAL_N50_TILES = {bergen: [77, 349, 81, 353], eidfjord: [102, 351, 106, 355]};
+export const LOCAL_N50_BOUNDS = Object.fromEntries(Object.entries(LOCAL_N50_TILES)
+  .map(([pilot, bounds]) => [pilot, bounds.map(tile => tile * SPAN)]));
 
 export function validateBuildingIndex(doc, projection, grid = OSLO_N50_TILES) {
   const [x0, y0, x1, y1] = grid;
@@ -118,13 +119,18 @@ const FORMAT = {
   fallbackMessage:"Building detail could not load. Showing the existing settlements."
 };
 
-const BERGEN_FORMAT = {
-  ...FORMAT, root: "terrain/buildings/n50/bergen/",
-  validate(doc, projection) {
-    if (doc?.pilot !== "bergen" || doc.tiles?.length !== 16 || doc.tileCount !== 16) throw Error("Invalid Bergen building index");
-    return validateBuildingIndex(doc, projection, BERGEN_N50_TILES);
-  },
-};
+function localN50Format(pilot) {
+  const bounds = LOCAL_N50_TILES[pilot];
+  const [west, north, east, south] = bounds;
+  const count = (east - west) * (south - north);
+  return {
+    ...FORMAT, root: `terrain/buildings/n50/${pilot}/`,
+    validate(doc, projection) {
+      if (doc?.pilot !== pilot || doc.tiles?.length !== count || doc.tileCount !== count) throw Error(`Invalid ${pilot} building index`);
+      return validateBuildingIndex(doc, projection, bounds);
+    },
+  };
+}
 
 function inRing(r,x,y) {
   let inside=false;
@@ -367,7 +373,8 @@ export class OvertureBuildingTiles extends BuildingTiles {
 export class BuildingLayers {
   constructor(projection,onChange) {
     this.n50=new BuildingTiles(projection,onChange);
-    this.n50Bergen=new BuildingTiles(projection,onChange,{},BERGEN_FORMAT);
+    this.localN50 = new Map(Object.keys(LOCAL_N50_TILES)
+      .map(pilot => [pilot, new BuildingTiles(projection,onChange,{},localN50Format(pilot))]));
     this.osm=new HerningBuildingTiles(projection,onChange);
     this.overtureAurland=new OvertureBuildingTiles(projection,onChange,"aurland");
     this.overtureOslo=new OvertureBuildingTiles(projection,onChange,"oslo-lillestrom");
@@ -375,9 +382,11 @@ export class BuildingLayers {
   }
   update(vp,pitch) {
     this.n50.update(vp,pitch);
-    const [west,north,east,south] = BERGEN_N50_BOUNDS;
-    const inside = vp.x1 >= west && vp.x0 <= east && vp.y1 + 4 * Math.tan(pitch * Math.PI / 180) >= north && vp.y0 - 0.2 <= south;
-    this.n50Bergen.update(inside ? vp : {...vp,widthKm:Infinity},pitch);
+    for (const [pilot, tiles] of this.localN50) {
+      const [west,north,east,south] = LOCAL_N50_BOUNDS[pilot];
+      const inside = vp.x1 >= west && vp.x0 <= east && vp.y1 + 4 * Math.tan(pitch * Math.PI / 180) >= north && vp.y0 - 0.2 <= south;
+      tiles.update(inside ? vp : {...vp,widthKm:Infinity},pitch);
+    }
     this.osm.update(vp,pitch);
     this.overtureAurland.update(vp,pitch);
     this.overtureOslo.update(this.overtureOsloEnabled ? vp : {...vp,widthKm:Infinity},pitch);
@@ -386,10 +395,22 @@ export class BuildingLayers {
     const oslo = this.overtureOslo;
     oslo.draw(ctx,this.overtureOsloEnabled ? vp : {...vp,widthKm:Infinity});
     this.n50.draw(ctx,vp,oslo.rendered.length ? f=>oslo.covers(f) : null);
-    this.n50Bergen.draw(ctx,vp);
+    for (const tiles of this.localN50.values()) tiles.draw(ctx,vp);
     this.osm.draw(ctx,vp);
     this.overtureAurland.draw(ctx,vp);
   }
-  hit(x,y,scale) {return this.overtureOslo.hit(x,y,scale)||this.overtureAurland.hit(x,y,scale)||this.osm.hit(x,y,scale)||this.n50.hit(x,y,scale)||this.n50Bergen.hit(x,y,scale);}
-  overlapsLegacy(x,y,r) {return this.n50.overlapsLegacy(x,y,r)||this.n50Bergen.overlapsLegacy(x,y,r)||this.osm.overlapsLegacy(x,y,r)||this.overtureAurland.overlapsLegacy(x,y,r)||this.overtureOslo.overlapsLegacy(x,y,r);}
+  hit(x,y,scale) {
+    const first = this.overtureOslo.hit(x,y,scale)||this.overtureAurland.hit(x,y,scale)||this.osm.hit(x,y,scale)||this.n50.hit(x,y,scale);
+    if (first) return first;
+    for (const tiles of this.localN50.values()) {
+      const match = tiles.hit(x,y,scale);
+      if (match) return match;
+    }
+    return null;
+  }
+  overlapsLegacy(x,y,r) {
+    if (this.n50.overlapsLegacy(x,y,r)||this.osm.overlapsLegacy(x,y,r)||this.overtureAurland.overlapsLegacy(x,y,r)||this.overtureOslo.overlapsLegacy(x,y,r)) return true;
+    for (const tiles of this.localN50.values()) if (tiles.overlapsLegacy(x,y,r)) return true;
+    return false;
+  }
 }

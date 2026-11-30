@@ -30,6 +30,7 @@ REGIONS = [
     ("stockholm-nacka", "Stockholm–Nacka", 18.13, 59.32, 4, 4),
     ("bergen", "Bergen", 5.3221, 60.393, 4, 4),
     ("mons-klint", "Møns Klint", 12.5346, 54.9667, 4, 4),
+    ("eidfjord", "Eidfjord", 7.074, 60.467, 4, 4),
 ]
 LICENSE_URL = "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf"
 ATTRIBUTION = "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
