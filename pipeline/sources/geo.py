@@ -35,8 +35,7 @@ class GiscoGrids(Source):
               "DEGURBA, service accessibility, road transport performance",
         publisher="Eurostat GISCO / Copernicus Land Monitoring Service / JRC (tiled by J. Gaffuri, github.com/jgaffuri/tiledgrids)",
         homepage="https://github.com/jgaffuri/tiledgrids",
-        license="Eurostat/GISCO reuse policy (free reuse with attribution: © EuroGeographics for administrative "
-                "boundaries; Copernicus data: free, full and open, attribution required)",
+        license="Mixed dataset-specific terms: GEOSTAT 2006/2011 restrict redistribution and commercial use; 2018 rights require verification; 2021 census grid CC BY 4.0; DEGURBA commercial terms require review; Copernicus attribution applies. See docs/SOURCES.md.",
         description="1 km cells in ETRS89-LAEA (EPSG:3035). Elevation = EU-DEM v1.1; land cover = CORINE Land Cover "
                     "(1990–2018, class of the 1 km cell); tree cover density = Copernicus HRL TCD (2012–2018); "
                     "population = GEOSTAT grids 2006/2011/2018 (+2021); DEGURBA grid classes; average time to the "
@@ -171,8 +170,7 @@ class Boundaries(Source):
                   "github.com/okfse/sweden-geojson); Geodatastyrelsen DAGI (DK, via github.com/Neogeografen/dagi); "
                   "Eurostat GISCO NUTS 2024 (via github.com/eurostat/Nuts2json)",
         homepage="https://github.com/eurostat/Nuts2json",
-        license="NO: CC BY 4.0 Kartverket; SE: public data, reuse permitted; DK: free data (Geodatastyrelsen terms); "
-                "NUTS: © EuroGeographics for the administrative boundaries",
+        license="NO: CC BY 4.0 Kartverket; SE and DK: verify exact national-source terms; GISCO/Nuts2json geometry: non-commercial terms, © EuroGeographics for administrative boundaries. Commercial clearance unresolved.",
         description="Simplified polygons. Used only to assign 1 km grid cells and hexes to municipalities and NUTS 3 "
                     "regions; statistics always come from the statistical agencies at municipal level.",
         used_for=["municipality of each hex", "NUTS 3 region of each municipality", "borders"],
@@ -202,7 +200,7 @@ class Euronym(Source):
         title="Euronym place-name labels",
         publisher="Eurostat GISCO (from EuroGeographics EuroRegionalMap and the EC towns table)",
         homepage="https://github.com/eurostat/euronym",
-        license="Eurostat reuse policy; © EuroGeographics",
+        license="EuroGeographics Open Data Licence (Euronym v3 data; © EuroGeographics 2024); preserve applicable source-specific attribution and verify downstream conditions. EUPL 1.2 applies to upstream code, not the data.",
         description="Settlement names with the map resolution above which each label is hidden (rs): the published "
                     "zoom level for displaying town names.",
         used_for=["town labels"],

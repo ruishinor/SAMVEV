@@ -54,7 +54,8 @@ def finalize(source, dest, region_id):
     backward = Transformer.from_crs(CRS,'EPSG:4326',always_xy=True).transform
     extent = box(*bounds(region))
     dest.mkdir(parents=True,exist_ok=True)
-    shutil.copyfile(source/'acquisition.json',dest/'acquisition.json')
+    acquisition = (source/'acquisition.json').read_bytes().replace(b'\r\n', b'\n')
+    (dest/'acquisition.json').write_bytes(acquisition)
     areas, ar = load_verified(source/'water-area.geojson',report['outputs']['water-area'],'Polygon')
     lines, lr = load_verified(source/'water-line.geojson',report['outputs']['water-line'],'LineString')
     projected_areas = [make_valid(transform(forward,g)) for g in areas]

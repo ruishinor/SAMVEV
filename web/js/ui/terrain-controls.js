@@ -52,8 +52,8 @@ export function installTerrainControls(app, renderer, host, buildingLayers, tran
   pitch.value = app.cam.pitch;
   pitch.addEventListener("input", () => app.setPitch(Number(pitch.value)));
   const overture = [buildingLayers?.overtureAurland, buildingLayers?.overtureOslo].filter(Boolean);
-  const buildings = buildingLayers?.n50, herning = buildingLayers?.osm;
-  const tileSources = [renderer.tiles, renderer.waterTiles, renderer.landCoverTiles, buildings, herning,
+  const buildings = buildingLayers?.n50, bergenBuildings = buildingLayers?.n50Bergen, herning = buildingLayers?.osm;
+  const tileSources = [renderer.tiles, renderer.waterTiles, renderer.landCoverTiles, buildings, bergenBuildings, herning,
     ...overture, ...(transport?.sources ?? [])].filter(Boolean);
   host.querySelector("#terrain-overture-oslo").addEventListener("change", e => {
     if (!buildingLayers) return;
@@ -81,7 +81,8 @@ export function installTerrainControls(app, renderer, host, buildingLayers, tran
   });
   rendererLink(app, host.querySelector('a[href="?renderer=canvas"]'), "canvas");
   const update = () => {
-    const s = renderer.stats(), t = s.tiles, water = s.waterTiles, cover = s.landCoverTiles, building = buildings?.stats(), osm = herning?.stats();
+    const s = renderer.stats(), t = s.tiles, water = s.waterTiles, cover = s.landCoverTiles, osm = herning?.stats();
+    const building = [buildings, bergenBuildings].map(tiles => tiles?.stats()).find(stats => stats?.error || stats?.failed || stats?.pending);
     if (!s.available) return;
     host.querySelector("#terrain-retry").hidden = !tileSources.some(tiles => tiles.error || tiles.failed.size);
     host.querySelector("#terrain-osm-attribution").hidden = !(!app.state.lens && ((osm?.active > 0 && app.cam.w / app.cam.scale <= 3) || (transport?.osm.stats().active > 0 && app.cam.w / app.cam.scale <= 30)));

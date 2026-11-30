@@ -1472,6 +1472,7 @@ async function main() {
       layerTypes: TERRAIN_LAYER_TYPES,
       surfaceContractVersion: SURFACE_CONTRACT_VERSION,
       buildingStats: () => buildingTiles?.n50.stats() ?? null,
+      bergenBuildingStats: () => buildingTiles?.n50Bergen.stats() ?? null,
       herningBuildingStats: () => buildingTiles?.osm.stats() ?? null,
       overtureBuildingStats: () => buildingTiles ? {
         aurland: buildingTiles.overtureAurland.stats(), oslo: buildingTiles.overtureOslo.stats(),

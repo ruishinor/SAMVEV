@@ -36,17 +36,25 @@ async def run(browser, url, ok, errors, out):
             }""", arg=center)
             await settle(page)
             await page.wait_for_function("window.__app.terrain.stats().worldCoverWaterBytes > 0")
+            points = [wet, dry]
+            if place == "bergen":
+                await page.wait_for_function("() => __app.terrain.stats().waterTiles.active > 0 && !__app.terrain.stats().waterTiles.pending")
+                points.append([5.2799587155, 60.4089841267])
             samples = await page.evaluate("""async points => {
                 const {lonLatToMap, projectionFrom} = await import('./js/util/geo.js');
                 return points.map(ll => {
                     const a=__app, q=lonLatToMap(projectionFrom(a.w), ...ll);
                     return a.terrain.surfaceAt(q.x,q.y);
                 });
-            }""", [wet, dry])
-            water, land = samples
-            assert water["waterType"] == "water" and water["coverObservation"]["code"] == 80, samples
-            assert water["classificationSource"] == "esa-worldcover" and water["coverage"] > 0, samples
+            }""", points)
+            water, land = samples[:2]
+            expected_source, expected_type = ("kartverket-n50", "sea") if place == "bergen" else ("esa-worldcover", "water")
+            assert water["waterType"] == expected_type and water["coverObservation"]["code"] == 80, samples
+            assert water["classificationSource"] == expected_source and water["coverage"] > 0, samples
             assert land["kind"] == "land" and land["landCover"]["code"] == code and land["coverage"] > 0, samples
+            if place == "bergen":
+                uncovered = samples[2]
+                assert uncovered["classificationSource"] == "esa-worldcover" and uncovered["waterType"] == "water", samples
         await page.locator("#terrain-options summary").click()
         await page.screenshot(path=str(Path(out) / "d10-mons-klint-phone.png"))
         await page.evaluate(POSITION, {"lon": 17.60, "lat": 59.30, "scale": 120})

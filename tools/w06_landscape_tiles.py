@@ -85,11 +85,11 @@ def source_rows(pilot):
         "inputSha256": spec["sha256"]}
 
 
-def water_geometry(pilot):
+def water_geometry(pilot, water_dir=D04):
     if pilot == "herning":
         # No authoritative dry-land inference from Danish fallback. Runtime uses shared surface classification.
         return None
-    root = D04 / pilot
+    root = water_dir / pilot
     meta = load(root / "finalization.json")["layers"]["water-area"]
     doc = verified(root / meta["file"], meta)
     return union_all([make_valid(transform(FORWARD, shape(f["geometry"]))) for f in doc["features"]])
@@ -100,7 +100,7 @@ def pack(obj):
     return gzip.compress(raw, compresslevel=6, mtime=0), len(raw)
 
 
-def compile_pilot(pilot, *, load_rows=source_rows, output=OUT):
+def compile_pilot(pilot, *, load_rows=source_rows, output=OUT, water_dir=D04):
     region = REGIONS[pilot]
     extent = box(*bounds(region))
     left, bottom, right, top = extent.bounds
@@ -108,7 +108,7 @@ def compile_pilot(pilot, *, load_rows=source_rows, output=OUT):
     tx, ty = (round(v/SPAN_KM) for v in region["bounds"][:2])
     require(math.isclose(nx*SIZE,right-left,abs_tol=1e-5) and math.isclose(ny*SIZE,top-bottom,abs_tol=1e-5), "Grid mismatch")
     rows, source = load_rows(pilot)
-    water = water_geometry(pilot)
+    water = water_geometry(pilot, water_dir)
     # A tiny conservative shore margin avoids shared-edge and GEOS overlay roundoff.
     water_clip = water.buffer(0.05) if water is not None else None
     # Remove clipped outer edges BEFORE tile splitting. At most 5cm of source edge near pilot perimeter is omitted.

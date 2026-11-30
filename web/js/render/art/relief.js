@@ -1,5 +1,5 @@
 import { terrainGrain } from "./landscape.js";
-import { atlasValueAt, clipOutsideLandCover } from "../surface-tiles.js";
+import { WORLD_COVER_WATER_CODE, atlasValueAt, clipOutsideLandCover } from "../surface-tiles.js";
 // Continuous landscape and administrative geometry for the static map (NC-V01–V03, NC-T04).
 //
 //  * relief: a shaded-relief land-cover image painted by the pipeline (pipeline/build/relief.py) from the same 1 km
@@ -192,7 +192,7 @@ export function reliefTerrainMaterial(world, vp, pitch, widthKm, waterAtlas = nu
     }
     // Ocean has its own background. Keep the existing painted lake colour at ground level.
     const water = atlasValueAt(waterAtlas, x, y);
-    const keepBaseWater = !water || (water === 6 && waterAtlas.source === "esa-worldcover");
+    const keepBaseWater = !water || water === WORLD_COVER_WATER_CODE;
     data[j] = inRaster && !missing.has(cell) && coast >= 128 && mask[i] < 128 && keepBaseWater
       ? Math.round(255 * lake) : 0;
   }

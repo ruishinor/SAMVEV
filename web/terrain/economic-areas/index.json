@@ -127,6 +127,44 @@
       "tileCount": 16,
       "tileBytes": 15460,
       "maxTileBytes": 4133
+    },
+    {
+      "id": "bergen",
+      "bounds": [
+        295.68,
+        1340.1599999999999,
+        311.03999999999996,
+        1355.52
+      ],
+      "source": {
+        "publisher": "Kartverket N50 Kartdata",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Kartverket N50 Kartdata, CC BY 4.0; clipped and projected.",
+        "sourceReference": "https://kartkatalog.geonorge.no/metadata/uuid/ea192681-d039-42ec-b1bc-f3ce04c189ac",
+        "inputSha256": "87d12c8815902897c5790b2343c3c62622f6ac04cd829a9f423c3873cea3b694",
+        "sourceDatabase": "data/prepared/bergen/source-manifest.json"
+      },
+      "sourceClassCounts": {
+        "Industriområde": 27,
+        "Steinbrudd": 3
+      },
+      "sourceAreaM2": {
+        "Industriområde": 1832397.9591375533,
+        "Steinbrudd": 241648.79185412047
+      },
+      "boundaryLengthM": {
+        "Industriområde": 25349.4688113105,
+        "Steinbrudd": 4084.1288331950955
+      },
+      "waterExcludedLengthM": {
+        "Industriområde": 9958.24478750291,
+        "Steinbrudd": 0
+      },
+      "waterExclusion": "D04 N50 water polygon subtraction with 5 cm margin plus runtime land guard",
+      "tileCount": 16,
+      "tileBytes": 23978,
+      "maxTileBytes": 6379
     }
   ],
   "tiles": [
@@ -1169,6 +1207,214 @@
       "features": 11,
       "vertices": 93,
       "pilot": "herning"
+    },
+    {
+      "level": 0,
+      "x": 77,
+      "y": 349,
+      "key": "0-77-349",
+      "path": "tiles/0-77-349-974006bbd98a.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "974006bbd98a49c32fe89e558b114a875bfe91df975fa2adf948a8b71a4cd972",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 78,
+      "y": 349,
+      "key": "0-78-349",
+      "path": "tiles/0-78-349-ef6810275572.bin",
+      "bytes": 1130,
+      "rawBytes": 2256,
+      "sha256": "ef681027557229f0c78916e361d0a32f6491326d178607e9144d64bd8140e5b8",
+      "features": 1,
+      "vertices": 48,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 79,
+      "y": 349,
+      "key": "0-79-349",
+      "path": "tiles/0-79-349-5c0e0e78789a.bin",
+      "bytes": 3308,
+      "rawBytes": 8044,
+      "sha256": "5c0e0e78789a5bd6f343ea5d73f7dc69d9e91ab763bed9d5131793b2ef58ade4",
+      "features": 4,
+      "vertices": 172,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 80,
+      "y": 349,
+      "key": "0-80-349",
+      "path": "tiles/0-80-349-5659a872b4db.bin",
+      "bytes": 3542,
+      "rawBytes": 8261,
+      "sha256": "5659a872b4dbc908ba6d25f755c541e7bf3eaa507b54b3ab6e3bd3045897bd27",
+      "features": 4,
+      "vertices": 178,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 77,
+      "y": 350,
+      "key": "0-77-350",
+      "path": "tiles/0-77-350-099c57bf652d.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "099c57bf652d674ed977c46461f7293b0b5013d249ac94331b61a9a1022e1174",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 78,
+      "y": 350,
+      "key": "0-78-350",
+      "path": "tiles/0-78-350-266ed4372978.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "266ed43729784beac949e5ebce08db08b7714345e7ced701874f8b628cd85d09",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 79,
+      "y": 350,
+      "key": "0-79-350",
+      "path": "tiles/0-79-350-61eb50e10631.bin",
+      "bytes": 331,
+      "rawBytes": 466,
+      "sha256": "61eb50e10631ae17f673457f6768784c278878d366ae38c663250d5cb97a7528",
+      "features": 1,
+      "vertices": 4,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 80,
+      "y": 350,
+      "key": "0-80-350",
+      "path": "tiles/0-80-350-7b80bc7e9243.bin",
+      "bytes": 930,
+      "rawBytes": 2087,
+      "sha256": "7b80bc7e92437ba4937469821b998e02a60611ed217dd00fa8b967fa0c95431c",
+      "features": 2,
+      "vertices": 38,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 77,
+      "y": 351,
+      "key": "0-77-351",
+      "path": "tiles/0-77-351-465bd2f88d2c.bin",
+      "bytes": 2221,
+      "rawBytes": 5159,
+      "sha256": "465bd2f88d2c1a702a166a0b8606b0f3c0cfbeea575403d2a08edd644daf81a9",
+      "features": 3,
+      "vertices": 107,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 78,
+      "y": 351,
+      "key": "0-78-351",
+      "path": "tiles/0-78-351-2cddf4c58e7e.bin",
+      "bytes": 2684,
+      "rawBytes": 7082,
+      "sha256": "2cddf4c58e7e9e8d01260bbc63dd51ff6ac411cb65913cbaed1a73e72b1d9f1b",
+      "features": 7,
+      "vertices": 129,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 79,
+      "y": 351,
+      "key": "0-79-351",
+      "path": "tiles/0-79-351-b84518257c25.bin",
+      "bytes": 2094,
+      "rawBytes": 7130,
+      "sha256": "b84518257c25715363065a98287e37e02d9ca4fc7da0052c5c4bad0e93f7fb6d",
+      "features": 12,
+      "vertices": 98,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 80,
+      "y": 351,
+      "key": "0-80-351",
+      "path": "tiles/0-80-351-060aeef3b039.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "060aeef3b039647c9fea6a3265850a184786116b168780c6a270c0e229b45cbd",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 77,
+      "y": 352,
+      "key": "0-77-352",
+      "path": "tiles/0-77-352-28846c653054.bin",
+      "bytes": 602,
+      "rawBytes": 1071,
+      "sha256": "28846c653054859ce5e060994ddc608ea58785b8479c93ab7afc840850473308",
+      "features": 1,
+      "vertices": 19,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 78,
+      "y": 352,
+      "key": "0-78-352",
+      "path": "tiles/0-78-352-ee3837d50515.bin",
+      "bytes": 437,
+      "rawBytes": 927,
+      "sha256": "ee3837d50515e7fc32e8582b11a2b1660e9b45a3d1221b2bf27a2fa7094d6dd5",
+      "features": 2,
+      "vertices": 9,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 79,
+      "y": 352,
+      "key": "0-79-352",
+      "path": "tiles/0-79-352-eeb4393c34ba.bin",
+      "bytes": 6379,
+      "rawBytes": 17450,
+      "sha256": "eeb4393c34baefd023f7733c806c73377982151c84f1650bfcf6564abba2a95c",
+      "features": 15,
+      "vertices": 334,
+      "pilot": "bergen"
+    },
+    {
+      "level": 0,
+      "x": 80,
+      "y": 352,
+      "key": "0-80-352",
+      "path": "tiles/0-80-352-943f16aa4ef1.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "943f16aa4ef1a6ce70f22cda175b176206b202375ddb641fc1f2e7170d081bb6",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "bergen"
     }
   ],
   "representation": "Mapped source boundaries only; no facility identity linkage, ownership or economic statistics."
