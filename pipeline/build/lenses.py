@@ -43,6 +43,10 @@ def _pctl(vals, lo=2, hi=98):
 
 
 def build():
+    from . import assert_population_build_allowed
+    from ..core.store import read_json
+    existing = WEB_DATA / "world.json"
+    assert_population_build_allowed(["lenses"], read_json(existing) if existing.exists() else {})
     world = read_json(WEB_DATA / "world.json")
     cities = read_json(WEB_DATA / "cities.json")
     states = read_json(WEB_DATA / "states.json")
