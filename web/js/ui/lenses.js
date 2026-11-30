@@ -235,6 +235,11 @@ export function initLensDock(opts) {
     return counts;
   };
   const noteHtml = (l) => (l.note ? `<div class="lg-note">${esc(l.note)}</div>` : "");
+  const coastalHtml = (l) => {
+    const p = w.populationSpatial;
+    if (l.id !== "density" || !p) return "";
+    return `<div class="lg-unit" style="color:inherit"><strong>${p.total.toLocaleString()} residents</strong> estimated outside the owned-hex density layer. Dashed outlines mark their source hexes independently of the colour filter.${p.unlocated ? ` ${p.unlocated.toLocaleString()} have no mapped hex.` : ""} Included in municipal totals.</div>`;
+  };
 
   function renderCategoricalLegend(l) {
     const counts = catCounts(l);
@@ -302,6 +307,7 @@ export function initLensDock(opts) {
         <button class="icon-btn lg-close" aria-label="Turn the lens off (back to terrain)" title="Back to terrain">${icon("close", "✕", { size: 11 })}</button></div>
       <div class="desc">${esc(l.description || l.unit || "")}</div>
       ${noteHtml(l)}
+      ${coastalHtml(l)}
       <div class="lg-scale" role="slider" tabindex="0" aria-label="Highlight a range of ${esc(l.name)} values. Hover or drag; arrow keys move the highlight, Escape clears it."
         aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
         <canvas class="lg-hist" aria-hidden="true"></canvas>
