@@ -54,6 +54,32 @@ async def run(browser,url,ok,errors,out):
             await wonder.click()
             assert not await page.evaluate("__app.mapArt.layers.find(l=>l.id==='wonders').visible()")
             await layers.click()
+            # Exercise the picker itself rather than invoking setLens for every test.
+            opener = page.locator("#mobile-nav [data-mnav='lenses']" if mobile else "#btn-lenses")
+            await opener.click()
+            picker = page.locator("#lens-picker")
+            await expect(picker).to_be_visible()
+            assert await picker.evaluate("""el => {
+                const body = el.querySelector('.lp-body');
+                const groups = [...body.querySelectorAll('.lp-group')];
+                const tiles = [...body.querySelectorAll('.lp-tile')];
+                const b = body.getBoundingClientRect();
+                return groups.length > 1 && body.scrollWidth <= body.clientWidth + 1
+                    && groups.every(g => {
+                        const r = g.getBoundingClientRect();
+                        return Math.abs(r.left - groups[0].getBoundingClientRect().left) <= 1
+                            && r.right <= b.right + 1;
+                    })
+                    && tiles.every(t => t.scrollWidth <= t.clientWidth + 1);
+            }"""), "Lens picker categories or labels overflow horizontally"
+            assert await picker.locator(".lp-tile").count() == await page.evaluate("__app.data.lenses.lenses.length + 1")
+            await page.screenshot(path=str(out / f"atlas-{'phone' if mobile else 'desktop'}-lenses.png"))
+            tile = picker.locator(".lp-tile[data-id]:not([data-id=''])").first
+            lid = await tile.get_attribute("data-id")
+            await tile.click()
+            await expect(picker).to_be_hidden()
+            assert await page.evaluate("__app.state.lens?.id") == lid
+            await page.evaluate("() => __app.setLens(null)")
             await page.evaluate("() => __app.selectCity('NO-3205',{fly:false})")
             panel=page.locator("#city-panel")
             await expect(panel).to_be_visible()
@@ -80,7 +106,7 @@ async def run(browser,url,ok,errors,out):
                 return img.complete && img.naturalWidth > 0 &&
                     new URL(img.currentSrc).pathname.endsWith('/nordicciv-compass.svg') && img.currentSrc === favicon?.href;
             }"""), "The compass image did not load or does not match the favicon"
-            ok(label,True,"minimap, retained selection/tab, Resources and Wonders toggles, sentence case, badge and logo")
+            ok(label,True,"minimap, retained selection/tab, Resources and Wonders toggles, lens picker reflow and selection, sentence case, badge and logo")
         except Exception as error:
             ok(label,False,str(error))
         finally:
