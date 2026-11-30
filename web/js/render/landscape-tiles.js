@@ -9,7 +9,8 @@ const PILOTS={
   "oslo-lillestrom":[154,370,161,375],
   aurland:[106,338,109,341],
   herning:[118,478,121,481],
-  bergen:[77,349,80,352]
+  bergen:[77,349,80,352],
+  eidfjord:[102,351,105,354]
 };
 const LANDSCAPE_PILOTS = ["oslo-lillestrom", "aurland", "herning"];
 const CLASSES=new Map([["forest","Skog"],["cultivated","DyrketMark"],["marsh","Myr"],

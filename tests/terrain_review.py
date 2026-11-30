@@ -59,7 +59,7 @@ async def main():
     parser.add_argument("--baseline", action="store_true")
     parser.add_argument("--composition", action="store_true")
     parser.add_argument("--surface", action="store_true")
-    parser.add_argument("--case", choices=[c["id"] for c in CASES] + ["bergen"])
+    parser.add_argument("--case", choices=[c["id"] for c in CASES] + ["bergen", "eidfjord"])
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--overture", action="store_true")
     args = parser.parse_args()
@@ -95,6 +95,8 @@ async def main():
             await page.wait_for_function("() => window.__app?.extensions", timeout=60000)
         await page.wait_for_timeout(1500)
         cases = CASES + [{"id": "bergen", "name": "Bergen outside the pilots", "lon": 5.32, "lat": 60.39}] if composition or args.case == "bergen" else CASES
+        if args.case == "eidfjord":
+            cases = [{"id": "eidfjord", "name": "Eidfjord", "lon": 7.074, "lat": 60.467}]
         if args.case:
             cases = [case for case in cases if case["id"] == args.case]
         for case in cases:

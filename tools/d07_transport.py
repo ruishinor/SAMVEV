@@ -27,6 +27,13 @@ SPECS = {
         "licence": "CC BY 4.0",
         "roles": {"road", "rail", "ferry", "station", "quay", "floating-pier"},
     },
+    "n50-eidfjord": {
+        "pilot": "eidfjord",
+        "revision": "sha256:41fac06c916e7796a3470e18f8e02bec749848998309c0fd690eb12675d0c2d6",
+        "path": "data/prepared/eidfjord",
+        "licence": "CC BY 4.0",
+        "roles": {"road", "ferry", "quay"},
+    },
     "osm": {
         "pilot": "herning",
         "revision": "c1b72f571972bfd37fa139605a50414f9970ca5e",
@@ -111,7 +118,7 @@ def compile_transport(provider, source_dir, output_root, *, runtime=False):
             require(feature["geometry"]["type"] in {"Point", "LineString", "Polygon"},
                     "Unsupported transport geometry")
             require(isinstance(feature["attrs"], dict), "Missing source attributes")
-            if provider in {"n50", "n50-bergen"} and role in {"road", "rail", "ferry"}:
+            if (provider == "n50" or provider.startswith("n50-")) and role in {"road", "rail", "ferry"}:
                 require(feature["medium"] in {"ground", "elevated", "underground",
                         "enclosed", "unknown"}, "Unexpected N50 transport medium")
             source_counts[role] += 1

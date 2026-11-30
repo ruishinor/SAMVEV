@@ -69,6 +69,13 @@
       "bounds": [668.16, 1981.4399999999998, 683.52, 1996.8],
       "country": "DK",
       "usePermanentWater": true
+    },
+    {
+      "id": "eidfjord",
+      "name": "Eidfjord",
+      "bounds": [391.68, 1347.84, 407.03999999999996, 1363.2],
+      "country": "NO",
+      "usePermanentWater": true
     }
   ],
   "sources": {
