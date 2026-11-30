@@ -169,6 +169,25 @@
         "90": 236,
         "100": 394789
       }
+    },
+    {
+      "id": "alesund",
+      "bounds": [
+        372.47999999999996,
+        1117.44,
+        387.84,
+        1132.8
+      ],
+      "sourceSha256": "389cc0c565266abf933b486fc0cecd3abcd51c76b03e3451ee67177cbd84f16c",
+      "classCounts": {
+        "10": 334955,
+        "30": 276215,
+        "40": 1475,
+        "50": 73004,
+        "60": 5656,
+        "80": 1664687,
+        "90": 3304
+      }
     }
   ],
   "tiles": [
@@ -1530,6 +1549,166 @@
       "path": "tiles/105-354-bd0fae3d1c16.bin",
       "bytes": 12633,
       "sha256": "bd0fae3d1c167f85dbaa28a8802bcdbb7c28b8252da10823fbe0c4fdeffe5987",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 97,
+      "y": 291,
+      "key": "0-97-291",
+      "path": "tiles/97-291-5d15c16f6911.bin",
+      "bytes": 2320,
+      "sha256": "5d15c16f6911f82d9527ec1d1c235c11c0d9438cccc8c2a3ac178648710ba876",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 98,
+      "y": 291,
+      "key": "0-98-291",
+      "path": "tiles/98-291-47ad2a660cc5.bin",
+      "bytes": 7605,
+      "sha256": "47ad2a660cc51075893377559e2a194e8b41e06a5a68552a811227ef28ba4ba3",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 99,
+      "y": 291,
+      "key": "0-99-291",
+      "path": "tiles/99-291-3893e1a62953.bin",
+      "bytes": 4322,
+      "sha256": "3893e1a62953ddbdcdd1abc63e33a69d0f43e760887d95216515c87b4ab9c15a",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 100,
+      "y": 291,
+      "key": "0-100-291",
+      "path": "tiles/100-291-c04882e6f60a.bin",
+      "bytes": 4494,
+      "sha256": "c04882e6f60ad559d4125606321632d62e652b41976269f913df9959fed1f660",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 97,
+      "y": 292,
+      "key": "0-97-292",
+      "path": "tiles/97-292-02acc0d77689.bin",
+      "bytes": 2447,
+      "sha256": "02acc0d776898a05cc6c16598f060c9fcb761b29003500e60c3b3951205b1456",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 98,
+      "y": 292,
+      "key": "0-98-292",
+      "path": "tiles/98-292-1313449cb50c.bin",
+      "bytes": 9010,
+      "sha256": "1313449cb50c1d3b0bfc36538a36b560c8e37b76bc8427d0fbe2fa1b36dfa25f",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 99,
+      "y": 292,
+      "key": "0-99-292",
+      "path": "tiles/99-292-5031d5b710bb.bin",
+      "bytes": 5241,
+      "sha256": "5031d5b710bbdf8d45f75398636ed82e4d0ff4bef9e8ee03eeece5c675718d94",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 100,
+      "y": 292,
+      "key": "0-100-292",
+      "path": "tiles/100-292-a2eba6caa61a.bin",
+      "bytes": 4019,
+      "sha256": "a2eba6caa61a49be744a58e09009ef2b3c5e53ae591e4e00506009d8a473420b",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 97,
+      "y": 293,
+      "key": "0-97-293",
+      "path": "tiles/97-293-154b58f43e7f.bin",
+      "bytes": 6021,
+      "sha256": "154b58f43e7f3c9f1a08d9387292d0640a0242c48ad86756d0df556e90d72b26",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 98,
+      "y": 293,
+      "key": "0-98-293",
+      "path": "tiles/98-293-273613db6ceb.bin",
+      "bytes": 4345,
+      "sha256": "273613db6cebbed910a86329c9eb9dffb27a2d36e1861a5556107876dbf9a800",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 99,
+      "y": 293,
+      "key": "0-99-293",
+      "path": "tiles/99-293-dfe05c02cb77.bin",
+      "bytes": 6457,
+      "sha256": "dfe05c02cb77837d43884049b0e3d5235edd8456f796f94257cf283fcc8577f4",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 100,
+      "y": 293,
+      "key": "0-100-293",
+      "path": "tiles/100-293-0455ff9d931f.bin",
+      "bytes": 7859,
+      "sha256": "0455ff9d931ff560cfdef179ae4fc6ebd23e4cdbbed9aa3e5beba013daafdb6c",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 97,
+      "y": 294,
+      "key": "0-97-294",
+      "path": "tiles/97-294-184d4b4751df.bin",
+      "bytes": 1628,
+      "sha256": "184d4b4751df782dbc3bcf80fca93bd96e498d6062ffaff63e3450199790e3a6",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 98,
+      "y": 294,
+      "key": "0-98-294",
+      "path": "tiles/98-294-ec105064f02f.bin",
+      "bytes": 4441,
+      "sha256": "ec105064f02f4c6737f724ae639ec9114ceea5f954396946256e10a030157b7f",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 99,
+      "y": 294,
+      "key": "0-99-294",
+      "path": "tiles/99-294-504d2c743a8b.bin",
+      "bytes": 9604,
+      "sha256": "504d2c743a8b03d160be754ec8415a22c22053e9b81f85d51f305b4224db5d79",
+      "usePermanentWater": true
+    },
+    {
+      "level": 0,
+      "x": 100,
+      "y": 294,
+      "key": "0-100-294",
+      "path": "tiles/100-294-24cf4175218d.bin",
+      "bytes": 10755,
+      "sha256": "24cf4175218decedc253edb9a998f73339765e73e5dc458b4592d78cc0fb013f",
       "usePermanentWater": true
     }
   ]

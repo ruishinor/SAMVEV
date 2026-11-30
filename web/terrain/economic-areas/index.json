@@ -203,6 +203,44 @@
       "tileCount": 16,
       "tileBytes": 7496,
       "maxTileBytes": 4625
+    },
+    {
+      "id": "alesund",
+      "bounds": [
+        372.47999999999996,
+        1117.44,
+        387.84,
+        1132.8
+      ],
+      "source": {
+        "publisher": "Kartverket N50 Kartdata",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "Kartverket N50 Kartdata, CC BY 4.0; clipped and projected.",
+        "sourceReference": "sha256:adbe6849c6ff63c2c2e03a71f15ccb6a9e1cb2c6853151a4bbe1ebe11564b291",
+        "inputSha256": "01e56897ebaa152bf06bf9f8c86a43b781ce6252d0d34c901efd736120aa8b8c",
+        "sourceDatabase": "data/prepared/alesund/source-manifest.json"
+      },
+      "sourceClassCounts": {
+        "Industriområde": 1,
+        "Steinbrudd": 1
+      },
+      "sourceAreaM2": {
+        "Industriområde": 129734.06528587126,
+        "Steinbrudd": 3159.084934136223
+      },
+      "boundaryLengthM": {
+        "Industriområde": 1709.3809898193379,
+        "Steinbrudd": 248.2861004159801
+      },
+      "waterExcludedLengthM": {
+        "Industriområde": 1926.0566882947498,
+        "Steinbrudd": 0
+      },
+      "waterExclusion": "D04 N50 water polygon subtraction with 5 cm margin plus runtime land guard",
+      "tileCount": 16,
+      "tileBytes": 4513,
+      "maxTileBytes": 1943
     }
   ],
   "tiles": [
@@ -1661,6 +1699,214 @@
       "features": 0,
       "vertices": 0,
       "pilot": "eidfjord"
+    },
+    {
+      "level": 0,
+      "x": 97,
+      "y": 291,
+      "key": "0-97-291",
+      "path": "tiles/0-97-291-a2e3fb8259fc.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "a2e3fb8259fc7cd5d94ab64841d0126fc32c6f1ce4000f316d889eabfff5acd7",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 98,
+      "y": 291,
+      "key": "0-98-291",
+      "path": "tiles/0-98-291-8225393804f9.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "8225393804f9ea135f1664aa4cc44b828da35b7b8e9e50b440edfe7da86556d5",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 99,
+      "y": 291,
+      "key": "0-99-291",
+      "path": "tiles/0-99-291-d44ab271e684.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "d44ab271e6845694124b29a3e3e3ad20684b4a3a6177929f4f717f9a8a162965",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 100,
+      "y": 291,
+      "key": "0-100-291",
+      "path": "tiles/0-100-291-12c8316a252c.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "12c8316a252caaa2fec320d0ed8af20435c665fa245b0d051fae4c87868512f4",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 97,
+      "y": 292,
+      "key": "0-97-292",
+      "path": "tiles/0-97-292-a9ea21466189.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "a9ea2146618928e77c511f36f52b0ec537165edbed02e97ec6dd0c444e97a9b2",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 98,
+      "y": 292,
+      "key": "0-98-292",
+      "path": "tiles/0-98-292-6b45172d66d7.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "6b45172d66d7208c41c37d89c4bddbe96dbdf1a8b0c99ad25bbffe6e2992e572",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 99,
+      "y": 292,
+      "key": "0-99-292",
+      "path": "tiles/0-99-292-93aedab4b91d.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "93aedab4b91de57105b8e102c5a92d3c66c3a9535717cd0fbfe87cbdd1f6c174",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 100,
+      "y": 292,
+      "key": "0-100-292",
+      "path": "tiles/0-100-292-7f4e6f338c25.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "7f4e6f338c25051057092a28fd59b9c8ae12e79ffd24086d8e21f025a08ed756",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 97,
+      "y": 293,
+      "key": "0-97-293",
+      "path": "tiles/0-97-293-518ddc674a13.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "518ddc674a133c065ba922e32248e0fb53a36188d7dd056861c17ceab66df7a3",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 98,
+      "y": 293,
+      "key": "0-98-293",
+      "path": "tiles/0-98-293-5eaae7bb4992.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "5eaae7bb4992f5a0a3c486edc7e0303e939c1796ecdca06413252ff6df12ea72",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 99,
+      "y": 293,
+      "key": "0-99-293",
+      "path": "tiles/0-99-293-c6b802d6113e.bin",
+      "bytes": 1943,
+      "rawBytes": 3985,
+      "sha256": "c6b802d6113e31007deb55f55459b108010e6ba629d0ab662d1e627995342712",
+      "features": 1,
+      "vertices": 90,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 100,
+      "y": 293,
+      "key": "0-100-293",
+      "path": "tiles/0-100-293-68964dd6c344.bin",
+      "bytes": 1671,
+      "rawBytes": 3601,
+      "sha256": "68964dd6c344808c8667ff53790728ae65380aadea127c56cf4d7e7bf131f9f2",
+      "features": 1,
+      "vertices": 81,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 97,
+      "y": 294,
+      "key": "0-97-294",
+      "path": "tiles/0-97-294-e6287a2c20f2.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "e6287a2c20f2acf56c25ce8a201353b2aa7880a2326a78d80731d196a4b80367",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 98,
+      "y": 294,
+      "key": "0-98-294",
+      "path": "tiles/0-98-294-5d9ac25259a5.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "5d9ac25259a561cd822e8c4ab315312fe2d31ebab21a602d86ae4ed69af266a3",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 99,
+      "y": 294,
+      "key": "0-99-294",
+      "path": "tiles/0-99-294-f20e4a4a9877.bin",
+      "bytes": 64,
+      "rawBytes": 44,
+      "sha256": "f20e4a4a9877c5cb3d58f6f218beabcfff6a60f49b0cc7e42b2ccc4748c7c569",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "alesund"
+    },
+    {
+      "level": 0,
+      "x": 100,
+      "y": 294,
+      "key": "0-100-294",
+      "path": "tiles/0-100-294-d25cb1abf868.bin",
+      "bytes": 65,
+      "rawBytes": 45,
+      "sha256": "d25cb1abf8687bbfab803aec073f86742de87a5a7edca212051abc42f2c2dbae",
+      "features": 0,
+      "vertices": 0,
+      "pilot": "alesund"
     }
   ],
   "representation": "Mapped source boundaries only; no facility identity linkage, ownership or economic statistics."

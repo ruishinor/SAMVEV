@@ -5,7 +5,7 @@ const SPAN = 3.84, MAX_RAW = 8 * 1024 * 1024;
 const LIMITS = Object.freeze({ entries: 16, bytes: 32 * 1024 * 1024, requests: 2 });
 const KINDS = new Map([["building-area","Polygon"],["building-point","Point"],["roof-edge","LineString"]]);
 const OSLO_N50_TILES = [154, 370, 162, 376];
-const LOCAL_N50_TILES = {bergen: [77, 349, 81, 353], eidfjord: [102, 351, 106, 355]};
+const LOCAL_N50_TILES = {bergen: [77, 349, 81, 353], eidfjord: [102, 351, 106, 355], alesund: [97, 291, 101, 295]};
 export const LOCAL_N50_BOUNDS = Object.fromEntries(Object.entries(LOCAL_N50_TILES)
   .map(([pilot, bounds]) => [pilot, bounds.map(tile => tile * SPAN)]));
 
