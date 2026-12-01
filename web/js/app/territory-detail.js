@@ -32,9 +32,13 @@ export function installTerritoryDetail(app,invalidate,projection){
        !Array.isArray(doc.overview)||!Array.isArray(doc.details)||
        doc.overview.some(x=>!validBox(x.bounds)||!fileOK(x.image?.file))||
        doc.details.some(x=>!validBox(x.bounds)||!fileOK(x.packet?.file)||
-         (x.overlay!==undefined&&(x.overlay!==FAROE_OVERLAY||x.entity_id!=="territory:FO"||x.id!=="torshavn-official-candidate"||x.packet.bytes>2*1024*1024))||
+         (x.overlay!==undefined&&(x.overlay!==FAROE_OVERLAY||x.entity_id!=="territory:FO"||x.id!=="torshavn-official-candidate"||!Number.isInteger(x.packet.bytes)||x.packet.bytes<=0||x.packet.bytes>2*1024*1024))||
          (x.focus&&(!Array.isArray(x.focus.xy)||x.focus.xy.length!==2||!x.focus.xy.every(Number.isFinite)||
            !contains(x.bounds,x.focus.xy)))))throw Error("invalid detail index");
+    const overlay=doc.details.find(d=>d.overlay===FAROE_OVERLAY);
+    const primary=doc.details.find(d=>d.id==="torshavn"&&!d.overlay);
+    if(new Set(doc.details.map(d=>d.id)).size!==doc.details.length||new Set(doc.details.map(d=>d.packet.file)).size!==doc.details.length||
+       (overlay&&(!primary||overlay.bounds.some((n,i)=>n!==primary.bounds[i]))))throw Error("invalid overlay registration");
     index=doc;invalidate();
   }).catch(()=>{failed.add("index");});
   function acquire(key,load,store){
@@ -80,13 +84,14 @@ export function installTerritoryDetail(app,invalidate,projection){
     ctx.save();ctx.clip(land,"evenodd");ctx.globalAlpha*=opacity;drawImage(ctx,img,desc.bounds);ctx.restore();
   }
   function drawLocal(ctx,v,id,o){
-    drawn.clear();
     if(!index||app.cam.w/app.cam.scale>12)return;
     const visible=app.cam.view(), credits=new Set();
     // The official surface is independent; the existing water packet draws over it.
     const details=[...index.details.filter(d=>d.overlay===FAROE_OVERLAY),...index.details.filter(d=>d.overlay!==FAROE_OVERLAY)];
     for(const desc of details){
       if(desc.entity_id!==id||!overlaps(desc.bounds,visible))continue;
+      // Never show the official surface without the existing water packet.
+      if(desc.overlay===FAROE_OVERLAY&&!local(index.details.find(d=>d.id==="torshavn")))continue;
       const part=local(desc);if(!part)continue;
       ctx.save();
       const counts={};
@@ -138,9 +143,9 @@ export function installTerritoryDetail(app,invalidate,projection){
     const masks=desc&&packets.get(desc.packet.file)?.masks;
     return masks?ctx.isPointInPath(masks["coastal-land"],x,y,"evenodd"):null;
   }
-  return {ready,drawOverview,drawLocal,coastalHit,
+  return {ready,drawOverview,drawLocal,coastalHit,beginFrame:()=>drawn.clear(),
     byId:id=>index?.details.find(x=>x.id===id)||null,
-    pilot:(id,place)=>index?.details.find(x=>x.entity_id===id&&
+    pilot:(id,place)=>index?.details.find(x=>!x.overlay&&x.entity_id===id&&
       (!place||x.place_id===place.id||contains(x.bounds,place.xy)))||null,
     stats:()=>({index:!!index,images:[...images.keys()],packets:[...packets.keys()],pending:[...pending.keys()],failed:[...failed],metrics:[...metrics],drawn:Object.fromEntries(drawn)})};
 }
