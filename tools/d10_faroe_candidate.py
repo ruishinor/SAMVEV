@@ -52,6 +52,15 @@ def parts(g, kind):
         for child in g.geoms:
             yield from parts(child, kind)
 
+def grade_separated(attrs):
+    """Omit crossings the current surface renderer cannot distinguish."""
+    return (
+        attrs.get("tunnel") == 1
+        or attrs.get("road_elevation_type") in {1, 3, 5, 7}
+        or attrs.get("from_elevation_level") in {-2, -1, 1, 2}
+        or attrs.get("to_elevation_level") in {-2, -1, 1, 2}
+    )
+
 def build():
     idx = read(CURRENT / "index.json")
     current = next(x for x in idx["details"] if x["id"] == "torshavn")
@@ -101,7 +110,7 @@ def build():
                 if attrs.get("road_status") != 1 or attrs.get("under_construction") == 1 or attrs.get("road_type") not in {20,30,40,60,70,80,90,93,97,100,110,120,130}:
                     continue
                 role = "road-or-path"
-                crossing = attrs.get("tunnel") == 1 or attrs.get("road_elevation_type") in {1,5,7}
+                crossing = grade_separated(attrs)
                 # This pilot intentionally omits crossings: the current renderer does
                 # not preserve the source's grade-separated road semantics.
                 if crossing:
