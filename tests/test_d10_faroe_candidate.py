@@ -2,9 +2,22 @@
 import json
 import unittest
 from shapely.geometry import shape, box
-from tools.d10_faroe_candidate import build, ATTRIBUTION, TERMS
+from tools.d10_faroe_candidate import build, ATTRIBUTION, TERMS, grade_separated
 
 class FaroeCompatibilityTests(unittest.TestCase):
+    def test_grade_separation_is_not_rendered_as_surface(self):
+        self.assertFalse(grade_separated({"road_elevation_type": -1, "from_elevation_level": 0, "to_elevation_level": 0}))
+        self.assertFalse(grade_separated({}))
+        for field, values in (
+            ("tunnel", (1,)),
+            ("road_elevation_type", (1, 3, 5, 7)),
+            ("from_elevation_level", (-2, -1, 1, 2)),
+            ("to_elevation_level", (-2, -1, 1, 2)),
+        ):
+            for value in values:
+                with self.subTest(field=field, value=value):
+                    self.assertTrue(grade_separated({field: value}))
+
     def test_bounded_official_candidate(self):
         raw, report = build()
         packet = json.loads(raw)
