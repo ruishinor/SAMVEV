@@ -64,7 +64,7 @@ export function install(app) {
   const button=app.ui.addTopButton({id:"btn-simulation",icon:"Σ",label:"Simulate",title:"Open Simulation Lab",onClick:()=>app.setMode(app.mode==="simulation"?null:"simulation")});
   const mobileNav=document.getElementById("mobile-nav");
   const mobileButton=mobileNav?make("button",null,mobileNav):null;
-  if(mobileButton){mobileNav.classList.add("simulation-nav");mobileButton.type="button";mobileButton.setAttribute("aria-label","Open Simulation Lab");const glyph=make("span","Σ",mobileButton);glyph.setAttribute("aria-hidden","true");mobileButton.append("Simulate");mobileButton.onclick=()=>app.setMode(app.mode==="simulation"?null:"simulation");}
+  if(mobileButton){const more=mobileNav.querySelector("#mobile-more");if(more)mobileNav.insertBefore(mobileButton,more);mobileButton.type="button";mobileButton.setAttribute("aria-label","Open Simulation Lab");const glyph=make("span","Σ",mobileButton);glyph.setAttribute("aria-hidden","true");mobileButton.append("Simulate");mobileButton.onclick=()=>app.setMode(app.mode==="simulation"?null:"simulation");}
   const report=t=>{if(status)status.textContent=t;};
   const isCurrent=(token)=>active&&request===token;
   const activeGeometry=()=>experimentState?.schematic?null:experimentState?.routeGeometry;

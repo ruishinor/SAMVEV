@@ -101,7 +101,7 @@ export function install(app) {
   mobileButton.id = "daylight-mobile";
   mobileButton.innerHTML = `<span aria-hidden="true">☀</span>Daylight`;
   const nav = document.getElementById("mobile-nav");
-  nav.insertBefore(mobileButton, nav.querySelector('[data-mnav="council"]'));
+  (nav.querySelector("#mobile-more-items") || nav).appendChild(mobileButton);
   mobileButton.onclick = () => toggle(mobileButton);
   for (const button of [desktopButton, mobileButton]) {
     button.setAttribute("aria-controls", panel.id);
@@ -235,7 +235,7 @@ export function install(app) {
   function turnOff(restoreFocus = false) {
     set(null, null);
     if (restoreFocus) {
-      const target = [opener, panelRoot.querySelector("[data-daylight-start]"), desktopButton, mobileButton]
+      const target = [opener, panelRoot.querySelector("[data-daylight-start]"), ...(app.isMobile?.() ? [mobileButton, nav.querySelector("#mobile-more"), desktopButton] : [desktopButton, mobileButton])]
         .find((el) => el?.getClientRects().length);
       target?.focus({ preventScroll: true });
     }

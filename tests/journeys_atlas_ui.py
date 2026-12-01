@@ -16,6 +16,42 @@ async def run(browser,url,ok,errors,out):
             mm=page.locator("#btn-minimap")
             await expect(mm).to_be_visible()
             if mobile:
+                nav = page.locator("#mobile-nav")
+                more = nav.locator("#mobile-more")
+                secondary = nav.locator("#mobile-more-items")
+                await expect(nav.get_by_role("button", name="Open Simulation Lab")).to_be_visible(timeout=30000)
+                await expect(secondary.locator("button")).to_have_count(3)
+                for width in (320,390,430):
+                    await page.set_viewport_size({"width":width,"height":844})
+                    fit=await nav.evaluate("""el=>{
+                        const buttons=[...el.querySelectorAll(":scope > button")], bounds=el.getBoundingClientRect();
+                        return buttons.length===5 && buttons.every((b,i)=>{
+                            const r=b.getBoundingClientRect(), text=document.createRange();
+                            text.selectNodeContents(b.lastChild); const t=text.getBoundingClientRect();
+                            return r.width>=44 && r.height>=44 && r.left>=bounds.left && r.right<=bounds.right &&
+                                t.left>=r.left-1 && t.right<=r.right+1 && (!i || buttons[i-1].getBoundingClientRect().right<=r.left+1);
+                        });
+                    }""")
+                    assert fit, f"Primary mobile navigation overlaps at {width}px"
+                    await more.click()
+                    await expect(secondary).to_be_visible()
+                    await expect(more).to_have_attribute("aria-expanded","true")
+                    assert await secondary.evaluate("el=>[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)")
+                    await more.focus()
+                    await page.keyboard.press("Tab")
+                    await expect(secondary.locator("button").first).to_be_focused()
+                    await page.keyboard.press("Escape")
+                    await expect(secondary).to_be_hidden()
+                    await expect(more).to_be_focused()
+                await page.set_viewport_size({"width":390,"height":900})
+                await more.click()
+                await page.screenshot(path=str(out / "atlas-phone-navigation.png"))
+                await secondary.locator('[data-mnav="almanac"]').click()
+                await expect(page.locator("#pedia")).to_be_visible()
+                await expect(secondary).to_be_hidden()
+                await page.locator("#pedia [data-close]").first.click()
+                await expect(page.locator("#pedia")).to_be_hidden()
+                await expect(more).to_be_focused()
                 await expect(page.locator("#minimap-wrap")).to_be_hidden()
                 await expect(mm).to_have_attribute("aria-expanded","false")
                 await mm.click()

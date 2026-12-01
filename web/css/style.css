@@ -758,10 +758,16 @@ button.link { background:none; border:0; padding:0; color:#f0d48a; cursor:pointe
 @media (max-width: 700px) {
   .mobile-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; gap: 0; border-radius: 0; border-left: none; border-right: none;
     padding: 2px 4px calc(2px + env(safe-area-inset-bottom)); }
-  .mobile-nav button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; background: none; border: none; color: var(--gold-bright);
-    font: 11px var(--serif); letter-spacing: .06em; text-transform: uppercase; padding: 6px 2px; min-height: 48px; cursor: pointer; }
+  .mobile-nav > button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: none; border: none; color: var(--gold-bright); font: 12px/1.1 var(--sans); padding: 4px 2px; min-height: 48px; cursor: pointer; white-space: nowrap; }
   .mobile-nav button span { font-size: 18px; line-height: 1; }
-  .mobile-nav button[aria-pressed="true"] { background: linear-gradient(180deg, #213b40, rgba(33,59,64,0)); }
+  .mobile-nav button[aria-pressed="true"], .mobile-nav button[aria-expanded="true"] { background: #29474b; }
+  .mobile-nav button:focus-visible { outline-offset: -2px; }
+  .mobile-more-items { position: absolute; right: 4px; bottom: calc(100% + 4px); width: min(240px, calc(100vw - 8px)); display: grid; padding: 4px; gap: 4px; }
+  .mobile-more-items > button { display: flex; align-items: center; gap: 10px; min-height: 44px; text-align: left; border: 1px solid transparent; border-radius: 4px;
+    padding: 8px 12px; font: 14px/1.25 var(--sans); color: var(--gold-bright); background: transparent; cursor: pointer; }
+  .mobile-more-items > button:hover { background: #29474b; }
+  .mobile-nav:has(.mobile-more-items > button[aria-pressed="true"]) #mobile-more { color: var(--gold-bright); box-shadow: inset 0 -2px var(--gold); }
   #lens-dock { display: none !important; }
   #lens-area { bottom: calc(56px + env(safe-area-inset-bottom)) !important; }
   #btn-minimap { bottom: calc(64px + env(safe-area-inset-bottom)) !important; }

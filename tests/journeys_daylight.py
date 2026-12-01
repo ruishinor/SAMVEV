@@ -154,7 +154,9 @@ async def time_and_link(page, url):
 async def mobile(page, url):
     await open_map(page, url)
     assert await page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
+    await page.locator("#mobile-more").tap()
     await page.locator("#daylight-mobile").tap()
+    await expect(page.locator("#mobile-more-items")).to_be_hidden()
     await expect(page.locator(CONTROLS)).to_be_visible()
     await expect(page.get_by_role("list", name="Map lighting")).to_have_text("DaylightTwilightDarkness")
     await select_place(page, "Copenhagen")

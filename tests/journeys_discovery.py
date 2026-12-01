@@ -17,7 +17,13 @@ async def run(browser, url, ok, errors):
             await page.wait_for_function("() => window.__app?.explore?.journeys?.length >= 4")
             initial = await page.evaluate("__app.state.selectedCity?.id ?? null")
             discover = page.locator('[data-mnav="discover"]' if mobile else "#btn-discover")
-            await discover.click()
+            async def open_discover():
+                if mobile:
+                    await page.locator("#mobile-more").click()
+                await discover.click()
+                if mobile:
+                    await expect(page.locator("#mobile-more-items")).to_be_hidden()
+            await open_discover()
             card = page.locator("#discovery")
             await expect(card.get_by_role("heading", name="Discover Scandinavia")).to_be_visible()
             assert await page.evaluate("__app.state.selectedCity?.id ?? null") == initial
@@ -56,7 +62,7 @@ async def run(browser, url, ok, errors):
             assert await page.evaluate("__app.state.selectedCity.id") == "NO-4641"
             await page.wait_for_function("() => Math.abs(__app.cam.w/__app.cam.scale-4)<.05")
             await page.goto(url.split("#")[0], wait_until="domcontentloaded")
-            await discover.click()
+            await open_discover()
             for jid in ("commuting-no", "commuting-se", "commuting-dk", "transport-aviation", "transport-ferry", "oresund-commuting"):
                 await expect(card.locator(f'[data-journey="{jid}"]')).to_be_visible()
             await page.wait_for_function("() => __app.transport?.packet && __app.commuting?.packets.size === 3")
@@ -130,7 +136,7 @@ async def run(browser, url, ok, errors):
             await expect(page.locator("#opening")).to_have_count(0, timeout=15000)
             await page.wait_for_function("() => !!window.__app?.explore")
             await page.evaluate("__app.clearSelection()")
-            await discover.click()
+            await open_discover()
             await card.get_by_role("button", name="Saved places (1)").click()
             saved = card.locator("[data-place-open]")
             await expect(saved).to_have_attribute("data-place-open", second)
@@ -138,7 +144,7 @@ async def run(browser, url, ok, errors):
             assert await page.evaluate("__app.state.selectedCity.id") == second
             if mobile:
                 await page.locator("#city-panel .cp-close").click()
-            await discover.click()
+            await open_discover()
             await card.get_by_role("button", name="Recent places", exact=False).click()
             await expect(card.locator("[data-place-open]").first).to_have_attribute("data-place-open", second)
             await card.get_by_role("button", name="Clear recent places").click()

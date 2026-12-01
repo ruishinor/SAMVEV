@@ -58,7 +58,10 @@
     <button data-mnav="explore" aria-label="Explore the terrain map"><span aria-hidden="true">🗺️</span>Explore</button>
     <button data-mnav="lenses" aria-label="Choose a statistical lens"><span aria-hidden="true">🔍</span>Lenses</button>
     <button data-mnav="council" aria-label="Open the Council: advisors, compare, explorer, timeline"><span aria-hidden="true">🏛️</span>Council</button>
-    <button data-mnav="almanac" aria-label="Open the Almanac: definitions and sources"><span aria-hidden="true">📖</span>Almanac</button>
+    <button id="mobile-more" type="button" aria-expanded="false" aria-controls="mobile-more-items"><span aria-hidden="true">⋯</span>More</button>
+    <div id="mobile-more-items" class="panel mobile-more-items" role="group" aria-label="More destinations" hidden>
+      <button type="button" data-mnav="almanac" aria-label="Open the Almanac: definitions and sources"><span aria-hidden="true">📖</span>Almanac</button>
+    </div>
   </nav>
 
   <div id="minimap-wrap" class="panel" inert><canvas id="minimap" aria-label="Minimap: click to jump" role="img"></canvas></div>
