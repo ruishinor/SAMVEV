@@ -19,15 +19,20 @@ const COLORS={"building-area":"#a49380","road-or-path":"#e4d9bf","rail":"#635e57
   "pier":"#b2a38b","pier-area":"#b2a38b","quay":"#b2a38b","quay-area":"#b2a38b",
   "bridge":"#d7d1bc","bridge-area":"#d7d1bc","ferry-way":"#91bfd3",
   "aeroway-line":"#aaaeb0","aeroway-area":"#aaaeb0"};
+const FAROE_OVERLAY="faroe-official-surface";
+const FAROE_ATTRIBUTION="Data from the Faroese Environment Agency, Umhvørvisstovan:";
+const FAROE_TERMS="https://www.foroyakort.fo/um-foeroyakort/terms-and-conditions-in-english";
 const rank=k=>k==="water-area"?0:k==="waterway-line"||k==="coastline-line"?1:k==="building-area"?4:k==="road-or-path"?3:2;
 export function installTerritoryDetail(app,invalidate,projection){
   let index=null;
   const images=new Map(),packets=new Map(),failed=new Set(),pending=new Map(),metrics=[];
+  const drawn=new Map();
   const ready=fetch(ROOT+"index.json").then(r=>{if(!r.ok)throw Error("index unavailable");return r.json();}).then(doc=>{
     if(doc.schema_version!==1||!["proj4","x0_km","y1_km"].every(k=>doc.projection?.[k]===projection[k])||
        !Array.isArray(doc.overview)||!Array.isArray(doc.details)||
        doc.overview.some(x=>!validBox(x.bounds)||!fileOK(x.image?.file))||
        doc.details.some(x=>!validBox(x.bounds)||!fileOK(x.packet?.file)||
+         (x.overlay!==undefined&&(x.overlay!==FAROE_OVERLAY||x.entity_id!=="territory:FO"||x.id!=="torshavn-official-candidate"||x.packet.bytes>2*1024*1024))||
          (x.focus&&(!Array.isArray(x.focus.xy)||x.focus.xy.length!==2||!x.focus.xy.every(Number.isFinite)||
            !contains(x.bounds,x.focus.xy)))))throw Error("invalid detail index");
     index=doc;invalidate();
@@ -52,6 +57,8 @@ export function installTerritoryDetail(app,invalidate,projection){
       if(p.schema_version!==1||p.id!==desc.id||p.entity_id!==desc.entity_id||!validBox(p.bounds)||
          p.bounds.some((v,i)=>v!==desc.bounds[i])||!Array.isArray(p.features)||p.features.length!==desc.features)
         throw Error("invalid detail packet");
+      if(desc.overlay===FAROE_OVERLAY&&(p.attribution!==FAROE_ATTRIBUTION||p.license!==FAROE_TERMS||p.status!=="staging-only"||!Array.isArray(p.sources)||p.features.some(f=>!["building-area","road-or-path"].includes(f.kind))))
+        throw Error("invalid official overlay");
       const masks=p.masks?Object.fromEntries(Object.entries(p.masks).map(([k,g])=>[k,pathOf(g)])):null;
       const features=p.features.filter(f=>COLORS[f.kind]).map(f=>({kind:f.kind,path:pathOf(f.geometry)})).sort((a,b)=>rank(a.kind)-rank(b.kind));
       return {p,masks,features};
@@ -73,12 +80,16 @@ export function installTerritoryDetail(app,invalidate,projection){
     ctx.save();ctx.clip(land,"evenodd");ctx.globalAlpha*=opacity;drawImage(ctx,img,desc.bounds);ctx.restore();
   }
   function drawLocal(ctx,v,id,o){
+    drawn.clear();
     if(!index||app.cam.w/app.cam.scale>12)return;
-    const visible=app.cam.view();
-    for(const desc of index.details){
+    const visible=app.cam.view(), credits=new Set();
+    // The official surface is independent; the existing water packet draws over it.
+    const details=[...index.details.filter(d=>d.overlay===FAROE_OVERLAY),...index.details.filter(d=>d.overlay!==FAROE_OVERLAY)];
+    for(const desc of details){
       if(desc.entity_id!==id||!overlaps(desc.bounds,visible))continue;
       const part=local(desc);if(!part)continue;
       ctx.save();
+      const counts={};
       if(part.masks){
         const m=part.masks;
         const [left,top,right,bottom]=desc.bounds;
@@ -103,14 +114,21 @@ export function installTerritoryDetail(app,invalidate,projection){
           continue;
         }
         if(fill)ctx.fill(f.path,"evenodd");else ctx.stroke(f.path);
+        counts[f.kind]=(counts[f.kind]||0)+1;
       }
       ctx.restore();
+      drawn.set(desc.packet.file,counts);
+      credits.add(desc.overlay===FAROE_OVERLAY?"The Faroese Environment Agency, Umhvørvisstovan":"© OpenStreetMap contributors · selected detail");
+    }
+    if(credits.size){
       o.screen();ctx.save();ctx.textAlign="left";ctx.textBaseline="bottom";ctx.font="11px sans-serif";
       ctx.strokeStyle="#26363e";ctx.lineWidth=3;ctx.fillStyle="#fff";
       const [left,bottom]=o.snapshot?[0,v.cssH]:o.toScreen(visible.x0,visible.y1);
       const footer=o.snapshot?12:app.cam.w<=700?112:54;
-      const text="© OpenStreetMap contributors · selected detail";
-      ctx.strokeText(text,left+12,bottom-footer);ctx.fillText(text,left+12,bottom-footer);
+      [...credits].forEach((text,i)=>{
+        const y=bottom-footer-(credits.size-1-i)*13;
+        ctx.strokeText(text,left+12,y);ctx.fillText(text,left+12,y);
+      });
       ctx.restore();o.world();
     }
   }
@@ -124,5 +142,5 @@ export function installTerritoryDetail(app,invalidate,projection){
     byId:id=>index?.details.find(x=>x.id===id)||null,
     pilot:(id,place)=>index?.details.find(x=>x.entity_id===id&&
       (!place||x.place_id===place.id||contains(x.bounds,place.xy)))||null,
-    stats:()=>({index:!!index,images:[...images.keys()],packets:[...packets.keys()],pending:[...pending.keys()],failed:[...failed],metrics:[...metrics]})};
+    stats:()=>({index:!!index,images:[...images.keys()],packets:[...packets.keys()],pending:[...pending.keys()],failed:[...failed],metrics:[...metrics],drawn:Object.fromEntries(drawn)})};
 }
