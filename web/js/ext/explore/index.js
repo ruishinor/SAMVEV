@@ -34,15 +34,16 @@ export async function install(app) {
   bar?.insertBefore(btn, bar.firstChild);
   const openDiscover = () => menu();
   btn.onclick = openDiscover;
-  // phones: the top bar scrolls, so Discover also gets a place in the bottom navigation
+  // phones: Discover is available in the secondary navigation
   const mnav = document.getElementById("mobile-nav");
   if (mnav) {
     const mb = document.createElement("button");
+    mb.type = "button";
     mb.dataset.mnav = "discover";
     mb.setAttribute("aria-label", "Discover journeys and places");
     mb.innerHTML = `<span aria-hidden="true">✦</span>Discover`;
     mb.onclick = openDiscover;
-    mnav.appendChild(mb);
+    (mnav.querySelector("#mobile-more-items") || mnav).appendChild(mb);
   }
 
   // --- discovery card
@@ -54,7 +55,10 @@ export async function install(app) {
   card.setAttribute("aria-label", "Discovery");
   document.body.appendChild(card);
 
-  const focusDiscover = () => (btn.getClientRects().length ? btn : mnav?.querySelector('[data-mnav="discover"]'))?.focus();
+  const focusDiscover = () => {
+    const candidates = app.isMobile?.() ? [mnav?.querySelector('[data-mnav="discover"]'), mnav?.querySelector("#mobile-more"), btn] : [btn];
+    candidates.find(el => el?.getClientRects().length)?.focus({preventScroll:true});
+  };
   function clearJourney() {
     if (!active) return;
     active = null;

@@ -121,6 +121,32 @@ export function install(app) {
   });
   // mobile navigation bar (index.html #mobile-nav)
   const nav = document.getElementById("mobile-nav");
+  const more = nav?.querySelector("#mobile-more"), secondary = nav?.querySelector("#mobile-more-items");
+  if (more && secondary) {
+    const closeMore = (restoreFocus = false) => {
+      if (secondary.hidden) return;
+      const focused = secondary.contains(document.activeElement);
+      secondary.hidden = true;
+      more.setAttribute("aria-expanded", "false");
+      if (restoreFocus || focused) more.focus({ preventScroll: true });
+    };
+    more.onclick = () => {
+      if (!secondary.hidden) { closeMore(true); return; }
+      secondary.hidden = false;
+      more.setAttribute("aria-expanded", "true");
+    };
+    nav.addEventListener("click", e => {
+      if (e.target.closest("button") && e.target.closest("button") !== more) closeMore();
+    });
+    nav.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !secondary.hidden) { e.preventDefault(); e.stopPropagation(); closeMore(true); }
+    });
+    nav.addEventListener("focusout", e => {
+      if (e.relatedTarget && !nav.contains(e.relatedTarget)) closeMore();
+    });
+    document.addEventListener("click", e => { if (!nav.contains(e.target)) closeMore(); });
+    matchMedia("(max-width: 700px)").addEventListener("change", e => { if (!e.matches) closeMore(); });
+  }
   function syncNav() {
     nav?.querySelector('[data-mnav="council"]')?.setAttribute("aria-pressed", String(!!dockEl));
     nav?.querySelector('[data-mnav="explore"]')?.setAttribute("aria-pressed", String(!app.state.lens && !dockEl));

@@ -243,7 +243,11 @@ export function initPedia(data) {
   const close = () => {
     if (modal.hidden) return;
     modal.hidden = true;
-    if (restoreFocus && document.contains(restoreFocus)) restoreFocus.focus();
+    if (restoreFocus && document.contains(restoreFocus)) {
+      const menu = restoreFocus.closest("#mobile-more-items");
+      const target = menu?.hidden ? document.getElementById("mobile-more") : restoreFocus;
+      target?.focus({preventScroll:true});
+    }
     restoreFocus = null;
   };
   modal.onclick = (e) => {

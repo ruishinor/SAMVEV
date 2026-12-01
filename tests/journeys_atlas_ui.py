@@ -16,6 +16,42 @@ async def run(browser,url,ok,errors,out):
             mm=page.locator("#btn-minimap")
             await expect(mm).to_be_visible()
             if mobile:
+                nav = page.locator("#mobile-nav")
+                more = nav.locator("#mobile-more")
+                secondary = nav.locator("#mobile-more-items")
+                await expect(nav.get_by_role("button", name="Open Simulation Lab")).to_be_visible(timeout=30000)
+                await expect(secondary.locator("button")).to_have_count(3)
+                for width in (320,390,430):
+                    await page.set_viewport_size({"width":width,"height":844})
+                    fit=await nav.evaluate("""el=>{
+                        const buttons=[...el.querySelectorAll(":scope > button")], bounds=el.getBoundingClientRect();
+                        return buttons.length===5 && buttons.every((b,i)=>{
+                            const r=b.getBoundingClientRect(), text=document.createRange();
+                            text.selectNodeContents(b.lastChild); const t=text.getBoundingClientRect();
+                            return r.width>=44 && r.height>=44 && r.left>=bounds.left && r.right<=bounds.right &&
+                                t.left>=r.left-1 && t.right<=r.right+1 && (!i || buttons[i-1].getBoundingClientRect().right<=r.left+1);
+                        });
+                    }""")
+                    assert fit, f"Primary mobile navigation overlaps at {width}px"
+                    await more.click()
+                    await expect(secondary).to_be_visible()
+                    await expect(more).to_have_attribute("aria-expanded","true")
+                    assert await secondary.evaluate("el=>[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)")
+                    await more.focus()
+                    await page.keyboard.press("Tab")
+                    await expect(secondary.locator("button").first).to_be_focused()
+                    await page.keyboard.press("Escape")
+                    await expect(secondary).to_be_hidden()
+                    await expect(more).to_be_focused()
+                await page.set_viewport_size({"width":390,"height":900})
+                await more.click()
+                await page.screenshot(path=str(out / "atlas-phone-navigation.png"))
+                await secondary.locator('[data-mnav="almanac"]').click()
+                await expect(page.locator("#pedia")).to_be_visible()
+                await expect(secondary).to_be_hidden()
+                await page.locator("#pedia [data-close]").first.click()
+                await expect(page.locator("#pedia")).to_be_hidden()
+                await expect(more).to_be_focused()
                 await expect(page.locator("#minimap-wrap")).to_be_hidden()
                 await expect(mm).to_have_attribute("aria-expanded","false")
                 await mm.click()
@@ -54,6 +90,46 @@ async def run(browser,url,ok,errors,out):
             await wonder.click()
             assert not await page.evaluate("__app.mapArt.layers.find(l=>l.id==='wonders').visible()")
             await layers.click()
+            # Exercise the picker itself rather than invoking setLens for every test.
+            opener = page.locator("#mobile-nav [data-mnav='lenses']" if mobile else "#btn-lenses")
+            await opener.click()
+            picker = page.locator("#lens-picker")
+            await expect(picker).to_be_visible()
+            assert await picker.evaluate("""el => {
+                const body = el.querySelector('.lp-body');
+                const groups = [...body.querySelectorAll('.lp-group')].filter(g => g.getClientRects().length);
+                const tiles = [...body.querySelectorAll('.lp-tile')].filter(t => t.getClientRects().length);
+                const b = body.getBoundingClientRect();
+                return groups.length >= 1 && body.scrollWidth <= body.clientWidth + 1
+                    && groups.every(g => {
+                        const r = g.getBoundingClientRect();
+                        return Math.abs(r.left - groups[0].getBoundingClientRect().left) <= 1
+                            && r.right <= b.right + 1;
+                    })
+                    && tiles.every(t => t.scrollWidth <= t.clientWidth + 1);
+            }"""), "Lens picker categories or labels overflow horizontally"
+            assert await picker.locator(".lp-tile").count() == await page.evaluate("__app.data.lenses.lenses.length + 1")
+            if mobile:
+                category=picker.locator("#lp-category-select")
+                await expect(category).to_be_visible()
+                await expect(picker.locator(".lp-group:visible")).to_have_count(1)
+                for width,height in ((320,574),(390,900)):
+                    await page.set_viewport_size({"width":width,"height":height})
+                    await category.select_option(index=1)
+                    await expect(picker.locator(".lp-group:visible")).to_have_count(1)
+                    assert await picker.locator(".lp-body").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+                await category.select_option(index=2)
+                await expect(picker.locator(".lp-group:visible")).to_have_count(1)
+            else:
+                await expect(picker.locator("#lp-category-select")).to_be_hidden()
+                assert await picker.locator(".lp-group:visible").count()>1
+            await page.screenshot(path=str(out / f"atlas-{'phone' if mobile else 'desktop'}-lenses.png"))
+            tile = picker.locator(".lp-tile[data-id]:not([data-id='']):visible").first
+            lid = await tile.get_attribute("data-id")
+            await tile.click()
+            await expect(picker).to_be_hidden()
+            assert await page.evaluate("__app.state.lens?.id") == lid
+            await page.evaluate("() => __app.setLens(null)")
             await page.evaluate("() => __app.selectCity('NO-3205',{fly:false})")
             panel=page.locator("#city-panel")
             await expect(panel).to_be_visible()
@@ -80,7 +156,7 @@ async def run(browser,url,ok,errors,out):
                 return img.complete && img.naturalWidth > 0 &&
                     new URL(img.currentSrc).pathname.endsWith('/nordicciv-compass.svg') && img.currentSrc === favicon?.href;
             }"""), "The compass image did not load or does not match the favicon"
-            ok(label,True,"minimap, retained selection/tab, Resources and Wonders toggles, sentence case, badge and logo")
+            ok(label,True,"minimap, retained selection/tab, Resources and Wonders toggles, lens picker reflow and selection, sentence case, badge and logo")
         except Exception as error:
             ok(label,False,str(error))
         finally:
