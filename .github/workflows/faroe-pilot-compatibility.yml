@@ -5,6 +5,15 @@ on:
       - staging/faroe-geography-pilot
     paths:
       - 'tools/d10_faroe_candidate.py'
+      - 'tests/test_d10_faroe_candidate.py'
+      - 'data/prepared/faroe/**'
+      - '.github/workflows/faroe-pilot-compatibility.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'tools/d10_faroe_candidate.py'
+      - 'tests/test_d10_faroe_candidate.py'
       - 'data/prepared/faroe/**'
       - '.github/workflows/faroe-pilot-compatibility.yml'
   workflow_dispatch:
@@ -19,6 +28,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_d10_faroe_candidate.py
       - run: python -m tools.d10_faroe_candidate --out tests/results/faroe-compatibility
       - uses: actions/upload-artifact@v4
         with:
