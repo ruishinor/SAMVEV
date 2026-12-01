@@ -134,12 +134,55 @@ def build():
     report = {"status":"staging-only","source_counts":{k:meta[k]["sourceIds"] for k in LAYERS},"candidate_counts":counts,"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"bounds":bounds,"official_land_km2":land.area,"old_water_feature_count":len(old["features"]),"geometry_clip_sources":["official-islands","pilot-extent"],"source_snapshots":sources}
     return raw, report
 
+def register_runtime_preview(raw, report):
+    """Materialize a separate packet in an isolated CI checkout, never deploy."""
+    from html import escape
+    index_path = CURRENT / "index.json"
+    idx = read(index_path)
+    packet = json.loads(raw)
+    identifier = packet["id"]
+    if any(x["id"] == identifier for x in idx["details"]):
+        raise ValueError("Preview overlay already registered")
+    primary = next(x for x in idx["details"] if x["id"] == "torshavn")
+    if primary["bounds"] != packet["bounds"]:
+        raise ValueError("Preview bounds differ from the existing water packet")
+    filename = identifier + ".json"
+    if (CURRENT / filename).exists():
+        raise ValueError("Preview output already exists")
+    source_page = CURRENT / "sources.html"
+    page = source_page.read_text(encoding="utf-8")
+    if page.count("</html>") != 1:
+        raise ValueError("Unexpected source page")
+    snapshots = "".join(
+        "<li>" + escape(x["dataset"]) + " — downloaded " + escape(x["downloadedUtc"]) + "</li>"
+        for x in packet["sources"]
+    )
+    credit = (
+        "<h2>Official Faroese detail — preview</h2><p>" + escape(ATTRIBUTION) + "</p><ul>"
+        + snapshots + "</ul><p><a href='" + escape(TERMS) + "'>Source terms</a> · "
+        + "<a href='" + filename + "'>Separate official vector packet</a>. "
+        + "Selected ordinary roads and buildings; not a complete inventory or navigation product.</p>\n"
+    )
+    descriptor = {
+        "id": identifier, "entity_id": packet["entity_id"], "bounds": packet["bounds"],
+        "features": len(packet["features"]), "overlay": "faroe-official-surface",
+        "packet": {"file": filename, "bytes": report["bytes"], "sha256": report["sha256"]},
+    }
+    idx["details"].append(descriptor)
+    (CURRENT / filename).write_bytes(raw)
+    index_path.write_text(json.dumps(idx, ensure_ascii=False, allow_nan=False, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
+    source_page.write_text(page.replace("</html>", credit + "</html>"), encoding="utf-8")
+
+
 if __name__ == "__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out",type=Path,required=True)
+    p.add_argument("--runtime-preview", action="store_true", help="Register the candidate in an isolated test checkout only")
     a=p.parse_args()
     raw,report=build()
     a.out.mkdir(parents=True,exist_ok=True)
     (a.out/"torshavn-official-candidate.json").write_bytes(raw)
     (a.out/"receipt.json").write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
+    if a.runtime_preview:
+        register_runtime_preview(raw, report)
     print(json.dumps(report,ensure_ascii=False,indent=2))
