@@ -964,15 +964,25 @@ body.minimap-collapsed #lens-area { left:calc(104px + var(--dock-left, 0px)); }
 .yield-explanation { font-size: 11px; color:var(--ink-dim); margin-bottom:4px; }
 .yield-explanation summary { cursor:pointer; }
 .lens-picker { width: 850px; }
-.lp-body { grid-template-columns: repeat(auto-fit,minmax(min(235px,100%),1fr)); gap: 8px; align-items:start; }
-.lp-tiles { grid-template-columns: 1fr; }
-.lp-tile { padding: 4px 6px; grid-template-columns: 26px minmax(0,1fr) auto; }
-.lp-nm { white-space: normal; overflow: visible; text-overflow: clip; }
+/* SV-A07: categories occupy complete rows; tile grids use available width instead
+   of making shorter categories inherit the height of the longest column. */
+.lp-body { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.lp-group { min-width: 0; }
+.lp-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+.lp-tile { padding: 5px 6px; min-width: 0; min-height: 36px; grid-template-columns: 26px minmax(0,1fr) auto; }
+.lp-nm { white-space: normal; overflow: visible; overflow-wrap: anywhere; text-overflow: clip; }
 .lp-pin { color: var(--gold-bright); font-weight: bold; }
 @container (max-width:560px) { .lens-quick .lens-btn span { display:none; } }
-
-.lp-group[data-group="base"] { grid-column: 1 / -1; }
-.lp-group[data-group="base"] .lp-tiles { max-width:235px; }
+.lp-group[data-group="base"] .lp-tiles { max-width: 235px; }
+.lp-category { display: none; }
+@media (max-width:700px) {
+  .lens-picker { max-height: min(72dvh, calc(100dvh - 100px)); }
+  .lp-category { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  .lp-category select { flex: 1; min-width: 0; min-height: 44px; color: var(--ink); background: #16272d; border: 1px solid var(--line); border-radius: 4px; font: inherit; padding: 4px 6px; }
+  .lp-group[data-mobile-hidden="true"] { display: none; }
+  .lp-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr)); }
+  .lp-tile { min-height: 44px; }
+}
 .lp-tile:disabled { opacity:.45; cursor:default; }
 
 :is(.intro, .discovery, #city-panel) button.chip,
