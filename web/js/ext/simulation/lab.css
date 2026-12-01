@@ -72,3 +72,16 @@
   .simulation-workspaces{grid-template-columns:repeat(2,minmax(0,1fr));}
   .simulation-dock{scroll-padding-top:224px;}
 }
+
+/* The mobile header and the scrollable content are separate, so focused content cannot
+   disappear underneath the sticky navigation. Short viewports keep one ordinary scroll area. */
+.simulation-comparison h4 {margin-top:8px;}
+@media (max-width:700px) {
+  .simulation-dock header {position:static;}
+  .simulation-dock {scroll-padding-top:8px;}
+}
+@media (max-width:700px) and (min-height:650px) {
+  .simulation-dock {display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(56px + env(safe-area-inset-bottom));}
+  .simulation-dock header {flex:0 0 auto;}
+  .simulation-scroll {flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:8px;padding:2px 3px 12px;}
+}

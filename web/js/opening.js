@@ -10,7 +10,7 @@
 //   fail(err)        start-up failed: progress stops, a plain explanation and "Try again" are shown
 //
 // The bar's length is the share of the start-up work that has finished (bytes where every size is known, whole files
-// where not, the map preparation last); until the sizes are known it shows a glint instead. No percentage figure is
+// where not, the map preparation last); until the first measurable progress it shows a glint instead. No percentage figure is
 // shown, and the screen never waits for an animation. Optional layers, relief tiles and extensions load after it has
 // gone. With a warm cache the whole thing takes a fraction of a second and the fade is shortened to match.
 //
@@ -39,7 +39,8 @@ const STALL_MS = 15000;
 const t0 = performance.now();
 const files = new Map(); // name → {loaded, total|null, done}
 let phase = "loading"; // loading → preparing → ready | failed
-let shown = 0; // the bar never moves backwards (weights firm up as headers arrive)
+let shown = 0; // the bar never moves backwards
+let progressMode = null; // choose bytes or whole files once, then keep the same denominator
 let lastMove = performance.now();
 let stallTimer = 0;
 const log = [{ t: 0, step: "Opening Scandinavia…" }];
@@ -56,15 +57,20 @@ function setStatus(msg) {
   log.push({ t: Math.round(performance.now() - t0), step: msg });
 }
 
-// Share of the start-up done. Until every file's size is known (or it has arrived) nothing is claimed: the bar stays
-// indeterminate rather than guess how big the missing ones are. Then: bytes, when every size is known; otherwise whole
-// files, each counted once it has arrived.
+// Share of the start-up done. Use bytes if all comparable sizes arrive before a file finishes.
+// Otherwise count completed files, including when a host compresses responses or omits Content-Length.
+// Never wait for all unknown-size files to finish before showing completed work, and never change the denominator.
 function fraction() {
   if (phase === "ready") return 1;
   const fs = [...files.values()];
-  if (!fs.length || fs.some((f) => !f.done && !f.total)) return 0;
+  if (!fs.length) return 0;
+  if (!progressMode) {
+    if (fs.every((f) => f.total)) progressMode = "bytes";
+    else if (fs.some((f) => f.done)) progressMode = "files";
+    else return 0;
+  }
   let dl;
-  if (fs.every((f) => f.total)) {
+  if (progressMode === "bytes") {
     const all = fs.reduce((a, f) => a + f.total, 0);
     dl = fs.reduce((a, f) => a + (f.done ? f.total : Math.min(f.loaded, f.total)), 0) / all;
   } else {

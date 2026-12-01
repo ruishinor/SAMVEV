@@ -17,7 +17,7 @@ export function install(app) {
   let dock,scenario,identity,live,positions,selected,model,math,experiments,experimentUI,networkUI,timedUI,experimentState,advanced,loader,request=0,active=false,currentId=CATALOG[0].id,frameOnLoad=true;
   const storage="nordicciv.simulation.v1";
   const projection=projectionFrom(app.data.world);
-  let status,body,chooser,workspaceNav,replay=null,replayTimer=null,replayView=null;
+  let status,body,scrollArea,chooser,workspaceNav,replay=null,replayTimer=null,replayView=null;
   let workspace='guided';
   const workspaces=[['guided','Exercise'],['experiments','Experiments'],['history','History & saves'],['sources','Method & sources']];
   const drafts=new Map();
@@ -75,7 +75,7 @@ export function install(app) {
     if(!CATALOG.some(c=>c.id===id))return;
     if(scenario?.id===id&&live){chooser.value=id;if(frameMap)frame();return;}
     clearReplay();park();cancelLoad();const token=++request;currentId=id;scenario=null;live=null;positions=null;selected=null;experimentState=null;advanced=null;
-    body.replaceChildren();chooser.value=id;dock.scrollTop=0;report("Loading exercise…");app.requestDraw();
+    body.replaceChildren();chooser.value=id;resetScroll();report("Loading exercise…");app.requestDraw();
     const draft=drafts.get(id);
     if(draft){({scenario,identity,live,positions,selected,experimentState,advanced}=draft);drafts.delete(id);showDraft(frameMap,true);return;}
     const controller=new AbortController();loader=controller;
@@ -107,7 +107,8 @@ export function install(app) {
     if(advanced)advanced.hidden=!!replay||workspace!=='experiments';
     for(const b of workspaceNav.querySelectorAll('[data-sim-view]')){b.setAttribute('aria-pressed',String(b.dataset.simView===workspace));b.disabled=!!replay&&b.dataset.simView!=='guided';}
   }
-  function switchWorkspace(id){if(replay||!workspaces.some(([key])=>key===id))return;workspace=id;applyWorkspace();dock.scrollTop=0;}
+  function resetScroll(){dock.scrollTop=0;scrollArea.scrollTop=0;}
+  function switchWorkspace(id){if(replay||!workspaces.some(([key])=>key===id))return;workspace=id;applyWorkspace();resetScroll();}
   function panel(id){const p=make('section',null,body);p.dataset.simViewPanel=id;p.className='simulation-view';return p;}
   function render(){
     if(!active||!scenario||!live)return;
@@ -151,9 +152,11 @@ export function install(app) {
     btn(actions,"Frame map",frame);
     // Keep primary controls before the longer explanatory material.
     guided.insertBefore(actions,guided.children[2]||null);
-    make("h4","Compare with normal service",guided);
-    make("p","Guided exercise: "+names[view.state.phase]+(replay?" · recorded step "+replay.index+" of "+live.commands.length:" · no simulated clock")+". "+({baseline:"No restriction applied.",closed:"The assumed closure remains in effect.",limited:"Partial service is assumed; normal service has not resumed.",restored:"Normal service is assumed restored."}[view.state.phase]),guided);
-    const summary=make("p",baseline.reachable_count+"/"+baseline.destination_count+" → "+out.reachable_count+"/"+out.destination_count+" selected destinations reachable",guided);
+    const comparison=make("section",null,guided);comparison.className="simulation-comparison";
+    guided.insertBefore(comparison,actions.nextSibling);
+    make("h4","Compare with normal service",comparison);
+    make("p","Guided exercise: "+names[view.state.phase]+(replay?" · recorded step "+replay.index+" of "+live.commands.length:" · no simulated clock")+". "+({baseline:"No restriction applied.",closed:"The assumed closure remains in effect.",limited:"Partial service is assumed; normal service has not resumed.",restored:"Normal service is assumed restored."}[view.state.phase]),comparison);
+    const summary=make("p",baseline.reachable_count+"/"+baseline.destination_count+" → "+out.reachable_count+"/"+out.destination_count +" selected destinations reachable",comparison);
     summary.className="simulation-result-summary";summary.dataset.simulationConsequence="";summary.setAttribute("aria-live","polite");
     make("p","Only the listed destinations and connections are included, not regional accessibility.",guided);
     const list=make("ul",null,guided);
@@ -200,7 +203,8 @@ export function install(app) {
     for(const c of CATALOG){const o=make("option",c.title,chooser);o.value=c.id;}chooser.addEventListener("change",()=>choose(chooser.value));
     workspaceNav=make("nav",null,h);workspaceNav.className="simulation-workspaces";workspaceNav.setAttribute("aria-label","Simulation workspace");
     for(const [id,title] of workspaces){const b=btn(workspaceNav,title,()=>switchWorkspace(id));b.dataset.simView=id;b.setAttribute("aria-pressed",String(id===workspace));}
-    status=make("p",null,dock);status.className="simulation-status";status.setAttribute("role","status");status.tabIndex=-1;body=make("section",null,dock);body.className="simulation-body";
+    scrollArea=make("div",null,dock);scrollArea.className="simulation-scroll";
+    status=make("p",null,scrollArea);status.className="simulation-status";status.setAttribute("role","status");status.tabIndex=-1;body=make("section",null,scrollArea);body.className="simulation-body";
     choose(currentId,frameOnLoad);frameOnLoad=true;
   }
   function exit(){clearReplay();park();cancelLoad();active=false;request++;scenario=null;live=null;positions=null;selected=null;experimentState=null;advanced=null;button?.setAttribute("aria-pressed","false");mobileButton?.setAttribute("aria-pressed","false");dock?.classList.remove("simulation-dock");app.ui.undock("left");app.requestDraw();}

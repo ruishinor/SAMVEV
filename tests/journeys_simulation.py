@@ -41,6 +41,12 @@ async def run(browser, url, ok, errors, out):
                             overflow:nav.scrollWidth>nav.clientWidth+1};
                     }""")
                     assert layout == {"count":4,"columns":2,"fits":True,"overflow":False}, (width,layout)
+                    area = await dock.evaluate("""el => {
+                        const h=el.querySelector('header').getBoundingClientRect(), s=el.querySelector('.simulation-scroll');
+                        const r=s.getBoundingClientRect();
+                        return {separate:r.top>=h.bottom, height:s.clientHeight, scroll:getComputedStyle(s).overflowY};
+                    }""")
+                    assert area['separate'] and area['height']>=120 and area['scroll']=='auto', (width,area)
                 await page.set_viewport_size({"width":390,"height":844})
             async def view(key):
                 control=dock.locator(f'[data-sim-view="{key}"]')
@@ -59,6 +65,7 @@ async def run(browser, url, ok, errors, out):
                 times.append(round((time.perf_counter()-t)*1000, 1))
                 await view("guided")
                 await expect(dock).to_contain_text(baseline+" → "+baseline)
+                assert await dock.locator('.simulation-comparison').evaluate("e => e.previousElementSibling?.classList.contains('simulation-actions')"), 'Comparison must immediately follow the primary controls'
                 if ident == "s02a2-oslo-bergen-rail":
                     await expect(dock).to_contain_text("published scheduled service pattern")
                     before = await page.evaluate("__app.simulation.result")
