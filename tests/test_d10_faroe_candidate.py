@@ -25,6 +25,7 @@ class FaroeCompatibilityTests(unittest.TestCase):
         self.assertEqual(packet["attribution"],ATTRIBUTION)
         self.assertEqual(packet["license"],TERMS)
         self.assertEqual(report["old_water_feature_count"],23)
+        self.assertEqual(report["geometry_clip_sources"], ["official-islands", "pilot-extent"])
         self.assertEqual(report["source_counts"],{"islands":13,"roads":7711,"buildings":22063})
         self.assertEqual(set(x["kind"] for x in packet["features"]),{"building-area","road-or-path"})
         self.assertTrue(all(shape(x["geometry"]).is_valid and box(*packet["bounds"]).buffer(1e-8).covers(shape(x["geometry"])) for x in packet["features"]))
