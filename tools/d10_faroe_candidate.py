@@ -90,10 +90,10 @@ def build():
     land = unary_union([p for row in rows["islands"] for p in parts(project(row),"Polygon")])
     if land.is_empty or not land.is_valid:
         raise ValueError("No valid official land in pilot")
-    # Separate existing OSM water from official vector geometry. Do not combine database
-    # attributes or publish a replacement official coastline in this adapter.
-    water = unary_union([shape(x["geometry"]) for x in old["features"] if x["kind"] == "water-area"])
-    dry = land.difference(water)
+    # Keep the official vector database independent of OSM water geometry.
+    # The renderer must compose the two separately and preserve existing water.
+    # The old packet is read only for the baseline inventory above.
+    dry = land
     features, counts = [], {}
     for layer in ("buildings","roads"):
         selected = []
@@ -127,11 +127,11 @@ def build():
     if len(features) != len({f["id"] for f in features}):
         raise ValueError("Duplicate detail ID")
     sources = [{"dataset":meta[k]["dataset"],"downloadedUtc":meta[k]["downloadedUtc"],"sha256":meta[k]["payload"]["sha256"],"terms":TERMS} for k in LAYERS]
-    packet = {"schema_version":1,"id":"torshavn-official-candidate","entity_id":"territory:FO","bounds":bounds,"features":features,"attribution":ATTRIBUTION,"license":TERMS,"snapshots":[meta[k]["downloadedUtc"] for k in LAYERS],"sources":sources,"status":"staging-only","limitations":["Selected existing buildings and ordinary surface roads within current water-pilot extent; no coverage, routing, grade-separated crossings, actual transport availability or navigation claim.","OSM water remains in its original separately attributed packet. No official/OSM conflation or source database merge."]}
+    packet = {"schema_version":1,"id":"torshavn-official-candidate","entity_id":"territory:FO","bounds":bounds,"features":features,"attribution":ATTRIBUTION,"license":TERMS,"snapshots":[meta[k]["downloadedUtc"] for k in LAYERS],"sources":sources,"status":"staging-only","limitations":["Selected existing buildings and ordinary surface roads within current water-pilot extent; no coverage, routing, grade-separated crossings, actual transport availability or navigation claim.","Clipped only to official island polygons and the pilot extent. Existing OSM water must remain a separate rendered layer; inland-water overlap and visual composition require acceptance before publication."]}
     raw = (json.dumps(packet,ensure_ascii=False,allow_nan=False,separators=(",",":"),sort_keys=True)+"\n").encode()
     if len(raw)>2*1024*1024:
         raise ValueError("Candidate exceeds bounded detail packet size")
-    report = {"status":"staging-only","source_counts":{k:meta[k]["sourceIds"] for k in LAYERS},"candidate_counts":counts,"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"bounds":bounds,"official_land_km2":land.area,"old_water_feature_count":len(old["features"]),"source_snapshots":sources}
+    report = {"status":"staging-only","source_counts":{k:meta[k]["sourceIds"] for k in LAYERS},"candidate_counts":counts,"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"bounds":bounds,"official_land_km2":land.area,"old_water_feature_count":len(old["features"]),"geometry_clip_sources":["official-islands","pilot-extent"],"source_snapshots":sources}
     return raw, report
 
 if __name__ == "__main__":
