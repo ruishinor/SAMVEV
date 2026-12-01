@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import os
 from playwright.async_api import expect
 
 async def run(browser,url,ok,errors,out):
@@ -156,9 +157,19 @@ async def run(browser,url,ok,errors,out):
                     await share.click()
                 await select("territory:FO","Tórshavn","ne-place:1159146943")
                 await expect(panel).to_contain_text("selected ponds and streams")
+                faroe_preview = os.environ.get("SAMVEV_FAROE_RUNTIME_PREVIEW") == "1"
+                if faroe_preview:
+                    await expect(panel).to_contain_text("Faroese Environment Agency")
+                    await expect(panel.get_by_role("link",name="Detail sources and reuse")).to_have_attribute("href","data/territory-detail/sources.html")
                 await activate(panel.get_by_role("button",name="Explore detailed 2 km view"))
                 await page.wait_for_function("""()=>{const a=__app;return !a.cam.moving &&
                   Math.abs(a.cam.w/a.cam.scale-2)<.02 && a.territories.detailStats().packets.includes('torshavn.json')}""")
+                if faroe_preview:
+                    await page.wait_for_function("""()=>{const s=__app.territories.detailStats(),d=s.drawn['torshavn-official-candidate.json'];return d?.['building-area']>0&&d?.['road-or-path']>0&&s.packets.includes('torshavn.json')&&s.packets.includes('torshavn-official-candidate.json')}""",timeout=30000)
+                    faroe=await page.evaluate("""()=>({stats:__app.territories.detailStats(),resources:performance.getEntriesByType('resource').filter(e=>e.name.endsWith('/torshavn-official-candidate.json')).map(e=>({decodedBodySize:e.decodedBodySize,transferSize:e.transferSize}))})""")
+                    assert len(faroe["resources"])==1 and 0<faroe["resources"][0]["decodedBodySize"]<=2*1024*1024,faroe
+                    assert not faroe["stats"]["failed"],faroe
+                    costs.append({"viewport":"phone" if mobile else "desktop","phase":"faroe-official-2km",**faroe})
                 await page.screenshot(path=str(Path(out)/("torshavn-detail-phone.png" if mobile else "torshavn-detail-desktop.png")))
                 await select("territory:NO-SV","Longyearbyen","ne-place:1159146433")
                 await expect(panel).to_contain_text("selected buildings and roads")

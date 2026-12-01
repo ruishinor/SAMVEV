@@ -1,0 +1,71 @@
+name: Faroe bounded compatibility candidate
+on:
+  push:
+    branches:
+      - staging/faroe-geography-pilot
+    paths:
+      - 'tools/d10_faroe_candidate.py'
+      - 'tests/test_d10_faroe_candidate.py'
+      - 'tests/faroe_runtime_preview.py'
+      - 'tests/journeys_territories.py'
+      - 'web/js/app/territory-detail.js'
+      - 'web/js/app/territories.js'
+      - 'data/prepared/faroe/**'
+      - '.github/workflows/faroe-pilot-compatibility.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'tools/d10_faroe_candidate.py'
+      - 'tests/test_d10_faroe_candidate.py'
+      - 'tests/faroe_runtime_preview.py'
+      - 'tests/journeys_territories.py'
+      - 'web/js/app/territory-detail.js'
+      - 'web/js/app/territories.js'
+      - 'data/prepared/faroe/**'
+      - '.github/workflows/faroe-pilot-compatibility.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p test_d10_faroe_candidate.py
+      - run: python -m tools.d10_faroe_candidate --out tests/results/faroe-compatibility
+      - uses: actions/upload-artifact@v4
+        with:
+          name: faroe-compatibility-candidate
+          path: tests/results/faroe-compatibility/
+          if-no-files-found: error
+  runtime-preview:
+    needs: compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Register isolated runtime preview
+        run: |
+          python -m tools.d10_faroe_candidate --out tests/results/faroe-runtime-preview --runtime-preview
+          git diff --exit-code -- web/data/territory-detail/torshavn.json
+      - run: python -m playwright install --with-deps chromium
+      - name: Browser acceptance and fallback
+        run: |
+          python -m pipeline serve --port 8765 &
+          sleep 3
+          python tests/faroe_runtime_preview.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: faroe-runtime-preview
+          path: tests/results/faroe-runtime-preview/
+          if-no-files-found: error
