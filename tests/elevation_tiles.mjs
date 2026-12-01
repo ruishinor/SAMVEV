@@ -138,8 +138,10 @@ test("fine tiles contain additional measured height variation and continuous sha
   for (const r of doc.regions) {
     const [x0, y0, x1, y1] = r.bounds, x = (x0 + x1) / 2, y = (y0 + y1) / 2 + 0.13;
     assert.ok(Math.abs(field.sample(x - 1e-8, y, fallback) - field.sample(x + 1e-8, y, fallback)) < 0.001);
-    const fine = field.sample(x + 0.63, y, fallback);
-    field.level = 0; const coarse = field.sample(x + 0.63, y, fallback); field.level = 2;
+    // The Ålesund midpoint is at sea. Keep the seam check there and sample the town for height variation.
+    const sampleY = r.id === "alesund" ? 1127.578 : y;
+    const fine = field.sample(x + 0.63, sampleY, fallback);
+    field.level = 0; const coarse = field.sample(x + 0.63, sampleY, fallback); field.level = 2;
     assert.notEqual(fine, coarse, r.id);
     // Remove the right-hand fine tile: The fine left edge must meet its parent, without a crack.
     const k = `2-${Math.floor(x / 3.84)}-${Math.floor(y / 3.84)}`;

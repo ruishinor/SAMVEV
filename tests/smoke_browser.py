@@ -374,8 +374,15 @@ async def main():
         await mp.goto(URL, wait_until="networkidle")
         await mp.wait_for_function("() => window.__app && __app.data && __app.data.cities", timeout=30000)
         await mp.wait_for_timeout(1500)
-        nav = await mp.evaluate("[...document.querySelectorAll('#mobile-nav button')].filter(b => b.offsetParent).map(b => b.innerText.trim())")
-        nav_fit = await mp.evaluate("""() => [...document.querySelectorAll("#mobile-nav button")].every(b => {const r=b.getBoundingClientRect();return r.width>=44 && r.height>=44 && r.left>=0 && r.right<=innerWidth+1 && b.scrollWidth<=b.clientWidth+1})""")
+        nav = await mp.evaluate("[...document.querySelectorAll('#mobile-nav > button')].filter(b => b.offsetParent).map(b => b.innerText.trim())")
+        nav_fit = await mp.evaluate("""() => [...document.querySelectorAll("#mobile-nav > button")].every(b => {const r=b.getBoundingClientRect();return r.width>=44 && r.height>=44 && r.left>=0 && r.right<=innerWidth+1 && b.scrollWidth<=b.clientWidth+1})""")
+        more = mp.locator("#mobile-more")
+        secondary = mp.locator("#mobile-more-items")
+        await more.tap()
+        secondary_nav = await secondary.locator("button").all_inner_texts()
+        secondary_fit = await secondary.evaluate("""el => !el.hidden && [...el.querySelectorAll("button")].every(b => {const r=b.getBoundingClientRect();return r.width>=44 && r.height>=44 && r.left>=0 && r.right<=innerWidth+1 && b.scrollWidth<=b.clientWidth+1})""")
+        await more.tap()
+        secondary_closed = await secondary.is_hidden() and await more.get_attribute("aria-expanded") == "false"
         dock_hidden = await mp.evaluate("getComputedStyle(document.getElementById('lens-dock')).display === 'none'")
         await mp.tap("#mobile-nav [data-mnav='council']")
         await mp.wait_for_timeout(500)
@@ -387,10 +394,12 @@ async def main():
         sx = await mp.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
         city_y = await mp.evaluate("(() => { const c = __app.state.selectedCity; return __app.cam.toScreen(c.x, c.y)[1]; })()")
         # innerText applies the CSS text-transform, so compare case-insensitively
-        labels_ok = [x.replace("🗺️", "").replace("🔍", "").replace("☀", "").replace("🏛️", "").replace("📖", "").replace("✦", "").replace("Σ", "").strip().upper() for x in nav] == ["EXPLORE", "LENSES", "DAYLIGHT", "COUNCIL", "ALMANAC", "DISCOVER", "SIMULATE"]
-        ok("18 mobile: all seven labelled nav buttons, Council opens, Tromsø sheet leaves the town visible",
-           labels_ok and dock_hidden and council and not sheet["hidden"] and sx and city_y < sheet["top"] and nav_fit,
-           f"nav={nav} dockHidden={dock_hidden} council={council} sheet={sheet} townY={round(city_y)} noHScroll={sx} navFits={nav_fit}")
+        def nav_labels(items):
+            return [x.replace("🗺️", "").replace("🔍", "").replace("☀", "").replace("🏛️", "").replace("📖", "").replace("✦", "").replace("Σ", "").replace("⋯", "").strip().upper() for x in items]
+        labels_ok = nav_labels(nav) == ["EXPLORE", "LENSES", "COUNCIL", "SIMULATE", "MORE"] and sorted(nav_labels(secondary_nav)) == ["ALMANAC", "DAYLIGHT", "DISCOVER"]
+        ok("18 mobile: primary and secondary navigation fit, Council opens, Tromsø sheet leaves the town visible",
+           labels_ok and dock_hidden and council and not sheet["hidden"] and sx and city_y < sheet["top"] and nav_fit and secondary_fit and secondary_closed,
+           f"nav={nav} secondary={secondary_nav} dockHidden={dock_hidden} council={council} sheet={sheet} townY={round(city_y)} noHScroll={sx} navFits={nav_fit} secondaryFits={secondary_fit} secondaryClosed={secondary_closed}")
         await m.close()
 
         # 19. local terrain: relief tiles load at close zoom

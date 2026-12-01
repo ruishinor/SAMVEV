@@ -2,7 +2,7 @@
 numpy>=1.26
 pyproj>=3.6
 shapely>=2.0
-pyarrow>=15          # GISCO tiled grids (parquet)
+pyarrow>=26.0.1          # GISCO tiled grids (parquet)
 scipy>=1.11
 pillow>=13.0         # relief raster (WebP); 13.0 fixes the CVEs reported for 12.x
 scikit-image>=0.22   # shore lines traced from the relief land mask

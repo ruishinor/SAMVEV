@@ -26,8 +26,6 @@
 .simulation-experiment th,.simulation-experiment td {padding:5px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
 .simulation-experiment th {color:var(--gold-bright);font-weight:600;}
 
-@media(max-width:700px){#mobile-nav.simulation-nav button{flex:1 1 0;min-width:0;font-size:10px;letter-spacing:0;padding-inline:1px;}}
-@media(max-width:360px){#mobile-nav.simulation-nav button{font-size:9px;}}
 
 .simulation-dock header{position:sticky;top:0;z-index:2;background:#1f3034;padding:8px 0;border-bottom:1px solid var(--line);}
 
@@ -50,3 +48,38 @@
 :is(.simulation-passenger,.simulation-passenger-multimodal) table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0;}
 :is(.simulation-passenger,.simulation-passenger-multimodal) th,:is(.simulation-passenger,.simulation-passenger-multimodal) td{padding:5px 3px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
 :is(.simulation-passenger,.simulation-passenger-multimodal) th{color:var(--gold-bright);font-weight:600;}
+
+/* SV-W03: focused views share the existing model and draft state. */
+.simulation-workspaces {grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:3px;}
+.simulation-dock .simulation-workspaces .chip {min-width:0;text-align:center;padding:5px 3px;font-size:12px;line-height:1.2;overflow-wrap:normal;word-break:normal;}
+.simulation-workspaces .chip[aria-pressed="true"] {background:#34575a;border-color:var(--gold-bright);color:var(--gold-bright);}
+.simulation-view[hidden],.simulation-advanced[hidden]{display:none!important;}
+.simulation-status {font-size:12px;color:var(--gold-bright);margin:4px 0 9px;}
+.simulation-result-summary {font-size:19px;font-weight:650;color:var(--gold-bright);line-height:1.25;padding:8px 0;border-block:1px solid var(--line);}
+.simulation-note {font-size:12px;line-height:1.4;color:var(--ink-dim);}
+.simulation-actions {display:flex;flex-wrap:wrap;gap:5px;margin:8px 0;}
+.simulation-dock {scroll-padding-top:180px;}
+@media(max-width:700px){
+  .simulation-dock header{gap:3px 5px;padding:4px 0;margin-bottom:6px;}
+  .simulation-dock .simulation-workspaces .chip{min-height:44px;}
+  .simulation-dock h2{font-size:17px;}
+}
+
+/* Keep complete workspace names readable on narrow phones. */
+@media(max-width:430px){
+  .simulation-workspaces{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .simulation-dock{scroll-padding-top:224px;}
+}
+
+/* The mobile header and the scrollable content are separate, so focused content cannot
+   disappear underneath the sticky navigation. Short viewports keep one ordinary scroll area. */
+.simulation-comparison h4 {margin-top:8px;}
+@media (max-width:700px) {
+  .simulation-dock header {position:static;}
+  .simulation-dock {scroll-padding-top:8px;}
+}
+@media (max-width:700px) and (min-height:650px) {
+  .simulation-dock {display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(56px + env(safe-area-inset-bottom));}
+  .simulation-dock header {flex:0 0 auto;}
+  .simulation-scroll {flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:8px;padding:2px 3px 12px;}
+}

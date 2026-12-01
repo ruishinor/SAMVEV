@@ -9,6 +9,7 @@ const SPECS={
  n50:{source:"Kartverket N50 Kartdata",licence:"CC BY 4.0",pilot:"oslo-lillestrom",bounds:[591.36,1420.8,622.08,1443.84],count:48,roles:new Set(["road","rail","ferry","station","road-barrier","dam","quay","pier","floating-pier"])},
  "n50-bergen":{source:"Kartverket N50 Kartdata",licence:"CC BY 4.0",pilot:"bergen",bounds:LOCAL_N50_BOUNDS.bergen,count:16,roles:new Set(["road","rail","ferry","station","quay","floating-pier"])},
  "n50-eidfjord":{source:"Kartverket N50 Kartdata",licence:"CC BY 4.0",pilot:"eidfjord",bounds:LOCAL_N50_BOUNDS.eidfjord,count:16,roles:new Set(["road","ferry","quay"])},
+ "n50-alesund":{source:"Kartverket N50 Kartdata",licence:"CC BY 4.0",pilot:"alesund",bounds:LOCAL_N50_BOUNDS.alesund,count:16,roles:new Set(["road","ferry","quay","floating-pier"])},
  osm:{source:"OpenStreetMap contributors",licence:"ODbL 1.0",pilot:"herning",bounds:[453.12,1835.52,468.48,1850.88],count:16,roles:new Set(["road-or-path","rail","crossing-point","bridge","pier","quay"])},
  "nvdb-oslo":{source:"Statens vegvesen, Nasjonal vegdatabank",licence:"NLOD 1.0",pilot:"oslo-lillestrom",bounds:[591.36,1420.8,622.08,1443.84],count:48,roles:new Set(["bridge","tunnel"])},
  "nvdb-aurland":{source:"Statens vegvesen, Nasjonal vegdatabank",licence:"NLOD 1.0",pilot:"aurland",bounds:[407.04,1297.92,422.4,1313.28],count:16,roles:new Set(["bridge","tunnel"])}
@@ -142,11 +143,21 @@ class TransportTiles extends TerrainTiles{
  stats(){const active=[...this.wanted].map(k=>this.cache.get(k)).filter(Boolean);return {...super.stats(),active:active.length,drawn:this.rendered.length,payloadBytes:active.reduce((n,t)=>n+t.bytes,0),kinds:[...new Set(this.rendered.map(r=>r.f.kind))]};}
 }
 export class TransportLayers{
- constructor(projection,change){this.n50=new TransportTiles("n50",projection,change);this.n50Bergen=new TransportTiles("n50-bergen",projection,change);this.n50Eidfjord=new TransportTiles("n50-eidfjord",projection,change);this.osm=new TransportTiles("osm",projection,change);this.nvdbOslo=new TransportTiles("nvdb-oslo",projection,change);this.nvdbAurland=new TransportTiles("nvdb-aurland",projection,change);this.sources=[this.n50,this.n50Bergen,this.n50Eidfjord,this.osm,this.nvdbOslo,this.nvdbAurland];}
+ constructor(projection,change){
+  this.n50=new TransportTiles("n50",projection,change);
+  this.n50Bergen=new TransportTiles("n50-bergen",projection,change);
+  this.n50Eidfjord=new TransportTiles("n50-eidfjord",projection,change);
+  this.n50Alesund=new TransportTiles("n50-alesund",projection,change);
+  this.osm=new TransportTiles("osm",projection,change);
+  this.nvdbOslo=new TransportTiles("nvdb-oslo",projection,change);
+  this.nvdbAurland=new TransportTiles("nvdb-aurland",projection,change);
+  this.sources=[this.n50,this.n50Bergen,this.n50Eidfjord,this.n50Alesund,this.osm,this.nvdbOslo,this.nvdbAurland];
+ }
  update(vp,pitch){for(const s of this.sources)s.update(vp,pitch);}
  draw(ctx,vp,on){for(const s of this.sources)s.draw(ctx,vp,on);}
  hit(mx,my,cam){for(const s of [...this.sources].reverse()){const hit=s.hit(mx,my,cam);if(hit)return hit;}return null;}
- stats(){return {n50:this.n50.stats(),n50Bergen:this.n50Bergen.stats(),n50Eidfjord:this.n50Eidfjord.stats(),osm:this.osm.stats(),nvdbOslo:this.nvdbOslo.stats(),nvdbAurland:this.nvdbAurland.stats()};}
+ stats(){return {n50:this.n50.stats(),n50Bergen:this.n50Bergen.stats(),n50Eidfjord:this.n50Eidfjord.stats(),n50Alesund:this.n50Alesund.stats(),
+  osm:this.osm.stats(),nvdbOslo:this.nvdbOslo.stats(),nvdbAurland:this.nvdbAurland.stats()};}
 }
 export function transportTooltip(f){
  const src=f.provider==="osm"?"© OpenStreetMap contributors (ODbL)":f.provider.startsWith("nvdb-")?"Statens vegvesen, NVDB (NLOD 1.0)":"Kartverket N50 (CC BY 4.0)";

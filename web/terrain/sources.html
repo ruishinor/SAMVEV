@@ -3,7 +3,7 @@
 <title>Samvev terrain sources</title>
 <style>body{max-width:760px;margin:40px auto;padding:0 24px;font:17px/1.55 system-ui;color:#24352c;background:#f4f3ec}a{color:#245e72}table{border-collapse:collapse}td,th{padding:8px;border:1px solid #b4bcb5;text-align:left}</style>
 <h1>Terrain in the pilot areas</h1>
-<p>Open <strong>Try 3D terrain</strong> on the map to visit Oslo–Lillestrøm, Aurland, Herning, Stockholm–Nacka, Bergen, Møns Klint or Eidfjord.
+<p>Open <strong>Try 3D terrain</strong> on the map to visit Oslo–Lillestrøm, Aurland, Herning, Stockholm–Nacka, Bergen, Møns Klint, Eidfjord or Ålesund.
 The rest of the map uses the existing hex elevations. All municipal figures and boundaries keep their existing sources.</p>
 <p>Heights come from <a href="https://copernicus-dem-30m.s3.amazonaws.com/readme.html">Copernicus GLO-30 Public</a>,
 the 2021 distribution of cloud-optimised GeoTIFFs. This is a surface model: Vegetation and buildings can affect the heights.
@@ -19,13 +19,13 @@ put these measurements into Samvev’s existing map projection. The output does 
 <a href="https://kartkatalog.geonorge.no/metadata/uuid/ea192681-d039-42ec-b1bc-f3ce04c189ac">Kartverket N50 Kartdata</a>
 for sea, lakes, reservoirs, rivers and streams. The polygons were cropped, reprojected and sampled on a 10 m grid.
 Stream lines use the cropped source geometry. Inland water follows the Copernicus elevation grid.
-At the same scale, Bergen and Eidfjord use N50 where their municipality extracts classify the surface and ESA WorldCover 2021 elsewhere in the pilot.
+At the same scale, Bergen, Eidfjord and Ålesund use N50 where their municipality extracts classify the surface. ESA WorldCover 2021 supplies permanent water elsewhere in those areas.
 Stockholm–Nacka and Møns Klint also use WorldCover. Its permanent-water class groups sea, lakes and rivers together.
 Herning, wider views and places without detailed water samples use the existing map.</p>
 <p>Kartverket, N50 Kartdata, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
 <a href="water/index.json">Water tile index and coverage</a>.</p>
 <h2>Land cover</h2>
-<p>All seven pilot areas use
+<p>All eight pilot areas use
 <a href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover 2021 v200</a> for terrain colours at widths of
 10 km or less. The class grid uses 10 m cells. The closer view illustrates tree cover and cultivated ground on
 their mapped classes. The grid keeps the original WorldCover classes, including permanent water.</p>
@@ -43,6 +43,10 @@ encoded on the Samvev grid. <a href="landcover/index.json">Land cover tile index
 <h2 id="eidfjord">Eidfjord and Eidfjordvatnet</h2>
 <p>The 15.36 km square covers the head of the fjord, the lake and the surrounding slopes. The Kartverket N50 extract shows the shore, streams, mapped buildings, roads and quays. The map also shows one industrial area and two quarry areas. Building shapes are simplified. Ferry lines show mapped routes. <a href="https://kartkatalog.geonorge.no/metadata/uuid/ea192681-d039-42ec-b1bc-f3ce04c189ac">Kartverket N50 Kartdata</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The data was cropped, projected and tiled.</p>
 <p><a href="buildings/n50/eidfjord/index.json">Eidfjord building tile index</a> · <a href="transport/n50-eidfjord/index.json">Eidfjord transport tile index</a> · <a href="https://github.com/ruishinor/nordicciv/blob/main/data/prepared/eidfjord/source-manifest.json">Coverage and source file details</a>.</p>
+<h2 id="alesund">Ålesund and its islands</h2>
+<p>The 15.36 km square shows the town centre, nearby islands and the water between them. The Kartverket N50 extract shows mapped buildings, roads, quays, floating piers, one industrial area and one quarry area. Building shapes are simplified. Dashed ferry lines show mapped routes. <a href="https://kartkatalog.geonorge.no/metadata/uuid/ea192681-d039-42ec-b1bc-f3ce04c189ac">Kartverket N50 Kartdata</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The data was cropped, projected and tiled.</p>
+<p><a href="buildings/n50/alesund/index.json">Ålesund building tile index</a> · <a href="transport/n50-alesund/index.json">Ålesund transport tile index</a> · <a href="https://github.com/ruishinor/nordicciv/blob/main/data/prepared/alesund/source-manifest.json">Coverage and source file details</a>.</p>
+<p>The separate <strong>Ferries</strong> switch in <strong>Map</strong> shows Natural Earth’s 1:10,000,000 ferry lines. Those broader lines can look straight at close zoom.</p>
 <h2>Buildings in Herning</h2>
 <p>At widths of 3 km or less, Herning uses mapped building outlines from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, snapshot 28 November 2026. The outlines are cropped, reprojected and tiled. They are not a complete building inventory and do not include measured heights. The Herning database is separate from the Norwegian N50 data and is available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License 1.0 (ODbL)</a>.</p>
 <p><a href="buildings/osm/herning/index.json">Herning tile index and checksums</a> · <a href="buildings/osm/herning/source/features.geojson.gz">Source-derived GeoJSON database</a> · <a href="https://github.com/ruishinor/nordicciv/tree/main/web/terrain/buildings/osm/herning">Download the complete tiled database and source records from GitHub</a>.</p>

@@ -3,7 +3,7 @@ import { projectionFrom, lonLatToMap } from "../util/geo.js";
 const places = { oslo: [10.7522, 59.9139], lillestrom: [11.0492, 59.9559],
   aurlandsvangen: [7.19, 60.906], aurland: [7.236, 60.909],
   herning: [8.973, 56.139], "stockholm-nacka": [18.13, 59.32, 8], bergen: [5.3221, 60.393, 8],
-  "mons-klint": [12.5346, 54.9667, 8], eidfjord: [7.074, 60.467, 8] };
+  "mons-klint": [12.5346, 54.9667, 8], eidfjord: [7.074, 60.467, 8], alesund: [6.159, 62.474, 8] };
 
 export function visitTerrainPlace(app, id, widthKm) {
   const place = Object.hasOwn(places, id) ? places[id] : null;
@@ -52,7 +52,8 @@ export function installTerrainControls(app, renderer, host, buildingLayers, tran
       <option value="lillestrom">Lillestrøm</option><option value="aurlandsvangen">Aurlandsvangen</option>
       <option value="aurland">Aurland mountains</option><option value="herning">Herning</option>
       <option value="stockholm-nacka">Stockholm–Nacka</option><option value="bergen">Bergen</option>
-      <option value="mons-klint">Møns Klint</option><option value="eidfjord">Eidfjord</option></select>
+      <option value="mons-klint">Møns Klint</option><option value="eidfjord">Eidfjord</option>
+      <option value="alesund">Ålesund</option></select>
     <label for="terrain-pitch">Camera tilt</label><input id="terrain-pitch" type="range" min="0" max="45" step="1">
     <p>Heights include vegetation and buildings. Landscape colours follow height and slope.</p>
     <label><input id="terrain-overture-oslo" type="checkbox"> Show Overture footprints in Oslo–Lillestrøm</label>

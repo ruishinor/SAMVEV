@@ -86,6 +86,7 @@ export function initLensDock(opts) {
   let recent = (loadRecent() || DEFAULT_RECENT).filter((id) => byId.has(id));
   recent = [...new Set(recent)].slice(0, 3);
   let editingPins = false;
+  let mobileGroup = "base";
   let restoreFocus = null;
   const histCache = new Map();
 
@@ -115,12 +116,20 @@ export function initLensDock(opts) {
         <span class="lp-ic">${glyph(l, 20)}</span><span class="lp-nm">${esc(l.name)}</span>
         ${editingPins && l.id ? `<span class="lp-pin" aria-hidden="true">${recent.includes(l.id) ? "✓" : "+"}</span>` : ""}
       </button>`;
-    const sec = (g, items) => !items.length ? "" : `<section class="lp-group" data-group="${esc(g.id)}"><h4>${icon(g.icon || `g-${g.id}`, "", { size: 14 })}${esc(g.name)}</h4>
+    const categories = [{ id: "base", name: "Base map", icon: "terrain" }, ...groups]
+      .map(g => ({...g, items: g.id === "base" ? [TERRAIN] : lenses.filter(l => g.id === "__other" ? !known.has(l.group) : l.group === g.id)}))
+      .filter(g => g.items.length);
+    if (!categories.some(g => g.id === mobileGroup)) mobileGroup = categories[0]?.id || "base";
+    const sec = (g, items) => !items.length ? "" : `<section class="lp-group" data-group="${esc(g.id)}" data-mobile-hidden="${g.id !== mobileGroup}"><h4>${icon(g.icon || `g-${g.id}`, "", { size: 14 })}${esc(g.name)}</h4>
         <div class="lp-tiles">${items.map(tile).join("")}</div></section>`;
     picker.innerHTML = `<div class="lp-head"><span>Map lenses</span><button type="button" class="chip" data-edit-pins aria-pressed="${editingPins}">${editingPins ? `Done (${recent.length}/3)` : "Edit shortcuts"}</button><button class="icon-btn lp-close" aria-label="Close lens picker">${icon("close", "✕", { size: 12 })}</button></div>
+      <label class="lp-category" for="lp-category-select">Category
+        <select id="lp-category-select" name="lens-category">
+          ${categories.map(g => `<option value="${esc(g.id)}" ${g.id === mobileGroup ? "selected" : ""}>${esc(g.name)} (${g.items.length})</option>`).join("")}
+        </select>
+      </label>
       <div class="lp-body">
-      ${sec({ id: "base", name: "Base map", icon: "terrain" }, [TERRAIN])}
-      ${groups.map((g) => sec(g, lenses.filter((l) => (g.id === "__other" ? !known.has(l.group) : l.group === g.id)))).join("")}
+      ${categories.map(g => sec(g, g.items)).join("")}
       </div>`;
   }
 
@@ -150,12 +159,18 @@ export function initLensDock(opts) {
     pick(b.dataset.id);
     closePicker();
   };
+  picker.addEventListener("change", e => {
+    if (e.target.id !== "lp-category-select") return;
+    mobileGroup = e.target.value;
+    for (const g of picker.querySelectorAll(".lp-group")) g.dataset.mobileHidden = String(g.dataset.group !== mobileGroup);
+    picker.querySelector(".lp-body").scrollTop = 0;
+  });
   moreBtn.onclick = () => (picker.hidden ? openPicker() : closePicker());
   document.addEventListener("pointerdown", (e) => {
     if (!picker.hidden && !picker.contains(e.target) && !moreBtn.contains(e.target)) closePicker(false);
   });
   picker.addEventListener("keydown", (e) => {
-    const tiles = [...picker.querySelectorAll(".lp-tile:not(:disabled)")];
+    const tiles = [...picker.querySelectorAll(".lp-tile:not(:disabled)")].filter(t => t.getClientRects().length);
     const i = tiles.indexOf(document.activeElement);
     if (i < 0) return;
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
@@ -166,12 +181,14 @@ export function initLensDock(opts) {
   });
 
   function openPicker() {
+    mobileGroup = active?.group || "base";
     renderPicker();
     restoreFocus = document.activeElement;
     picker.hidden = false;
     legend.classList.add("behind");
     moreBtn.setAttribute("aria-expanded", "true");
-    (picker.querySelector(".lp-tile.active") || picker.querySelector(".lp-tile"))?.focus();
+    const visible = [...picker.querySelectorAll(".lp-tile:not(:disabled)")].filter(t => t.getClientRects().length);
+    (visible.find(t => t.classList.contains("active")) || visible[0] || picker.querySelector("#lp-category-select"))?.focus();
   }
   function closePicker(restore = true) {
     if (picker.hidden) return;

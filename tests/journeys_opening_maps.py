@@ -7,6 +7,7 @@ Maps (40–42): links built from each feature's own position (checked independen
 and zoom per kind of place, explicit outbound navigation only (no request before the click, the app's state kept,
 no geolocation), and the phone.
 """
+import asyncio
 from urllib.parse import parse_qs, urlsplit
 
 STEPS_ORDER = ["Opening Scandinavia…", "Loading resources and regions…", "Loading population and economy…",
@@ -139,21 +140,34 @@ async def run(b, URL, ok, errors, timings, geo_of, out):
        {"cold": cold, **warm, "gone": gone})
 
     # 36. reduced motion: nothing moves (needle, glint, fade), the map still opens
-    async def hold(route):  # keep the opening on screen for a moment so its styles can be read
-        await pg_hold.wait_for_timeout(5000)
+    release_world = asyncio.Event()
+    async def hold(route):  # no response headers for world until other downloads can finish
+        await release_world.wait()
         await route.continue_()
     ctx, pg_hold, _ = await _open(b, URL, errors, reduced=True, routes=[("**/data/world.json", hold)])
-    await pg_hold.wait_for_function("() => document.querySelector('#opening .op-needle')", timeout=20000)
-    await pg_hold.locator("#opening").screenshot(path=str(out / "opening-desktop.png"), animations="disabled")
-    rm = await pg_hold.evaluate("""(() => { const g = (sel, p) => getComputedStyle(document.querySelector('#opening ' + sel))[p];
+    try:
+        await pg_hold.wait_for_function("""() => window.__opening?.files.get('world')?.done === false &&
+            [...__opening.files.entries()].some(([name,f]) => name !== 'world' && f.done)""", timeout=30000)
+        # Allow the queued paint to reflect the completed file while world still has no comparable size.
+        await pg_hold.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+        fallback = await pg_hold.evaluate("""() => {
+            const root=document.getElementById('opening'), f=root.querySelector('.op-fill');
+            return !root.classList.contains('op-indeterminate') && parseFloat(f.style.transform.slice(7)) > 0
+                && __opening.files.get('world').total === null && !__opening.files.get('world').done;
+        }""")
+        await pg_hold.locator("#opening").screenshot(path=str(out / "opening-desktop.png"), animations="disabled")
+        rm = await pg_hold.evaluate("""(() => { const g = (sel, p) => getComputedStyle(document.querySelector('#opening ' + sel))[p];
         return { compass: !!document.querySelector("#opening .op-bezel") && !document.querySelector("#opening .op-cross"), needle: g('.op-needle', 'animationName'),
                  bar: g('.op-progress', 'animationName'), fade: getComputedStyle(document.getElementById('opening')).transitionDuration,
                  fill: g('.op-fill', 'transitionDuration') }; })()""")
+    finally:
+        release_world.set()
     await pg_hold.wait_for_function(READY, timeout=60000)
     rm["phase"] = await pg_hold.evaluate("__opening.phase")
     await ctx.close()
     ok("36 reduced motion: the compass needle, progress glint and fade do not animate; the map opens as usual",
-       rm["compass"] and rm["needle"] == rm["bar"] == "none" and rm["fade"].startswith("0s") and rm["fill"] == "0s" and rm["phase"] == "ready", rm)
+       rm["compass"] and rm["needle"] == rm["bar"] == "none" and rm["fade"].startswith("0s") and rm["fill"] == "0s" and rm["phase"] == "ready" and fallback,
+       {**rm, "unknown_size_progress": fallback})
 
     # 37. failures: an essential file missing (404), an essential download cut off, a code file that does not load;
     # each stops the progress with a plain explanation and "Try again" (focused); the retry works once the cause is gone.

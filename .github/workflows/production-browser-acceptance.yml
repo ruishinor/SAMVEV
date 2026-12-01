@@ -1,0 +1,55 @@
+# Reuse the exact published revision's browser suite against the public production origin.
+# The initial branch push is path-scoped; subsequent releases can use workflow_dispatch.
+# This never builds, promotes or modifies a Vercel deployment.
+name: Production browser acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Exact production Git SHA from the deployment record
+        required: true
+        type: string
+  push:
+    branches: [audit/sv-w03-simulation-workspaces]
+    paths:
+      - '.github/workflows/production-browser-acceptance.yml'
+permissions:
+  contents: read
+concurrency:
+  group: production-browser-acceptance
+  cancel-in-progress: false
+jobs:
+  production-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      REVISION: ${{ inputs.revision || '504e6d43fec4c360bc82498753c4dadf9995663e' }}
+      PRODUCTION_URL: https://samvev-web.vercel.app/
+    steps:
+      - name: Validate exact revision input
+        shell: bash
+        run: |
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]] || { echo "Expected a full lowercase Git SHA"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: npm install --prefix tests/.node axe-core@4
+      - name: Run existing exact-candidate browser journeys against production
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REVISION"
+          mkdir -p tests/results/production
+          printf '%s\n' "$REVISION" > tests/results/production/revision.txt
+          python tests/smoke_browser.py "$PRODUCTION_URL" --candidate "$PWD" --out tests/results/production
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-browser-results
+          path: tests/results/production/
+          if-no-files-found: warn
